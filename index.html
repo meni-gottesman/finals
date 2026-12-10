@@ -132,7 +132,7 @@ main{max-width:1080px}
 .steps2{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .step2{border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:99px;padding:0 12px;min-height:36px;font:600 .82rem system-ui;cursor:pointer;white-space:nowrap}
 .step2.ok{background:var(--ok-bg);color:var(--ok);border-color:transparent}.step2.cur{background:var(--cc);color:var(--surface);border-color:transparent}
-.sublist{margin-top:6px;font-weight:400}.sublist .trow{font-size:.86rem;min-height:34px}
+.sublist{margin-top:6px;font-weight:400;border-left:2px solid var(--rule);padding-left:6px}.sublist .trow{font-size:.86rem;min-height:34px}
 .crumb{font-size:.84rem;color:var(--muted)}.crumb a{color:var(--muted)}
 @media (max-width:640px){ .bar nav button{padding:0 8px;font-size:.86rem} .bar nav .lg{display:none} .bar nav .sh{display:inline} .brand{font-size:.95rem} .chap{grid-template-columns:34px 1fr} .steps2{grid-column:2;justify-content:flex-start} }
 </style>
@@ -208,6 +208,7 @@ function cstats(c){ const ts=courseTasks(c), m=ts.reduce((s,t)=>s+t.min,0), md=t
 
 // ---------- content: one uniform format, rendered natively ----------
 const CONTENT={}; let SECMAP={}; fetch('content/sections.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{ SECMAP=j||{}; if(VIEW==='task'&&!(S.check[S.open||'']&&S.check[S.open||''].phase)) render(); }).catch(()=>{});
+let CARDSEC={}; fetch('content/cardsec.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{ CARDSEC=j||{}; }).catch(()=>{});
 const secTypes=(u,k)=>((SECMAP[u]||[])[k]||[]).filter(t=>typesOf(u).includes(t));
 async function content(u){ if(CONTENT[u]) return CONTENT[u];
   let r; try{ r=await fetch('content/'+u+'.json',{cache:'no-cache'}); }catch(e){ throw {net:true}; }
@@ -349,6 +350,7 @@ function where(t){ if(!t) return ''; const C=S.check[t.key];
   if(t.t==='H'&&S.start[t.key]) return st==='check'?' · ready for the check':(st==='proofs'?' · building proofs':` · problem ${(S.hp[t.key]||0)+1}`);
   return ''; }
 function unitsOf(c){ return courseTasks(c).filter(t=>t.t==='L').map(t=>t.u); }
+function subStats(c){ let n=0,k=0; unitsOf(c).forEach(u=>{ const D=CONTENT[u]; if(!D) return; const L=byKey['L:'+u]; D.lesson.forEach((x,j)=>{ n++; if((L&&isDone(L))||(S.subok||{})['L:'+u+'|'+j]) k++; }); }); return {n,k}; }
 function cdetail(c){ const us=unitsOf(c), L=us.filter(u=>S.done['L:'+u]).length, H=us.filter(u=>S.done['H:'+u]).length, ex=courseTasks(c).filter(t=>!t.u), E=ex.filter(isDone).length; return {us:us.length,L,H,ex:ex.length,E}; }
 function resumeTask(c){ const op=S.open&&byKey[S.open]&&byKey[S.open].c===c&&!isDone(byKey[S.open])?byKey[S.open]:null; return op||nextTask(c).t; }
 function home(){ chrome('',false); const td=today(), fin={}; exams.forEach(k=>fin[k.c]=k);
@@ -365,24 +367,20 @@ function home(){ chrome('',false); const td=today(), fin={}; exams.forEach(k=>fi
   focusMain(); }
 
 // ----- plan & mistakes -----
-function courseView(){ const c=S.course||'54'; VIEW='course'; chrome('',false); const td=today(), st=cstats(c), d=cdetail(c), cur=resumeTask(c), k=exams.find(x=>x.c===c);
+async function courseView(){ const c=S.course||'54'; VIEW='course'; chrome('',false); await Promise.all(unitsOf(c).map(u=>content(u).catch(()=>null))); if(VIEW!=='course') return; const td=today(), st=cstats(c), d=cdetail(c), cur=resumeTask(c), k=exams.find(x=>x.c===c);
   const step=(t,label)=>!t?'':`<button class="step2 ${isDone(t)?'ok':''} ${cur&&cur.key===t.key?'cur':''}" data-k="${t.key}">${isDone(t)?'✓ ':(cur&&cur.key===t.key?'▶ ':'')}${label}</button>`;
   const us=unitsOf(c), other=courseTasks(c).filter(t=>!t.u);
   $('main').innerHTML=`<div class="narrow c${c}"><div class="card"><div class="kicker">${k?fmt(k.d)+' · '+esc(k.title.replace(/^.*FINAL · /,''))+' · '+Math.max(0,daysBetween(td,k.d))+' days':''}</div>
-      <div class="ringrow"><div class="ring" style="--p:${st.pct}"><b>${st.pct}%</b></div><div><h1 style="margin:0">${CN[c]}</h1><div class="stats"><b>${d.L}/${d.us}</b> learned · <b>${d.H}/${d.us}</b> practiced · <b>${d.E}/${d.ex}</b> exams & reviews</div></div></div>
+      <div class="ringrow"><div class="ring" style="--p:${st.pct}"><b>${st.pct}%</b></div><div><h1 style="margin:0">${CN[c]}</h1><div class="stats"><b>${subStats(c).k}/${subStats(c).n}</b> sub-chapters · <b>${d.L}/${d.us}</b> chapters learned · <b>${d.H}/${d.us}</b> practiced · <b>${d.E}/${d.ex}</b> exams & reviews</div></div></div>
       ${cur?`<button class="cta" id="cc" style="margin-top:14px">${S.start[cur.key]?'Continue':'Start'} →<small>${esc(cur.title)}${where(cur)}</small></button>`:'<div class="note ok"><b>Course complete ✓</b></div>'}</div>
-    <div class="card"><div class="kicker">Chapters · tap any step to jump; only passed steps count</div>
+    <div class="card"><div class="kicker">Chapters and sub-chapters · tap anything to jump; only what you pass counts</div>
       ${us.map((u,i)=>{ const L=byKey['L:'+u], H=byKey['H:'+u], both=L&&H&&isDone(L)&&isDone(H);
-        return `<div class="chap"><span class="num ${both?'done':''}">${both?'✓':i+1}</span><div class="name">${esc(uname(u))}<small>${esc((CO.U[u]||{}).s||'')}</small><button class="ghostlink subs" data-u="${u}" style="padding:2px 0;font-size:.8rem">Sub-chapters ▾</button><div class="sublist" id="sl-${u}" hidden></div></div><div class="steps2">${step(L,'Learn')}${step(H,'Practice')}</div></div>`; }).join('')}</div>
+        return `<div class="chap"><span class="num ${both?'done':''}">${both?'✓':i+1}</span><div class="name">${esc(uname(u))}<small>${esc((CO.U[u]||{}).s||'')}</small><div class="sublist">${((CONTENT[u]||{}).lesson||[]).map((x,k)=>{ const ok=(L&&isDone(L))||(S.subok||{})['L:'+u+'|'+k]; return `<button class="trow sub2" data-u="${u}" data-k="${k}"><span class="ic">${ok?'✓':'○'}</span><span>${i+1}.${k+1} ${x.title}</span></button>`; }).join('')}</div></div><div class="steps2">${step(L,'Learn')}${step(H,'Practice')}</div></div>`; }).join('')}</div>
     <div class="card"><div class="kicker">Exams & review</div>
       ${other.map(t=>`<div class="chap"><span class="num ${isDone(t)?'done':''}">${isDone(t)?'✓':(t.t==='M'?'E':(t.t==='W'?'S':'R'))}</span><div class="name">${esc(t.title.replace(/ · (Math 54|Math 55|CS 61B)/,''))}<small>${t.t==='M'?'App-graded exam · pass at 90%':(t.t==='W'?'Every question type in the course':'Recall + check on your weakest chapters')}</small></div><div class="steps2">${step(t,isDone(t)?'Passed':'Open')}</div></div>`).join('')}</div></div>`;
   document.querySelectorAll('.step2[data-k]').forEach(b=>b.onclick=()=>{ const t=byKey[b.dataset.k]; S.course=t.c; if(isDone(t)){ S.review=t.key; save(); go('review'); } else { S.open=t.key; save(); go('task'); } });
   if($('cc')) $('cc').onclick=()=>{ S.open=cur.key; save(); go('task'); };
-  document.querySelectorAll('button.subs').forEach(b=>b.onclick=async()=>{ const u=b.dataset.u, el=$('sl-'+u); if(!el.hidden){ el.hidden=true; b.textContent='Sub-chapters ▾'; return; }
-    let D; try{ D=await content(u); }catch(e){ return; } const key='L:'+u; S.subok=S.subok||{};
-    el.innerHTML=D.lesson.map((x,k)=>{ const ok=isDone(byKey[key])||S.subok[key+'|'+k]||(!secTypes(u,k).length&&S.seen[key+'|'+k]); return `<button class="trow sub2" data-k="${k}"><span class="ic">${ok?'✓':'○'}</span><span>${k+1}. ${x.title}</span></button>`; }).join('');
-    el.hidden=false; b.textContent='Sub-chapters ▴';
-    el.querySelectorAll('.sub2').forEach(x=>x.onclick=()=>{ const t=byKey[key]; S.course=t.c; if(isDone(t)){ S.review=key; save(); return go('review'); } S.open=key; S.stage[key]='lesson'; S.sec[key]=+x.dataset.k; save(); go('task'); }); });
+  document.querySelectorAll('button.sub2').forEach(x=>x.onclick=()=>{ const key='L:'+x.dataset.u, t=byKey[key]; S.course=t.c; if(isDone(t)){ S.review=key; save(); return go('review'); } S.open=key; S.stage[key]='lesson'; S.sec[key]=+x.dataset.k; S.ss=S.ss||{}; save(); go('task'); });
   focusMain(); }
 function mistakes(){ chrome('',false); const open=S.err.filter(e=>!e.cleared&&e.id[0]==='e'), by={};
   open.forEach(e=>{ (by[e.unit]=by[e.unit]||[]).push(e); });
@@ -428,33 +426,54 @@ function keepScroll(k){ const y=S.scroll[k]; if(y) requestAnimationFrame(()=>win
 
 // Learn: read every section (measured) → flashcards (one full pass) → check
 async function learnView(t,nx){ const D=await loadOr(t,t.u); if(!D||VIEW!=='task') return;
-  const st=S.stage[t.key]||'lesson', n=D.lesson.length, stages=['Lesson','Flashcards','Check'];
-  let i=Math.min(S.sec[t.key]||0,n-1);
-  S.subok=S.subok||{}; const subOK=k=>!!S.subok[t.key+'|'+k]||(!secTypes(t.u,k).length&&!!S.seen[t.key+'|'+k]); const seenOK=subOK;
-  if(st==='lesson'){ S.seen[t.key+'|'+i]=1; save(); const s=D.lesson[i];
-    $('main').innerHTML=`<div class="card">${head(t,nx,stages,0)}
-      <details class="fold" ${i===0?'open':''}><summary><b>Sub-chapters</b> <span class="small muted">· ${D.lesson.filter((x,k)=>subOK(k)).length}/${n} passed</span></summary>${D.lesson.map((x,k)=>`<button class="trow sub" data-s="${k}"><span class="ic">${subOK(k)?'✓':(k===i?'▶':'○')}</span><span>${k+1}. ${x.title}</span></button>`).join('')}</details>
-      ${i===0?`<div class="note info">${D.summary}</div>`:''}
-      ${(S.toFail||{})[t.key]?`<div class="note warn small">Test-out missed a question, so learn this unit properly first. The misses come back in your checks.</div>`:`<details class="fold"><summary><b>Already know this unit? Test out</b></summary><p class="small">Take the unit’s check now: fresh questions on every question type, each right twice. Get them <b>all</b> right with no misses and the whole Learn step is done. One miss ends the test-out and you learn the unit normally.</p><button class="btn ghost" id="to">Start the test-out</button></details>`}
-      <div class="kicker">Sub-chapter ${i+1} of ${n}</div><h2>${s.title}</h2><div class="lesson">${blocks(s.blocks)}</div>
-      <div class="note info small">Before reading each worked example’s steps, try it yourself in the workspace below.</div>
-      <details class="fold"><summary><b>Workspace</b> <span class="small muted">· your scratch work, saved with this section</span></summary><textarea class="in" id="ws" style="min-height:140px" placeholder="Work the examples here">${esc((S.ws||{})[t.key+'|'+i]||'')}</textarea></details>
-      ${secTypes(t.u,i).length&&!subOK(i)?`<div class="note warn small">To finish this sub-chapter: pass its check (${secTypes(t.u,i).length} question type${secTypes(t.u,i).length>1?'s':''}, each right twice, fresh questions).</div><button class="btn" id="sc">Check this sub-chapter</button>`:''}
-      <div class="row"><button class="btn ghost" id="pv" ${i===0?'disabled':''}>← Back</button><button class="btn ${secTypes(t.u,i).length&&!subOK(i)?'ghost':''}" id="nx" ${secTypes(t.u,i).length&&!subOK(i)?'disabled':''}>${i<n-1?'Next sub-chapter →':'On to flashcards →'}</button></div>
-      </div>`;
-    document.querySelectorAll('button.sub').forEach(b=>b.onclick=()=>{ S.sec[t.key]=+b.dataset.s; save(); render(); window.scrollTo(0,0); });
-    if($('sc')) $('sc').onclick=()=>{ const reqs=secTypes(t.u,i).map(ty=>({unit:t.u,type:ty,need:2})); S.check[t.key]={phase:'check',streak:{},asked:0,wrong:0,round:1,ra:0,rw:0,reqs,sub:i}; S.q=null; save(); render(); window.scrollTo(0,0); };
-    $('ws').oninput=()=>{ S.ws=S.ws||{}; S.ws[t.key+'|'+i]=$('ws').value; save(); };
-    keepScroll(t.key+'|s'+i); focusMain();
-    $('pv').onclick=()=>{ S.sec[t.key]=i-1; save(); render(); window.scrollTo(0,0); };
-    $('nx').onclick=()=>{ if(i<n-1) S.sec[t.key]=i+1; else S.stage[t.key]='cards'; save(); render(); window.scrollTo(0,0); };
-    if($('to')) $('to').onclick=()=>{ const reqs=reqsFor(t); if(!reqs.length) return; S.check[t.key]={phase:'check',streak:{},asked:0,wrong:0,round:1,ra:0,rw:0,reqs,testout:true}; S.q=null; save(); render(); window.scrollTo(0,0); };
+  const key=t.key, n=D.lesson.length; S.subok=S.subok||{}; S.ss=S.ss||{}; S.sc=S.sc||{};
+  const cmap=CARDSEC[t.u]; const cardsOf=k=>cmap?D.cards.map((c,j)=>j).filter(j=>cmap[j]===k):[];
+  const subOK=k=>!!S.subok[key+'|'+k];
+  const allOK=D.lesson.every((x,k)=>subOK(k));
+  let st=S.stage[key]||'lesson';
+  if(st==='lesson'&&allOK&&S.sec[key]>=n) st='chapter';
+  if(st==='cards'&&cmap) st='chapter';
+  if(st==='cards') return cardsView(t,nx,D,['Sub-chapters','Flashcards','Chapter check'],1,()=>{ S.stage[key]='check'; save(); render(); });
+  if(st==='check'||st==='chapter'){ const missing=D.lesson.map((x,k)=>subOK(k)?null:k+1).filter(Boolean); const needCards=!cmap&&!(S.cards[key]&&S.cards[key].pass);
+    const blockers=[]; if(missing.length) blockers.push(`pass sub-chapter${missing.length>1?'s':''} ${missing.join(', ')}`); if(needCards) blockers.push('go through every flashcard once');
+    return checkGate(t,nx,['Sub-chapters','Chapter check'],1,blockers,()=>{ if(missing.length){ S.stage[key]='lesson'; S.sec[key]=missing[0]-1; } else S.stage[key]='cards'; save(); render(); }); }
+  let i=Math.min(S.sec[key]||0,n-1); const s=D.lesson[i], types=secTypes(t.u,i), cards=cardsOf(i);
+  let ss=S.ss[key+'|'+i]||'read'; if(ss==='cards'&&!cards.length) ss='read';
+  const steps=['Read'].concat(cards.length?['Flashcards']:[]).concat(types.length?['Check']:[]);
+  const toc=`<details class="fold" ${i===0&&ss==='read'?'open':''}><summary><b>Sub-chapters</b> <span class="small muted">· ${D.lesson.filter((x,k)=>subOK(k)).length}/${n} passed</span></summary>${D.lesson.map((x,k)=>`<button class="trow sub" data-s="${k}"><span class="ic">${subOK(k)?'✓':(k===i?'▶':'○')}</span><span>${k+1}. ${x.title}</span></button>`).join('')}</details>`;
+  const subHead=`<div class="kicker">Sub-chapter ${i+1} of ${n}${subOK(i)?' · passed ✓':''}</div><h2>${s.title}</h2><div class="rail">${steps.map((x,j)=>{ const cur=(ss==='read'&&x==='Read')||(ss==='cards'&&x==='Flashcards'); const done=subOK(i)||(x==='Read'&&ss!=='read')||(x==='Flashcards'&&ss==='check'); return `<span class="${cur?'on':(done?'ok':'')}">${done&&!cur?'✓ ':''}${x}</span>`; }).join('')}</div>`;
+  const finishSub=()=>{ S.subok[key+'|'+i]=1; save(); nextSub(); };
+  const nextSub=()=>{ if(i<n-1){ S.sec[key]=i+1; } else { S.sec[key]=n; S.stage[key]='chapter'; } save(); render(); window.scrollTo(0,0); };
+  const startCheck=()=>{ S.check[key]={phase:'check',streak:{},asked:0,wrong:0,round:1,ra:0,rw:0,reqs:types.map(ty=>({unit:t.u,type:ty,need:2})),sub:i}; S.q=null; save(); render(); window.scrollTo(0,0); };
+  if(ss==='cards'){ const K=key+'|'+i; const cs=S.sc[K]=S.sc[K]||{q:cards.slice(),known:0,shown:false};
+    if(!cs.q.length){ S.ss[K]='check'; save(); if(types.length) return startCheck(); return finishSub(); }
+    const c=D.cards[cs.q[0]];
+    $('main').innerHTML=`<div class="card">${head(t,nx)}${toc}${subHead}<div class="prog"><i class="ok" style="flex:${cs.known||0.001}"></i><i style="flex:${cs.q.length}"></i></div>
+      <p class="small muted">${cs.known} of ${cards.length} known · answer before you flip; misses come back</p>
+      <div class="fc"><div class="front">${c.front}</div>${cs.shown?`<div class="lesson" style="margin-top:12px">${blocks(c.back)}</div>`:''}</div>
+      ${cs.shown?`<div class="row"><button class="btn ghost" id="ag">Again <span class="small">(1)</span></button><button class="btn go" id="gt">Knew it <span class="small">(2)</span></button></div>`:`<button class="btn" id="sh">Show answer <span class="small">(space)</span></button>`}
+      <button class="ghostlink" id="rb">← Back to reading</button></div>`;
+    const nx2=k=>{ if(k){ cs.q.shift(); cs.known++; } else cs.q.splice(Math.min(3,cs.q.length),0,cs.q.shift()); cs.shown=false; save(); render(); };
+    if($('sh')) $('sh').onclick=()=>{ cs.shown=true; save(); render(); };
+    if($('ag')) $('ag').onclick=()=>nx2(false); if($('gt')) $('gt').onclick=()=>nx2(true);
+    $('rb').onclick=()=>{ S.ss[K]='read'; save(); render(); };
+    document.onkeydown=e=>{ if(VIEW!=='task'||/INPUT|TEXTAREA/.test(e.target.tagName)) return; if(e.key===' '&&$('sh')){ e.preventDefault(); $('sh').click(); } else if(e.key==='1'&&$('ag')) $('ag').click(); else if(e.key==='2'&&$('gt')) $('gt').click(); };
+    document.querySelectorAll('button.sub').forEach(b=>b.onclick=()=>{ S.sec[key]=+b.dataset.s; save(); render(); window.scrollTo(0,0); });
     return; }
-  if(st==='cards') return cardsView(t,nx,D,stages,1,()=>{ S.stage[t.key]='check'; save(); render(); });
-  const missing=D.lesson.map((x,k)=>seenOK(k)?null:k+1).filter(Boolean);
-  const cs=S.cards[t.key], cardsDone=cs&&cs.pass;
-  const blockers=[]; if(missing.length) blockers.push(`finish section${missing.length>1?'s':''} ${missing.join(', ')}`); if(!cardsDone) blockers.push('go through every flashcard once');
-  checkGate(t,nx,stages,2,blockers,()=>{ if(missing.length){ S.stage[t.key]='lesson'; S.sec[t.key]=missing[0]-1; } else S.stage[t.key]='cards'; save(); render(); }); }
+  // read
+  S.seen[key+'|'+i]=1; save();
+  const nextLabel=subOK(i)?(i<n-1?'Next sub-chapter →':'On to the chapter check →'):(cards.length?`Flashcards for this sub-chapter (${cards.length}) →`:(types.length?'Check this sub-chapter →':(i<n-1?'Next sub-chapter →':'On to the chapter check →')));
+  $('main').innerHTML=`<div class="card">${head(t,nx)}${toc}
+    ${i===0?`<div class="note info">${D.summary}</div>${(S.toFail||{})[key]?`<div class="note warn small">Test-out missed a question, so learn this unit properly first.</div>`:`<details class="fold"><summary><b>Already know this chapter? Test out</b></summary><p class="small">Fresh questions on every question type, each right twice, with no misses, and the whole Learn step is done. One miss ends the test-out.</p><button class="btn ghost" id="to">Start the test-out</button></details>`}`:''}
+    ${subHead}<div class="lesson">${blocks(s.blocks)}</div>
+    <details class="fold"><summary><b>Workspace</b> <span class="small muted">· try every worked example here before reading its steps</span></summary><textarea class="in" id="ws" style="min-height:140px">${esc((S.ws||{})[key+'|'+i]||'')}</textarea></details>
+    <div class="row"><button class="btn ghost" id="pv" ${i===0?'disabled':''}>← Previous</button><button class="btn" id="nx">${nextLabel}</button></div></div>`;
+  $('ws').oninput=()=>{ S.ws=S.ws||{}; S.ws[key+'|'+i]=$('ws').value; save(); };
+  document.querySelectorAll('button.sub').forEach(b=>b.onclick=()=>{ S.sec[key]=+b.dataset.s; save(); render(); window.scrollTo(0,0); });
+  $('pv').onclick=()=>{ S.sec[key]=i-1; save(); render(); window.scrollTo(0,0); };
+  $('nx').onclick=()=>{ if(subOK(i)) return nextSub(); if(cards.length){ S.ss[key+'|'+i]='cards'; save(); render(); window.scrollTo(0,0); } else if(types.length) startCheck(); else finishSub(); };
+  if($('to')) $('to').onclick=()=>{ const reqs=reqsFor(t); if(!reqs.length) return; S.check[key]={phase:'check',streak:{},asked:0,wrong:0,round:1,ra:0,rw:0,reqs,testout:true}; S.q=null; save(); render(); window.scrollTo(0,0); };
+  keepScroll(key+'|s'+i); focusMain(); }
 // Flashcards: one full pass required (you see every card); “knew it / again” only decides what repeats.
 function cardsView(t,nx,D,stages,on,done){ const cards=D.cards; const st=S.cards[t.key]=S.cards[t.key]||{q:cards.map((c,i)=>i),seen:{},known:0,pass:false,shown:false};
   if(Object.keys(st.seen).length>=cards.length&&!st.pass){ st.pass=true; save(); }
@@ -575,8 +594,8 @@ function checkView(t,nx){ const C=S.check[t.key], reqs=C.reqs||[];
     const lim=C.round>1?0:0.1;
     if(C.rw/C.ra>lim&&C.ra>0){ C.round++; C.streak={}; C.ra=0; C.rw=0; C.cool=1; C.coolAck=false; C.lastMissed=C.missedTypes||[]; C.missedTypes=[]; save(); return render(); }
     if(!C.asked) return render(); // never finish a check without questions
-    if(C.sub!=null){ S.subok=S.subok||{}; S.subok[t.key+'|'+C.sub]=1; const k=C.sub; delete S.check[t.key]; S.q=null; S.sec[t.key]=k+1; save();
-      $('main').innerHTML=`<div class="card">${head(t,nx)}<div class="note ok"><b>Sub-chapter ${k+1} passed ✓</b></div><button class="btn" id="go">Next sub-chapter →</button></div>`; $('go').onclick=()=>{ S.stage[t.key]=S.sec[t.key]>=(CONTENT[t.u]?CONTENT[t.u].lesson.length:99)?'cards':'lesson'; save(); render(); window.scrollTo(0,0); }; return; }
+    if(C.sub!=null){ S.subok=S.subok||{}; S.subok[t.key+'|'+C.sub]=1; const k=C.sub; delete S.check[t.key]; S.q=null; S.sec[t.key]=k+1; const nL=CONTENT[t.u]?CONTENT[t.u].lesson.length:99; if(k+1>=nL) S.stage[t.key]='chapter'; save();
+      $('main').innerHTML=`<div class="card">${head(t,nx)}<div class="note ok"><b>Sub-chapter ${k+1} passed ✓</b></div><button class="btn" id="go">${k+1<nL?'Next sub-chapter →':'On to the chapter check →'}</button></div>`; $('go').onclick=()=>{ render(); window.scrollTo(0,0); }; return; }
     if(t.t==='H'&&!C.chapter){ delete S.check[t.key]; S.q=null; S.stage[t.key]='test'; save(); return render(); }
     if(C.chapter){ delete S.check[t.key]; S.q=null; S.retake=S.retake||{}; S.retake[t.key]=(S.retake[t.key]||0)+1; save(); return render(); }
     if(t.t==='M'){ delete S.check[t.key]; S.retake=S.retake||{}; S.retake[t.key]=(S.retake[t.key]||0)+1; save(); return render(); } // repair done → retake the exam
