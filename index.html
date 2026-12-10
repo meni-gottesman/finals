@@ -446,7 +446,7 @@ async function learnView(t,nx){ const D=await loadOr(t,t.u); if(!D||VIEW!=='task
   if(st==='lesson'&&allOK&&S.sec[key]>=n) st='chapter';
   if(st==='cards'&&cmap) st='chapter';
   if(st==='cards') return cardsView(t,nx,D,['Sub-chapters','Flashcards','Chapter check'],1,()=>{ S.stage[key]='check'; save(); render(); });
-  if((st==='check'||st==='chapter')&&cmap&&allOK){ markDone(t); delete S.check[key]; const ct=courseTasks(t.c), after=ct.slice(ct.indexOf(t)+1).find(x=>!isDone(x)); S.open=after?after.key:null; save();
+  if(cmap&&allOK){ markDone(t); delete S.check[key]; const ct=courseTasks(t.c), after=ct.slice(ct.indexOf(t)+1).find(x=>!isDone(x)); S.open=after?after.key:null; save();
     $('main').innerHTML=`<div class="card">${head(t,nx)}<div class="note ok"><b>All ${n} sub-chapters passed ✓</b></div>${after?`<button class="hero" id="cont"><b>▶ Next: ${esc(after.title)}</b></button>`:''}<button class="btn ghost" id="hm">Back to the course</button></div>`;
     if($('cont')) $('cont').onclick=()=>{ render(); window.scrollTo(0,0); }; $('hm').onclick=()=>go('course'); return; }
   if(st==='check'||st==='chapter'){ const missing=D.lesson.map((x,k)=>subOK(k)?null:k+1).filter(Boolean); const needCards=!cmap&&!(S.cards[key]&&S.cards[key].pass);
@@ -720,7 +720,7 @@ function gradeExam(t){ const C=S.check[t.key]; let ok=0; const miss=new Set();
   C.demoted=[]; miss.forEach(u=>{ if(u!==t.u&&S.done['H:'+u]){ delete S.done['H:'+u]; delete (S.doneDay||{})['H:'+u]; S.stage['H:'+u]='check'; delete S.check['H:'+u]; S.demoted=S.demoted||{}; S.demoted[u]=today(); C.demoted.push(u); } });
   C.score=ok; C.missed=[...miss]; C.phase='result'; S.notes.push({d:today(),key:t.key,title:t.title,pts:ok,tot:C.qs.length}); save(); }
 
-setTimeout(()=>{ Object.keys(CO.U).forEach(u=>content(u).catch(()=>{})); },800);
+setTimeout(()=>{ Promise.all(Object.keys(CO.U).map(u=>content(u).catch(()=>{}))).then(()=>{ if(VIEW==='home') render(); }); },300);
 if(location.hash&&location.hash!=='#/'){ ROUTING=true; applyHash(); render(); ROUTING=false; } else render();
 </script>
 </body>
