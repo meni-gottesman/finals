@@ -593,15 +593,43 @@ async function hardView(t,nx){ const D=await loadOr(t,t.u); if(!D||VIEW!=='task'
   const blockers=[]; if(missing.length) blockers.push(`work problem${missing.length>1?'s':''} ${missing.join(', ')}`); if(PZ.length&&!pz.done) blockers.push('build every proof');
   checkGate(t,nx,stages,stages.length-2,blockers,()=>{ if(missing.length){ S.stage[t.key]='work'; S.hp[t.key]=missing[0]-1; } else S.stage[t.key]='proofs'; save(); render(); }); }
 // Build-the-proof / build-the-method (Parsons): pick the right lines in the right order. Graded exactly.
+// ----- run Java in the browser: CheerpJ (Java 8 runtime) + ECJ compiler; loaded only when first needed -----
+let CJREADY=null;
+function loadScript(src){ return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=()=>rej(new Error('Could not load '+src)); document.head.appendChild(s); }); }
+function cjBoot(){ if(!CJREADY) CJREADY=(async()=>{ await loadScript('https://cjrtnc.leaningtech.com/3.1/cj3loader.js'); await cheerpjInit({version:8,status:'none'}); })().catch(e=>{ CJREADY=null; throw e; }); return CJREADY; }
+const BASE=location.pathname.replace(/[^/]*$/,'');
+async function runJava(program){ await cjBoot(); const id=Date.now()+''+Math.floor(Math.random()*1e4);
+  cheerpOSAddStringFile('/str/S'+id+'.java',program);
+  await cheerpjRunMain('Grader','/app'+BASE+'cj/grader.jar:/app'+BASE+'cj/ecj.jar','/str/S'+id+'.java','/files/g'+id,'/files/r'+id+'.txt');
+  const txt=await (await cjFileBlob('/files/r'+id+'.txt')).text(); const nl=txt.indexOf('\n'); return {status:txt.slice(0,nl<0?txt.length:nl).trim(),out:nl<0?'':txt.slice(nl+1)}; }
+const normOut=x=>String(x).replace(/\r/g,'').split('\n').map(l=>l.replace(/\s+$/,'')).join('\n').replace(/\n+$/,'');
+function writeIt(t,nx,PZ,stages,on,done,P,p){ const K=t.key+'|w'+P.i; S.ws=S.ws||{}; if(S.ws[K]==null) S.ws[K]=p.test.starter;
+  $('main').innerHTML=`<div class="card">${head(t,nx,stages,on)}<div class="kicker">Write ${P.i+1} of ${PZ.length} · graded by compiling and running hidden tests</div><h2>${p.title}</h2><p>${p.goal}</p>
+    <textarea class="in" id="code" style="min-height:260px">${esc(S.ws[K])}</textarea>
+    <div class="row"><button class="btn" id="run">Run the tests</button><button class="btn ghost" id="lm">Build from lines instead</button></div>
+    <div id="ro" role="status" aria-live="polite"></div></div>`;
+  codeEditor($('code')); $('code').oninput=()=>{ S.ws[K]=$('code').value; save(); };
+  $('lm').onclick=()=>{ P.mode='lines'; save(); parsonsRun(t,nx,PZ,stages,on,done); };
+  $('run').onclick=async()=>{ const b=$('run'); b.disabled=true; b.textContent=CJREADY?'Compiling and running…':'Loading Java (first time can take ~30 s)…';
+    let r; try{ r=await runJava(p.test.harness.replace('//@@STUDENT@@',$('code').value)); }catch(e){ $('ro').innerHTML=`<div class="fb bad">Couldn’t start Java in this browser (${esc(e.message||e)}). Use “Build from lines” for now.</div>`; b.disabled=false; b.textContent='Run the tests'; return; }
+    b.disabled=false; b.textContent='Run the tests';
+    const pass=r.status==='OUTPUT'&&normOut(r.out)===normOut(p.test.expected);
+    if(pass){ P.i++; P.order=null; P.miss=false; P.mode=null; save(); $('ro').innerHTML=`<div class="fb ok"><b>All tests pass ✓</b></div><button class="btn go" id="pn">Next →</button>`; $('pn').onclick=()=>parsonsRun(t,nx,PZ,stages,on,done); return; }
+    if(!P.miss){ S.hmiss.push({unit:t.u,title:'Write: '+plain(p.title),pz:P.i,due:addDays(today(),2),cleared:false,hits:0}); P.miss=true; save(); }
+    const exp=normOut(p.test.expected).split('\n'), got=normOut(r.out).split('\n'); let first=-1; for(let k=0;k<Math.max(exp.length,got.length);k++) if(exp[k]!==got[k]){ first=k; break; }
+    $('ro').innerHTML=r.status==='COMPILE_ERROR'?`<div class="fb bad"><b>Doesn’t compile.</b><pre class="code">${esc(r.out.slice(0,1500))}</pre></div>`:(r.status==='TIMEOUT'?`<div class="fb bad"><b>Timed out</b> (infinite loop?).</div>`:`<div class="fb bad"><b>A test fails.</b> First difference at output line ${first+1}:<pre class="code">expected: ${esc(exp[first]??'(nothing)')}
+yours:    ${esc(got[first]??'(nothing)')}</pre></div>`); }; }
 function parsonsRun(t,nx,PZ,stages,on,done){ const P=S.pz[t.key]=S.pz[t.key]||{i:0,done:false};
   if(P.i>=PZ.length){ P.done=true; save(); $('main').innerHTML=`<div class="card">${head(t,nx,stages,on)}<div class="note ok">All ${PZ.length} built correctly.</div><button class="btn" id="go">Continue →</button></div>`; $('go').onclick=done; return; }
   const p=PZ[P.i], all=p.lines.concat(p.distractors); if(!P.order||P.order.length!==all.length){ P.order=makeRng(seed()).shuffle(all.map((x,k)=>k)); P.pick=[]; save(); }
   const code=t.c==='B';
-  const draw=()=>{ $('main').innerHTML=`<div class="card">${head(t,nx,stages,on)}<div class="kicker">Build ${P.i+1} of ${PZ.length}</div><h2>${p.title}</h2><p>${p.goal}</p>
+  if(code&&p.test&&P.mode!=='lines') return writeIt(t,nx,PZ,stages,on,done,P,p);
+  const draw=()=>{ $('main').innerHTML=`<div class="card">${head(t,nx,stages,on)}<div class="kicker">Build ${P.i+1} of ${PZ.length}</div><h2>${p.title}</h2><p>${p.goal}</p>${code&&p.test?'<button class="ghostlink" id="wm">Write it yourself instead (graded by running it) →</button>':''}
     <p class="small muted">Tap lines in the correct order. ${p.distractors.length} line${p.distractors.length>1?'s are':' is'} wrong and must be left out. Tap a chosen line to remove it.</p>
     <div class="kicker">Your ${code?'method':'proof'}</div><div class="pz ans ${code?'code':''}" id="pa">${P.pick.map((k,j)=>`<button data-j="${j}">${code?esc(all[k]):all[k]}</button>`).join('')||'<span class="small muted" style="padding:8px">Nothing yet.</span>'}</div>
     <div class="kicker">Lines</div><div class="pz ${code?'code':''}" id="pl">${P.order.filter(k=>!P.pick.includes(k)).map(k=>`<button data-k="${k}">${code?esc(all[k]):all[k]}</button>`).join('')}</div>
     <button class="btn" id="pc" ${P.pick.length?'':'disabled'}>Check it</button><div id="pf" role="status"></div></div>`;
+    if($('wm')) $('wm').onclick=()=>{ P.mode='write'; save(); parsonsRun(t,nx,PZ,stages,on,done); };
     document.querySelectorAll('#pl button').forEach(b=>b.onclick=()=>{ P.pick.push(+b.dataset.k); save(); draw(); });
     document.querySelectorAll('#pa button').forEach(b=>b.onclick=()=>{ P.pick.splice(+b.dataset.j,1); save(); draw(); });
     $('pc').onclick=()=>{ const good=P.pick.length===p.lines.length&&P.pick.every((k,j)=>k===j);
