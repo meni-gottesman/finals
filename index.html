@@ -230,7 +230,9 @@ function grade(Q,v){ switch(Q.kind){
   case 'text': return (Array.isArray(Q.answer)?Q.answer:[Q.answer]).some(a=>Q.caseSensitive?String(a).replace(/\s+/g,'')===String(v).replace(/\s+/g,''):norm(a)===norm(v)); }
   return false; }
 const guessable=Q=>Q.kind==='tf'||(Q.kind==='mc'&&Q.choices.length<=4);
-const typesOf=u=>[...new Set((G[u]||[]).map(g=>g.type))];
+// Not on the finals (per the official announcements): Math 54 Section 10.4 cosine/sine series.
+const OFF_FINAL=new Set(['Cosine and sine series on [0, L] (even/odd extensions)']);
+const typesOf=u=>[...new Set((G[u]||[]).map(g=>g.type))].filter(t=>!OFF_FINAL.has(t));
 // A question is stored only as {unit, generator id, seeds}; it is rebuilt when shown and graded, so answers never sit in saved data.
 function qFrom(sp){ if(!sp) return null; if(sp.pz) return pzFrom(sp); const g=(G[sp.u]||[]).find(x=>x.id===sp.g); if(!g) return null;
   try{ const Q=g.make(makeRng(sp.s1)); if(!Q||!Q.prompt) return null; Q.gen=g.id; Q.unit=sp.u; Q.type=g.type; if(Q.kind==='mc') Q.order=makeRng(sp.s2).shuffle(Q.choices.map((c,i)=>i)); return Q; }catch(e){ return null; } }
@@ -529,7 +531,7 @@ function finish(t,nx){ markDone(t); delete S.check[t.key]; S.q=null; save();
   if($('cont')) $('cont').onclick=()=>{ render(); window.scrollTo(0,0); }; $('hm').onclick=()=>go('home'); focusMain(); }
 
 // ----- timed exam: built from every unit covered so far, weighted like the final, graded by the app -----
-const POST={'54':['54-10','54-11','54-12','54-13','54-14']};
+const POST={'54':['54-10','54-11','54-12','54-13','54-14'],'55':['55-K','55-L','55-M','55-N','55-O','55-P']}; // ~half of each final is post-Midterm-2
 function examPool(t){ const pre=t.c==='B'?'B-':t.c+'-'; const L={}; TASKS.forEach(x=>{ if(x.t==='L'&&x.u.startsWith(pre)&&x.d<=t.d) L[x.u]=1; }); return Object.keys(L).filter(u=>(G[u]||[]).length); }
 const examN=t=>Math.max(8,Math.round(t.min/6));
 async function buildExam(t){ const pool=examPool(t), n=examN(t), r=makeRng(seed()), qs=[];
