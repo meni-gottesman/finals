@@ -206,7 +206,9 @@ function markDone(t){ S.done[t.key]=Date.now(); S.doneDay[t.key]=today(); save()
 const doneToday=t=>S.doneDay[t.key]===today();
 // Three independent courses: each runs its own tasks in order, at your own pace.
 const COURSES=['54','55','B'];
-const courseTasks=c=>TASKS.filter(t=>real(t)&&t.c===c);
+// Course order: each chapter's sub-chapters (Learn) then its practice set, chapter by chapter; exams and reviews after.
+const UORD={}; TASKS.forEach(t=>{ if(t.t==='L'&&UORD[t.u]==null) UORD[t.u]=Object.keys(UORD).length; });
+const courseTasks=c=>TASKS.filter(t=>real(t)&&t.c===c).map((t,i)=>({t,i})).sort((a,b)=>{ const ka=a.t.u!=null?[0,UORD[a.t.u],a.t.t==='L'?0:1]:[1,a.i,0], kb=b.t.u!=null?[0,UORD[b.t.u],b.t.t==='L'?0:1]:[1,b.i,0]; for(let j=0;j<3;j++) if(ka[j]!==kb[j]) return ka[j]-kb[j]; return 0; }).map(x=>x.t);
 function todayList(){ return courseTasks(S.course||'54'); }
 function nextTask(c){ c=c||S.course||'54'; const t=courseTasks(c).find(t=>!isDone(t)&&!UNAVAIL[t.key]); return {t:t||null,ahead:false}; }
 function nSubs(u){ return (SECMAP[u]||[]).length||((CONTENT[u]||{}).lesson||[1]).length; }
