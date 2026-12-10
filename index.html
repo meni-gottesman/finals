@@ -299,7 +299,7 @@ function reqsFor(t){ const R=[], r=makeRng(hashStr(t.key));
   const add=(u,need,max)=>{ let ts=typesOf(u); if(max) ts=r.sample(ts,Math.min(max,ts.length)); ts.forEach(ty=>R.push({unit:u,type:ty,need})); };
   const errs=c=>S.err.filter(e=>!e.cleared&&e.gen&&e.due<=today()&&inCourse(c,e.unit)).sort((a,b)=>a.due<b.due?-1:1).slice(0,14).forEach(e=>R.push({unit:e.unit,type:e.type,need:1,gid:e.gen,err:e.id}));
   if(t.t==='L') add(t.u,2);
-  else if(t.t==='H') add(t.u,3);
+  else if(t.t==='H'){ const C=S.check[t.key]; if(C&&C.chapter){ (C.missedSpecs||[]).forEach(sp=>R.push({unit:sp.u,type:'',need:2,gid:sp.g})); typesOf(t.u).forEach(ty=>R.push({unit:t.u,type:ty,need:1})); } else add(t.u,3); }
   else if(t.t==='R'){ reviewUnits(t).forEach(u=>add(u,2,3)); errs('A'); }
   else if(t.t==='T'){ errs(t.c); weakUnits(t,/Note sheet/.test(t.title)?6:3).forEach(u=>add(u,2,3)); }
   else if(t.t==='W'){ courseUnits(t.c).forEach(u=>add(u,2)); errs(t.c); }
@@ -383,7 +383,9 @@ async function task(){ document.getElementById('main').classList.add('narrowmain
   if(t.t==='M') return exam(t,nx);
   if(!S.start[t.key]){ S.start[t.key]=Date.now(); save(); }
   CUR=t.key;
-  const C=S.check[t.key]; if(C&&C.phase==='check') return checkView(t,nx);
+  const C=S.check[t.key];
+  if(t.t==='H'&&S.stage[t.key]==='test'&&!(C&&C.phase==='check')) return exam(t,nx);
+  if(C&&C.phase==='check') return checkView(t,nx);
   $('main').innerHTML=`<div class="card"><div class="kicker">${CN[t.c]}</div><h1>${esc(t.title)}</h1><p class="muted">Loading…</p></div>`;
   if(t.t==='L') return learnView(t,nx);
   if(t.t==='H') return hardView(t,nx);
@@ -445,7 +447,7 @@ function cardsView(t,nx,D,stages,on,done){ const cards=D.cards; const st=S.cards
 // Hard practice: each problem → your final answer (graded when it's a number) → reveal → proofs/code to build → check
 const numericAnswer=a=>{ const s=String(a).replace(/<[^>]+>/g,'').trim(); return /^[-−]?\d+(\.\d+)?(\/\d+)?$/.test(s)?s.replace('−','-'):null; };
 async function hardView(t,nx){ const D=await loadOr(t,t.u); if(!D||VIEW!=='task') return;
-  const H=D.hard, n=H.length, PZ=D.parsons||[], st=S.stage[t.key]||'work', stages=PZ.length?['Problems','Build it','Check']:['Problems','Check'];
+  const H=D.hard, n=H.length, PZ=D.parsons||[], st=S.stage[t.key]||'work', stages=PZ.length?['Problems','Build it','Check','Chapter test']:['Problems','Check','Chapter test'];
   let i=Math.min(S.hp[t.key]||0,n-1);
   const k_=k=>t.key+'|'+k, ok=k=>!!S.hrev[k_(k)];
   if(st==='work'){ const h=H[i], rev=S.hrev[k_(i)], ans=S.hans[k_(i)], num=numericAnswer(h.answer);
@@ -473,7 +475,7 @@ async function hardView(t,nx){ const D=await loadOr(t,t.u); if(!D||VIEW!=='task'
   if(st==='proofs') return parsonsRun(t,nx,PZ,stages,1,()=>{ S.stage[t.key]='check'; save(); render(); });
   const missing=H.map((x,k)=>ok(k)?null:k+1).filter(Boolean), pz=S.pz[t.key]||{};
   const blockers=[]; if(missing.length) blockers.push(`work problem${missing.length>1?'s':''} ${missing.join(', ')}`); if(PZ.length&&!pz.done) blockers.push('build every proof');
-  checkGate(t,nx,stages,stages.length-1,blockers,()=>{ if(missing.length){ S.stage[t.key]='work'; S.hp[t.key]=missing[0]-1; } else S.stage[t.key]='proofs'; save(); render(); }); }
+  checkGate(t,nx,stages,stages.length-2,blockers,()=>{ if(missing.length){ S.stage[t.key]='work'; S.hp[t.key]=missing[0]-1; } else S.stage[t.key]='proofs'; save(); render(); }); }
 // Build-the-proof / build-the-method (Parsons): pick the right lines in the right order. Graded exactly.
 function parsonsRun(t,nx,PZ,stages,on,done){ const P=S.pz[t.key]=S.pz[t.key]||{i:0,done:false};
   if(P.i>=PZ.length){ P.done=true; save(); $('main').innerHTML=`<div class="card">${head(t,nx,stages,on)}<div class="note ok">All ${PZ.length} built correctly.</div><button class="btn" id="go">Continue →</button></div>`; $('go').onclick=done; return; }
@@ -546,6 +548,8 @@ function checkView(t,nx){ const C=S.check[t.key], reqs=C.reqs||[];
     const lim=C.round>1?0:0.1;
     if(C.rw/C.ra>lim&&C.ra>0){ C.round++; C.streak={}; C.ra=0; C.rw=0; C.cool=1; C.coolAck=false; C.lastMissed=C.missedTypes||[]; C.missedTypes=[]; save(); return render(); }
     if(!C.asked) return render(); // never finish a check without questions
+    if(t.t==='H'&&!C.chapter){ delete S.check[t.key]; S.q=null; S.stage[t.key]='test'; save(); return render(); }
+    if(C.chapter){ delete S.check[t.key]; S.q=null; S.retake=S.retake||{}; S.retake[t.key]=(S.retake[t.key]||0)+1; save(); return render(); }
     if(t.t==='M'){ delete S.check[t.key]; S.retake=S.retake||{}; S.retake[t.key]=(S.retake[t.key]||0)+1; save(); return render(); } // repair done → retake the exam
     return finish(t,nx); }
   if(!S.q||S.q.task!==t.key){ const r=makeRng(seed()).pick(open); let sp=makeSpec(r.unit,r.type,r.gid)||makeSpec(r.unit,r.type);
@@ -585,6 +589,11 @@ function finish(t,nx){ markDone(t); delete S.check[t.key]; S.q=null; const ct=co
 const POST={'54':['54-10','54-11','54-12','54-13','54-14'],'55':['55-K','55-L','55-M','55-N','55-O','55-P']}; // ~half of each final is post-Midterm-2
 function examPool(t){ const pre=t.c==='B'?'B-':t.c+'-'; const L={}; TASKS.forEach(x=>{ if(x.t==='L'&&x.u.startsWith(pre)&&x.d<=t.d) L[x.u]=1; }); return Object.keys(L).filter(u=>(G[u]||[]).length); }
 const examN=t=>Math.max(8,Math.round(t.min/6));
+async function buildChapterTest(t){ const u=t.u, r=makeRng(seed()), qs=[];
+  (G[u]||[]).filter(g=>g.level==='hard').forEach(g=>{ const sp=makeSpec(u,'',g.id); if(sp) qs.push(sp); });
+  typesOf(u).forEach(ty=>{ const sp=makeSpec(u,ty); if(sp) qs.push(sp); });
+  try{ const D=await content(u); (D.parsons||[]).forEach((p,pi)=>qs.push({pz:1,u,pi,s1:seed()})); }catch(e){}
+  return r.shuffle(qs); }
 async function buildExam(t){ const pool=examPool(t), n=examN(t), r=makeRng(seed()), qs=[];
   // weights: every unit at least once; Math 54 post-Midterm-2 units carry half the exam when present
   const w={}; pool.forEach(u=>w[u]=1); const post=(POST[t.c]||[]).filter(u=>pool.includes(u));
@@ -599,18 +608,24 @@ function pzFrom(sp){ const D=CONTENT[sp.u]; if(!D||!D.parsons||!D.parsons[sp.pi]
   return {kind:'pz',unit:sp.u,prompt:`<b>${p.title}</b><p>${p.goal}</p>`,lines:p.lines,all,order:makeRng(sp.s1).shuffle(all.map((a,k)=>k)),code,solution:'<ol>'+p.lines.map(l=>`<li>${code?'<code>'+esc(l)+'</code>':l}</li>`).join('')+'</ol>'}; }
 async function exam(t,nx){ let C=S.check[t.key];
   if(C&&C.qs){ for(const u of [...new Set(C.qs.filter(q=>q.pz).map(q=>q.u))]){ try{ await content(u); }catch(e){} } }
+  const CH=t.t==='H';
+  if(!C&&CH){ const hard=(G[t.u]||[]).filter(g=>g.level==='hard').length;
+    $('main').innerHTML=`<div class="card">${head(t,nx,['Problems','Check','Chapter test'],2)}${(S.retake||{})[t.key]?`<div class="note warn">Retake ${(S.retake||{})[t.key]}: brand-new questions.</div>`:''}
+      <h2>Chapter test: 100% to pass</h2><p>The hardest version of this chapter: ${hard?`all ${hard} exam-hard questions, `:''}one question of every type, and every proof/code build, all freshly generated. <b>Every answer must be right.</b> Any miss: a repair check on exactly what you missed, then a completely new chapter test.</p>
+      <ul class="b-list"><li>Closed notes, no other tabs. No feedback until you submit; answers save as you go.</li></ul><button class="btn" id="go">Start the chapter test</button></div>`;
+    $('go').onclick=async()=>{ $('go').disabled=true; const qs=await buildChapterTest(t); if(qs.length<3){ $('go').outerHTML='<div class="note bad">The questions didn’t load. Reload the page.</div>'; return; } S.check[t.key]={phase:'exam',qs,ans:{},i:0,chapterTest:true}; save(); render(); }; focusMain(); return; }
   if(!C){ const pool=examPool(t); $('clock').textContent='';
     $('main').innerHTML=`<div class="card">${head(t,nx)}${(S.retake||{})[t.key]?`<div class="note warn">Retake ${(S.retake||{})[t.key]}: new questions, same 90% bar.</div>`:''}<p><b>About ${examN(t)+2} questions · ${pool.length} units</b>, weighted like the real final, plus build-the-proof/code problems.</p>
       <ul class="b-list"><li>Closed notes${t.c==='54'?' (except your note sheet once you’ve written it)':''}, no other tabs, phone away.</li><li>No feedback until you submit. Your answers save as you go; you can leave and come back.</li><li>Pass mark 90%. Below that you must pass a repair check on every unit you missed.</li><li>Every miss comes back in 2 and 7 days.</li></ul>
       <button class="btn" id="go">Start the exam</button></div>`;
     $('go').onclick=async()=>{ $('go').disabled=true; const qs=await buildExam(t); if(qs.length<5){ $('go').outerHTML='<div class="note bad">The exam questions didn’t load. Reload the page.</div>'; return; } S.start[t.key]=Date.now(); S.check[t.key]={phase:'exam',qs,ans:{},i:0}; save(); render(); }; focusMain(); return; }
   if(C.phase==='check'){ CUR=t.key; return checkView(t,nx); }
-  if(C.phase==='result'){ const n=C.qs.length, pass=C.score/n>=.9; $('clock').textContent='';
+  if(C.phase==='result'){ const n=C.qs.length, pass=C.score/n>=(CH?1:.9); $('clock').textContent='';
     $('main').innerHTML=`<div class="card">${head(t,nx)}${C.expired?'<div class="note warn">Time ran out, so it was graded with your saved answers.</div>':''}<h2>${C.score} / ${n} · ${Math.round(100*C.score/n)}%</h2>
-      <div class="note ${pass?'ok':'warn'}">${pass?'Passed. Study every miss below; each returns in 2 and 7 days with new numbers.':'Below 90%. Next: a repair check on exactly what you missed, then a retake with new questions. Solutions stay hidden until you pass.'}</div>
+      <div class="note ${pass?'ok':'warn'}">${pass?'Passed. Study every miss below; each returns in 2 and 7 days with new numbers.':(CH?'Not 100%. Next: a repair check on exactly what you missed, then a brand-new chapter test. Solutions stay hidden until you pass.':'Below 90%. Next: a repair check on exactly what you missed, then a retake with new questions. Solutions stay hidden until you pass.')}</div>
       ${C.qs.map((sp,j)=>{ const Q=qFrom(sp)||{prompt:'',unit:sp.u}; return `<details class="fold" ${C.res[j]?'':(pass?'open':'')}><summary><b>${C.res[j]?'✓':'✗'} Question ${j+1}</b> <span class="muted small">· ${esc(uname(Q.unit))}</span></summary>${pass?`<div class="q">${Q.prompt}</div><div class="fb ${C.res[j]?'ok':'bad'}"><b>Solution:</b> ${Q.solution||''}</div>`:''}</details>`; }).join('')}
       <button class="btn" id="nx">${pass?'Finish':'Start the repair check'}</button></div>`;
-    $('nx').onclick=()=>{ if(pass) return finish(t,nx); const m=C.missed, ms=C.qs.filter((sp,j)=>!C.res[j]&&!sp.pz); S.check[t.key]={phase:'check',missed:m,missedSpecs:ms,streak:{},asked:0,wrong:0,round:1,ra:0,rw:0}; S.check[t.key].reqs=reqsFor(t); S.q=null; save(); render(); };
+    $('nx').onclick=()=>{ if(pass) return finish(t,nx); const m=C.missed, ms=C.qs.filter((sp,j)=>!C.res[j]&&!sp.pz); S.check[t.key]={phase:'check',missed:m,missedSpecs:ms,chapter:CH,streak:{},asked:0,wrong:0,round:1,ra:0,rw:0}; S.check[t.key].reqs=reqsFor(t); S.q=null; save(); render(); };
     focusMain(); return; }
   CUR=t.key; const j=Math.min(C.i,C.qs.length-1), Q=qFrom(C.qs[j]);
   if(!Q){ $('main').innerHTML=`<div class="card">${head(t,nx)}<div class="note bad">This question didn’t load. Reload the page; your answers are saved.</div></div>`; return; }
