@@ -331,14 +331,14 @@ let ROUTING=false;
 function hashFor(){ if(VIEW==='home') return '#/';
   if(VIEW==='course'||VIEW==='plan') return '#/course/'+(S.course||'54');
   if(VIEW==='mist') return '#/mistakes';
-  if(VIEW==='review') return '#/review/'+encodeURIComponent(S.review||'');
+  if(VIEW==='review') return '#/review/'+encodeURIComponent(S.review||'')+(S.review&&S.review[0]==='L'?'/'+((S.reviewSec||0)+1):'');
   if(VIEW==='task'){ const k=S.open&&byKey[S.open]?S.open:(nextTask(S.course).t||{}).key; if(!k) return '#/course/'+(S.course||'54');
     const t=byKey[k]; let h='#/task/'+encodeURIComponent(k); if(t.t==='L'&&(S.stage[k]||'lesson')==='lesson') h+='/'+((S.sec[k]||0)+1); return h; }
   return '#/'; }
 function applyHash(){ const h=decodeURIComponent(location.hash||'#/'); let m;
   if((m=h.match(/^#\/course\/(54|55|B)$/))){ S.course=m[1]; VIEW='course'; }
   else if(h==='#/mistakes') VIEW='mist';
-  else if((m=h.match(/^#\/review\/(.+)$/))&&byKey[m[1]]){ S.review=m[1]; S.course=byKey[m[1]].c; VIEW='review'; }
+  else if((m=h.match(/^#\/review\/([^/]+)(?:\/(\d+))?$/))&&byKey[m[1]]){ S.review=m[1]; S.reviewSec=m[2]?(+m[2])-1:0; S.course=byKey[m[1]].c; VIEW='review'; }
   else if((m=h.match(/^#\/task\/([^/]+)(?:\/(\d+))?$/))&&byKey[m[1]]){ const t=byKey[m[1]]; S.course=t.c; if(isDone(t)){ S.review=t.key; VIEW='review'; } else { S.open=t.key; VIEW='task'; if(m[2]&&t.t==='L'&&!(S.check[t.key]&&S.check[t.key].phase)){ S.stage[t.key]='lesson'; S.sec[t.key]=(+m[2])-1; } } }
   else VIEW='home'; }
 addEventListener('popstate',()=>{ ROUTING=true; applyHash(); render(); ROUTING=false; window.scrollTo(0,0); });
@@ -394,7 +394,7 @@ async function courseView(){ const c=S.course||'54'; VIEW='course'; chrome('',fa
   document.querySelectorAll('.srow.prac').forEach(b=>b.onclick=()=>{ const t=byKey[b.dataset.k]; S.course=t.c; if(isDone(t)){ S.review=t.key; save(); go('review'); } else { S.open=t.key; save(); go('task'); } });
   document.querySelectorAll('.step2[data-k]').forEach(b=>b.onclick=()=>{ const t=byKey[b.dataset.k]; S.course=t.c; if(isDone(t)){ S.review=t.key; save(); go('review'); } else { S.open=t.key; save(); go('task'); } });
   if($('cc')) $('cc').onclick=()=>{ S.open=cur.key; save(); go('task'); };
-  document.querySelectorAll('button.sub2').forEach(x=>x.onclick=()=>{ const key='L:'+x.dataset.u, t=byKey[key]; S.course=t.c; if(isDone(t)){ S.review=key; save(); return go('review'); } S.open=key; S.stage[key]='lesson'; S.sec[key]=+x.dataset.k; S.ss=S.ss||{}; save(); go('task'); });
+  document.querySelectorAll('button.sub2').forEach(x=>x.onclick=()=>{ const key='L:'+x.dataset.u, t=byKey[key]; S.course=t.c; if(isDone(t)){ S.review=key; S.reviewSec=+x.dataset.k; save(); return go('review'); } S.open=key; S.stage[key]='lesson'; S.sec[key]=+x.dataset.k; S.ss=S.ss||{}; save(); go('task'); });
   focusMain(); }
 function mistakes(){ chrome('',false); const open=S.err.filter(e=>!e.cleared&&e.id[0]==='e'), by={};
   open.forEach(e=>{ (by[e.unit]=by[e.unit]||[]).push(e); });
@@ -409,7 +409,11 @@ function mistakes(){ chrome('',false); const open=S.err.filter(e=>!e.cleared&&e.
 async function reviewPassed(){ const t=byKey[S.review]; if(!t) return go('plan'); chrome(`${tag(t.c)} ${esc(t.title)}`,false);
   if(!t.u){ $('main').innerHTML=`<div class="card"><h1>${esc(t.title)}</h1><div class="note ok">Passed ✓</div><button class="btn ghost" id="bk">Back to the course</button></div>`; $('bk').onclick=()=>go('course'); return; }
   let D; try{ D=await content(t.u); }catch(e){ return; }
-  const parts=t.t==='L'?D.lesson.map(x=>`<details class="fold"><summary><b>${x.title}</b></summary><div class="lesson">${blocks(x.blocks)}</div></details>`).join(''):D.hard.map((h,k)=>`<details class="fold"><summary><b>${k+1}. ${h.title}</b></summary><div class="lesson">${blocks(h.prompt)}</div><div class="b-example"><span class="lab">Answer</span><b>${h.answer}</b><span class="lab" style="margin-top:10px">Solution</span><div class="lesson">${blocks(h.solution)}</div></div></details>`).join('');
+  if(t.t==='L'){ const n=D.lesson.length, k=Math.min(Math.max(0,S.reviewSec||0),n-1), x=D.lesson[k];
+    $('main').innerHTML=`<div class="card"><div class="crumb"><a href="#" onclick="event.preventDefault();S.course='${t.c}';go('course')">${CN[t.c]}</a> › ${esc(uname(t.u))} · passed ✓ · review only</div><h1>${k+1}. ${x.title}</h1><div class="lesson">${blocks(x.blocks)}</div>
+      <div class="row"><button class="btn ghost" id="rp" ${k===0?'disabled':''}>← Previous sub-chapter</button><button class="btn" id="rn" ${k>=n-1?'disabled':''}>Next sub-chapter →</button></div><button class="btn ghost" id="bk">Back to the course</button></div>`;
+    $('rp').onclick=()=>{ S.reviewSec=k-1; save(); render(); window.scrollTo(0,0); }; $('rn').onclick=()=>{ S.reviewSec=k+1; save(); render(); window.scrollTo(0,0); }; $('bk').onclick=()=>go('course'); focusMain(); return; }
+  const parts=t.t==='L'?'':D.hard.map((h,k)=>`<details class="fold"><summary><b>${k+1}. ${h.title}</b></summary><div class="lesson">${blocks(h.prompt)}</div><div class="b-example"><span class="lab">Answer</span><b>${h.answer}</b><span class="lab" style="margin-top:10px">Solution</span><div class="lesson">${blocks(h.solution)}</div></div></details>`).join('');
   $('main').innerHTML=`<div class="card"><div class="kicker">${CN[t.c]} · passed ✓ · review only</div><h1>${esc(t.title)}</h1>${parts}<button class="btn ghost" id="bk">Back to the course</button></div>`;
   $('bk').onclick=()=>go('course'); focusMain(); }
 
@@ -426,9 +430,9 @@ async function task(){ document.getElementById('main').classList.add('narrowmain
   if(t.t==='L') return learnView(t,nx);
   if(t.t==='H') return hardView(t,nx);
   return reviewView(t,nx); }
-function head(t,nx,stages,on){ const st=cstats(t.c);
+function head(t,nx,stages,on,noH1){ const st=cstats(t.c);
   const us=t.u?unitsOf(t.c):[], n=t.u?us.indexOf(t.u)+1:0;
-  return `<div class="crumb"><a href="#" onclick="event.preventDefault();S.course='${t.c}';go('course')">${CN[t.c]}</a> › ${n?(t.t==='L'?'Sub-chapters of: ':'Practice set: ')+esc(uname(t.u)):'Exams & review'} · ${st.pct}% done</div><h1>${esc(t.u?uname(t.u):t.title.replace(/ · (Math 54|Math 55|CS 61B)/,''))}</h1>
+  return `<div class="crumb"><a href="#" onclick="event.preventDefault();S.course='${t.c}';go('course')">${CN[t.c]}</a> › ${n?(t.t==='L'?'':'Practice set: ')+esc(uname(t.u)):'Exams & review'} · ${st.pct}% done</div>${t.t==='L'&&!stages?'':`<h1>${esc(t.u?uname(t.u):t.title.replace(/ · (Math 54|Math 55|CS 61B)/,''))}</h1>`}
     ${stages?`<div class="rail">${stages.map((s,i)=>`<span class="${i===on?'on':(i<on?'ok':'')}">${i<on?'✓ ':''}${s}</span>`).join('')}</div>`:''}`; }
 async function loadOr(t,u){ try{ return await content(u); }catch(e){
   if(e&&e.missing){ UNAVAIL[t.key]=1; $('main').innerHTML=`<div class="card"><h1>${esc(t.title)}</h1><div class="note warn">The material for ${esc(uname(u))} isn’t ready yet. This task stays in your list; moving on to the next one.</div><button class="btn" id="nt">Next task →</button></div>`; $('nt').onclick=()=>{ render(); }; }
@@ -459,7 +463,7 @@ async function learnView(t,nx){ const D=await loadOr(t,t.u); if(!D||VIEW!=='task
   let ss=S.ss[key+'|'+i]||'read'; if(ss==='cards'&&!cards.length) ss='read';
   const steps=['Read'].concat(cards.length?['Flashcards']:[]).concat(types.length?['Check']:[]);
   const toc=`<details class="fold" ${i===0&&ss==='read'?'open':''}><summary><b>Sub-chapters</b> <span class="small muted">· ${D.lesson.filter((x,k)=>subOK(k)).length}/${n} passed</span></summary>${D.lesson.map((x,k)=>`<button class="trow sub" data-s="${k}"><span class="ic">${subOK(k)?'✓':(k===i?'▶':'○')}</span><span>${k+1}. ${x.title}</span></button>`).join('')}</details>`;
-  const subHead=`<div class="kicker">Sub-chapter ${i+1} of ${n}${subOK(i)?' · passed ✓':''}</div><h2>${s.title}</h2><div class="rail">${steps.map((x,j)=>{ const cur=(ss==='read'&&x==='Read')||(ss==='cards'&&x==='Flashcards'); const done=subOK(i)||(x==='Read'&&ss!=='read')||(x==='Flashcards'&&ss==='check'); return `<span class="${cur?'on':(done?'ok':'')}">${done&&!cur?'✓ ':''}${x}</span>`; }).join('')}</div>`;
+  const subHead=`<div class="kicker">Sub-chapter ${i+1} of ${n}${subOK(i)?' · passed ✓':''}</div><h1 class="subh1">${i+1}. ${s.title}</h1><div class="rail">${steps.map((x,j)=>{ const cur=(ss==='read'&&x==='Read')||(ss==='cards'&&x==='Flashcards'); const done=subOK(i)||(x==='Read'&&ss!=='read')||(x==='Flashcards'&&ss==='check'); return `<span class="${cur?'on':(done?'ok':'')}">${done&&!cur?'✓ ':''}${x}</span>`; }).join('')}</div>`;
   const finishSub=()=>{ S.subok[key+'|'+i]=1; save(); nextSub(); };
   const nextSub=()=>{ if(i<n-1){ S.sec[key]=i+1; } else { S.sec[key]=n; S.stage[key]='chapter'; } save(); render(); window.scrollTo(0,0); };
   const startCheck=()=>{ S.check[key]={phase:'check',streak:{},asked:0,wrong:0,round:1,ra:0,rw:0,reqs:types.map(ty=>({unit:t.u,type:ty,need:2})).concat((G[t.u]||[]).filter(g=>g.level==='hard'&&types.includes(g.type)).map(g=>({unit:t.u,type:g.type,need:1,gid:g.id}))),sub:i}; S.q=null; save(); render(); window.scrollTo(0,0); };
