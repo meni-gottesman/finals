@@ -297,12 +297,12 @@ function courseUnits(c){ const pre=c==='B'?'B-':c+'-'; return Object.keys(CO.U).
 function reqsFor(t){ const R=[], r=makeRng(hashStr(t.key));
   const add=(u,need,max)=>{ let ts=typesOf(u); if(max) ts=r.sample(ts,Math.min(max,ts.length)); ts.forEach(ty=>R.push({unit:u,type:ty,need})); };
   const errs=c=>S.err.filter(e=>!e.cleared&&e.gen&&e.due<=today()&&inCourse(c,e.unit)).sort((a,b)=>a.due<b.due?-1:1).slice(0,14).forEach(e=>R.push({unit:e.unit,type:e.type,need:1,gid:e.gen,err:e.id}));
-  if(t.t==='L') add(t.u,1);
-  else if(t.t==='H') add(t.u,2);
-  else if(t.t==='R'){ reviewUnits(t).forEach(u=>add(u,1,2)); errs('A'); }
-  else if(t.t==='T'){ errs(t.c); weakUnits(t,/Note sheet/.test(t.title)?6:3).forEach(u=>add(u,1,2)); }
-  else if(t.t==='W'){ courseUnits(t.c).forEach(u=>add(u,1)); errs(t.c); }
-  else if(t.t==='M'){ const C=S.check[t.key]; (C.missedSpecs||[]).forEach(sp=>R.push({unit:sp.u,type:'',need:1,gid:sp.g})); (C.missed||[]).forEach(u=>add(u,1,2)); }
+  if(t.t==='L') add(t.u,2);
+  else if(t.t==='H') add(t.u,3);
+  else if(t.t==='R'){ reviewUnits(t).forEach(u=>add(u,2,3)); errs('A'); }
+  else if(t.t==='T'){ errs(t.c); weakUnits(t,/Note sheet/.test(t.title)?6:3).forEach(u=>add(u,2,3)); }
+  else if(t.t==='W'){ courseUnits(t.c).forEach(u=>add(u,2)); errs(t.c); }
+  else if(t.t==='M'){ const C=S.check[t.key]; (C.missedSpecs||[]).forEach(sp=>R.push({unit:sp.u,type:'',need:1,gid:sp.g})); (C.missed||[]).forEach(u=>add(u,2,3)); }
   return R; }
 const rk=r=>r.unit+'|'+(r.type||'')+'|'+(r.gid||'')+'|'+(r.err||'');
 
@@ -311,7 +311,7 @@ let VIEW='home', TICK=null;
 function go(v){ VIEW=v; render(); window.scrollTo(0,0); }
 $('brand').onclick=()=>go('home');
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{ const v=b.dataset.v; if(/^c(54|55|B)$/.test(v)){ S.course=v.slice(1); save(); go('course'); } else go(v); });
-function chrome(ctx,clockOn){ $('sub').hidden=!ctx; $('ctx').innerHTML=ctx||''; $('clock').hidden=true; const cur=VIEW==='course'?'c'+S.course:(VIEW==='task'||VIEW==='review')?'c'+(S.course||''):VIEW; document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===cur)); }
+function chrome(ctx,clockOn){ $('sub').hidden=true; $('ctx').innerHTML=ctx||''; $('clock').hidden=true; const cur=VIEW==='course'?'c'+S.course:(VIEW==='task'||VIEW==='review')?'c'+(S.course||''):VIEW; document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===cur)); }
 function focusMain(){ const h=document.querySelector('#main h1'); if(h){ h.setAttribute('tabindex','-1'); h.focus({preventScroll:true}); } }
 function render(){ document.getElementById('main').classList.toggle('narrowmain',VIEW==='task'||VIEW==='review'||VIEW==='mist'); clearInterval(TICK); CUR=null; SUB=null; tickUI=()=>{};
   if(VIEW==='review') return reviewPassed();
@@ -355,7 +355,7 @@ function courseView(){ const c=S.course||'54'; VIEW='course'; chrome('',false); 
       ${us.map((u,i)=>{ const L=byKey['L:'+u], H=byKey['H:'+u], both=L&&H&&isDone(L)&&isDone(H);
         return `<div class="chap"><span class="num ${both?'done':''}">${both?'✓':i+1}</span><div class="name">${esc(uname(u))}<small>${esc((CO.U[u]||{}).s||'')}</small></div><div class="steps2">${step(L,'Learn')}${step(H,'Practice')}</div></div>`; }).join('')}</div>
     <div class="card"><div class="kicker">Exams & review</div>
-      ${other.map(t=>`<div class="chap"><span class="num ${isDone(t)?'done':''}">${isDone(t)?'✓':(t.t==='M'?'E':(t.t==='W'?'S':'R'))}</span><div class="name">${esc(t.title.replace(/ · (Math 54|Math 55|CS 61B)/,''))}<small>${t.t==='M'?'App-graded exam · pass at 85%':(t.t==='W'?'Every question type in the course':'Recall + check on your weakest chapters')}</small></div><div class="steps2">${step(t,isDone(t)?'Passed':'Open')}</div></div>`).join('')}</div></div>`;
+      ${other.map(t=>`<div class="chap"><span class="num ${isDone(t)?'done':''}">${isDone(t)?'✓':(t.t==='M'?'E':(t.t==='W'?'S':'R'))}</span><div class="name">${esc(t.title.replace(/ · (Math 54|Math 55|CS 61B)/,''))}<small>${t.t==='M'?'App-graded exam · pass at 90%':(t.t==='W'?'Every question type in the course':'Recall + check on your weakest chapters')}</small></div><div class="steps2">${step(t,isDone(t)?'Passed':'Open')}</div></div>`).join('')}</div></div>`;
   document.querySelectorAll('.step2[data-k]').forEach(b=>b.onclick=()=>{ const t=byKey[b.dataset.k]; S.course=t.c; if(isDone(t)){ S.review=t.key; save(); go('review'); } else { S.open=t.key; save(); go('task'); } });
   if($('cc')) $('cc').onclick=()=>{ S.open=cur.key; save(); go('task'); };
   focusMain(); }
@@ -408,7 +408,7 @@ async function learnView(t,nx){ const D=await loadOr(t,t.u); if(!D||VIEW!=='task
     $('main').innerHTML=`<div class="card">${head(t,nx,stages,0)}
       <div class="prog" aria-label="Sections read">${D.lesson.map((x,k)=>`<i class="${seenOK(k)?'ok':(k===i?'on':'')}"></i>`).join('')}</div>
       ${i===0?`<div class="note info">${D.summary}</div>`:''}
-      ${(S.toFail||{})[t.key]?`<div class="note warn small">Test-out missed a question, so learn this unit properly first. The misses come back in your checks.</div>`:`<details class="fold"><summary><b>Already know this unit? Test out</b></summary><p class="small">Take the unit’s check now: a fresh question on every question type. Get them <b>all</b> right with no misses and the whole Learn step is done. One miss ends the test-out and you learn the unit normally.</p><button class="btn ghost" id="to">Start the test-out</button></details>`}
+      ${(S.toFail||{})[t.key]?`<div class="note warn small">Test-out missed a question, so learn this unit properly first. The misses come back in your checks.</div>`:`<details class="fold"><summary><b>Already know this unit? Test out</b></summary><p class="small">Take the unit’s check now: fresh questions on every question type, each right twice. Get them <b>all</b> right with no misses and the whole Learn step is done. One miss ends the test-out and you learn the unit normally.</p><button class="btn ghost" id="to">Start the test-out</button></details>`}
       <div class="kicker">Section ${i+1} of ${n}</div><h2>${s.title}</h2><div class="lesson">${blocks(s.blocks)}</div>
       <div class="note info small">Before reading each worked example’s steps, try it yourself in the workspace below.</div>
       <details class="fold"><summary><b>Workspace</b> <span class="small muted">· your scratch work, saved with this section</span></summary><textarea class="in" id="ws" style="min-height:140px" placeholder="Work the examples here">${esc((S.ws||{})[t.key+'|'+i]||'')}</textarea></details>
@@ -486,7 +486,8 @@ function parsonsRun(t,nx,PZ,stages,on,done){ const P=S.pz[t.key]=S.pz[t.key]||{i
     document.querySelectorAll('#pl button').forEach(b=>b.onclick=()=>{ P.pick.push(+b.dataset.k); save(); draw(); });
     document.querySelectorAll('#pa button').forEach(b=>b.onclick=()=>{ P.pick.splice(+b.dataset.j,1); save(); draw(); });
     $('pc').onclick=()=>{ const good=P.pick.length===p.lines.length&&P.pick.every((k,j)=>k===j);
-      if(good){ P.i++; P.order=null; P.miss=false; save(); $('pf').innerHTML=`<div class="fb ok"><b>Correct ✓</b></div><button class="btn go" id="pn">Next →</button>`; $('pn').onclick=()=>parsonsRun(t,nx,PZ,stages,on,done); }
+      if(good&&P.miss&&!P.again){ P.again=true; P.order=null; save(); $('pf').innerHTML='<div class="fb ok"><b>Correct ✓</b> You missed this one earlier, so build it once more from a fresh shuffle.</div><button class="btn" id="pn">Again →</button>'; $('pn').onclick=()=>parsonsRun(t,nx,PZ,stages,on,done); return; }
+      if(good){ P.i++; P.order=null; P.miss=false; P.again=false; save(); $('pf').innerHTML=`<div class="fb ok"><b>Correct ✓</b></div><button class="btn go" id="pn">Next →</button>`; $('pn').onclick=()=>parsonsRun(t,nx,PZ,stages,on,done); }
       else { P.order=makeRng(seed()).shuffle(all.map((x,k)=>k)); P.pick=[]; if(!P.miss){ S.hmiss.push({unit:t.u,title:'Build: '+p.title.replace(/<[^>]+>/g,''),pz:P.i,due:addDays(today(),2),cleared:false,hits:0}); P.miss=true; } save();
         $('pf').innerHTML=`<div class="fb bad"><b>Not right.</b> The correct ${code?'method':'proof'}:<ol>${p.lines.map(x=>`<li>${code?'<code>'+esc(x)+'</code>':x}</li>`).join('')}</ol>Left out: ${p.distractors.map(x=>code?'<code>'+esc(x)+'</code>':x).join(' · ')}</div><button class="btn" id="pr">Now build it yourself (shuffled again)</button>`;
         $('pr').onclick=draw; } }; };
@@ -521,28 +522,28 @@ async function redoHard(t,nx,hm,stages){ const h=hm[0]; let D; try{ D=await cont
     save(); $('rf').innerHTML=`<div class="fb ${g===false?'bad':'ok'}"><b>${g===true?'Correct ✓':(g===false?'Not right ✗ — it comes back in 2 days':'Compare with the solution')}</b><div class="lesson">${blocks(P.solution)}</div></div><button class="btn" id="rn">Next →</button>`;
     $('rv').disabled=true; $('rn').onclick=render; }; }
 function checkGate(t,nx,stages,on,blockers,fix){
-  const R=t.t==='H'?'twice in a row':'once', count=reqsPreview(t);
+  const R=t.t==='H'?'3 times in a row':'twice in a row', count=reqsPreview(t);
   $('main').innerHTML=`<div class="card">${head(t,nx,stages,on)}
-    <h2>Prove you understand it</h2><p>About ${count} freshly generated questions covering <b>every</b> question type${t.u?' in '+esc(uname(t.u)):''}, each right ${R} (true/false and short multiple choice count as half). A miss resets that type, shows the full solution, and comes back in 2 and 7 days. More than 1 in 5 wrong means another full round.</p>
+    <h2>Prove you understand it</h2><p>About ${count} freshly generated questions covering <b>every</b> question type${t.u?' in '+esc(uname(t.u)):''}, each right ${R} (true/false and short multiple choice count as half). A miss resets that type, shows the full solution, and comes back in 2 and 7 days. More than 1 in 10 wrong means a full new round, and every later round must be perfect.</p>
     ${blockers.length?`<div class="note warn">Before the check: ${blockers.join('; ')}.</div><button class="btn" id="fx">Take me there</button>`:`<button class="btn" id="ck">Start the check</button>`}</div>`;
   CUR=null;
   if($('ck')) $('ck').onclick=()=>{ const reqs=reqsFor(t); const bad=[...new Set(reqs.map(r=>r.unit))].filter(u=>!(G[u]||[]).length);
     if(!reqs.length||bad.length){ $('ck').outerHTML='<div class="note bad">The questions for this check didn’t load. Reload the page (check your connection). Nothing was skipped.</div>'; return; }
     S.check[t.key]={phase:'check',streak:{},asked:0,wrong:0,round:1,ra:0,rw:0,reqs}; S.q=null; save(); render(); };
   if($('fx')) $('fx').onclick=fix; focusMain(); }
-function reqsPreview(t){ try{ if(t.t==='L') return typesOf(t.u).length; if(t.t==='H') return 2*typesOf(t.u).length; return '10–30'; }catch(e){ return 'a set of'; } }
+function reqsPreview(t){ try{ if(t.t==='L') return 2*typesOf(t.u).length; if(t.t==='H') return 3*typesOf(t.u).length; return '10–30'; }catch(e){ return 'a set of'; } }
 function checkView(t,nx){ const C=S.check[t.key], reqs=C.reqs||[];
   if(C.failedOut&&!(S.q&&S.q.task===t.key&&S.q.answered)){ delete S.check[t.key]; S.toFail=S.toFail||{}; S.toFail[t.key]=1; S.stage[t.key]='lesson'; save(); return render(); }
   const open=reqs.filter(r=>(C.streak[rk(r)]||0)<r.need);
-  if(C.cool&&!C.coolAck){     $('main').innerHTML=`<div class="card">${head(t,nx)}<div class="note warn">Too many misses in round ${C.round-1}: not ready yet. Before round ${C.round}, go back over what you missed:</div><ul class="b-list">${(C.lastMissed||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${t.u?'<button class="btn ghost" id="lv">Review the lesson while you wait</button>':''}<p class="small muted">Round ${C.round} allows at most 1 in 10 wrong.</p><button class="btn" id="rg">Start round ${C.round}</button></div>`;
+  if(C.cool&&!C.coolAck){     $('main').innerHTML=`<div class="card">${head(t,nx)}<div class="note warn">Too many misses in round ${C.round-1}: not ready yet. Before round ${C.round}, go back over what you missed:</div><ul class="b-list">${(C.lastMissed||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${t.u?'<button class="btn ghost" id="lv">Review the lesson while you wait</button>':''}<p class="small muted">Round ${C.round} must be perfect (no misses).</p><button class="btn" id="rg">Start round ${C.round}</button></div>`;
     const iv=0; $('rg').onclick=()=>{ C.coolAck=true; save(); render(); };
     if($('lv')) $('lv').onclick=async()=>{ clearInterval(iv); let D; try{ D=await content(t.u); }catch(e){ return; }
       $('main').innerHTML=`<div class="card">${head(t,nx)}<button class="btn ghost" id="bc">← Back to the check</button>${D.lesson.map(x=>`<details class="fold"><summary><b>${x.title}</b></summary><div class="lesson">${blocks(x.blocks)}</div></details>`).join('')}<button class="btn" id="bc2">Back to the check</button></div>`;
       $('bc').onclick=render; $('bc2').onclick=render; CUR=t.key; };
     focusMain(); return; }
   if(!open.length&&!(S.q&&S.q.task===t.key&&S.q.answered)){
-    const lim=C.round>1?0.1:0.2;
-    if(C.ra>=3&&C.rw/C.ra>lim){ C.round++; C.streak={}; C.ra=0; C.rw=0; C.cool=1; C.coolAck=false; C.lastMissed=C.missedTypes||[]; C.missedTypes=[]; save(); return render(); }
+    const lim=C.round>1?0:0.1;
+    if(C.rw/C.ra>lim&&C.ra>0){ C.round++; C.streak={}; C.ra=0; C.rw=0; C.cool=1; C.coolAck=false; C.lastMissed=C.missedTypes||[]; C.missedTypes=[]; save(); return render(); }
     if(!C.asked) return render(); // never finish a check without questions
     if(t.t==='M'){ delete S.check[t.key]; S.retake=S.retake||{}; S.retake[t.key]=(S.retake[t.key]||0)+1; save(); return render(); } // repair done → retake the exam
     return finish(t,nx); }
@@ -598,14 +599,14 @@ function pzFrom(sp){ const D=CONTENT[sp.u]; if(!D||!D.parsons||!D.parsons[sp.pi]
 async function exam(t,nx){ let C=S.check[t.key];
   if(C&&C.qs){ for(const u of [...new Set(C.qs.filter(q=>q.pz).map(q=>q.u))]){ try{ await content(u); }catch(e){} } }
   if(!C){ const pool=examPool(t); $('clock').textContent='';
-    $('main').innerHTML=`<div class="card">${head(t,nx)}${(S.retake||{})[t.key]?`<div class="note warn">Retake ${(S.retake||{})[t.key]}: new questions, same 85% bar.</div>`:''}<p><b>About ${examN(t)+2} questions · ${pool.length} units</b>, weighted like the real final, plus build-the-proof/code problems.</p>
-      <ul class="b-list"><li>Closed notes${t.c==='54'?' (except your note sheet once you’ve written it)':''}, no other tabs, phone away.</li><li>No feedback until you submit. Your answers save as you go; you can leave and come back.</li><li>Pass mark 85%. Below that you must pass a repair check on every unit you missed.</li><li>Every miss comes back in 2 and 7 days.</li></ul>
+    $('main').innerHTML=`<div class="card">${head(t,nx)}${(S.retake||{})[t.key]?`<div class="note warn">Retake ${(S.retake||{})[t.key]}: new questions, same 90% bar.</div>`:''}<p><b>About ${examN(t)+2} questions · ${pool.length} units</b>, weighted like the real final, plus build-the-proof/code problems.</p>
+      <ul class="b-list"><li>Closed notes${t.c==='54'?' (except your note sheet once you’ve written it)':''}, no other tabs, phone away.</li><li>No feedback until you submit. Your answers save as you go; you can leave and come back.</li><li>Pass mark 90%. Below that you must pass a repair check on every unit you missed.</li><li>Every miss comes back in 2 and 7 days.</li></ul>
       <button class="btn" id="go">Start the exam</button></div>`;
     $('go').onclick=async()=>{ $('go').disabled=true; const qs=await buildExam(t); if(qs.length<5){ $('go').outerHTML='<div class="note bad">The exam questions didn’t load. Reload the page.</div>'; return; } S.start[t.key]=Date.now(); S.check[t.key]={phase:'exam',qs,ans:{},i:0}; save(); render(); }; focusMain(); return; }
   if(C.phase==='check'){ CUR=t.key; return checkView(t,nx); }
-  if(C.phase==='result'){ const n=C.qs.length, pass=C.score/n>=.85; $('clock').textContent='';
+  if(C.phase==='result'){ const n=C.qs.length, pass=C.score/n>=.9; $('clock').textContent='';
     $('main').innerHTML=`<div class="card">${head(t,nx)}${C.expired?'<div class="note warn">Time ran out, so it was graded with your saved answers.</div>':''}<h2>${C.score} / ${n} · ${Math.round(100*C.score/n)}%</h2>
-      <div class="note ${pass?'ok':'warn'}">${pass?'Passed. Study every miss below; each returns in 2 and 7 days with new numbers.':'Below 85%. Next: a repair check on exactly what you missed, then a retake with new questions. Solutions stay hidden until you pass.'}</div>
+      <div class="note ${pass?'ok':'warn'}">${pass?'Passed. Study every miss below; each returns in 2 and 7 days with new numbers.':'Below 90%. Next: a repair check on exactly what you missed, then a retake with new questions. Solutions stay hidden until you pass.'}</div>
       ${C.qs.map((sp,j)=>{ const Q=qFrom(sp)||{prompt:'',unit:sp.u}; return `<details class="fold" ${C.res[j]?'':(pass?'open':'')}><summary><b>${C.res[j]?'✓':'✗'} Question ${j+1}</b> <span class="muted small">· ${esc(uname(Q.unit))}</span></summary>${pass?`<div class="q">${Q.prompt}</div><div class="fb ${C.res[j]?'ok':'bad'}"><b>Solution:</b> ${Q.solution||''}</div>`:''}</details>`; }).join('')}
       <button class="btn" id="nx">${pass?'Finish':'Start the repair check'}</button></div>`;
     $('nx').onclick=()=>{ if(pass) return finish(t,nx); const m=C.missed, ms=C.qs.filter((sp,j)=>!C.res[j]&&!sp.pz); S.check[t.key]={phase:'check',missed:m,missedSpecs:ms,streak:{},asked:0,wrong:0,round:1,ra:0,rw:0}; S.check[t.key].reqs=reqsFor(t); S.q=null; save(); render(); };
