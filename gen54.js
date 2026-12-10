@@ -2512,4 +2512,669 @@ mk('54-1-tf-concept','54-1',5,r=>{
 }),
 );
 
+
+// ================================================================ HARD TIER (level:'hard')
+// Final-exam-hard, multi-step generators (2–4 chained steps, parameters, edge cases, concept combinations).
+// Independent checks: verify/test_gen54_hard.js.
+const mkH = (id, unit, ti, f, bal) => Object.assign(mk(id, unit, ti, f, bal), { level:'hard' });
+// --- polynomials in one variable (coefficient arrays, low → high, entries F)
+const pnorm = p => { p = p.map(x=>F.of(x)); while(p.length>1 && p[p.length-1].isZero()) p.pop(); return p; };
+const padd = (p,q) => pnorm(Array.from({length:Math.max(p.length,q.length)},(_,i)=>F.of(p[i]||0).add(F.of(q[i]||0))));
+const pmul = (p,q) => { const o = Array(p.length+q.length-1).fill(F0); p.forEach((a,i)=>q.forEach((b,j)=>{ o[i+j]=o[i+j].add(F.of(a).mul(F.of(b))); })); return pnorm(o); };
+const pscale = (p,c) => pnorm(p.map(a=>F.of(a).mul(F.of(c))));
+function pdet(M){ const n=M.length; if(n===1) return pnorm(M[0][0]); let s=[F0];
+  for(let j=0;j<n;j++){ const minor = M.slice(1).map(r=>r.filter((_,k)=>k!==j)); s = padd(s, pscale(pmul(pnorm(M[0][j]), pdet(minor)), j%2?-1:1)); } return s; }
+const pS = (p,v) => { v=v||'h'; p=pnorm(p); const names = p.map((_,i)=>i===0?'':i===1?v:v+sup(i)); return lin(p.slice().reverse(), names.slice().reverse()); };
+function expandH(M, row, v){ // cofactor expansion of a matrix with polynomial entries along `row`
+  const n=M.length; const terms=[]; let s=[F0];
+  for(let j=0;j<n;j++){ const e = pnorm(M[row][j]); if(e.length===1 && e[0].isZero()) continue;
+    const minor = M.filter((_,i)=>i!==row).map(r=>r.filter((_,k)=>k!==j)); const md = pdet(minor); const sg = (row+j)%2?-1:1;
+    terms.push(`${sg<0?'− ':'+ '}(${pS(e,v)})·(${pS(md,v)})`); s = padd(s, pscale(pmul(e,md),sg)); }
+  return { html:`expanding along row ${row+1} (minors already evaluated): det = ${terms.join(' ').replace(/^\+ /,'')} = ${pS(s,v)}`, p:s };
+}
+function intRoots(al,be,ga){ al=F.of(al); be=F.of(be); ga=F.of(ga); if(al.isZero()) return null; const D = be.mul(be).sub(al.mul(ga).mul(4)); if(D.d!==1||D.n<=0) return null;
+  const s=Math.round(Math.sqrt(D.n)); if(s*s!==D.n) return null; const h1=be.neg().add(s).div(al.mul(2)), h2=be.neg().sub(s).div(al.mul(2));
+  if(!h1.isInt()||!h2.isInt()) return null; return [h1.n,h2.n]; }
+function lcmI(a,b){ return a/gcd(a,b)*b; }
+function intScale(v){ const L = v.reduce((l,x)=>lcmI(l,F.of(x).d),1); const w = v.map(x=>F.of(x).mul(L).n); const g = w.reduce((g,x)=>gcd(g,x),0)||1; return w.map(x=>x/g); }
+const fpow = (x,e) => { x=F.of(x); let o=F1; for(let i=0;i<Math.abs(e);i++) o=o.mul(x); return e<0? F1.div(o) : o; };
+const hExp = e => ({1:'',[-1]:'⁻¹',2:'²',[-2]:'⁻²',3:'³'})[e];
+const Rn = i => 'R'+sub(i+1);
+function opS(o){ if(o.t==='swap') return `${Rn(o.i)} ↔ ${Rn(o.j)}`; if(o.t==='add'){ const k=F.of(o.k); return `${Rn(o.i)} ← ${Rn(o.i)} ${k.sign()<0?'−':'+'} ${k.abs().eq(1)?'':fs(k.abs())}${Rn(o.j)}`; } return `${Rn(o.i)} ← ${fsp(o.k)}·${Rn(o.i)}`; }
+function applyOp(M,o){ const X = M.map(r=>r.map(x=>F.of(x))); if(o.t==='swap'){ const t=X[o.i]; X[o.i]=X[o.j]; X[o.j]=t; } else if(o.t==='add') X[o.i] = X[o.i].map((x,c)=>x.add(X[o.j][c].mul(F.of(o.k)))); else X[o.i] = X[o.i].map(x=>x.mul(F.of(o.k))); return X; }
+function randOp(r,n){ const t = r.pick(['add','add','swap','scale']); const i = r.int(0,n-1); let j = r.int(0,n-2); if(j>=i) j++;
+  if(t==='add') return {t,i,j,k:rnz(r,-3,3)}; if(t==='swap') return {t,i,j}; return {t,i,k:r.pick([2,-1,3,-2])}; }
+const opNum = o => Object.assign({}, o, o.k!==undefined ? {k:F.of(o.k).toNum()} : {});
+const colOf = (M,j) => M.map(row=>row[j]);
+const matS = M => mat(M.map(r=>r.map(x=>typeof x==='string'?x:fs(x))));
+const e3 = x => f3(x);
+const eT = r => r===0 ? '' : `e<sup>${r===1?'':r===-1?'−':dn(String(r))}t</sup>`;
+function eigSym2(g11,g12,g22){ const tr=g11+g22, dt=g11*g22-g12*g12, s=Math.sqrt(Math.max(0,tr*tr/4-dt)); const l1=tr/2+s, l2=tr/2-s;
+  const vec=l=>{ let v = Math.abs(g12)>1e-12 ? [g12, l-g11] : (Math.abs(l-g11)<1e-12?[1,0]:[0,1]); const nr=Math.hypot(v[0],v[1]); return v.map(x=>x/nr); };
+  return {l1,l2,v1:vec(l1),v2:vec(l2)}; }
+const Q3 = [[1,2,2],[2,1,-2],[2,-2,1]];
+function signedPerm(r, M){ const rp=r.shuffle(M.map((_,i)=>i)), cp=r.shuffle(M[0].map((_,j)=>j)); const sg=M[0].map(()=>r.pick([1,-1])); return rp.map(i=>cp.map((j,k)=>M[i][j]*sg[k])); }
+
+// ---------------- 54-1
+G['54-1'].push(
+mkH('54-1-hard-two-h','54-1',2,r=>{
+  const M = Array.from({length:3},()=>rvec(r,3,-3,3));
+  const i1=r.int(0,2), i2=(i1+r.int(1,2))%3, j1=r.int(0,2), j2=(j1+r.int(1,2))%3;
+  const isH=(a,b)=>(a===i1&&b===j1)||(a===i2&&b===j2);
+  const At = h => M.map((row,a)=>row.map((x,b)=>isH(a,b)?h:x));
+  const MP = M.map((row,a)=>row.map((x,b)=>isH(a,b)?[0,1]:[x]));
+  const E = expandH(MP,i1); need(E.p.length===3);
+  const rt = intRoots(E.p[2],E.p[1],E.p[0]); need(rt && rt.every(x=>Math.abs(x)<=6));
+  const b = rvec(r,3,-4,4); need(b.some(x=>x));
+  const cons = h => rank(At(h).map((row,i)=>row.concat([b[i]]))) === rank(At(h));
+  const c = rt.map(cons); need(c[0]!==c[1]);
+  const hInf = c[0]?rt[0]:rt[1], hNo = c[0]?rt[1]:rt[0];
+  const S = M.map((row,a)=>row.map((x,bb)=>isH(a,bb)?'h':fs(x)).concat([fs(b[a])]));
+  const show = h => { const R = rref(At(h).map((row,i)=>row.concat([b[i]]))); return `h = ${fs(h)}: [A | b] ~ ${mat(R.R,3)} ${R.piv.includes(3)?'has a pivot in the augmented column ⇒ inconsistent (no solution)':'has no pivot in the augmented column and a free variable ⇒ infinitely many solutions'}.`; };
+  return { prompt:`<p>Consider the linear system with augmented matrix</p>${mat(S,3)}<p>Exactly two values of h make the coefficient matrix singular; for one of them the system has infinitely many solutions and for the other it has none. Enter the value of h giving infinitely many solutions, then the value giving no solution.</p>`,
+    kind:'list', answer:[hInf,hNo], hint:'det A(h) is quadratic in h. At each root row reduce [A | b] and look for a pivot in the last column.',
+    solution:`<p>Step 1. Coefficient matrix: ${E.html}, with roots h = ${fs(rt[0])} and h = ${fs(rt[1])}. For any other h, A is invertible ⇒ exactly one solution.</p><p>Step 2. ${show(rt[0])}</p><p>Step 3. ${show(rt[1])}</p><p>Answer: infinitely many solutions at h = ${fs(hInf)}, none at h = ${fs(hNo)}.</p>`,
+    _d:{M, pos:[[i1,j1],[i2,j2]], b} };
+}),
+mkH('54-1-hard-pvf-constraint','54-1',3,r=>{
+  const {A} = randRank(r,3,4,3,6);
+  const x0 = rvec(r,4,-3,3); const b = imv(A,x0);
+  const NB = nullBasis(A); const u = NB.vecs[0], f = NB.free[0];
+  const c = rvec(r,4,-2,2); const cu = dotF(c,u); need(!cu.isZero() && c.filter(x=>x).length>=2);
+  const g = doti(c,x0);
+  const R = rref(A.map((row,i)=>row.concat([b[i]]))).R;
+  const p = Array(4).fill(F0); NB.piv.forEach((pc,i)=>{ p[pc]=R[i][4]; });
+  const cp = dotF(c,p); const t = F.of(g).sub(cp).div(cu);
+  const x = p.map((pi,i)=>pi.add(t.mul(u[i]))); need(x.every((xi,i)=>xi.eq(x0[i])));
+  const X = xs(4);
+  return { prompt:`<p>Let A = ${mat(A)} and b = ${col(b)}.</p><p>(1) Write the solution set of Ax = b in parametric vector form x = p + t·u (free variable ${X[f]} = t, so p has ${X[f]} = 0). (2) Among these solutions find the unique one that also satisfies ${lin(c,X)} = ${fs(g)}. Enter that solution x.</p>`,
+    kind:'list', answer: ansL(x), hint:'RREF of [A | b] gives x = p + t·u; substitute into the extra equation to get t.',
+    solution:`<p>Step 1. [A | b] ~ ${mat(R,4)}; pivot columns ${NB.piv.map(j=>j+1).join(', ')}, so ${X[f]} is free.</p><p>Step 2. x = p + t·u with p = ${tup(p)} and u = ${tup(u)} (Au = 0).</p><p>Step 3. The extra equation: c·x = c·p + t(c·u) = ${fs(cp)} + t·${fsp(cu)} = ${fs(g)} ⇒ t = ${fs(t)}.</p><p>Step 4. x = p + (${fs(t)})u = ${tup(x)}.</p>`, _d:{A, b, c, g} };
+}),
+mkH('54-1-hard-span-hk','54-1',4,r=>{
+  const v1=rvec(r,3,-4,4), v2=rvec(r,3,-4,4); const m = v1[0]*v2[1]-v1[1]*v2[0]; need(m!==0);
+  const al=rnz(r,-2,2), be=rnz(r,-2,2); const w=v1.map((x,i)=>al*x+be*v2[i]); const h0=w[2]; need(Math.abs(h0)<=12 && Math.abs(w[0])<=9 && Math.abs(w[1])<=9);
+  const b1=r.int(-6,6), b2=r.int(-6,6); need(b1||b2);
+  const c1=fr(b1*v2[1]-v2[0]*b2,m), c2=fr(v1[0]*b2-b1*v1[1],m); const k0=c1.mul(v1[2]).add(c2.mul(v2[2]));
+  const VP = [[[v1[0]],[v2[0]],[w[0]]],[[v1[1]],[v2[1]],[w[1]]],[[v1[2]],[v2[2]],[0,1]]];
+  const E = expandH(VP,2);
+  return { prompt:`<p>Let v₁ = ${col(v1)}, v₂ = ${col(v2)}, v₃ = ${matS([[w[0]],[w[1]],['h']])} and b = ${matS([[b1],[b2],['k']])}.</p><p>(1) Find the value of h for which {v₁, v₂, v₃} does NOT span ℝ³. (2) For that h, find the value of k for which b ∈ Span{v₁, v₂, v₃}. Enter h, then k.</p>`,
+    kind:'list', answer:[h0, ans(k0)], hint:'Columns span ℝ³ ⇔ det ≠ 0. When they do not, the span is a plane: b must be a combination of the independent columns.',
+    solution:`<p>Step 1. det[v₁ v₂ v₃]: ${E.html}. It vanishes only at h = ${fs(h0)}; for any other h there are 3 pivots and the columns span ℝ³.</p><p>Step 2. At h = ${fs(h0)}: v₃ = ${fs(al)}v₁ ${be<0?'−':'+'} ${fs(Math.abs(be))}v₂, so Span{v₁,v₂,v₃} = Span{v₁,v₂} (a plane).</p><p>Step 3. b = c₁v₁ + c₂v₂: the first two rows give ${fs(v1[0])}c₁ + ${fsp(v2[0])}c₂ = ${fs(b1)}, ${fs(v1[1])}c₁ + ${fsp(v2[1])}c₂ = ${fs(b2)} ⇒ c₁ = ${fs(c1)}, c₂ = ${fs(c2)}. The third row forces k = ${fs(c1)}·${fsp(v1[2])} + ${fsp(c2)}·${fsp(v2[2])} = ${fs(k0)}.</p>`,
+    _d:{v1, v2, w, b1, b2} };
+}),
+);
+// ---------------- 54-2
+G['54-2'].push(
+mkH('54-2-hard-dep-r4','54-2',1,r=>{
+  const v1=rvec(r,4,-3,3), v2=rvec(r,4,-3,3); const p=r.int(0,3); const rest=[0,1,2,3].filter(i=>i!==p);
+  need(rank(rest.map(i=>[v1[i],v2[i]]))===2);
+  const al=rnz(r,-3,3), be=rnz(r,-3,3); const w=v1.map((x,i)=>al*x+be*v2[i]); need(maxAbs([w])<=12);
+  const h0=w[p]; const R = rref(rest.map(i=>[v1[i],v2[i],w[i]])).R;
+  return { prompt:`<p>Let v₁ = ${col(v1)}, v₂ = ${col(v2)}, v₃ = ${matS(w.map((x,i)=>[i===p?'h':fs(x)]))} in ℝ⁴.</p><p>Find the value of h for which {v₁, v₂, v₃} is linearly dependent, and for that h write v₃ = c₁v₁ + c₂v₂. Enter h, c₁, c₂.</p>`,
+    kind:'list', answer:[h0, al, be], hint:'v₁, v₂ are not multiples, so dependence means v₃ ∈ Span{v₁, v₂}: solve with the rows that do not contain h, then the h-row fixes h.',
+    solution:`<p>Step 1. v₁ and v₂ are not multiples of each other, so {v₁,v₂,v₃} is dependent ⇔ c₁v₁ + c₂v₂ = v₃ is consistent.</p><p>Step 2. The three equations without h (rows ${rest.map(i=>i+1).join(', ')}): [v₁ v₂ | v₃] ~ ${mat(R,2)} ⇒ c₁ = ${fs(al)}, c₂ = ${fs(be)} (unique).</p><p>Step 3. Row ${p+1} then requires h = ${fs(al)}·${fsp(v1[p])} + ${fsp(be)}·${fsp(v2[p])} = ${fs(h0)}. For other h the system is inconsistent and the set is independent.</p><p>Dependence relation: ${fs(al)}v₁ ${be<0?'−':'+'} ${fs(Math.abs(be))}v₂ − v₃ = 0.</p>`,
+    _d:{v1, v2, w, p} };
+}),
+mkH('54-2-hard-std-3d','54-2',2,r=>{
+  const U=randUnimod(r,3,3); const P=[rvec(r,3,-4,4),rvec(r,3,-4,4)]; const Ui=inv(U); const A=fmul(P,Ui); need(maxAbs(A)<=12);
+  need(A.flat().filter(x=>x.isZero()).length<=2);
+  return { prompt:`<p>T : ℝ³ → ℝ² is linear with</p><p>T${col(colOf(U,0))} = ${col(colOf(P,0))}, T${col(colOf(U,1))} = ${col(colOf(P,1))}, T${col(colOf(U,2))} = ${col(colOf(P,2))}.</p><p>Find the standard matrix A of T. Enter its entries row by row (6 numbers).</p>`,
+    kind:'list', answer: ansL(A.flat()), hint:'Put the given inputs as columns of U and the outputs as columns of P: AU = P, so A = PU⁻¹.',
+    solution:`<p>Step 1. A[u₁ u₂ u₃] = [T(u₁) T(u₂) T(u₃)], i.e. AU = P with U = ${mat(U)}, P = ${mat(P)}.</p><p>Step 2. Row reduce [U | I] ~ [I | U⁻¹]: U⁻¹ = ${mat(Ui)}.</p><p>Step 3. A = PU⁻¹ = ${mat(A)}. (Check: A·u₁ = ${tup(fmv(A,colOf(U,0)))} = T(u₁).)</p>`, _d:{U, P} };
+}),
+mkH('54-2-hard-onto-h','54-2',3,r=>{
+  const wide = r.bool(); const r1=rvec(r,4,-3,3), r2=rvec(r,4,-3,3); need(rank([r1,r2])===2);
+  const al=rnz(r,-2,2), be=rnz(r,-2,2), p=r.int(0,3); const w=r1.map((x,i)=>al*x+be*r2[i]); need(maxAbs([w])<=10);
+  const h0=w[p]; const r3=h=>w.map((x,i)=>i===p?h:x); need(rank([r1,r2,r3(h0+1)])===3);
+  const ord=r.shuffle([0,1,2]); const rowsS=[r1.map(fs),r2.map(fs),w.map((x,i)=>i===p?'h':fs(x))];
+  const disp=ord.map(i=>rowsS[i]); const A = wide? disp : T_(disp);
+  const pos = k => ord.indexOf(k)+1; const what = wide?'row':'column';
+  const sym = wide ? 'R' : 'a'; const nmv = k => sym+sub(pos(k));
+  return { prompt: wide ? `<p>T : ℝ⁴ → ℝ³ is T(x) = Ax with A = ${matS(A)}.</p><p>For which value of h is T NOT onto ℝ³?</p>` : `<p>T : ℝ³ → ℝ⁴ is T(x) = Ax with A = ${matS(A)}.</p><p>For which value of h is T NOT one-to-one?</p>`,
+    kind:'num', answer:h0, hint: wide?'Onto ⇔ a pivot in every row ⇔ rank 3. Find the combination of the two h-free rows that matches the h-row.':'One-to-one ⇔ a pivot in every column ⇔ the columns are independent.',
+    solution:`<p>Step 1. ${wide?'T is onto ⇔ A has a pivot in every row ⇔ rank A = 3. (T is never one-to-one: 4 columns, at most 3 pivots.)':'T is one-to-one ⇔ A has a pivot in every column ⇔ its columns are independent. (T is never onto ℝ⁴: only 3 columns.)'}</p><p>Step 2. The ${what}s ${nmv(0)} and ${nmv(1)} are independent, and ${nmv(2)} − (${fs(al)})${nmv(0)} − (${fs(be)})${nmv(1)} has every entry 0 except entry ${p+1}, which is h − ${fsp(h0)}.</p><p>Step 3. So the rank drops to 2 exactly when h = ${fs(h0)}; for every other h the rank is 3. Answer: h = ${fs(h0)}.</p>`,
+    _d:{r1, r2, w, p, ord, wide} };
+}),
+);
+// ---------------- 54-3
+G['54-3'].push(
+mkH('54-3-hard-matrix-eq','54-3',2,r=>{
+  const form=r.pick(['AXBXC','XAXBC','invsum','conj','tinv']);
+  const m2=()=>[rvec(r,2,-4,4),rvec(r,2,-4,4)]; const A=m2(), B=m2(), C=m2();
+  const okd = d => !d.isZero() && d.isInt() && Math.abs(d.n)<=3;
+  let X, eq, st;
+  if(form==='AXBXC' || form==='XAXBC'){ const D=A.map((row,i)=>row.map((x,j)=>x-B[i][j])); need(okd(det(D))); const Di=inv(D);
+    if(form==='AXBXC'){ X=fmul(Di,C); eq='AX = BX + C'; st=`AX − BX = C ⇒ (A − B)X = C (X factors out on the RIGHT). A − B = ${mat(D)}, det = ${fs(det(D))}, (A − B)⁻¹ = ${mat(Di)}. Multiply on the LEFT: X = (A − B)⁻¹C = ${mat(X)}.`; }
+    else { X=fmul(C,Di); eq='XA = XB + C'; st=`XA − XB = C ⇒ X(A − B) = C (X factors out on the LEFT). A − B = ${mat(D)}, det = ${fs(det(D))}, (A − B)⁻¹ = ${mat(Di)}. Multiply on the RIGHT: X = C(A − B)⁻¹ = ${mat(X)}.`; } }
+  else if(form==='invsum'){ need(okd(det(B))); const Bi=inv(B); X=Bi.map((row,i)=>row.map((x,j)=>x.sub(A[i][j]))); eq='(A + X)⁻¹ = B';
+    st=`Invert both sides: A + X = B⁻¹. det B = ${fs(det(B))}, B⁻¹ = ${mat(Bi)}. X = B⁻¹ − A = ${mat(X)}.`; }
+  else if(form==='conj'){ need(okd(det(A))); const Ai=inv(A); X=fmul(fmul(A,B),Ai); eq='A⁻¹XA = B';
+    st=`Multiply by A on the left and A⁻¹ on the right: X = ABA⁻¹. det A = ${fs(det(A))}, A⁻¹ = ${mat(Ai)}, AB = ${mat(imul(A,B))}, X = (AB)A⁻¹ = ${mat(X)}.`; }
+  else { need(okd(det(A)) && okd(det(B))); const At=T_(A), Ati=inv(At), Bi=inv(B); X=fmul(Ati,Bi); eq='(AᵀX)⁻¹ = B';
+    st=`Invert: AᵀX = B⁻¹, so X = (Aᵀ)⁻¹B⁻¹. Aᵀ = ${mat(At)}, (Aᵀ)⁻¹ = ${mat(Ati)}, B⁻¹ = ${mat(Bi)}, X = ${mat(X)}.`; }
+  need(X.flat().some(x=>!x.isZero()));
+  return { prompt:`<p>A = ${mat(A)}, B = ${mat(B)}, C = ${mat(C)}. Solve ${eq} for the 2×2 matrix X (all matrices invertible where needed). Enter X row by row.</p>`,
+    kind:'list', answer: ansL(X.flat()), hint:'Isolate X algebraically FIRST, keeping track of left vs right multiplication (matrices do not commute), then compute.',
+    solution:`<p>${st}</p>`, _d:{form, A, B, C} };
+}),
+mkH('54-3-hard-inv-h','54-3',1,r=>{
+  const M=Array.from({length:3},()=>rvec(r,3,-3,3)); const i=r.int(0,2), j=r.int(0,2);
+  const Ah = h => M.map((row,a)=>row.map((x,b)=>a===i&&b===j?h:x));
+  const MP = M.map((row,a)=>row.map((x,b)=>a===i&&b===j?[0,1]:[x])); const E=expandH(MP,i); need(E.p.length===2);
+  const h0 = E.p[0].neg().div(E.p[1]); need(h0.isInt() && Math.abs(h0.n)<=8);
+  const dl = r.pick([1,-1,2,-2]); const h1=h0.n+dl; const A1=Ah(h1); const D1=det(A1); const Ai=inv(A1);
+  const ii=r.int(0,2), jj=r.int(0,2); need(!Ai[ii][jj].isZero() || r.int(0,4)===0);
+  const minor = A1.filter((_,a)=>a!==jj).map(row=>row.filter((_,b)=>b!==ii)); const cof = det(minor).mul((ii+jj)%2?-1:1);
+  return { prompt:`<p>A(h) = ${matS(M.map((row,a)=>row.map((x,b)=>a===i&&b===j?'h':x)))}.</p><p>(1) Find the value h₀ for which A(h) is NOT invertible. (2) For h = ${fs(h1)}, find the (${ii+1}, ${jj+1}) entry of A⁻¹. Enter h₀, then the entry.</p>`,
+    kind:'list', answer:[ans(h0), ans(Ai[ii][jj])], hint:'det A(h) is linear in h. For one entry of A⁻¹ use (A⁻¹)ᵢⱼ = Cⱼᵢ / det A (note the transpose of indices).',
+    solution:`<p>Step 1. ${E.html} = 0 ⇔ h = ${fs(h0)}.</p><p>Step 2. At h = ${fs(h1)}: det A = ${fs(D1)}.</p><p>Step 3. (A⁻¹)<sub>${ii+1}${jj+1}</sub> = C<sub>${jj+1}${ii+1}</sub>/det A (adjugate = transpose of the cofactor matrix). C<sub>${jj+1}${ii+1}</sub> = (−1)<sup>${ii+jj+2}</sup>·det${mat(minor)} = ${fs(cof)}, so the entry is ${fs(cof)}/${fsp(D1)} = ${fs(Ai[ii][jj])}.</p>`,
+    _d:{M, i, j, h1, ii, jj} };
+}),
+mkH('54-3-hard-elem-recover','54-3',3,r=>{
+  const ops=[]; for(let k=0;k<4;k++) ops.push(randOp(r,3)); need(ops.some(o=>o.t==='add') && ops.some(o=>o.t!=='add'));
+  let E=toF(eyeI(3)); for(const o of ops) E=applyOp(E,o);
+  const invO = o => o.t==='add'?Object.assign({},o,{k:-o.k}):o.t==='swap'?o:Object.assign({},o,{k:F1.div(F.of(o.k))});
+  let X=toF(eyeI(3)); const trail=[]; for(const o of ops.slice().reverse()){ const io=invO(o); X=applyOp(X,io); trail.push(`${opS(io)}: ${mat(X)}`); }
+  need(fmul(E,X).every((row,i)=>row.every((x,j)=>x.eq(i===j?1:0))));
+  need(X.flat().filter(x=>x.isZero()).length<=5);
+  return { prompt:`<p>Applying the row operations</p><p>${ops.map((o,k)=>`(${k+1}) ${opS(o)}`).join('; ')}</p><p>to a 3×3 matrix A, in this order, produces I₃. Find A. Enter it row by row (9 numbers).</p>`,
+    kind:'list', answer: ansL(X.flat()), hint:'E₄E₃E₂E₁A = I ⇒ A = E₁⁻¹E₂⁻¹E₃⁻¹E₄⁻¹: start from I and UNDO the operations in reverse order.',
+    solution:`<p>Step 1. Each operation is left-multiplication by an elementary matrix: E₄E₃E₂E₁A = I, so A = E₁⁻¹E₂⁻¹E₃⁻¹E₄⁻¹·I.</p><p>Step 2. Apply the inverse operations to I, last one first:</p><p>${trail.join('<br>')}</p><p>Step 3. A = ${mat(X)}.</p>`,
+    _d:{ops:ops.map(opNum)} };
+}),
+);
+// ---------------- 54-4
+G['54-4'].push(
+mkH('54-4-hard-quad4','54-4',3,r=>{
+  const M=Array.from({length:4},()=>rvec(r,4,-3,3)); for(let z=0;z<5;z++) M[r.int(0,3)][r.int(0,3)]=0;
+  const i1=r.int(0,3), i2=(i1+r.int(1,3))%4, j1=r.int(0,3), j2=(j1+r.int(1,3))%4;
+  const isH=(a,b)=>(a===i1&&b===j1)||(a===i2&&b===j2);
+  const MP=M.map((row,a)=>row.map((x,b)=>isH(a,b)?[0,1]:[x]));
+  let best=0,bz=-1; for(let a=0;a<4;a++){ const z=MP[a].filter(e=>e.length===1&&e[0]===0).length; if(z>bz){bz=z;best=a;} }
+  const E=expandH(MP,best); need(E.p.length===3);
+  const rt=intRoots(E.p[2],E.p[1],E.p[0]); need(rt && rt[0]!==rt[1] && rt.every(x=>Math.abs(x)<=8));
+  return { prompt:`<p>Find all values of h for which A = ${matS(M.map((row,a)=>row.map((x,b)=>isH(a,b)?'h':x)))} is NOT invertible.</p>`,
+    kind:'list', unordered:true, answer:rt, hint:'Expand along the row with the most zeros; det A is a quadratic in h.',
+    solution:`<p>Step 1. Using cofactors, ${E.html}.</p><p>Step 2. Factor: ${pS(E.p)} = ${fs(E.p[2])}(h ${rt[0]<0?'+':'−'} ${Math.abs(rt[0])})(h ${rt[1]<0?'+':'−'} ${Math.abs(rt[1])}).</p><p>Step 3. A is singular ⇔ det A = 0 ⇔ h = ${fs(rt[0])} or h = ${fs(rt[1])}.</p>`,
+    _d:{M, pos:[[i1,j1],[i2,j2]]} };
+}),
+mkH('54-4-hard-det-chain','54-4',2,r=>{
+  const n=r.pick([3,4]); const a=rnz(r,-4,4), b=rnz(r,-3,3);
+  const ops=[]; for(let k=0;k<3;k++) ops.push(randOp(r,n)); need(ops.some(o=>o.t!=='add'));
+  let dC=fr(a); const why=[]; for(const o of ops){ if(o.t==='swap'){ dC=dC.neg(); why.push(`${opS(o)}: ×(−1)`); } else if(o.t==='add') why.push(`${opS(o)}: no change`); else { dC=dC.mul(o.k); why.push(`${opS(o)}: ×${fsp(o.k)}`); } }
+  const s = r.pick([2,-1,3,-2,fr(1,2)]);
+  const fac = r.shuffle([{M:'C',t:r.bool(),e:r.pick([1,-1,2])},{M:'B',t:r.bool(),e:r.pick([1,-1,2,-2])},{M:'A',t:r.bool(),e:r.pick([1,-1,-2,3])}]);
+  const dv = {A:fr(a), B:fr(b), C:dC};
+  let val = fpow(s,n); fac.forEach(f=>{ val = val.mul(fpow(dv[f.M],f.e)); });
+  const fS = f => f.t ? (f.e===1?`${f.M}ᵀ`:`(${f.M}ᵀ)${hExp(f.e)}`) : `${f.M}${hExp(f.e)}`;
+  return { prompt:`<p>A and B are ${n}×${n} matrices with det A = ${fs(a)} and det B = ${fs(b)}. The matrix C is obtained from A by the row operations ${ops.map(opS).join(', then ')}.</p><p>Compute det(${fsp(s)}·${fac.map(fS).join('')}).</p>`,
+    kind:'num', answer: ans(val), hint:'Track det C through the row operations, then use det(cM) = cⁿdet M, det Mᵀ = det M, det M⁻¹ = 1/det M, det(MN) = det M·det N.',
+    solution:`<p>Step 1. det C: ${why.join('; ')} ⇒ det C = ${fs(dC)}.</p><p>Step 2. det(${fsp(s)}·M) = ${fsp(s)}${sup(n)}·det M = ${fs(fpow(s,n))}·det M for ${n}×${n} M; transposes do not change determinants; powers multiply.</p><p>Step 3. ${fac.map(f=>`det(${fS(f)}) = ${fsp(dv[f.M])}${f.e===1?'':sup(f.e)} = ${fs(fpow(dv[f.M],f.e))}`).join('; ')}.</p><p>Step 4. Product: ${fs(fpow(s,n))}·${fac.map(f=>fsp(fpow(dv[f.M],f.e))).join('·')} = ${fs(val)}.</p>`,
+    _d:{n, a, b, ops:ops.map(opNum), s:F.of(s).toNum(), fac} };
+}),
+mkH('54-4-hard-image-vol','54-4',4,r=>{
+  const dim=r.pick([2,3]);
+  if(dim===3){ const P=Array.from({length:4},()=>rvec(r,3,-3,3)); const Eg=[1,2,3].map(k=>P[k].map((x,i)=>x-P[0][i]));
+    const dE=det(Eg); need(!dE.isZero() && Math.abs(dE.n)<=30); const A=[rvec(r,3,-2,2),rvec(r,3,-2,2),rvec(r,3,-2,2)]; const dA=det(A); need(!dA.isZero() && Math.abs(dA.n)<=8);
+    const vol=dE.abs().mul(dA.abs()).div(6);
+    return { prompt:`<p>S is the tetrahedron with vertices ${P.map(tup).join(', ')}. Let T(x) = Ax with A = ${mat(A)}. Find the volume of T(S).</p>`, kind:'num', answer: ans(vol),
+      hint:'vol(tetrahedron) = |det[edge vectors]|/6, and a linear map multiplies volumes by |det A|.',
+      solution:`<p>Step 1. Edge vectors from ${tup(P[0])}: ${Eg.map(tup).join(', ')}; det = ${fs(dE)}, so vol(S) = |${fs(dE)}|/6 = ${fs(dE.abs().div(6))}.</p><p>Step 2. det A = ${fs(dA)}.</p><p>Step 3. vol(T(S)) = |det A|·vol(S) = ${fs(dA.abs())}·${fs(dE.abs().div(6))} = ${fs(vol)}.</p>`, _d:{dim, P, A} }; }
+  const P=Array.from({length:3},()=>rvec(r,2,-4,4)); const Eg=[1,2].map(k=>P[k].map((x,i)=>x-P[0][i])); const dE=det(Eg); need(!dE.isZero());
+  const A=[rvec(r,2,-3,3),rvec(r,2,-3,3)], B=[rvec(r,2,-3,3),rvec(r,2,-3,3)]; const dA=det(A), dB=det(B); need(!dA.isZero() && !dB.isZero());
+  const area=dE.abs().mul(dA.abs()).mul(dB.abs()).div(2);
+  return { prompt:`<p>S is the triangle with vertices ${P.map(tup).join(', ')}. T(x) = A(Bx) with A = ${mat(A)} and B = ${mat(B)}. Find the area of T(S).</p>`, kind:'num', answer: ans(area),
+    hint:'Area of a triangle = |det[edge vectors]|/2; T has standard matrix AB and det(AB) = det A·det B.',
+    solution:`<p>Step 1. Edges from ${tup(P[0])}: ${Eg.map(tup).join(', ')}; det = ${fs(dE)}, area(S) = ${fs(dE.abs().div(2))}.</p><p>Step 2. T has matrix AB with det(AB) = det A·det B = (${fs(dA)})(${fs(dB)}) = ${fs(dA.mul(dB))}.</p><p>Step 3. area(T(S)) = |det AB|·area(S) = ${fs(dA.mul(dB).abs())}·${fs(dE.abs().div(2))} = ${fs(area)}.</p>`, _d:{dim, P, A, B} };
+}),
+);
+// ---------------- 54-5
+G['54-5'].push(
+mkH('54-5-hard-nul-h','54-5',1,r=>{
+  const r1=rvec(r,4,-3,3), r2=rvec(r,4,-3,3); need(r1[0]*r2[1]-r1[1]*r2[0]!==0);
+  const al=rnz(r,-2,2), be=rnz(r,-2,2); const w=r1.map((x,i)=>al*x+be*r2[i]); const p=r.int(0,3); const h0=w[p]; need(maxAbs([w])<=10);
+  const Ah=h=>[r1,r2,w.map((x,i)=>i===p?h:x)]; need(rank(Ah(h0+1))===3);
+  const s=rnz(r,-3,3), t=rnz(r,-3,3); const {R}=rref(Ah(h0));
+  const x1=R[0][2].mul(s).add(R[0][3].mul(t)).neg(), x2=R[1][2].mul(s).add(R[1][3].mul(t)).neg();
+  const u=[R[0][2].neg(),R[1][2].neg(),F1,F0], v=[R[0][3].neg(),R[1][3].neg(),F0,F1];
+  return { prompt:`<p>A = ${matS(Ah('h').map(row=>row.map(x=>typeof x==='string'?x:fs(x))))}.</p><p>(1) Find the value h₀ for which rank A < 3. (2) For h = h₀, write Nul A in parametric vector form with free variables x₃, x₄ and give the vector of Nul A with x₃ = ${fs(s)}, x₄ = ${fs(t)}. Enter h₀, then x₁, x₂ of that vector.</p>`,
+    kind:'list', answer:[h0, ans(x1), ans(x2)], hint:'Row 3 minus a combination of rows 1, 2 leaves only (h − h₀) in one entry. Then RREF and parametric form.',
+    solution:`<p>Step 1. R₃ − (${fs(al)})R₁ − (${fs(be)})R₂ = (h − ${fsp(h0)})e<sub>${p+1}</sub>, and R₁, R₂ are independent. So rank A = 3 unless h = ${fs(h0)}, where rank A = 2 and dim Nul A = 4 − 2 = 2.</p><p>Step 2. At h = ${fs(h0)}: A ~ ${mat(R)}.</p><p>Step 3. Nul A = {x₃u + x₄v} with u = ${tup(u)}, v = ${tup(v)}.</p><p>Step 4. x = (${fs(s)})u + (${fs(t)})v = ${tup([x1,x2,F.of(s),F.of(t)])}.</p>`,
+    _d:{r1, r2, w, p, s, t} };
+}),
+mkH('54-5-hard-col-k','54-5',3,r=>{
+  const {A}=randRank(r,4,5,3,6); const y=rvec(r,5,-2,2); const b0=imv(A,y); const p=r.int(0,3);
+  need(rank(A.map((row,i)=>row.concat([i===p?1:0])))===4); need(maxAbs([b0])<=15);
+  const k0=b0[p]; const z=intScale(nullBasis(T_(A)).vecs[0]); need(z[p]!==0);
+  const R=rref(A.map((row,i)=>row.concat([b0[i]]))); const pv=Array(5).fill(F0); R.piv.forEach((pc,i)=>{ pv[pc]=R.R[i][5]; });
+  const bS=b0.map((x,i)=>i===p?'k':fs(x));
+  return { prompt:`<p>A = ${mat(A)}, b = ${matS(bS.map(x=>[x]))}.</p><p>(1) Find k such that b ∈ Col A. (2) For that k, find the solution of Ax = b in which every free variable is 0. Enter k, then x₁,…,x₅.</p>`,
+    kind:'list', answer:[k0].concat(ansL(pv)), hint:'rank A = 3 < 4, so Col A is cut out by one equation z·b = 0 with Aᵀz = 0 (Col A)⊥ = Nul Aᵀ. Then row reduce [A | b].',
+    solution:`<p>Step 1. Row reducing, A has pivot columns ${R.piv.map(j=>j+1).join(', ')} (rank 3), so Col A is a 3-dimensional subspace of ℝ⁴ and (Col A)⊥ = Nul Aᵀ is spanned by z = ${tup(z)}.</p><p>Step 2. b ∈ Col A ⇔ z·b = 0: ${lin([z.reduce((s2,zi,i)=>i===p?s2:s2+zi*b0[i],0), z[p]],['','k'])} = 0 ⇒ k = ${fs(k0)}.</p><p>Step 3. With k = ${fs(k0)}: [A | b] ~ ${mat(R.R,5)}. Setting the free variables to 0 gives x = ${tup(pv)}.</p>`,
+    _d:{A, b0, p} };
+}),
+mkH('54-5-hard-kernel-poly','54-5',2,r=>{
+  const a=r.int(-3,3); let b=r.int(-3,3); need(b!==a); const c=r.int(-3,3); need(2*c!==a+b);
+  const rho=fr(c).add(fr((c-a)*(c-b),2*c-a-b));
+  const M=[[1,a,a*a,a*a*a],[1,b,b*b,b*b*b],[0,1,2*c,3*c*c]]; need(rank(M)===3);
+  const pc = pmul(pmul([-a,1],[-b,1]),[rho.neg(),F1]);
+  return { prompt:`<p>Define T : ℙ₃ → ℝ³ by T(p) = (p(${fs(a)}), p(${fs(b)}), p′(${fs(c)})). T is linear and its kernel is one-dimensional. Find the polynomial in ker T whose t³-coefficient is 1; enter its coefficients of 1, t, t².</p>`,
+    kind:'list', answer: ansL(pc.slice(0,3)), hint:'p(a) = p(b) = 0 forces p = (t − a)(t − b)(t − ρ) when monic; the derivative condition fixes ρ.',
+    solution:`<p>Step 1. In the basis {1, t, t², t³}, T has matrix ${mat(M)} of rank 3, so dim ker T = 4 − 3 = 1 and the range is all of ℝ³.</p><p>Step 2. p ∈ ker T ⇒ p(${fs(a)}) = p(${fs(b)}) = 0, so a monic cubic in the kernel is p = (t ${a<0?'+':'−'} ${Math.abs(a)})(t ${b<0?'+':'−'} ${Math.abs(b)})(t − ρ).</p><p>Step 3. p′(${fs(c)}) = (c − b)(c − ρ) + (c − a)(c − ρ) + (c − a)(c − b) with c = ${fs(c)}: (${fs(2*c-a-b)})(${fs(c)} − ρ) + ${fsp((c-a)*(c-b))} = 0 ⇒ ρ = ${fs(rho)}.</p><p>Step 4. Expanding, p(t) = ${poly(pc)}: coefficients ${tup(pc.slice(0,3))}.</p>`,
+    _d:{a, b, c} };
+}),
+);
+// ---------------- 54-6
+G['54-6'].push(
+mkH('54-6-hard-cob-poly','54-6',3,r=>{
+  const PB=randUnimod(r,3,3), PC=randUnimod(r,3,3); const P=fmul(inv(PC),PB); need(maxAbs(P)<=9);
+  const x=rvec(r,3,-3,3); need(x.filter(v=>v).length>=2); const y=fmv(P,x);
+  const bp=j=>poly(colOf(PB,j)), cp=j=>poly(colOf(PC,j));
+  return { prompt:`<p>In ℙ₂ let B = {${[0,1,2].map(bp).join(', ')}} and C = {${[0,1,2].map(cp).join(', ')}}. A polynomial p has [p]<sub>B</sub> = ${tup(x)}. Find [p]<sub>C</sub>.</p>`,
+    kind:'list', answer: ansL(y), hint:'Column j of P_{C←B} is [bⱼ]_C: row reduce [c₁ c₂ c₃ | b₁ b₂ b₃] (coefficient vectors) to [I | P_{C←B}], then [p]_C = P_{C←B}[p]_B.',
+    solution:`<p>Step 1. Coefficient vectors (1, t, t²): [c₁ c₂ c₃ | b₁ b₂ b₃] = ${mat(PC.map((row,i)=>row.concat(PB[i])),3)}.</p><p>Step 2. Row reduce to [I | P<sub>C←B</sub>]: P<sub>C←B</sub> = ${mat(P)}.</p><p>Step 3. [p]<sub>C</sub> = P<sub>C←B</sub>${col(x)} = ${tup(y)}. (Check: p = ${poly(fmv(PB,x))} in both bases.)</p>`,
+    _d:{PB, PC, x} };
+}),
+mkH('54-6-hard-basis-h','54-6',1,r=>{
+  const v1=rvec(r,3,-3,3), v2=rvec(r,3,-3,3); const p=r.int(0,2); const rest=[0,1,2].filter(i=>i!==p);
+  need(v1[rest[0]]*v2[rest[1]]-v1[rest[1]]*v2[rest[0]]!==0);
+  const al=rnz(r,-2,2), be=rnz(r,-2,2); const w=v1.map((x,i)=>al*x+be*v2[i]); need(maxAbs([w])<=9); const h0=w[p];
+  const VP=[0,1,2].map(i=>[[v1[i]],[v2[i]],i===p?[0,1]:[w[i]]]); const E=expandH(VP,p);
+  const h1=h0+r.pick([1,-1,2,-2]); const V1=[0,1,2].map(i=>[v1[i],v2[i],i===p?h1:w[i]]);
+  const c=rvec(r,3,-3,3); need(c.filter(v=>v).length>=2); const xv=imv(V1,c);
+  return { prompt:`<p>B = {b₁, b₂, b₃} with b₁ = ${col(v1)}, b₂ = ${col(v2)}, b₃ = ${matS(w.map((x,i)=>[i===p?'h':fs(x)]))}.</p><p>(1) Find the value h₀ for which B is NOT a basis of ℝ³. (2) Take h = ${fs(h1)} and x = ${col(xv)}; find [x]<sub>B</sub>. Enter h₀, then the three coordinates.</p>`,
+    kind:'list', answer:[h0].concat(c), hint:'Basis of ℝ³ ⇔ det[b₁ b₂ b₃] ≠ 0. Coordinates: solve [b₁ b₂ b₃]c = x.',
+    solution:`<p>Step 1. det[b₁ b₂ b₃]: ${E.html}; zero only at h = ${fs(h0)} (then b₃ = ${fs(al)}b₁ ${be<0?'−':'+'} ${fs(Math.abs(be))}b₂).</p><p>Step 2. At h = ${fs(h1)}: [b₁ b₂ b₃ | x] = ${aug(V1,xv)} ~ ${aug(eyeI(3),c)}.</p><p>Step 3. [x]<sub>B</sub> = ${tup(c)}.</p>`,
+    _d:{v1, v2, w, p, h1, xv} };
+}),
+mkH('54-6-hard-dims','54-6',2,r=>{
+  const tpl=r.pick(['nulT','sum','rows','maxB','trivT']); let m=r.int(3,8), n=r.int(3,9), k=0, rk=0, pp=0, ansv, txt, why;
+  if(tpl==='nulT'){ k=r.int(0,n-1); rk=n-k; need(rk>=1 && rk<=Math.min(m,n)); ansv=m-rk; txt=`A is ${m}×${n} and the equation Ax = 0 has exactly ${k} free variable${k===1?'':'s'}. Find dim Nul Aᵀ.`;
+    why=`Free variables = dim Nul A = ${k}, so rank A = ${n} − ${k} = ${rk}. Aᵀ is ${n}×${m} with the same rank, so dim Nul Aᵀ = ${m} − ${rk} = ${ansv}.`; }
+  else if(tpl==='sum'){ rk=r.int(1,Math.min(m,n)); ansv=(n-rk)+(m-rk); txt=`A is ${m}×${n} with dim Row A = ${rk}. Find dim Nul A + dim Nul Aᵀ.`;
+    why=`rank A = dim Row A = ${rk}. dim Nul A = ${n} − ${rk} = ${n-rk}; dim Nul Aᵀ = ${m} − ${rk} = ${m-rk}; total ${ansv}.`; }
+  else if(tpl==='rows'){ k=r.int(1,n-1); ansv=n-k; m=ansv; txt=`A has ${n} columns, the equation Ax = b is consistent for every b ∈ ℝᵐ, and dim Nul A = ${k}. How many rows m does A have?`;
+    why=`rank A = ${n} − ${k} = ${ansv} (rank theorem). Consistent for every b ⇔ a pivot in every row ⇔ rank A = m. So m = ${ansv}.`; }
+  else if(tpl==='maxB'){ rk=r.int(1,Math.min(m,n)); pp=r.int(2,7); need(n-rk>=1); ansv=Math.min(n-rk,pp); txt=`A is ${m}×${n} with rank ${rk}, B is ${n}×${pp}, and AB = 0 (zero matrix). What is the largest possible rank of B?`;
+    why=`AB = 0 ⇔ every column of B lies in Nul A, which has dimension ${n} − ${rk} = ${n-rk}. So Col B ⊆ Nul A and B has ${pp} columns: rank B ≤ min(${n-rk}, ${pp}) = ${ansv}, attained by putting independent vectors of Nul A in B.`; }
+  else { m=r.int(2,6); n=r.int(m,9); ansv=n-m; txt=`A is ${m}×${n} and the equation Aᵀy = 0 has only the trivial solution. Find dim Nul A.`;
+    why=`Aᵀ (${n}×${m}) has independent columns ⇒ rank Aᵀ = ${m} = rank A. dim Nul A = ${n} − ${m} = ${ansv}.`; }
+  return { prompt:`<p>${txt}</p>`, kind:'num', answer:ansv, hint:'rank A = rank Aᵀ = dim Row A = dim Col A; rank + dim Nul = number of COLUMNS (for A and for Aᵀ separately).',
+    solution:`<p>${why}</p>`, _d:{tpl, m, n, k, rk, pp} };
+}),
+);
+// ---------------- 54-7
+G['54-7'].push(
+mkH('54-7-hard-diag-h','54-7',3,r=>{
+  const pm=r.shuffle([0,1,2]); const Pm=pm.map(i=>eyeI(3)[i]); const sg=[0,1,2].map(()=>r.pick([1,-1]));
+  const l=r.int(-2,2), u12=r.int(-2,2), u13=r.int(-2,2), u23=rnz(r,-2,2);
+  const DL=[[sg[0],0,0],[0,sg[1],0],[0,l*sg[2],sg[2]]], U=[[1,u12,u13],[0,1,u23],[0,0,1]];
+  const S=imul(imul(Pm,DL),U); const Si=inv(S).map(row=>row.map(x=>x.n));
+  const a=r.int(-3,3); const b=r.int(-3,3); need(b!==a); const c=rnz(r,-3,3); const h0=r.int(-4,4);
+  const A0=imul(imul(S,[[a,0,c],[0,a,0],[0,0,b]]),Si); const K=S.map(row=>Si[1].map(x=>row[0]*x));
+  need(maxAbs(A0)<=9); const nzK=K.flat().filter(x=>x).length; need(nzK>=1 && nzK<=2);
+  let off=0; for(let i=0;i<3;i++) for(let j=0;j<3;j++) if(i!==j && A0[i][j]!==0) off++; need(off>=4);
+  const ent=(i,j,sh)=>[A0[i][j]-h0*K[i][j]-(i===j?sh:0), K[i][j]];
+  const AS=A0.map((row,i)=>row.map((x,j)=>K[i][j]? lin([x-h0*K[i][j],K[i][j]],['','h']) : fs(x)));
+  const AaS=A0.map((row,i)=>row.map((x,j)=>K[i][j]? lin([x-h0*K[i][j]-(i===j?a:0),K[i][j]],['','h']) : fs(x-(i===j?a:0))));
+  const cp=pmul(pmul([a,-1],[a,-1]),[b,-1]);
+  // a 2×2 minor of A − aI that equals c·(h − h0) with c ≠ 0
+  let mS=''; for(const [r1,r2] of [[0,1],[0,2],[1,2]]) for(const [c1,c2] of [[0,1],[0,2],[1,2]]){ if(mS) break;
+    const e=(i,j)=>ent(i,j,a); const mp=padd(pmul(e(r1,c1),e(r2,c2)),pscale(pmul(e(r1,c2),e(r2,c1)),-1)); if(mp.length===2) mS=`rows ${r1+1},${r2+1} and columns ${c1+1},${c2+1}: ${pS(mp)}`; }
+  need(mS);
+  const R0=rref(A0.map((row,i)=>row.map((x,j)=>x-(i===j?a:0)))).R;
+  return { prompt:`<p>A = ${matS(AS)}.</p><p>A has a repeated eigenvalue λ₀ for every h. Find λ₀ and the value of h for which A is diagonalizable. Enter λ₀, then h.</p>`,
+    kind:'list', answer:[a,h0], hint:'The characteristic polynomial does not depend on h. A is diagonalizable ⇔ dim Nul(A − λ₀I) = 2 ⇔ rank(A − λ₀I) = 1.',
+    solution:`<p>Step 1. det(A − λI) = ${pS(cp,'λ')} = (${fs(a)} − λ)²(${fs(b)} − λ) (the h-terms cancel). Eigenvalues: λ₀ = ${fs(a)} (algebraic multiplicity 2) and ${fs(b)}.</p><p>Step 2. Diagonalizable ⇔ the eigenspace of λ₀ is 2-dimensional ⇔ rank(A − ${fsp(a)}I) = 1. A − ${fsp(a)}I = ${matS(AaS)}.</p><p>Step 3. Rank 1 needs every 2×2 minor to vanish; the minor from ${mS} vanishes only at h = ${fs(h0)}. At h = ${fs(h0)}: A − ${fsp(a)}I ~ ${mat(R0)} has rank 1, so dim E<sub>${fs(a)}</sub> = 2 and A is diagonalizable. For any other h the rank is 2: one eigenvector only, not diagonalizable.</p>`,
+    _d:{A0, K, h0, a, b} };
+}),
+mkH('54-7-hard-power3','54-7',4,r=>{
+  const P=randUnimod(r,3,3); const Pi=inv(P); const ev=r.sample([-2,-1,0,1,2,3],3); const D=[[ev[0],0,0],[0,ev[1],0],[0,0,ev[2]]];
+  const A=fmul(fmul(P,D),Pi); need(maxAbs(A)<=9 && A.flat().filter(x=>x.isZero()).length<=3);
+  const k=r.int(4,6); const Dk=D.map((row,i)=>row.map((x,j)=>i===j?Math.pow(x,k):0)); const Ak=fmul(fmul(P,Dk),Pi); const i=r.int(0,2), j=r.int(0,2);
+  return { prompt:`<p>A = ${mat(A)}. Diagonalize A and compute the (${i+1}, ${j+1}) entry of A${sup(k)}.</p>`, kind:'num', answer: ans(Ak[i][j]),
+    hint:'Find the three eigenvalues (characteristic polynomial) and eigenvectors, A = PDP⁻¹, A^k = PD^kP⁻¹.',
+    solution:`<p>Step 1. det(A − λI) = ${pS(pmul(pmul([ev[0],-1],[ev[1],-1]),[ev[2],-1]),'λ')} ⇒ λ = ${ev.map(fs).join(', ')}.</p><p>Step 2. Eigenvectors (Nul(A − λI)): ${ev.map((e,t)=>`λ = ${fs(e)}: ${tup(colOf(P,t))}`).join('; ')}. P = ${mat(P)}, D = ${mat(D)}, P⁻¹ = ${mat(Pi)}.</p><p>Step 3. A${sup(k)} = PD${sup(k)}P⁻¹ with D${sup(k)} = ${mat(Dk)}: A${sup(k)} = ${mat(Ak)}. Entry (${i+1}, ${j+1}) = ${fs(Ak[i][j])}.</p>`,
+    _d:{A, k, i, j} };
+}),
+mkH('54-7-hard-limit','54-7',4,r=>{
+  const P=randUnimod(r,3,3); const Pi=inv(P); const sm=r.sample([fr(1,2),fr(-1,2),fr(1,3),fr(-1,3),fr(2,3),F0],2);
+  const slot=r.int(0,2); const ev=[]; let t=0; for(let s=0;s<3;s++) ev.push(s===slot?F1:sm[t++]);
+  const D=ev.map((e,i)=>ev.map((_,j)=>i===j?e:F0)); const A=fmul(fmul(P,D),Pi); need(maxAbs(A)<=6);
+  const x=rvec(r,3,-4,4); const c=fmv(Pi,x); need(!c[slot].isZero() || r.int(0,9)===0);
+  const lim=colOf(P,slot).map(v=>c[slot].mul(v));
+  return { prompt:`<p>A = ${mat(A)} and x₀ = ${col(x)}. Find lim<sub>k→∞</sub> A<sup>k</sup>x₀.</p>`, kind:'list', answer: ansL(lim),
+    hint:'Eigenvalues 1 and two of modulus < 1: write x₀ in the eigenvector basis; only the λ = 1 component survives.',
+    solution:`<p>Step 1. Eigenvalues: ${ev.map(fs).join(', ')} (characteristic polynomial ${pS(pmul(pmul([ev[0],-1],[ev[1],-1]),[ev[2],-1]),'λ')}), with eigenvectors ${ev.map((e,s)=>`${fs(e)}: ${tup(colOf(P,s))}`).join('; ')}.</p><p>Step 2. x₀ = c₁v₁ + c₂v₂ + c₃v₃: solve P c = x₀ ⇒ c = ${tup(c)}.</p><p>Step 3. A<sup>k</sup>x₀ = Σ cᵢλᵢ<sup>k</sup>vᵢ; the terms with |λ| < 1 → 0, so the limit is ${fs(c[slot])}·${tup(colOf(P,slot))} = ${tup(lim)}.</p>`,
+    _d:{A, x} };
+}),
+mkH('54-7-hard-charpoly-eval','54-7',1,r=>{
+  const P=randUnimod(r,3,3); const Pi=inv(P); const ev=[r.int(-3,3),r.int(-3,3),r.int(-3,3)]; need(new Set(ev).size>=2);
+  const A=fmul(fmul(P,ev.map((e,i)=>ev.map((_,j)=>i===j?e:0))),Pi); need(maxAbs(A)<=9 && A.flat().filter(x=>x.isZero()).length<=3);
+  const p=r.int(-4,4), q=r.int(-6,6); const vals=ev.map(e=>e*e+p*e+q); const val=vals.reduce((s,v)=>s*v,1); need(val!==0);
+  const cp=pmul(pmul([ev[0],-1],[ev[1],-1]),[ev[2],-1]);
+  return { prompt:`<p>A = ${mat(A)}. Compute det(${lin([1,p,q],['A²','A','I'])}).</p>`, kind:'num', answer: val,
+    hint:'If A has eigenvalues λᵢ then f(A) = A² + pA + qI has eigenvalues f(λᵢ), and det = product of eigenvalues.',
+    solution:`<p>Step 1. det(A − λI) = ${pS(cp,'λ')} = −(λ ${ev[0]<0?'+':'−'} ${Math.abs(ev[0])})(λ ${ev[1]<0?'+':'−'} ${Math.abs(ev[1])})(λ ${ev[2]<0?'+':'−'} ${Math.abs(ev[2])}), so the eigenvalues are ${ev.map(fs).join(', ')}.</p><p>Step 2. f(λ) = ${lin([1,p,q],['λ²','λ',''])}: f(${ev.map(fs).join('), f(')}) = ${vals.map(fs).join(', ')} are the eigenvalues of f(A) (triangularize, or Av = λv ⇒ f(A)v = f(λ)v).</p><p>Step 3. det f(A) = ${vals.map(fsp).join('·')} = ${fs(val)}.</p>`,
+    _d:{A, p, q} };
+}),
+);
+// ---------------- 54-8
+G['54-8'].push(
+mkH('54-8-hard-diag-map','54-8',1,r=>{
+  const al=r.int(-2,1), c=rnz(r,-3,3), k=r.pick([3,4]); const q=[r.int(-4,4),r.int(-4,4),rnz(r,-3,3)];
+  const d=[q[0]+q[1]*c+q[2]*c*c, q[1]+2*q[2]*c, q[2]]; // Taylor coefficients at c
+  const lam=[al,al+1,al+2]; const dk=d.map((x,j)=>x*Math.pow(lam[j],k));
+  const tc=[[1],[-c,1],[c*c,-2*c,1]]; let out=[F0]; dk.forEach((x,j)=>{ out=padd(out,pscale(tc[j],x)); }); while(out.length<3) out.push(F0);
+  const TE=[[al,-c,0],[0,al+1,-2*c],[0,0,al+2]];
+  const bS=j=>j===0?'1':j===1?`(t ${c<0?'+':'−'} ${Math.abs(c)})`:`(t ${c<0?'+':'−'} ${Math.abs(c)})²`;
+  return { prompt:`<p>T : ℙ₂ → ℙ₂ is T(p)(t) = ${al===0?'':fs(al)+'·p(t) + '}(t ${c<0?'+':'−'} ${Math.abs(c)})·p′(t). Find a basis of ℙ₂ in which T is diagonal and use it to compute T${sup(k)}(q) for q(t) = ${poly(q)}. Enter the coefficients of 1, t, t² of T${sup(k)}(q).</p>`,
+    kind:'list', answer: ansL(out.slice(0,3)), hint:'Try p = (t − c)ʲ: T maps it to (α + j)(t − c)ʲ. Expand q in powers of (t − c), apply eigenvalues^k, expand back.',
+    solution:`<p>Step 1. Standard matrix [T]<sub>{1,t,t²}</sub> = ${mat(TE)} (upper triangular: eigenvalues ${lam.map(fs).join(', ')}, distinct ⇒ diagonalizable).</p><p>Step 2. Eigenvectors: T((t − c)ʲ) = ${fs(al)}(t − c)ʲ + j(t − c)ʲ, so B = {${[0,1,2].map(bS).join(', ')}} with [T]<sub>B</sub> = diag(${lam.map(fs).join(', ')}).</p><p>Step 3. q = ${d.map((x,j)=>fsp(x)+(j?'·'+bS(j):'')).join(' + ')} (Taylor at t = ${fs(c)}: q(c), q′(c), q″(c)/2).</p><p>Step 4. T${sup(k)}(q) = ${dk.map((x,j)=>fsp(x)+(j?'·'+bS(j):'')).join(' + ')} = ${poly(out)}.</p>`,
+    _d:{al, c, k, q} };
+}),
+mkH('54-8-hard-matrix-BC','54-8',0,r=>{
+  const PB=randUnimod(r,3,3), Cm=randUnimod(r,2,3); const a=r.int(-2,2), b=r.int(-2,2);
+  const Tv=j=>{ const p=colOf(PB,j); return [p[0]+p[1]*a+p[2]*a*a, p[1]+2*p[2]*b]; };
+  const TB=[0,1].map(i=>[0,1,2].map(j=>Tv(j)[i])); const Ci=inv(Cm); const M=fmul(Ci,TB); need(maxAbs(M)<=15);
+  return { prompt:`<p>T : ℙ₂ → ℝ² is T(p) = (p(${fs(a)}), p′(${fs(b)})). Let B = {${[0,1,2].map(j=>poly(colOf(PB,j))).join(', ')}} (basis of ℙ₂) and C = {${col(colOf(Cm,0))}, ${col(colOf(Cm,1))}} (basis of ℝ²). Find the matrix M of T relative to B and C. Enter its entries row by row (6 numbers).</p>`,
+    kind:'list', answer: ansL(M.flat()), hint:'Column j of M is [T(bⱼ)]_C: evaluate T on each bⱼ, then solve for C-coordinates.',
+    solution:`<p>Step 1. ${[0,1,2].map(j=>`T(b${sub(j+1)}) = ${tup(Tv(j))}`).join(', ')}.</p><p>Step 2. [v]<sub>C</sub> solves [c₁ c₂]y = v; [c₁ c₂]⁻¹ = ${mat(Ci)}.</p><p>Step 3. M = [c₁ c₂]⁻¹[T(b₁) T(b₂) T(b₃)] = ${mat(Ci)}${mat(TB)} = ${mat(M)}.</p>`,
+    _d:{PB, Cm, a, b} };
+}),
+mkH('54-8-hard-complex-power','54-8',3,r=>{
+  const [al,be]=r.pick([[1,1],[1,-1],[0,1],[0,-1],[0,2],[0,-2],[1,2],[2,1],[-1,1],[1,-2]]); const r2=al*al+be*be;
+  const k=r.int(3,6); need(Math.pow(r2,k/2)<=130);
+  const P=randUnimod(r,2,3); const Pi=inv(P); const C=[[al,-be],[be,al]]; const A=fmul(fmul(P,C),Pi);
+  let Ck=eyeI(2); for(let t=0;t<k;t++) Ck=imul(Ck,C); const x=rvec(r,2,-3,3); need(x.some(v=>v));
+  const res=fmv(fmul(fmul(P,Ck),Pi),x);
+  const v=[P[0][0]+'',P[1][0]+'']; const vS=[0,1].map(i=>cxS(P[i][0],P[i][1]));
+  return { prompt:`<p>A = ${mat(A)}, x = ${col(x)}. Write A = PCP⁻¹ with C = [a −b; b a] (rotation–scaling) and use it to compute A${sup(k)}x.</p>`, kind:'list', answer: ansL(res),
+    hint:'Eigenvalue λ = a − bi with eigenvector v: P = [Re v Im v], C = [a −b; b a]; then A^k = PC^kP⁻¹ and C^k = r^k·(rotation by kφ).',
+    solution:`<p>Step 1. det(A − λI) = λ² − ${fsp(2*al)}λ + ${r2} ⇒ λ = ${cxS(al,-be)}, ${cxS(al,be)}.</p><p>Step 2. An eigenvector for λ = ${cxS(al,-be)} is v = (${vS.join(', ')}), so P = [Re v Im v] = ${mat(P)} and C = ${mat(C)} (r = √${r2}).</p><p>Step 3. C${sup(k)} = ${mat(Ck)} (r${sup(k)} times a rotation by ${k}φ), P⁻¹ = ${mat(Pi)}.</p><p>Step 4. A${sup(k)}x = PC${sup(k)}P⁻¹x = ${tup(res)}.</p>`,
+    _d:{A, k, x} };
+}),
+mkH('54-8-hard-unit-modulus','54-8',4,r=>{
+  const a=rnz(r,-3,3), b=rnz(r,-4,4), c=rnz(r,-4,4); const h=fr(1+b*c,a); const tr=h.add(a); need(tr.mul(tr).toNum()<4 - 1e-9);
+  const A0=[[fs(a),fs(b)],[fs(c),'h']];
+  return { prompt:`<p>A = ${matS(A0)} has complex eigenvalues for the value of h asked for here. For which h do the iterates x<sub>k+1</sub> = Ax<sub>k</sub> (x₀ ≠ 0) neither spiral in to 0 nor spiral out, staying on a closed ellipse?</p>`,
+    kind:'num', answer: ans(h), hint:'For complex eigenvalues λ, λ̄ of a real 2×2: |λ|² = λλ̄ = det A. Neither in nor out ⇔ |λ| = 1.',
+    solution:`<p>Step 1. Complex pair λ, λ̄ ⇒ |λ|² = λλ̄ = det A = ${fs(a)}h − ${fsp(b*c)}.</p><p>Step 2. A is similar to r·(rotation) with r = |λ|; orbits stay on an ellipse ⇔ r = 1 ⇔ det A = 1 ⇒ ${fs(a)}h = ${fs(1+b*c)} ⇒ h = ${fs(h)}.</p><p>Step 3. Check the eigenvalues really are complex: tr A = ${fs(tr)}, (tr A)² − 4 det A = ${fs(tr.mul(tr).sub(4))} < 0. ✓ (det A &lt; 1 spirals in, &gt; 1 spirals out.)</p>`,
+    _d:{a, b, c} };
+}),
+);
+// ---------------- 54-9
+G['54-9'].push(
+mkH('54-9-hard-closest-nonorth','54-9',4,r=>{
+  const w1=rvec(r,4,-3,3), w2=rvec(r,4,-3,3); need(rank([w1,w2])===2 && doti(w1,w2)!==0);
+  const N=nullBasis([w1,w2]).vecs.map(intScale); const s=r.int(-1,1), t=r.int(-1,1); need(s||t);
+  const z=N[0].map((x,i)=>s*x+t*N[1][i]); const al=rnz(r,-2,2), be=r.int(-2,2); const yh=w1.map((x,i)=>al*x+be*w2[i]); const y=yh.map((x,i)=>x+z[i]); need(maxAbs([y])<=14);
+  const G2=[[doti(w1,w1),doti(w1,w2)],[doti(w1,w2),doti(w2,w2)]], rhs=[doti(w1,y),doti(w2,y)];
+  const wrong=w1.map((x,i)=>fr(rhs[0]*x,G2[0][0]).add(fr(rhs[1]*w2[i],G2[1][1])));
+  return { prompt:`<p>W = Span{w₁, w₂} with w₁ = ${col(w1)}, w₂ = ${col(w2)}, and y = ${col(y)}. Find the point ŷ of W closest to y, and the squared distance ‖y − ŷ‖². Enter ŷ (4 entries), then the squared distance.</p>`,
+    kind:'list', answer: ansL(yh).concat([doti(z,z)]), hint:'w₁·w₂ ≠ 0 — the basis is NOT orthogonal, so the sum of one-vector projections is wrong. Use the normal equations (or Gram–Schmidt first).',
+    solution:`<p>Step 1. w₁·w₂ = ${fs(doti(w1,w2))} ≠ 0, so the formula Σ (y·wᵢ/wᵢ·wᵢ)wᵢ does not apply (it would give ${tup(wrong)}).</p><p>Step 2. ŷ = c₁w₁ + c₂w₂ with y − ŷ ⟂ w₁, w₂: ${mat(G2)}${col(['c₁','c₂'])} = ${col(rhs)} ⇒ c₁ = ${fs(al)}, c₂ = ${fs(be)}.</p><p>Step 3. ŷ = ${tup(yh)}, y − ŷ = ${tup(z)} (check: ⟂ w₁ and w₂), ‖y − ŷ‖² = ${doti(z,z)}.</p>`,
+    _d:{w1, w2, y} };
+}),
+mkH('54-9-hard-dist-nul','54-9',4,r=>{
+  const m=r.pick([1,2]); const A=Array.from({length:m},()=>rvec(r,4,-3,3)); need(rank(A)===m && A.every(row=>row.filter(x=>x).length>=2));
+  const y=rvec(r,4,-4,4); const AAt=imul(A,T_(A)); const Ay=imv(A,y); const c=m===1?[fr(Ay[0],AAt[0][0])]:fmv(inv(AAt),Ay);
+  const z=[0,1,2,3].map(i=>A.reduce((s,row,k)=>s.add(c[k].mul(row[i])),F0)); const yh=y.map((x,i)=>F.of(x).sub(z[i])); const d2=dotF(z,z); need(!d2.isZero());
+  return { prompt:`<p>W = Nul A for A = ${mat(A)}, and y = ${col(y)}. Find the point ŷ ∈ W closest to y and the distance from y to W. Enter ŷ (4 entries), then the distance, all to three decimal places.</p>`,
+    kind:'list', answer: ansL(yh).concat([Math.sqrt(d2.toNum())]), hint:'W⊥ = (Nul A)⊥ = Row A. Project y onto Row A (the rows need not be orthogonal), then ŷ = y − proj_{Row A} y.',
+    solution:`<p>Step 1. W⊥ = Row A = Span of the row${m>1?'s':''} of A. y = ŷ + z with z = proj<sub>Row A</sub>y ∈ W⊥ and ŷ ∈ W.</p><p>Step 2. z = Aᵀc with (AAᵀ)c = Ay: AAᵀ = ${mat(AAt)}, Ay = ${tup(Ay)} ⇒ c = ${tup(c)}; z = ${tup(z)}.</p><p>Step 3. ŷ = y − z = ${tup(yh)} (check: Aŷ = 0). Distance = ‖z‖ = √(${fs(d2)}) ≈ ${e3(Math.sqrt(d2.toNum()))}.</p>`,
+    _d:{A, y} };
+}),
+mkH('54-9-hard-orth-coords-h','54-9',2,r=>{
+  const u1=rvec(r,4,-2,2); need(u1.filter(x=>x).length>=2);
+  const comb=vs=>{ const co=vs.map(()=>r.int(-1,1)); return vs[0].map((_,i)=>vs.reduce((s,w,k)=>s.add(F.of(w[i]).mul(co[k])),F0)); };
+  const u2=intScale(comb(nullBasis([u1]).vecs)); need(u2.some(x=>x)); const u3=intScale(comb(nullBasis([u1,u2]).vecs)); need(u3.some(x=>x));
+  need(maxAbs([u1,u2,u3])<=5); const nn=intScale(nullBasis([u1,u2,u3]).vecs[0]);
+  const c=rvec(r,3,-2,2); need(c.filter(x=>x).length>=2); const U=[u1,u2,u3]; const y=[0,1,2,3].map(i=>U.reduce((s,u,k)=>s+c[k]*u[i],0));
+  const cand=[0,1,2,3].filter(i=>nn[i]!==0); const p=r.pick(cand); const h0=y[p]; need(Math.abs(h0)<=15);
+  return { prompt:`<p>u₁ = ${col(u1)}, u₂ = ${col(u2)}, u₃ = ${col(u3)}, y = ${matS(y.map((x,i)=>[i===p?'h':fs(x)]))}. W = Span{u₁, u₂, u₃}.</p><p>(1) Find h such that y ∈ W. (2) For that h, find the coordinates c₁, c₂, c₃ of y in the basis {u₁, u₂, u₃}. Enter h, c₁, c₂, c₃.</p>`,
+    kind:'list', answer:[h0].concat(c), hint:'The uᵢ are mutually orthogonal. W⊥ is a line: y ∈ W ⇔ y ⟂ W⊥. Then cᵢ = (y·uᵢ)/(uᵢ·uᵢ).',
+    solution:`<p>Step 1. u₁·u₂ = ${doti(u1,u2)}, u₁·u₃ = ${doti(u1,u3)}, u₂·u₃ = ${doti(u2,u3)}: an orthogonal set, so a basis of the 3-dimensional W.</p><p>Step 2. W⊥ = Nul[u₁ᵀ; u₂ᵀ; u₃ᵀ] = Span{n}, n = ${tup(nn)}. y ∈ W ⇔ n·y = 0: ${lin([nn.reduce((s2,x,i)=>i===p?s2:s2+x*y[i],0), nn[p]],['','h'])} = 0 ⇒ h = ${fs(h0)}.</p><p>Step 3. ${[0,1,2].map(k=>`c${sub(k+1)} = y·u${sub(k+1)}/u${sub(k+1)}·u${sub(k+1)} = ${fs(doti(y,U[k]))}/${doti(U[k],U[k])} = ${fs(c[k])}`).join('; ')}.</p>`,
+    _d:{U, y, p} };
+}),
+);
+// ---------------- 54-10
+G['54-10'].push(
+mkH('54-10-hard-gs-poly','54-10',0,r=>{
+  const disc=r.bool(); let mu, ipS, pts, a, b;
+  if(disc){ pts=r.sample([-3,-2,-1,0,1,2,3],r.pick([4,5])).sort((x,y)=>x-y); mu=k=>fr(pts.reduce((s,t)=>s+Math.pow(t,k),0)); ipS=`⟨p, q⟩ = ${pts.map(t=>`p(${fs(t)})q(${fs(t)})`).join(' + ')}`; }
+  else { a=r.int(-2,2); b=a+r.int(1,3); mu=k=>fr(Math.pow(b,k+1)-Math.pow(a,k+1),k+1); ipS=`⟨p, q⟩ = ∫ from ${fs(a)} to ${fs(b)} of p(t)q(t) dt`; }
+  const m1=mu(1).div(mu(0)); const t2p1=mu(3).sub(m1.mul(mu(2))), p1p1=mu(2).sub(m1.mul(mu(1))); const kk=t2p1.div(p1p1);
+  const be=kk.neg(), ga=mu(2).div(mu(0)).neg().add(kk.mul(m1));
+  return { prompt:`<p>On ℙ₂ use the inner product ${ipS}. Apply Gram–Schmidt to {1, t, t²} (in this order, without normalizing) to get p₀ = 1, p₁, p₂ with p₂ = t² + βt + γ. Enter β, γ.</p>`,
+    kind:'list', answer:[ans(be),ans(ga)], hint:'p₁ = t − (⟨t,1⟩/⟨1,1⟩)·1; p₂ = t² − (⟨t²,1⟩/⟨1,1⟩)·1 − (⟨t²,p₁⟩/⟨p₁,p₁⟩)p₁.',
+    solution:`<p>Step 1. Moments ⟨tᵏ, 1⟩: k = 0…3: ${[0,1,2,3].map(k=>fs(mu(k))).join(', ')}.</p><p>Step 2. p₁ = t − ${fsp(mu(1))}/${fsp(mu(0))} = t ${m1.sign()<0?'+':'−'} ${fs(m1.abs())}.</p><p>Step 3. ⟨t², 1⟩/⟨1, 1⟩ = ${fs(mu(2).div(mu(0)))}; ⟨t², p₁⟩ = ${fs(t2p1)}, ⟨p₁, p₁⟩ = ${fs(p1p1)}, ratio ${fs(kk)}.</p><p>Step 4. p₂ = t² − ${fsp(mu(2).div(mu(0)))} − ${fsp(kk)}(t ${m1.sign()<0?'+':'−'} ${fs(m1.abs())}) = ${poly([ga,be,F1])}: β = ${fs(be)}, γ = ${fs(ga)}.</p>`,
+    _d:{disc, pts, a, b} };
+}),
+mkH('54-10-hard-qr','54-10',1,r=>{
+  const four=r.bool(); const H4=[[1,1,1,1],[1,-1,1,-1],[1,1,-1,-1],[1,-1,-1,1]]; const base=four?signedPerm(r,H4):signedPerm(r,Q3); const sc=four?2:3;
+  const cs=r.sample([0,1,2].concat(four?[3]:[]),2); const Ui=base.map(row=>cs.map(j=>row[j])); // integer columns, norm sc
+  const a1=r.int(1,3), c1=r.int(1,3), b1=r.int(-3,3); const A=imul(Ui,[[a1,b1],[0,c1]]);
+  const R=[[sc*a1,sc*b1],[0,sc*c1]]; const m=A.length; const bb=rvec(r,m,-4,4); const Qtb=[0,1].map(j=>fr(doti(colOf(Ui,j),bb),sc));
+  const x2=Qtb[1].div(R[1][1]), x1=Qtb[0].sub(x2.mul(R[0][1])).div(R[0][0]);
+  return { prompt:`<p>A = ${mat(A)}, b = ${col(bb)}. Find the QR factorization of A (Q with orthonormal columns, R upper triangular with positive diagonal) and use it to find the least-squares solution x̂ (Rx̂ = Qᵀb). Enter r₁₁, r₁₂, r₂₂, x̂₁, x̂₂.</p>`,
+    kind:'list', answer:[R[0][0],R[0][1],R[1][1],ans(x1),ans(x2)], hint:'Gram–Schmidt on the columns: r₁₁ = ‖a₁‖, q₁ = a₁/r₁₁, r₁₂ = q₁·a₂, v₂ = a₂ − r₁₂q₁, r₂₂ = ‖v₂‖. Then back-substitute Rx̂ = Qᵀb.',
+    solution:`<p>Step 1. r₁₁ = ‖a₁‖ = ${R[0][0]}, q₁ = (1/${sc})${tup(colOf(Ui,0))}.</p><p>Step 2. r₁₂ = q₁·a₂ = ${fs(R[0][1])}; v₂ = a₂ − ${fsp(R[0][1])}q₁ = ${tup(colOf(Ui,1).map(x=>x*c1))}, r₂₂ = ‖v₂‖ = ${R[1][1]}, q₂ = (1/${sc})${tup(colOf(Ui,1))}.</p><p>Step 3. Qᵀb = ${tup(Qtb)}. Solve ${mat(R)}x̂ = ${col(Qtb)}: x̂₂ = ${fs(Qtb[1])}/${R[1][1]} = ${fs(x2)}, x̂₁ = (${fs(Qtb[0])} − ${fsp(R[0][1])}·${fsp(x2)})/${R[0][0]} = ${fs(x1)}.</p>`,
+    _d:{A, b:bb} };
+}),
+mkH('54-10-hard-ls-error','54-10',2,r=>{
+  const m=r.pick([4,5]), n=r.pick([2,2,3]); const A=Array.from({length:m},()=>rvec(r,n,-3,3)); need(rank(A)===n);
+  const bb=rvec(r,m,-5,5); const AtA=fmul(T_(A),A), Atb=fmv(T_(A),bb); const x=fmv(inv(AtA),Atb);
+  const res=bb.map((v,i)=>F.of(v).sub(dotF(A[i],x))); const e2=dotF(res,res); need(!e2.isZero());
+  return { prompt:`<p>A = ${mat(A)}, b = ${col(bb)}. Find the least-squares solution x̂ of Ax = b and the least-squares error ‖b − Ax̂‖. Enter x̂ (${n} entries), then the error, all to three decimal places.</p>`,
+    kind:'list', answer: x.map(v=>v.toNum()).concat([Math.sqrt(e2.toNum())]), hint:'Normal equations AᵀAx̂ = Aᵀb; then the residual b − Ax̂ and its length.',
+    solution:`<p>Step 1. AᵀA = ${mat(AtA)}, Aᵀb = ${tup(Atb)}.</p><p>Step 2. ${solveWork(AtA,Atb,x,'x̂')} ≈ (${x.map(v=>e3(v.toNum())).join(', ')}).</p><p>Step 3. Ax̂ = ${tup(A.map(row=>dotF(row,x)))}, b − Ax̂ = ${tup(res)}, ‖b − Ax̂‖² = ${fs(e2)}, error = √(${fs(e2)}) ≈ ${e3(Math.sqrt(e2.toNum()))}.</p>`,
+    _d:{A, b:bb} };
+}),
+mkH('54-10-hard-fit-quad','54-10',3,r=>{
+  const xsv=r.pick([[-2,-1,0,1,2],[-3,-1,0,1,3],[-2,-1,1,2],[-3,-2,0,2,3],[-3,-1,1,3]]); const yv=xsv.map(()=>r.int(-5,5));
+  const X=xsv.map(x=>[1,x,x*x]); const XtX=fmul(T_(X),X), Xty=fmv(T_(X),yv); const be=fmv(inv(XtX),Xty);
+  need(be.some(v=>!v.isInt())); // exact fit would be degenerate
+  return { prompt:`<p>Fit y = β₀ + β₁x + β₂x² by least squares to the data (x, y): ${xsv.map((x,i)=>`(${fs(x)}, ${fs(yv[i])})`).join(', ')}. Enter β₀, β₁, β₂.</p>`,
+    kind:'list', answer: ansL(be), hint:'Design matrix X has rows (1, xᵢ, xᵢ²); solve XᵀXβ = Xᵀy. Symmetric x-values make Σx = Σx³ = 0.',
+    solution:`<p>Step 1. X = ${mat(X)}, y = ${tup(yv)}.</p><p>Step 2. XᵀX = ${mat(XtX)}, Xᵀy = ${tup(Xty)} (Σx = Σx³ = 0, so β₁ decouples: β₁ = ${fs(Xty[1])}/${fs(XtX[1][1])}).</p><p>Step 3. The remaining 2×2 system in β₀, β₂ gives β = ${tup(be)}.</p>`,
+    _d:{xs:xsv, ys:yv} };
+}),
+mkH('54-10-hard-ip-proj','54-10',5,r=>{
+  const [a,b]=r.pick([[0,1],[0,2],[-1,1],[-1,2],[0,3],[1,3]]); const f=[r.int(-3,3),r.int(-3,3),r.int(-3,3),r.int(-2,2)]; need(f[2]||f[3]);
+  const mu=k=>fr(Math.pow(b,k+1)-Math.pow(a,k+1),k+1); const m1=mu(1).div(mu(0));
+  const f1=f.reduce((s,x,k)=>s.add(mu(k).mul(x)),F0), fp=f.reduce((s,x,k)=>s.add(mu(k+1).sub(m1.mul(mu(k))).mul(x)),F0), pp=mu(2).sub(m1.mul(mu(1)));
+  const c1=fp.div(pp), c0=f1.div(mu(0)).sub(c1.mul(m1));
+  return { prompt:`<p>In C[${fs(a)}, ${fs(b)}] with ⟨f, g⟩ = ∫ from ${fs(a)} to ${fs(b)} of f(t)g(t) dt, find the best approximation of f(t) = ${poly(f)} by a polynomial of degree ≤ 1 (the projection onto Span{1, t}). Write it as c₀ + c₁t and enter c₀, c₁.</p>`,
+    kind:'list', answer:[ans(c0),ans(c1)], hint:'{1, t} is not orthogonal here: use {1, t − m} with m = ⟨t,1⟩/⟨1,1⟩, then add the two projections.',
+    solution:`<p>Step 1. Orthogonal basis: 1 and p₁ = t − ${fsp(m1)} (⟨t,1⟩/⟨1,1⟩ = ${fs(mu(1))}/${fs(mu(0))}).</p><p>Step 2. ⟨f, 1⟩ = ${fs(f1)}, ⟨1, 1⟩ = ${fs(mu(0))}; ⟨f, p₁⟩ = ${fs(fp)}, ⟨p₁, p₁⟩ = ${fs(pp)}.</p><p>Step 3. proj = ${fs(f1.div(mu(0)))} + (${fs(c1)})(t − ${fsp(m1)}) = ${fs(c0)} ${c1.sign()<0?'−':'+'} ${fs(c1.abs())}t.</p>`,
+    _d:{a, b, f} };
+}),
+);
+// ---------------- 54-11
+G['54-11'].push(
+mkH('54-11-hard-svd-proj','54-11',3,r=>{
+  const r1=r.int(0,3)===0; let A; if(r1){ const a=rvec(r,3,-3,3), v=rvec(r,2,-2,2); need(a.filter(x=>x).length>=2 && v.filter(x=>x).length===2 && gcd(v[0],v[1])===1); A=a.map(x=>v.map(y=>x*y)); need(maxAbs(A)<=9); }
+  else { A=Array.from({length:3},()=>rvec(r,2,-3,3)); need(rank(A)===2); }
+  const bb=rvec(r,3,-4,4); const G2=imul(T_(A),A); const ev=eigSym2(G2[0][0],G2[0][1],G2[1][1]); const s1=Math.sqrt(ev.l1), s2=Math.sqrt(Math.max(0,ev.l2));
+  let p; if(r1){ const a=colOf(A,0).some(x=>x)?colOf(A,0):colOf(A,1); p=a.map(x=>fr(doti(a,bb)*x,doti(a,a))); }
+  else { p=fmv(fmul(fmul(A,inv(G2)),T_(A)),bb); }
+  const u=[ev.v1,ev.v2].map((v,k)=>{ const s=k?s2:s1; return s>1e-9? A.map(row=>(row[0]*v[0]+row[1]*v[1])/s) : null; });
+  return { prompt:`<p>A = ${mat(A)}, b = ${col(bb)}. Find the singular values σ₁ ≥ σ₂ of A, then use the left singular vectors to project b onto Col A. Enter σ₁, σ₂, then the projection (3 entries), all to three decimal places.</p>`,
+    kind:'list', answer:[s1,s2].concat(p.map(x=>x.toNum())), hint:'σᵢ = √(eigenvalues of AᵀA). uᵢ = Avᵢ/σᵢ for σᵢ > 0 is an orthonormal basis of Col A; proj = Σ (uᵢ·b)uᵢ.',
+    solution:`<p>Step 1. AᵀA = ${mat(G2)}, eigenvalues ${e3(ev.l1)} and ${e3(Math.max(0,ev.l2))} ⇒ σ₁ ≈ ${e3(s1)}, σ₂ ≈ ${e3(s2)}${r1?' (rank 1: A = a·vᵀ)':''}.</p><p>Step 2. Unit eigenvectors v₁ ≈ (${ev.v1.map(e3).join(', ')}), v₂ ≈ (${ev.v2.map(e3).join(', ')}). ${u.map((x,k)=>x?`u${sub(k+1)} = Av${sub(k+1)}/σ${sub(k+1)} ≈ (${x.map(e3).join(', ')})`:`σ${sub(k+1)} = 0 contributes nothing to Col A`).join('; ')}.</p><p>Step 3. Col A = Span{${u.filter(x=>x).map((_,k)=>'u'+sub(k+1)).join(', ')}} (orthonormal), so proj b = ${u.filter(x=>x).map((x,k)=>`(${e3(x[0]*bb[0]+x[1]*bb[1]+x[2]*bb[2])})u${sub(k+1)}`).join(' + ')} = ${tup(p)} ≈ (${p.map(x=>e3(x.toNum())).join(', ')}).</p>`,
+    _d:{A, b:bb} };
+}),
+mkH('54-11-hard-spectral-power','54-11',1,r=>{
+  const w=signPerm3(r,r.pick([[1,1,0],[1,1,1],[1,1,2]])); const ww=doti(w,w); const lam=r.int(-2,2), s=r.pick([1,-1]); const mu=lam+s*ww;
+  const A=[0,1,2].map(i=>[0,1,2].map(j=>(i===j?lam:0)+s*w[i]*w[j])); const k=r.int(3,4); const i=r.int(0,2); let j=r.int(0,1); if(j>=i) j++;
+  const coef=(Math.pow(mu,k)-Math.pow(lam,k))/ww; const Ak=(a,b2)=>(a===b2?Math.pow(lam,k):0)+coef*w[a]*w[b2];
+  return { prompt:`<p>A = ${mat(A)} is symmetric. Use its spectral decomposition to find the (${i+1}, ${j+1}) and (${i+1}, ${i+1}) entries of A${sup(k)}.</p>`,
+    kind:'list', answer:[Ak(i,j),Ak(i,i)], hint:'A − λI has rank 1 for the repeated eigenvalue: A = λI + c·wwᵀ. Then A = μuuᵀ + λ(I − uuᵀ) and A^k = μ^k uuᵀ + λ^k(I − uuᵀ).',
+    solution:`<p>Step 1. A − ${fsp(lam)}I = ${mat(A.map((row,a)=>row.map((x,b2)=>x-(a===b2?lam:0))))} has rank 1 (every row is a multiple of w = ${tup(w)}), so λ = ${fs(lam)} has a 2-dimensional eigenspace (w⊥); the trace gives the third eigenvalue μ = ${fs(mu)}, eigenvector w (‖w‖² = ${ww}).</p><p>Step 2. Spectral decomposition: A = ${fs(mu)}·uuᵀ + ${fsp(lam)}(I − uuᵀ), u = w/√${ww}, so A${sup(k)} = ${fsp(Math.pow(lam,k))}I + (${fs(Math.pow(mu,k))} − ${fsp(Math.pow(lam,k))})·wwᵀ/${ww} = ${fsp(Math.pow(lam,k))}I + ${fsp(coef)}·wwᵀ.</p><p>Step 3. Entry (${i+1},${j+1}) = ${fsp(coef)}·(${fs(w[i])})(${fs(w[j])}) = ${fs(Ak(i,j))}; entry (${i+1},${i+1}) = ${fsp(Math.pow(lam,k))} + ${fsp(coef)}·(${fs(w[i])})² = ${fs(Ak(i,i))}.</p>`,
+    _d:{A, k, i, j} };
+}),
+mkH('54-11-hard-eigspace-gs','54-11',0,r=>{
+  const w=signPerm3(r,r.pick([[1,1,0],[1,1,1],[1,1,2],[1,2,2]])); const ww=doti(w,w); const lam=r.int(-2,2), s=r.pick([1,-1]);
+  const A=[0,1,2].map(i=>[0,1,2].map(j=>(i===j?lam:0)+s*w[i]*w[j])); need(maxAbs(A)<=9);
+  const a=intScale(cross(w,rvec(r,3,-2,2))); need(a.some(x=>x) && maxAbs([a])<=4);
+  const NB=nullBasis([w]).vecs; const cv=NB.find(v=>rank([v,a])===2); need(cv);
+  const ca=dotF(cv,a), aa=doti(a,a); const b0=cv.map((x,i)=>x.sub(ca.mul(a[i]).div(aa)));
+  const jx=r.pick([0,1,2].filter(i=>!b0[i].isZero())); const g=rnz(r,-3,3); const bv=b0.map(x=>x.mul(g).div(b0[jx]));
+  return { prompt:`<p>A = ${mat(A)}. One eigenvalue λ of A has a 2-dimensional eigenspace, which contains a = ${col(a)}. Find λ and the vector b in that eigenspace with b ⟂ a and b${sub(jx+1)} = ${fs(g)} (as Gram–Schmidt would produce for an orthogonal diagonalization). Enter λ, then b.</p>`,
+    kind:'list', answer:[lam].concat(ansL(bv)), hint:'A − λI has rank 1 for the repeated eigenvalue, so its eigenspace is a plane x·w = 0. Take a second basis vector c and subtract its projection onto a.',
+    solution:`<p>Step 1. A − ${fsp(lam)}I = ${mat(A.map((row,i2)=>row.map((x,j2)=>x-(i2===j2?lam:0))))} has rank 1, so λ = ${fs(lam)} (other eigenvalue ${fs(lam+s*ww)}). Eigenspace: ${lin(w,xs(3))} = 0, basis vectors e.g. ${NB.map(tup).join(', ')}; a lies in it (w·a = 0).</p><p>Step 2. Gram–Schmidt with c = ${tup(cv)}: b′ = c − (c·a/a·a)a = c − (${fs(ca)}/${aa})a = ${tup(b0)}.</p><p>Step 3. Scale so entry ${jx+1} is ${fs(g)}: b = ${tup(bv)}. (b ⟂ a and Ab = ${fs(lam)}b.)</p>`,
+    _d:{A, a, jx, g} };
+}),
+mkH('54-11-hard-svd-subspaces','54-11',4,r=>{
+  const Ui=signedPerm(r,Q3), Vi=signedPerm(r,Q3); const rk=r.pick([1,2]); const sv=rk===2? r.sample([2,3,4,5,6,9],2).sort((x,y)=>y-x).concat([0]) : [r.pick([2,3,5,6,9]),0,0];
+  const S=r.pick(['Col A','Nul A','Row A','Nul Aᵀ']); const yv=rvec(r,3,-4,4); need(yv.filter(x=>x).length>=2);
+  const useU=(S==='Col A'||S==='Nul Aᵀ'), pos=(S==='Col A'||S==='Row A'); const B=useU?Ui:Vi; const idx=[0,1,2].filter(k=>pos?sv[k]>0:sv[k]===0);
+  let p=[F0,F0,F0]; idx.forEach(k=>{ const q=colOf(B,k); const c=doti(q,yv); p=p.map((x,i)=>x.add(fr(c*q[i],9))); }); need(p.some(x=>!x.isZero()));
+  return { prompt:`<p>A = UΣVᵀ with U = (1/3)${mat(Ui)}, Σ = ${mat([0,1,2].map(i=>[0,1,2].map(j=>i===j?sv[i]:0)))}, V = (1/3)${mat(Vi)} (U, V orthogonal). For y = ${col(yv)}, find the orthogonal projection of y onto ${S}.</p>`,
+    kind:'list', answer: ansL(p), hint:'With rank r: Col A = Span{u₁..u_r}, Nul Aᵀ = Span{u_{r+1}..}, Row A = Span{v₁..v_r}, Nul A = Span{v_{r+1}..}. Orthonormal bases ⇒ proj = Σ (y·q)q.',
+    solution:`<p>Step 1. rank A = number of nonzero σ's = ${rk}.</p><p>Step 2. ${S} = Span{${idx.map(k=>(useU?'u':'v')+sub(k+1)).join(', ')}} (columns of ${useU?'U':'V'}; ${pos?'σ > 0':'σ = 0'}), an orthonormal basis.</p><p>Step 3. ${idx.map(k=>`y·${useU?'u':'v'}${sub(k+1)} = ${fs(fr(doti(colOf(B,k),yv),3))}`).join('; ')}. proj = Σ (y·q)q = ${tup(p)}.</p>`,
+    _d:{Ui, Vi, sv, S, y:yv} };
+}),
+);
+// ---------------- 54-12
+G['54-12'].push(
+mkH('54-12-hard-uc-superpos','54-12',5,r=>{
+  const s=r.int(0,2); let r1, r2, rr;
+  if(s===2){ r1=r2=rr=rnz(r,-3,3); } else if(s===1){ r1=rnz(r,-3,3); r2=rnz(r,-3,3); need(r2!==r1); rr=r1; } else { r1=rnz(r,-3,3); r2=rnz(r,-3,3); rr=rnz(r,-3,3); need(rr!==r1 && rr!==r2); }
+  const b=-(r1+r2), c=r1*r2; const Af=rnz(r,-6,6), B=r.int(-6,6), C0=r.int(-6,6); need(B||C0);
+  const pr=rr*rr+b*rr+c; const K = s===0? fr(Af,pr) : s===1? fr(Af,2*rr+b) : fr(Af,2);
+  const al=fr(B,c), bt=fr(C0,1).sub(al.mul(b)).div(c);
+  const ode=`${lin([1,b,c],['y″','y′','y'])} = ${lin([Af,B,C0],[eT(rr),'t',''])}`;
+  const why = s===0? `r = ${fs(rr)} is not a root ⇒ s = 0; plugging Ke${sup(rr)}ᵗ: K·p(${fs(rr)}) = K·${fsp(pr)} = ${fs(Af)} ⇒ K = ${fs(K)}.`
+    : s===1? `r = ${fs(rr)} is a simple root ⇒ s = 1; plugging Kt·e<sup>${dn(String(rr))}t</sup> leaves K·p′(${fs(rr)}) = K(2·${fsp(rr)} + ${fsp(b)}) = K·${fsp(2*rr+b)} = ${fs(Af)} ⇒ K = ${fs(K)}.`
+    : `r = ${fs(rr)} is a DOUBLE root ⇒ s = 2; plugging Kt²e<sup>${dn(String(rr))}t</sup> leaves 2K = ${fs(Af)} ⇒ K = ${fs(K)}.`;
+  return { prompt:`<p>${ode}.</p><p>By superposition y<sub>p</sub> = Ktˢ${eT(rr)} + (αt + β), with s ∈ {0, 1, 2} the smallest power that works. Enter s, K, α, β.</p>`,
+    kind:'list', answer:[s, ans(K), ans(al), ans(bt)], hint:'Roots of r² + br + c decide s (multiplicity of the exponent as a root). Solve each forcing term separately, then add.',
+    solution:`<p>Step 1. Characteristic polynomial p(r) = ${lin([1,b,c],['r²','r',''])} = (r ${r1<0?'+':'−'} ${Math.abs(r1)})(r ${r2<0?'+':'−'} ${Math.abs(r2)}).</p><p>Step 2. Term ${fs(Af)}${eT(rr)}: ${why}</p><p>Step 3. Term ${lin([B,C0],['t',''])}: 0 is not a root (c = ${fs(c)} ≠ 0), try αt + β: ${fs(c)}α t + (${fs(b)}α + ${fs(c)}β) = ${lin([B,C0],['t',''])} ⇒ α = ${fs(al)}, β = ${fs(bt)}.</p><p>Step 4. y<sub>p</sub> = ${fs(K)}${s===0?'':s===1?'t':'t²'}${eT(rr)} + (${fs(al)})t + (${fs(bt)}): s = ${s}.</p>`,
+    _d:{b, c, Af, B, C0, rr} };
+}),
+mkH('54-12-hard-ic-forced','54-12',1,r=>{
+  const r1=r.int(-3,-1), r2=r.int(1,3); const b=-(r1+r2), c=r1*r2; const K=rnz(r,-6,6); const yss=fr(K,c); const y0=r.int(-3,3);
+  const a0=yss.neg().add(y0).mul(r1);
+  return { prompt:`<p>${lin([1,b,c],['y″','y′','y'])} = ${fs(K)}, y(0) = ${fs(y0)}, y′(0) = α. Find the value of α for which the solution stays bounded as t → ∞.</p>`,
+    kind:'num', answer: ans(a0), hint:'y = y_p + c₁e^{r₁t} + c₂e^{r₂t} with one positive root: bounded ⇔ the coefficient of the growing exponential is 0.',
+    solution:`<p>Step 1. Roots: ${fs(r1)}, ${fs(r2)}. Constant forcing: y<sub>p</sub> = ${fs(K)}/${fsp(c)} = ${fs(yss)}.</p><p>Step 2. y = ${fs(yss)} + c₁e<sup>${dn(String(r1))}t</sup> + c₂e<sup>${r2}t</sup>; bounded ⇔ c₂ = 0.</p><p>Step 3. With c₂ = 0: y(0) = ${fs(yss)} + c₁ = ${fs(y0)} ⇒ c₁ = ${fs(a0.div(r1))}; y′(0) = ${fs(r1)}c₁ = α ⇒ α = ${fs(a0)}.</p>`,
+    _d:{b, c, K, y0} };
+}),
+mkH('54-12-hard-reduction','54-12',6,r=>{
+  const m=r.pick([1,2,-1]), a=r.pick([1,-1,2,-2,fr(1,2),fr(-1,2)]), t1=r.pick([1,2]); const aF=F.of(a), D=aF.d;
+  const c2=[0,0,D], c1=pscale([0,-2*m,aF.neg()],D).concat([F0]).slice(0,3), c0=pscale([m*(m+1),aF.mul(m)],D);
+  const y1S=m===1?'t':m===2?'t²':'t⁻¹'; const y2v=Math.pow(t1,m)*(Math.exp(aF.toNum()*t1)-1)/aF.toNum();
+  const term=(pc,nm,first)=>{ const s=poly(pnorm(pc)); if(s==='0') return ''; return (first?'':' + ')+`(${s})${nm}`; };
+  return { prompt:`<p>y₁ = ${y1S} solves ${term(c2,'y″',true)}${term(c1,'y′')}${term(c0,'y')} = 0 for t > 0. Use reduction of order, y₂ = v·y₁, choosing v with v(0) = 0. Find y₂(${t1}) to three decimal places.</p>`,
+    kind:'num', answer: y2v, hint:'Standard form y″ + p y′ + q y = 0; then v′ = e^{−∫p}/y₁².',
+    solution:`<p>Step 1. Standard form: divide by ${fs(D)}t²: p(t) = −${m===1?'2':m===2?'4':'(−2)'}/t − ${fsp(aF)}, so −∫p dt = ${fs(2*m)} ln t + ${fsp(aF)}t and e<sup>−∫p</sup> = t${sup(2*m)}e<sup>${fs(aF)}t</sup>.</p><p>Step 2. v′ = e<sup>−∫p</sup>/y₁² = t${sup(2*m)}e<sup>${fs(aF)}t</sup>/t${sup(2*m)} = e<sup>${fs(aF)}t</sup>.</p><p>Step 3. v = (e<sup>${fs(aF)}t</sup> − 1)/${fsp(aF)} (so v(0) = 0), y₂ = ${y1S}·(e<sup>${fs(aF)}t</sup> − 1)/${fsp(aF)}.</p><p>Step 4. y₂(${t1}) = ${Math.pow(t1,m)===1?'':fs(m<0?fr(1,Math.pow(t1,-m)):Math.pow(t1,m))+'·'}(e<sup>${fs(aF.mul(t1))}</sup> − 1)/${fsp(aF)} ≈ ${e3(y2v)}.</p>`,
+    _d:{m, a:aF.toNum(), t1} };
+}),
+mkH('54-12-hard-critical','54-12',5,r=>{
+  const mm=r.int(1,3), rr=r.int(1,3); const k=mm*rr*rr, b=2*mm*rr; const mode=r.pick(['zero','peak']); const y0=rnz(r,-4,4), v0=r.int(-6,6);
+  const A1=v0+rr*y0; need(A1!==0); const ts = mode==='zero'? fr(-y0,A1) : fr(v0,rr*A1); need(ts.sign()>0);
+  return { prompt:`<p>${mm===1?'':fs(mm)}y″ + by′ + ${fs(k)}y = 0. (1) Find b > 0 that makes the motion critically damped. (2) For that b with y(0) = ${fs(y0)}, y′(0) = ${fs(v0)}, find the time t > 0 at which ${mode==='zero'?'y(t) = 0':'y′(t) = 0 (the extreme displacement)'}. Enter b, then t.</p>`,
+    kind:'list', answer:[b, ans(ts)], hint:'Critical damping ⇔ b² = 4mk (double root r = −b/2m). Then y = (c₁ + c₂t)e^{rt}.',
+    solution:`<p>Step 1. b² − 4·${mm}·${k} = 0 ⇒ b = ${b}; double root r = −${rr}.</p><p>Step 2. y = (c₁ + c₂t)e<sup>−${rr===1?'':rr}t</sup>: c₁ = y(0) = ${fs(y0)}, y′(0) = c₂ − ${rr}c₁ = ${fs(v0)} ⇒ c₂ = ${fs(A1)}.</p><p>Step 3. ${mode==='zero'?`y = 0 ⇔ ${fs(y0)} + ${fsp(A1)}t = 0 ⇒ t = ${fs(ts)}`:`y′ = e<sup>−${rr===1?'':rr}t</sup>[c₂ − ${rr}(c₁ + c₂t)] = 0 ⇔ ${fs(A1)} − ${rr}(${fs(y0)} + ${fsp(A1)}t) = 0 ⇒ t = ${fs(ts)}`}.</p>`,
+    _d:{mm, k, y0, v0, mode} };
+}),
+);
+// ---------------- 54-13
+G['54-13'].push(
+mkH('54-13-hard-complex-ivp','54-13',4,r=>{
+  const al=r.int(-2,1), be=r.int(1,3); const P=randUnimod(r,2,3); const Pi=inv(P); const A=fmul(fmul(P,[[al,-be],[be,al]]),Pi); need(!A[0][1].isZero());
+  const x0=rvec(r,2,-4,4); need(x0.some(x=>x)); const j=r.int(0,1);
+  const Ax=fmv(A,x0); const Pc=F.of(x0[j]), Qc=Ax[j].sub(Pc.mul(al)).div(be);
+  const va=[A[0][1], A[0][0].neg().add(al)], vb=[F0, F.of(be)]; // v = va + i·vb eigenvector for al + i be
+  const M=[[va[0],vb[0]],[va[1],vb[1]]]; const cc=fmv(inv(M),x0);
+  const xn=['x₁','x₂'][j]; need(Pc.eq(cc[0].mul(va[j]).add(cc[1].mul(vb[j]))) && Qc.eq(cc[1].mul(va[j]).sub(cc[0].mul(vb[j]))));
+  return { prompt:`<p>x′ = Ax with A = ${mat(A)} and x(0) = ${col(x0)}. Writing ${xn}(t) = e<sup>αt</sup>(P cos βt + Q sin βt) with β > 0, enter α, β, P, Q.</p>`,
+    kind:'list', answer:[al, be, ans(Pc), ans(Qc)], hint:'λ = α + iβ with eigenvector v = a + ib gives real solutions e^{αt}(a cos βt − b sin βt), e^{αt}(a sin βt + b cos βt); fit x(0).',
+    solution:`<p>Step 1. det(A − λI) = λ² − ${fsp(2*al)}λ + ${al*al+be*be} ⇒ λ = ${cxS(al,be)}: α = ${fs(al)}, β = ${be}.</p><p>Step 2. (A − λI)v = 0 from row 1: v = (${fs(A[0][1])}, λ − ${fsp(A[0][0])}) = a + ib with a = ${tup(va)}, b = ${tup(vb)}.</p><p>Step 3. x = c₁e<sup>αt</sup>(a cos βt − b sin βt) + c₂e<sup>αt</sup>(a sin βt + b cos βt); x(0) = c₁a + c₂b = x₀ ⇒ c₁ = ${fs(cc[0])}, c₂ = ${fs(cc[1])}.</p><p>Step 4. Component ${j+1}: P = c₁a${sub(j+1)} + c₂b${sub(j+1)} = ${fs(Pc)}, Q = c₂a${sub(j+1)} − c₁b${sub(j+1)} = ${fs(Qc)}.</p>`,
+    _d:{A, x0, j} };
+}),
+mkH('54-13-hard-repeated-full','54-13',3,r=>{
+  const S=randUnimod(r,3,3); const Si=inv(S); const lam=r.int(-3,2); let mu=r.int(-3,3); need(mu!==lam);
+  const A=fmul(fmul(S,[[lam,0,0],[0,lam,0],[0,0,mu]]),Si); need(maxAbs(A)<=9 && A.flat().filter(x=>x.isZero()).length<=4);
+  const x0=rvec(r,3,-4,4); const c=fmv(Si,x0); need(!c[2].isZero() && (!c[0].isZero()||!c[1].isZero()));
+  const w=colOf(S,2).map(x=>c[2].mul(x)); const u=x0.map((x,i)=>F.of(x).sub(w[i]));
+  const El=nullBasis(A.map((row,i)=>row.map((x,j)=>x.sub(i===j?lam:0)))).vecs, Em=nullBasis(A.map((row,i)=>row.map((x,j)=>x.sub(i===j?mu:0)))).vecs;
+  const Mb=[0,1,2].map(i=>[El[0][i],El[1][i],Em[0][i]]); const co=fmv(inv(Mb),x0);
+  return { prompt:`<p>x′ = Ax with A = ${mat(A)} and x(0) = ${col(x0)}. A has a repeated eigenvalue λ with a full (2-dimensional) eigenspace and a simple eigenvalue μ. The solution is x(t) = e<sup>λt</sup>u + e<sup>μt</sup>w. Enter u (3 entries), then w (3 entries).</p>`,
+    kind:'list', answer: ansL(u).concat(ansL(w)), hint:'Find both eigenspaces; split x(0) into its λ-eigenspace part u and μ-eigenspace part w (solve with the 3 eigenvectors as columns).',
+    solution:`<p>Step 1. det(A − λI) = ${pS(pmul(pmul([lam,-1],[lam,-1]),[mu,-1]),'λ')} ⇒ λ = ${fs(lam)} (double), μ = ${fs(mu)}.</p><p>Step 2. Nul(A − ${fsp(lam)}I) = Span{${El.map(tup).join(', ')}} (2-dimensional: full), Nul(A − ${fsp(mu)}I) = Span{${tup(Em[0])}}.</p><p>Step 3. Solve x(0) = a₁v₁ + a₂v₂ + a₃v₃: a = ${tup(co)}.</p><p>Step 4. u = a₁v₁ + a₂v₂ = ${tup(u)}, w = a₃v₃ = ${tup(w)}; x(t) = e<sup>${dn(String(lam))}t</sup>u + e<sup>${dn(String(mu))}t</sup>w.</p>`,
+    _d:{A, x0, lam, mu} };
+}),
+mkH('54-13-hard-decay-ic','54-13',5,r=>{
+  const S=randUnimod(r,3,3); const Si=inv(S).map(row=>row.map(x=>x.n)); const l1=r.int(-3,-1), l2=r.int(-3,-1), l3=r.int(1,3);
+  const A=imul(imul(S,[[l1,0,0],[0,l2,0],[0,0,l3]]),Si); need(maxAbs(A)<=9); const wv=Si[2]; const p=r.int(0,2); need(wv[p]!==0);
+  const x0=rvec(r,3,-4,4); const h0=fr(-wv.reduce((s,x,i)=>i===p?s:s+x*x0[i],0),wv[p]);
+  const Eneg = l1===l2 ? nullBasis(A.map((row,i)=>row.map((x,j)=>x-(i===j?l1:0)))).vecs : [l1,l2].map(l=>nullBasis(A.map((row,i)=>row.map((x,j)=>x-(i===j?l:0)))).vecs[0]);
+  need(Eneg.length===2); const VP=[Eneg[0].map(x=>[x]),Eneg[1].map(x=>[x]),x0.map((x,i)=>i===p?[0,1]:[x])]; const E=expandH(VP,2); need(E.p.length===2 && E.p[0].neg().div(E.p[1]).eq(h0));
+  const x0S=x0.map((x,i)=>i===p?'h':fs(x));
+  return { prompt:`<p>x′ = Ax with A = ${mat(A)}, x(0) = ${matS(x0S.map(x=>[x]))}. Find the value of h for which x(t) → 0 as t → ∞.</p>`,
+    kind:'num', answer: ans(h0), hint:'Eigenvalues: two negative, one positive. x(t) → 0 ⇔ x(0) has no component along the unstable eigenvector ⇔ x(0) ∈ span of the stable eigenvectors.',
+    solution:`<p>Step 1. Eigenvalues ${[l1,l2,l3].map(fs).join(', ')} (characteristic polynomial ${pS(pmul(pmul([l1,-1],[l2,-1]),[l3,-1]),'λ')}); ${fs(l3)} > 0 is unstable.</p><p>Step 2. Stable eigenvectors: ${Eneg.map(tup).join(', ')}. x(t) = c₁e<sup>${dn(String(l1))}t</sup>v₁ + c₂e<sup>${dn(String(l2))}t</sup>v₂ + c₃e<sup>${l3}t</sup>v₃ → 0 ⇔ c₃ = 0 ⇔ x(0) ∈ Span{v₁, v₂}.</p><p>Step 3. det[v₁ v₂ x(0)] = 0: ${E.html} = 0 ⇒ h = ${fs(h0)}.</p>`,
+    _d:{A, x0, p} };
+}),
+mkH('54-13-hard-wronskian-vec','54-13',1,r=>{
+  const t1=r.int(-4,4); let t2=r.int(-4,4); need(t2!==t1); const p1=r.int(-3,3), p2=-(t1+t2)-p1; const q=p1*p2-t1*t2; need(q!==0);
+  const divs=[1,2,3,4,6].filter(d=>q%d===0); const a1=r.pick(divs)*r.pick([1,-1]), a2=q/a1; need(Math.abs(a2)<=8);
+  const ea=r.int(-2,2), eb=r.int(-2,2);
+  const tp1=lin([1,p1],['t','']), tp2=lin([1,p2],['t','']);
+  return { prompt:`<p>x₁(t) = ${eT(ea)}${col([fs(a1), tp1].map(x=>x))}, x₂(t) = ${eT(eb)}${col([tp2, fs(a2)])}. Find all t where the Wronskian W[x₁, x₂](t) = 0.</p>`,
+    kind:'list', unordered:true, answer:[t1,t2], hint:'W = det[x₁ x₂]. Since W vanishes at some points but not identically, x₁, x₂ cannot both solve one system x′ = A(t)x with A continuous on ℝ.',
+    solution:`<p>Step 1. W(t) = det${mat([[`${fs(a1)}${eT(ea)}`,`(${tp2})${eT(eb)}`],[`(${tp1})${eT(ea)}`,`${fs(a2)}${eT(eb)}`]])} = ${eT(ea+eb)||'1'}·[${fs(a1*a2)} − (${tp1})(${tp2})].</p><p>Step 2. ${fs(a1*a2)} − (${lin([1,p1+p2,p1*p2],['t²','t',''])}) = −(${lin([1,-(t1+t2),t1*t2],['t²','t',''])}) = −(t ${t1<0?'+':'−'} ${Math.abs(t1)})(t ${t2<0?'+':'−'} ${Math.abs(t2)}); the exponential is never 0.</p><p>Step 3. W = 0 at t = ${fs(t1)} and t = ${fs(t2)}. (Abel/Liouville: for solutions of x′ = A(t)x, W is either never 0 or always 0 — so these are not both solutions of such a system on ℝ.)</p>`,
+    _d:{a1, a2, p1, p2, ea, eb} };
+}),
+);
+// ---------------- 54-14  (Fourier series on [−L, L]; f ~ a₀/2 + Σ aₙcos(nπx/L) + bₙsin(nπx/L))
+const hL = L => L===Math.PI ? 'π' : fs(L);
+const hHalf = (sg, L) => (sg<0?'−':'') + (L===Math.PI ? 'π/2' : fs(fr(L,2)));
+const nArg = (n,L) => L===Math.PI ? (n===1?'x':n+'x') : `${n===1?'':n}πx/${L}`.replace('/1','');
+G['54-14'].push(
+mkH('54-14-hard-step-coef','54-14',0,r=>{
+  const L=r.pick([Math.PI,1,2,3]); const sg=r.pick([1,-1]); const cf=fr(sg,2); const A=r.int(-4,4); let B=r.int(-4,4); need(B!==A); const n=r.int(1,6);
+  const sinh=[0,1,0,-1][n%4]*sg, cosh=[1,0,-1,0][n%4], cn=n%2?-1:1;
+  const a0=cf.add(1).mul(A).add(F1.sub(cf).mul(B)); const pa=fr((A-B)*sinh,n), pb=fr((A-B)*(cn-cosh),n);
+  return { prompt:`<p>f(x) = ${fs(A)} for −${hL(L)} &lt; x &lt; ${hHalf(sg,L)}, and f(x) = ${fs(B)} for ${hHalf(sg,L)} &lt; x &lt; ${hL(L)} (extended with period ${L===Math.PI?'2π':2*L}). With f ~ a₀/2 + Σ [aₙcos(${nArg('n',L)}) + bₙsin(${nArg('n',L)})], find a₀, π·a${sub(n)} and π·b${sub(n)} (exact).</p>`,
+    kind:'list', answer:[ans(a0),ans(pa),ans(pb)], hint:'Split each integral at the jump: aₙ = (1/L)[A∫cos + B∫cos], bₙ = (1/L)[A∫sin + B∫sin]; evaluate sin, cos of nπ·(jump/L).',
+    solution:`<p>Step 1. a₀ = (1/L)∫f = ${fs(A)}·(1 ${sg<0?'−':'+'} 1/2) + ${fsp(B)}·(1 ${sg<0?'+':'−'} 1/2) = ${fs(a0)}.</p><p>Step 2. ∫cos(nπx/L)dx = (L/nπ)sin(nπx/L), so aₙ = (1/nπ)[${fs(A)}·sin(nπc/L) − ${fsp(B)}·sin(nπc/L)] with c/L = ${fs(cf)}: π·a${sub(n)} = (${fs(A-B)})·sin(${fs(cf.mul(n))}π)/${n} = ${fs(pa)}.</p><p>Step 3. ∫sin(nπx/L)dx = −(L/nπ)cos(nπx/L), so bₙ = (1/nπ)[${fs(A)}(cos nπ − cos(nπc/L)) + ${fsp(B)}(cos(nπc/L) − cos nπ)]: π·b${sub(n)} = (${fs(A-B)})(${cn} − ${fsp(cosh)})/${n} = ${fs(pb)}.</p>`,
+    _d:{L, c:sg*L/2, A, B, n} };
+}),
+mkH('54-14-hard-symmetry','54-14',1,r=>{
+  const L=r.int(1,3), al=rnz(r,-3,3), be=rnz(r,-3,3), ga=r.int(-3,3), n=r.int(1,5); const cn=n%2?-1:1;
+  const a0=be*L+2*ga, an=fr(2*be*L*(cn-1),n*n), bn=fr(2*al*L*(-cn),n);
+  return { prompt:`<p>f(x) = ${lin([al,be,ga],['x','|x|',''])} on [−${L}, ${L}] (extended with period ${2*L}). Using even/odd symmetry, find a₀, π²·a${sub(n)} and π·b${sub(n)} in f ~ a₀/2 + Σ [aₙcos(nπx/${L}) + bₙsin(nπx/${L})].</p>`,
+    kind:'list', answer:[a0, ans(an), ans(bn)], hint:'Odd part (αx) gives only sines, even part (β|x| + γ) only cosines; for each use 2/L ∫₀ᴸ.',
+    solution:`<p>Step 1. ${fs(al)}x is odd ⇒ contributes only to bₙ; ${lin([be,ga],['|x|',''])} is even ⇒ only to a₀, aₙ.</p><p>Step 2. a₀ = (2/${L})∫₀^${L}(${lin([be,ga],['x',''])})dx = ${fs(be)}·${L} + 2·${fsp(ga)} = ${a0}.</p><p>Step 3. aₙ = (2/${L})∫₀^${L} ${fs(be)}x cos(nπx/${L})dx = ${fs(2*be*L)}((−1)ⁿ − 1)/(n²π²) ⇒ π²a${sub(n)} = ${fs(an)}.</p><p>Step 4. bₙ = (2/${L})∫₀^${L} ${fs(al)}x sin(nπx/${L})dx = ${fs(2*al*L)}(−1)ⁿ⁺¹/(nπ) ⇒ πb${sub(n)} = ${fs(bn)}.</p>`,
+    _d:{L, al, be, ga, n} };
+}),
+mkH('54-14-hard-convergence','54-14',2,r=>{
+  const L=r.int(2,4), c=r.int(-L+1,L-1); const m1=r.int(-2,2), k1=r.int(-3,3), m2=r.int(-2,2), k2=r.int(-3,3);
+  const f1=x=>m1*x+k1, f2=x=>m2*x+k2; need(f1(c)!==f2(c) || r.int(0,3)===0);
+  const ep=r.pick([L,-L]); const xp=r.int(-L,L), j=r.pick([1,-1]); const X3=xp+2*L*j;
+  const S=x=>{ if(x===-L||x===L) return fr(f1(-L)+f2(L),2); if(x===c) return fr(f1(c)+f2(c),2); return fr(x<c?f1(x):f2(x)); };
+  const vals=[S(c),S(ep),S(xp)];
+  return { prompt:`<p>f(x) = ${lin([m1,k1],['x',''])} for −${L} &lt; x &lt; ${fs(c)}, f(x) = ${lin([m2,k2],['x',''])} for ${fs(c)} &lt; x &lt; ${L}, and f has period ${2*L}. Its Fourier series converges at every x. Enter the values of the series at x = ${fs(c)}, x = ${fs(ep)} and x = ${fs(X3)}.</p>`,
+    kind:'list', answer: ansL(vals), hint:'The series converges to [f(x⁺) + f(x⁻)]/2 of the PERIODIC extension: average at jumps, and at ±L average f(−L⁺) with f(L⁻). Reduce x by multiples of the period first.',
+    solution:`<p>Step 1. x = ${fs(c)}: f(${fs(c)}⁻) = ${fs(f1(c))}, f(${fs(c)}⁺) = ${fs(f2(c))} ⇒ ${fs(vals[0])}.</p><p>Step 2. x = ${fs(ep)} (endpoint): the extension jumps between f(${L}⁻) = ${fs(f2(L))} and f(−${L}⁺) = ${fs(f1(-L))} ⇒ ${fs(vals[1])}.</p><p>Step 3. x = ${fs(X3)} = ${fs(xp)} ${j>0?'+':'−'} ${2*L} (one period): same as at x = ${fs(xp)} ⇒ ${fs(vals[2])}.</p>`,
+    _d:{L, c, m1, k1, m2, k2, X:[c,ep,X3]} };
+}),
+mkH('54-14-hard-numeric-series','54-14',4,r=>{
+  const fam=r.pick(['alt','oddeven']); let a,b,val,txt,steps;
+  if(fam==='alt'){ a=r.int(-3,3); b=r.int(-3,3); need(a||b); need(a*2-b!==0); val=a*Math.PI*Math.PI/6-b*Math.PI*Math.PI/12;
+    txt=`S = Σ<sub>n≥1</sub> (${lin([a,b],['','(−1)ⁿ'])})/n²`; steps=`Σ1/n² = π²/6 and Σ(−1)ⁿ/n² = −π²/12, so S = ${fs(a)}·π²/6 + ${fsp(b)}·(−π²/12)`; }
+  else { a=rnz(r,-4,4); b=r.int(-4,4); val=a*Math.PI*Math.PI/8+b*Math.PI*Math.PI/24;
+    txt=`S = ${fs(a)}·Σ<sub>n odd</sub> 1/n² ${b<0?'−':'+'} ${Math.abs(b)}·Σ<sub>n even, n≥2</sub> 1/n²`; steps=`odd: (π²/6 + π²/12)/2 = π²/8; even: (π²/6 − π²/12)/2 = π²/24, so S = ${fs(a)}·π²/8 + ${fsp(b)}·π²/24`; }
+  return { prompt:`<p>Find the Fourier series of f(x) = x² on [−π, π] and use it (evaluate at suitable points) to compute ${txt}. Give S to three decimal places.</p>`,
+    kind:'num', answer: val, hint:'x² = π²/3 + 4Σ(−1)ⁿcos(nx)/n². At x = π (continuous there) and x = 0 you get Σ1/n² and Σ(−1)ⁿ/n².',
+    solution:`<p>Step 1. f is even: a₀ = (2/π)∫₀^π x²dx = 2π²/3, aₙ = (2/π)∫₀^π x²cos(nx)dx = 4(−1)ⁿ/n² (parts twice), bₙ = 0: x² = π²/3 + 4Σ(−1)ⁿcos(nx)/n².</p><p>Step 2. x = π (the periodic extension is continuous there): π² = π²/3 + 4Σ1/n² ⇒ Σ1/n² = π²/6. x = 0: 0 = π²/3 + 4Σ(−1)ⁿ/n² ⇒ Σ(−1)ⁿ/n² = −π²/12.</p><p>Step 3. ${steps} ≈ ${e3(val)}.</p>`,
+    _d:{fam, a, b} };
+}),
+);
+
 })();
