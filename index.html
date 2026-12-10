@@ -138,6 +138,10 @@ main{max-width:1080px}
 .srow:hover{background:var(--accent-bg)}.srow .num{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.78rem;background:var(--rule);color:var(--muted)}
 .srow .num.done{background:var(--cc);color:var(--surface)}.srow.cur{background:var(--accent-bg)}.srow .name{font-weight:600;line-height:1.35}.srow .name small{display:block;font-weight:400;color:var(--muted);font-size:.78rem}
 .srow.prac{background:var(--code)}.srow.prac .num{background:var(--cc);color:var(--surface);opacity:.75}.srow.done .name{color:var(--muted)}
+.gridin{display:grid;grid-template-columns:repeat(var(--cols),minmax(56px,90px));gap:6px;margin-top:10px}
+.gridin .cell{margin:0;text-align:center;font-family:var(--math);padding:10px 4px}
+.gridin.mat{padding:6px 10px;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:6px;width:max-content}
+textarea.code{font:.88rem/1.5 var(--mono);tab-size:4;white-space:pre;overflow-x:auto;background:var(--code)}
 .crumb{font-size:.84rem;color:var(--muted)}.crumb a{color:var(--muted)}
 @media (max-width:640px){ .bar nav button{padding:0 8px;font-size:.86rem} .bar nav .lg{display:none} .bar nav .sh{display:inline} .brand{font-size:.95rem} .chap{grid-template-columns:34px 1fr} .steps2{grid-column:2;justify-content:flex-start} }
 </style>
@@ -216,8 +220,8 @@ function subsDone(u){ const L=byKey['L:'+u]; if(L&&isDone(L)) return nSubs(u); l
 function cstats(c){ const us=courseTasks(c).filter(t=>t.t==='L').map(t=>t.u); let tot=0,dn=0; us.forEach(u=>{ tot+=nSubs(u); dn+=subsDone(u); }); const rest=courseTasks(c).filter(t=>t.t!=='L'); tot+=rest.length*2; dn+=rest.filter(isDone).length*2; const ts=courseTasks(c); return {n:ts.length,k:ts.filter(isDone).length,pct:tot?Math.floor(100*dn/tot):0}; }
 
 // ---------- content: one uniform format, rendered natively ----------
-const CONTENT={}; let SECMAP={}; fetch('content/sections.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{ SECMAP=j||{}; if(VIEW==='home'||VIEW==='course') render(); if(VIEW==='task'&&!(S.check[S.open||'']&&S.check[S.open||''].phase)) render(); }).catch(()=>{});
-let CARDSEC={}; fetch('content/cardsec.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{ CARDSEC=j||{}; }).catch(()=>{});
+const CONTENT={}; let SECMAP={}; const MAPS_READY=[]; MAPS_READY[0]=fetch('content/sections.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{ SECMAP=j||{}; if(VIEW==='home'||VIEW==='course') render(); if(VIEW==='task'&&!(S.check[S.open||'']&&S.check[S.open||''].phase)) render(); }).catch(()=>{});
+let CARDSEC={}; MAPS_READY[1]=fetch('content/cardsec.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{ CARDSEC=j||{}; }).catch(()=>{});
 const secTypes=(u,k)=>((SECMAP[u]||[])[k]||[]).filter(t=>typesOf(u).includes(t));
 async function content(u){ if(CONTENT[u]) return CONTENT[u];
   let r; try{ r=await fetch('content/'+u+'.json',{cache:'no-cache'}); }catch(e){ throw {net:true}; }
@@ -301,11 +305,16 @@ function inputHTML(Q,name,v){
   if(Q.kind==='mc') return Q.order.map(i=>`<label class="choice"><input type="radio" name="${name}" value="${i}" ${v!=null&&String(v)===String(i)?'checked':''}><span>${Q.choices[i]}</span></label>`).join('');
   if(Q.kind==='multi') return Q.choices.map((c,i)=>`<label class="choice"><input type="checkbox" name="${name}" value="${i}" ${(v||[]).includes(i)?'checked':''}><span>${c}</span></label>`).join('')+`<label class="choice"><input type="checkbox" name="${name}" value="none" ${Array.isArray(v)&&!v.length?'checked':''}><span><i>None of these</i></span></label>`;
   if(Q.kind==='tf') return `<div class="tf"><label class="choice"><input type="radio" name="${name}" value="1" ${v===true?'checked':''}><span>True</span></label><label class="choice"><input type="radio" name="${name}" value="0" ${v===false?'checked':''}><span>False</span></label></div>`;
+  if(Q.kind==='list'&&Array.isArray(Q.answer)&&Q.answer.length>1&&Q.answer.length<=25){ const N=Q.answer.length, p=String(Q.prompt||'').replace(/<[^>]+>/g,' ');
+    const mm=p.match(/(\d+)\s*[×x]\s*(\d+)/); const isMat=/matri/i.test(p)&&mm&&(+mm[1])*(+mm[2])===N; const vecLike=/vector|coordinat|component|entr(y|ies)|solution|\(x|parametric|column|row/i.test(p)||!Q.unordered;
+    if(isMat||vecLike){ const vals=String(v==null?'':v).split(',').map(x=>x.trim()); const cols=isMat?+mm[2]:N, rows=isMat?+mm[1]:1;
+      return `<div class="gridin ${isMat?'mat':''}" style="--cols:${cols}">${Array.from({length:N},(x,k)=>`<input class="in cell" id="${name}_${k}" inputmode="text" autocomplete="off" spellcheck="false" value="${esc(vals[k]||'')}" aria-label="${isMat?'row '+(Math.floor(k/cols)+1)+', column '+(k%cols+1):'entry '+(k+1)}" placeholder="${isMat?'':(k+1)}">`).join('')}</div><p class="small muted">${isMat?`Enter the ${rows}×${cols} matrix, one entry per box (fractions like -7/3 are fine).`:`${N} entries, in order (fractions like -7/3 are fine). Tab moves to the next box.`}</p>`; } }
   return `<input class="in" id="${name}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(v==null?'':v)}" placeholder="${Q.kind==='list'?'comma-separated, e.g. 3, -1/2, 4':Q.kind==='num'?'a number or fraction like -7/3':'your answer'}" aria-label="Your answer">`; }
 function readInput(Q,name){
   if(Q.kind==='mc'){ const c=document.querySelector(`input[name="${name}"]:checked`); return c?c.value:null; }
   if(Q.kind==='multi'){ const xs=[...document.querySelectorAll(`input[name="${name}"]:checked`)].map(x=>x.value); if(!xs.length) return null; if(xs.includes('none')) return xs.length===1?[]:null; return xs.map(Number); }
   if(Q.kind==='tf'){ const c=document.querySelector(`input[name="${name}"]:checked`); return c?c.value==='1':null; }
+  if($(name+'_0')){ const xs=[]; for(let k=0;$(name+'_'+k);k++){ const x=$(name+'_'+k).value.trim(); if(!x) return null; xs.push(x); } return xs.join(', '); }
   const el=$(name); const v=el?el.value:''; return v.trim()?v:null; }
 
 // ---------- what each check asks ----------
@@ -340,6 +349,11 @@ function go(v){ VIEW=v; render(); window.scrollTo(0,0); }
 $('brand').onclick=()=>go('home');
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{ const v=b.dataset.v; if(/^c(54|55|B)$/.test(v)){ S.course=v.slice(1); save(); go('course'); } else go(v); });
 function chrome(ctx,clockOn){ $('sub').hidden=true; $('ctx').innerHTML=ctx||''; $('clock').hidden=true; const cur=VIEW==='course'?'c'+S.course:(VIEW==='task'||VIEW==='review')?'c'+(S.course||''):VIEW; document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===cur)); }
+function codeEditor(el){ if(!el) return; el.classList.add('code'); el.setAttribute('spellcheck','false');
+  el.addEventListener('keydown',e=>{ const a=el.selectionStart, b=el.selectionEnd, v=el.value;
+    if(e.key==='Tab'){ e.preventDefault(); el.value=v.slice(0,a)+'    '+v.slice(b); el.selectionStart=el.selectionEnd=a+4; el.dispatchEvent(new Event('input')); }
+    else if(e.key==='Enter'){ const line=v.slice(0,a).split('\n').pop(); let ind=(line.match(/^\s*/)||[''])[0]; if(/[{(]\s*$/.test(line)) ind+='    '; e.preventDefault(); el.value=v.slice(0,a)+'\n'+ind+v.slice(b); el.selectionStart=el.selectionEnd=a+1+ind.length; el.dispatchEvent(new Event('input')); }
+    else if(e.key==='}'){ const line=v.slice(0,a).split('\n').pop(); if(/^\s{4,}$/.test(line)){ e.preventDefault(); el.value=v.slice(0,a-4)+'}'+v.slice(b); el.selectionStart=el.selectionEnd=a-3; el.dispatchEvent(new Event('input')); } } }); }
 function focusMain(){ const h=document.querySelector('#main h1'); if(h){ h.setAttribute('tabindex','-1'); h.focus({preventScroll:true}); } }
 // ----- URLs: every page has its own address, so Back/Forward and bookmarks work -----
 let ROUTING=false;
@@ -512,7 +526,7 @@ async function learnView(t,nx){ const D=await loadOr(t,t.u); if(!D||VIEW!=='task
     <div class="lesson">${blocks(s.blocks)}</div>
     <details class="fold"><summary><b>Workspace</b> <span class="small muted">· try every worked example here before reading its steps</span></summary><textarea class="in" id="ws" style="min-height:140px">${esc((S.ws||{})[key+'|'+i]||'')}</textarea></details>
     <div class="row"><button class="btn ghost" id="pv" ${i===0?'disabled':''}>← Previous</button><button class="btn" id="nx">${nextLabel}</button></div></div>`;
-  $('ws').oninput=()=>{ S.ws=S.ws||{}; S.ws[key+'|'+i]=$('ws').value; save(); };
+  $('ws').oninput=()=>{ S.ws=S.ws||{}; S.ws[key+'|'+i]=$('ws').value; save(); }; if(t.c==='B') codeEditor($('ws'));
   document.querySelectorAll('button.sub').forEach(b=>b.onclick=()=>{ leaveCheck(key); S.stage[key]='lesson'; S.sec[key]=+b.dataset.s; save(); render(); window.scrollTo(0,0); });
   $('pv').onclick=()=>{ S.sec[key]=i-1; save(); render(); window.scrollTo(0,0); };
   $('nx').onclick=()=>{ if(subOK(i)) return nextSub(); if(cards.length){ S.ss[key+'|'+i]='cards'; save(); render(); window.scrollTo(0,0); } else if(hasCheck) startCheck(); else finishSub(); };
@@ -553,7 +567,7 @@ async function hardView(t,nx){ const D=await loadOr(t,t.u); if(!D||VIEW!=='task'
       <div class="row"><button class="btn ghost" id="pv" ${i===0?'disabled':''}>← Back</button><button class="btn" id="nx">${i<n-1?'Next problem →':(PZ.length?'Build the proofs →':'Go to the check →')}</button></div><p class="small muted" id="gl"></p></div>`;
     const upd=()=>{ if($('rv')){ const w=$('hw').value.trim(), a=$('ha').value.trim(); $('rv').disabled=!a||w.length<40; $('rvn').textContent=(!a||w.length<40)?'Write your solution and final answer to unlock the full solution.':''; }
       $('nx').disabled=!ok(i); $('gl').textContent=ok(i)?'':'Answer and compare with the solution before moving on.'; };
-    upd(); keepScroll(t.key+'|h'+i); focusMain();
+    upd(); keepScroll(t.key+'|h'+i); focusMain(); if(t.c==='B'){ codeEditor($('hw')); $('hw').placeholder='Write your Java here. Tab indents; Enter keeps indentation.'; }
     const keepH=()=>{ S.hans[k_(i)]={draft:$('ha').value,work:$('hw').value}; save(); upd(); };
     if($('ha')){ $('ha').oninput=keepH; $('hw').oninput=keepH; }
     if($('rv')) $('rv').onclick=()=>{ const v=$('ha').value.trim(); if(!v) return; let g=null;
@@ -650,7 +664,8 @@ function checkView(t,nx){ const C=S.check[t.key], reqs=C.reqs||[];
   const Q=qFrom(S.q.sp); if(!Q){ S.q=null; save(); return render(); }
   const passed=reqs.filter(r=>(C.streak[rk(r)]||0)>=r.need).length;
   $('main').innerHTML=`<div class="card">${head(t,nx)}<div class="kicker">${C.testout?'Sub-chapter '+((C.sub||0)+1)+' test-out (no misses allowed)':(C.sub!=null?'Sub-chapter '+(C.sub+1)+' check':'Check')}${C.round>1?' · round '+C.round:''} · ${passed} of ${reqs.length} passed</div>
-    <div class="chips">${reqs.map(r=>`<span class="${(C.streak[rk(r)]||0)>=r.need?'ok':''} ${rk(r)===S.q.req?'cur':''}">${r.err?'Redo: ':''}${esc((r.type||'').slice(0,38))}${r.need>1||!Number.isInteger(C.streak[rk(r)]||0)?' '+Math.min(C.streak[rk(r)]||0,r.need)+'/'+r.need:''}</span>`).join('')}</div>
+    <div class="chips">${(()=>{ const g=new Map(); reqs.forEach(r=>{ const lab=(r.err?'Redo: ':'')+(r.gid&&/hard/.test(r.gid)?'★ ':'')+(r.type||''); const e=g.get(lab)||{n:0,ok:0,cur:false}; e.n++; if((C.streak[rk(r)]||0)>=r.need) e.ok++; if(rk(r)===S.q.req) e.cur=true; g.set(lab,e); });
+      return [...g].map(([lab,e])=>`<span class="${e.ok===e.n?'ok':''} ${e.cur?'cur':''}" title="${esc(lab)}">${esc(lab.length>44?lab.slice(0,42)+'…':lab)}${e.n>1?` ${e.ok}/${e.n}`:(e.ok?' ✓':'')}</span>`).join(''); })()}</div>
     <form id="qf"><div class="q"><div class="small muted">${esc(uname(Q.unit))}</div>${Q.prompt}</div>${inputHTML(Q,'qa',S.q.answered?S.q.v:S.q.draft)}
     <button class="btn" id="sub" type="submit">Submit</button></form><div id="fb" role="status" aria-live="polite"></div>
     ${t.t==='L'?`<button class="ghostlink" id="lv2">← Back to the lesson (this check is set aside; nothing is credited)</button>`:''}</div>`;
@@ -751,7 +766,7 @@ function gradeExam(t){ const C=S.check[t.key]; let ok=0; const miss=new Set();
   C.score=ok; C.missed=[...miss]; C.phase='result'; S.notes.push({d:today(),key:t.key,title:t.title,pts:ok,tot:C.qs.length}); save(); }
 
 setTimeout(()=>{ Promise.all(Object.keys(CO.U).map(u=>content(u).catch(()=>{}))).then(()=>{ if(VIEW==='home') render(); }); },300);
-if(location.hash&&location.hash!=='#/'){ ROUTING=true; applyHash(); render(); ROUTING=false; } else render();
+Promise.race([Promise.all(MAPS_READY),new Promise(r=>setTimeout(r,4000))]).then(()=>{ if(location.hash&&location.hash!=='#/'){ ROUTING=true; applyHash(); render(); ROUTING=false; } else render(); });
 </script>
 </body>
 </html>
