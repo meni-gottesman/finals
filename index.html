@@ -487,15 +487,17 @@ async function learnView(t,nx){ const D=await loadOr(t,t.u); if(!D||VIEW!=='task
   S.seen[key+'|'+i]=1; save();
   const nextLabel=subOK(i)?(i<n-1?'Next sub-chapter →':'On to the chapter check →'):(cards.length?`Flashcards for this sub-chapter (${cards.length}) →`:(types.length?'Check this sub-chapter →':(i<n-1?'Next sub-chapter →':'On to the chapter check →')));
   $('main').innerHTML=`<div class="card">${head(t,nx)}${toc}
-    ${i===0?`<div class="note info">${D.summary}</div>${(S.toFail||{})[key]?`<div class="note warn small">Test-out missed a question, so learn this unit properly first.</div>`:`<details class="fold"><summary><b>Already know this chapter? Test out</b></summary><p class="small">Fresh questions on every question type, each right twice, with no misses, and the whole Learn step is done. One miss ends the test-out.</p><button class="btn ghost" id="to">Start the test-out</button></details>`}`:''}
-    ${subHead}<div class="lesson">${blocks(s.blocks)}</div>
+    ${i===0?`<div class="note info">${D.summary}</div>`:''}
+    ${subHead}
+    ${types.length&&!subOK(i)?((S.toFailSub||{})[key+'|'+i]?`<div class="note warn small">Test-out missed a question, so learn this sub-chapter properly: read it, do its flashcards, pass its check.</div>`:`<details class="fold"><summary><b>Already know this sub-chapter? Test out</b></summary><p class="small">Fresh questions on its ${types.length} question type${types.length>1?'s':''}, each right twice${(G[t.u]||[]).some(g=>g.level==='hard'&&types.includes(g.type))?', plus its exam-hard questions':''}. <b>No misses allowed.</b> Pass and this sub-chapter is done; one miss and you learn it normally.</p><button class="btn ghost" id="sto">Start the test-out</button></details>`):''}
+    <div class="lesson">${blocks(s.blocks)}</div>
     <details class="fold"><summary><b>Workspace</b> <span class="small muted">· try every worked example here before reading its steps</span></summary><textarea class="in" id="ws" style="min-height:140px">${esc((S.ws||{})[key+'|'+i]||'')}</textarea></details>
     <div class="row"><button class="btn ghost" id="pv" ${i===0?'disabled':''}>← Previous</button><button class="btn" id="nx">${nextLabel}</button></div></div>`;
   $('ws').oninput=()=>{ S.ws=S.ws||{}; S.ws[key+'|'+i]=$('ws').value; save(); };
   document.querySelectorAll('button.sub').forEach(b=>b.onclick=()=>{ leaveCheck(key); S.stage[key]='lesson'; S.sec[key]=+b.dataset.s; save(); render(); window.scrollTo(0,0); });
   $('pv').onclick=()=>{ S.sec[key]=i-1; save(); render(); window.scrollTo(0,0); };
   $('nx').onclick=()=>{ if(subOK(i)) return nextSub(); if(cards.length){ S.ss[key+'|'+i]='cards'; save(); render(); window.scrollTo(0,0); } else if(types.length) startCheck(); else finishSub(); };
-  if($('to')) $('to').onclick=()=>{ const reqs=reqsFor(t); if(!reqs.length) return; S.check[key]={phase:'check',streak:{},asked:0,wrong:0,round:1,ra:0,rw:0,reqs,testout:true}; S.q=null; save(); render(); window.scrollTo(0,0); };
+  if($('sto')) $('sto').onclick=()=>{ S.check[key]={phase:'check',streak:{},asked:0,wrong:0,round:1,ra:0,rw:0,reqs:types.map(ty=>({unit:t.u,type:ty,need:2})).concat((G[t.u]||[]).filter(g=>g.level==='hard'&&types.includes(g.type)).map(g=>({unit:t.u,type:g.type,need:1,gid:g.id}))),sub:i,testout:true}; S.q=null; save(); render(); window.scrollTo(0,0); };
   keepScroll(key+'|s'+i); focusMain(); }
 // Flashcards: one full pass required (you see every card); “knew it / again” only decides what repeats.
 function cardsView(t,nx,D,stages,on,done){ const cards=D.cards; const st=S.cards[t.key]=S.cards[t.key]||{q:cards.map((c,i)=>i),seen:{},known:0,pass:false,shown:false};
@@ -605,7 +607,7 @@ function checkGate(t,nx,stages,on,blockers,fix){
   if($('fx')) $('fx').onclick=fix; focusMain(); }
 function reqsPreview(t){ try{ if(t.t==='L') return 2*typesOf(t.u).length; if(t.t==='H') return 3*typesOf(t.u).length; return '10–30'; }catch(e){ return 'a set of'; } }
 function checkView(t,nx){ const C=S.check[t.key], reqs=C.reqs||[];
-  if(C.failedOut&&!(S.q&&S.q.task===t.key&&S.q.answered)){ delete S.check[t.key]; S.toFail=S.toFail||{}; S.toFail[t.key]=1; S.stage[t.key]='lesson'; save(); return render(); }
+  if(C.failedOut&&!(S.q&&S.q.task===t.key&&S.q.answered)){ delete S.check[t.key]; if(C.sub!=null){ S.toFailSub=S.toFailSub||{}; S.toFailSub[t.key+'|'+C.sub]=1; S.sec[t.key]=C.sub; } else { S.toFail=S.toFail||{}; S.toFail[t.key]=1; } S.stage[t.key]='lesson'; save(); return render(); }
   const open=reqs.filter(r=>(C.streak[rk(r)]||0)<r.need);
   if(C.cool&&!C.coolAck){     $('main').innerHTML=`<div class="card">${head(t,nx)}<div class="note warn">Too many misses in round ${C.round-1}: not ready yet. Before round ${C.round}, go back over what you missed:</div><ul class="b-list">${(C.lastMissed||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${t.u?'<button class="btn ghost" id="lv">Review the lesson while you wait</button>':''}<p class="small muted">Round ${C.round} must be perfect (no misses).</p><button class="btn" id="rg">Start round ${C.round}</button></div>`;
     const iv=0; $('rg').onclick=()=>{ C.coolAck=true; save(); render(); };
@@ -628,7 +630,7 @@ function checkView(t,nx){ const C=S.check[t.key], reqs=C.reqs||[];
     S.q={task:t.key,req:rk(r),sp,answered:false}; save(); }
   const Q=qFrom(S.q.sp); if(!Q){ S.q=null; save(); return render(); }
   const passed=reqs.filter(r=>(C.streak[rk(r)]||0)>=r.need).length;
-  $('main').innerHTML=`<div class="card">${head(t,nx)}<div class="kicker">${C.testout?'Test-out (no misses allowed)':(C.sub!=null?'Sub-chapter '+(C.sub+1)+' check':'Check')}${C.round>1?' · round '+C.round:''} · ${passed} of ${reqs.length} passed</div>
+  $('main').innerHTML=`<div class="card">${head(t,nx)}<div class="kicker">${C.testout?'Sub-chapter '+((C.sub||0)+1)+' test-out (no misses allowed)':(C.sub!=null?'Sub-chapter '+(C.sub+1)+' check':'Check')}${C.round>1?' · round '+C.round:''} · ${passed} of ${reqs.length} passed</div>
     <div class="chips">${reqs.map(r=>`<span class="${(C.streak[rk(r)]||0)>=r.need?'ok':''} ${rk(r)===S.q.req?'cur':''}">${r.err?'Redo: ':''}${esc((r.type||'').slice(0,38))}${r.need>1||!Number.isInteger(C.streak[rk(r)]||0)?' '+Math.min(C.streak[rk(r)]||0,r.need)+'/'+r.need:''}</span>`).join('')}</div>
     <form id="qf"><div class="q"><div class="small muted">${esc(uname(Q.unit))}</div>${Q.prompt}</div>${inputHTML(Q,'qa',S.q.answered?S.q.v:S.q.draft)}
     <button class="btn" id="sub" type="submit">Submit</button></form><div id="fb" role="status" aria-live="polite"></div>
