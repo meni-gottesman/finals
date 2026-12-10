@@ -275,7 +275,22 @@ const guessable=Q=>Q.kind==='tf'||(Q.kind==='mc'&&Q.choices.length<=4);
 const OFF_FINAL=new Set(['Cosine and sine series on [0, L] (even/odd extensions)']);
 const typesOf=u=>[...new Set((G[u]||[]).map(g=>g.type))].filter(t=>!OFF_FINAL.has(t));
 // A question is stored only as {unit, generator id, seeds}; it is rebuilt when shown and graded, so answers never sit in saved data.
-function qFrom(sp){ if(!sp) return null; if(sp.pz) return pzFrom(sp); const g=(G[sp.u]||[]).find(x=>x.id===sp.g); if(!g) return null;
+// Sub-chapters without question generators get questions built from their own content:
+// True/False trap tables (graded T/F), definitions and flashcards (multiple choice against the unit's other ones).
+const plain=x=>String(x||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+function synPool(u,k){ const D=CONTENT[u]; if(!D||!D.lesson[k]) return []; const out=[];
+  D.lesson[k].blocks.forEach(b=>{ if(b.type==='table'&&b.head.some(h=>/T\/F/.test(plain(h)))) b.rows.forEach(r=>{ const v=plain(r[1]); if(/^(true|false)/i.test(v)) out.push({t:'tf',st:r[0],ans:/^true/i.test(v),why:r[2]||''}); });
+    if(b.type==='def') out.push({t:'def',term:b.term,text:b.text}); });
+  const cm=CARDSEC[u]; if(cm) D.cards.forEach((c,j)=>{ if(cm[j]===k) out.push({t:'card',j}); });
+  return out; }
+function synQ(sp){ const D=CONTENT[sp.u]; const it=synPool(sp.u,sp.k)[sp.j]; if(!D||!it) return null; const r=makeRng(sp.s1);
+  if(it.t==='tf') return {kind:'tf',prompt:`<b>True or false?</b> ${it.st}`,answer:it.ans,solution:`<b>${it.ans?'True':'False'}.</b> ${it.why}`,unit:sp.u,type:'True/False traps',gen:null};
+  if(it.t==='def'){ const others=D.lesson.flatMap(x=>x.blocks).filter(b=>b.type==='def'&&b.term!==it.term).map(b=>b.text); const ch=[it.text].concat(r.sample(others,Math.min(3,others.length)));
+    if(ch.length<2) return null; return {kind:'mc',prompt:`Which statement is the definition of <b>${it.term}</b>?`,choices:ch,answer:0,order:r.shuffle(ch.map((c,i)=>i)),solution:`<b>${it.term}.</b> ${it.text}`,unit:sp.u,type:'Definitions',gen:null}; }
+  const c=D.cards[it.j], back=x=>{ const t=plain(x.back.map(b=>b.text||b.answer||(b.items||[]).join('; ')||'').join(' ')); return t.length>220?t.slice(0,217)+'…':t; };
+  const others=D.cards.filter((x,j)=>j!==it.j).map(back).filter(Boolean); const ch=[back(c)].concat(r.sample(others,Math.min(3,others.length)));
+  if(ch.length<2||!ch[0]) return null; return {kind:'mc',prompt:`${c.front}<p class="small muted">Pick the correct answer.</p>`,choices:ch,answer:0,order:r.shuffle(ch.map((c,i)=>i)),solution:blocks(c.back),unit:sp.u,type:'Recall',gen:null}; }
+function qFrom(sp){ if(!sp) return null; if(sp.pz) return pzFrom(sp); if(sp.syn) return synQ(sp); const g=(G[sp.u]||[]).find(x=>x.id===sp.g); if(!g) return null;
   try{ const Q=g.make(makeRng(sp.s1)); if(!Q||!Q.prompt) return null; Q.gen=g.id; Q.unit=sp.u; Q.type=g.type; if(Q.kind==='mc') Q.order=makeRng(sp.s2).shuffle(Q.choices.map((c,i)=>i)); return Q; }catch(e){ return null; } }
 function makeSpec(u,type,gid){ let gs=(G[u]||[]).filter(g=>gid?g.id===gid:(!type||g.type===type)); if(!gs.length) gs=(G[u]||[]).filter(g=>!type||g.type===type); if(!gs.length) return null;
   for(let i=0;i<25;i++){ const g=makeRng(seed()).pick(gs), sp={u,g:g.id,s1:seed(),s2:seed()}; if(qFrom(sp)) return sp; } return null; }
@@ -462,14 +477,18 @@ async function learnView(t,nx){ const D=await loadOr(t,t.u); if(!D||VIEW!=='task
   if(S.sec[key]==null){ const f=D.lesson.findIndex((x,k)=>!subOK(k)); S.sec[key]=f<0?0:f; }
   let i=Math.min(S.sec[key]||0,n-1); const s=D.lesson[i], types=secTypes(t.u,i), cards=cardsOf(i);
   let ss=S.ss[key+'|'+i]||'read'; if(ss==='cards'&&!cards.length) ss='read';
-  const steps=['Read'].concat(cards.length?['Flashcards']:[]).concat(types.length?['Check']:[]);
+  const offFinal=/not on the final/i.test(s.title);
+  const subReqs=()=>{ if(offFinal) return []; if(types.length) return types.map(ty=>({unit:t.u,type:ty,need:2})).concat((G[t.u]||[]).filter(g=>g.level==='hard'&&types.includes(g.type)).map(g=>({unit:t.u,type:g.type,need:1,gid:g.id})));
+    const pool=synPool(t.u,i); return makeRng(hashStr(key+i)).sample(pool.map((p,j)=>j),Math.min(8,pool.length)).map(j=>({unit:t.u,type:pool[j].t==='tf'?'True/False traps':(pool[j].t==='def'?'Definitions':'Recall'),need:1,syn:true,k:i,j,gid:'syn'+i+'.'+j})); };
+  const hasCheck=subReqs().length>0;
+  const steps=['Read'].concat(cards.length?['Flashcards']:[]).concat(hasCheck?['Check']:[]);
   const toc=`<details class="fold" ${i===0&&ss==='read'?'open':''}><summary><b>Sub-chapters</b> <span class="small muted">· ${D.lesson.filter((x,k)=>subOK(k)).length}/${n} passed</span></summary>${D.lesson.map((x,k)=>`<button class="trow sub" data-s="${k}"><span class="ic">${subOK(k)?'✓':(k===i?'▶':'○')}</span><span>${k+1}. ${x.title}</span></button>`).join('')}</details>`;
   const subHead=`<div class="kicker">Sub-chapter ${i+1} of ${n}${subOK(i)?' · passed ✓':''}</div><h1 class="subh1">${i+1}. ${s.title}</h1><div class="rail">${steps.map((x,j)=>{ const cur=(ss==='read'&&x==='Read')||(ss==='cards'&&x==='Flashcards'); const done=subOK(i)||(x==='Read'&&ss!=='read')||(x==='Flashcards'&&ss==='check'); return `<span class="${cur?'on':(done?'ok':'')}">${done&&!cur?'✓ ':''}${x}</span>`; }).join('')}</div>`;
   const finishSub=()=>{ S.subok[key+'|'+i]=1; save(); nextSub(); };
   const nextSub=()=>{ if(i<n-1){ S.sec[key]=i+1; } else { S.sec[key]=n; S.stage[key]='chapter'; } save(); render(); window.scrollTo(0,0); };
-  const startCheck=()=>{ S.check[key]={phase:'check',streak:{},asked:0,wrong:0,round:1,ra:0,rw:0,reqs:types.map(ty=>({unit:t.u,type:ty,need:2})).concat((G[t.u]||[]).filter(g=>g.level==='hard'&&types.includes(g.type)).map(g=>({unit:t.u,type:g.type,need:1,gid:g.id}))),sub:i}; S.q=null; save(); render(); window.scrollTo(0,0); };
+  const startCheck=()=>{ S.check[key]={phase:'check',streak:{},asked:0,wrong:0,round:1,ra:0,rw:0,reqs:subReqs(),sub:i}; S.q=null; save(); render(); window.scrollTo(0,0); };
   if(ss==='cards'){ const K=key+'|'+i; const cs=S.sc[K]=S.sc[K]||{q:cards.slice(),known:0,shown:false};
-    if(!cs.q.length){ S.ss[K]='check'; save(); if(types.length) return startCheck(); return finishSub(); }
+    if(!cs.q.length){ S.ss[K]='check'; save(); if(hasCheck) return startCheck(); return finishSub(); }
     const c=D.cards[cs.q[0]];
     $('main').innerHTML=`<div class="card">${head(t,nx)}${toc}${subHead}<div class="prog"><i class="ok" style="flex:${cs.known||0.001}"></i><i style="flex:${cs.q.length}"></i></div>
       <p class="small muted">${cs.known} of ${cards.length} known · answer before you flip; misses come back</p>
@@ -485,19 +504,19 @@ async function learnView(t,nx){ const D=await loadOr(t,t.u); if(!D||VIEW!=='task
     return; }
   // read
   S.seen[key+'|'+i]=1; save();
-  const nextLabel=subOK(i)?(i<n-1?'Next sub-chapter →':'On to the chapter check →'):(cards.length?`Flashcards for this sub-chapter (${cards.length}) →`:(types.length?'Check this sub-chapter →':(i<n-1?'Next sub-chapter →':'On to the chapter check →')));
+  const nextLabel=subOK(i)?(i<n-1?'Next sub-chapter →':'On to the chapter check →'):(cards.length?`Flashcards for this sub-chapter (${cards.length}) →`:(hasCheck?'Check this sub-chapter →':(i<n-1?'Next sub-chapter →':'On to the chapter check →')));
   $('main').innerHTML=`<div class="card">${head(t,nx)}${toc}
     ${i===0?`<div class="note info">${D.summary}</div>`:''}
     ${subHead}
-    ${types.length&&!subOK(i)?((S.toFailSub||{})[key+'|'+i]?`<div class="note warn small">Test-out missed a question, so learn this sub-chapter properly: read it, do its flashcards, pass its check.</div>`:`<details class="fold"><summary><b>Already know this sub-chapter? Test out</b></summary><p class="small">Fresh questions on its ${types.length} question type${types.length>1?'s':''}, each right twice${(G[t.u]||[]).some(g=>g.level==='hard'&&types.includes(g.type))?', plus its exam-hard questions':''}. <b>No misses allowed.</b> Pass and this sub-chapter is done; one miss and you learn it normally.</p><button class="btn ghost" id="sto">Start the test-out</button></details>`):''}
+    ${hasCheck&&!subOK(i)?((S.toFailSub||{})[key+'|'+i]?`<div class="note warn small">Test-out missed a question, so learn this sub-chapter properly: read it, do its flashcards, pass its check.</div>`:`<details class="fold"><summary><b>Already know this sub-chapter? Test out</b></summary><p class="small">Fresh questions on ${types.length?`its ${types.length} question type${types.length>1?'s':''}, each right twice`:'everything in it'}${(G[t.u]||[]).some(g=>g.level==='hard'&&types.includes(g.type))?', plus its exam-hard questions':''}. <b>No misses allowed.</b> Pass and this sub-chapter is done; one miss and you learn it normally.</p><button class="btn ghost" id="sto">Start the test-out</button></details>`):''}
     <div class="lesson">${blocks(s.blocks)}</div>
     <details class="fold"><summary><b>Workspace</b> <span class="small muted">· try every worked example here before reading its steps</span></summary><textarea class="in" id="ws" style="min-height:140px">${esc((S.ws||{})[key+'|'+i]||'')}</textarea></details>
     <div class="row"><button class="btn ghost" id="pv" ${i===0?'disabled':''}>← Previous</button><button class="btn" id="nx">${nextLabel}</button></div></div>`;
   $('ws').oninput=()=>{ S.ws=S.ws||{}; S.ws[key+'|'+i]=$('ws').value; save(); };
   document.querySelectorAll('button.sub').forEach(b=>b.onclick=()=>{ leaveCheck(key); S.stage[key]='lesson'; S.sec[key]=+b.dataset.s; save(); render(); window.scrollTo(0,0); });
   $('pv').onclick=()=>{ S.sec[key]=i-1; save(); render(); window.scrollTo(0,0); };
-  $('nx').onclick=()=>{ if(subOK(i)) return nextSub(); if(cards.length){ S.ss[key+'|'+i]='cards'; save(); render(); window.scrollTo(0,0); } else if(types.length) startCheck(); else finishSub(); };
-  if($('sto')) $('sto').onclick=()=>{ S.check[key]={phase:'check',streak:{},asked:0,wrong:0,round:1,ra:0,rw:0,reqs:types.map(ty=>({unit:t.u,type:ty,need:2})).concat((G[t.u]||[]).filter(g=>g.level==='hard'&&types.includes(g.type)).map(g=>({unit:t.u,type:g.type,need:1,gid:g.id}))),sub:i,testout:true}; S.q=null; save(); render(); window.scrollTo(0,0); };
+  $('nx').onclick=()=>{ if(subOK(i)) return nextSub(); if(cards.length){ S.ss[key+'|'+i]='cards'; save(); render(); window.scrollTo(0,0); } else if(hasCheck) startCheck(); else finishSub(); };
+  if($('sto')) $('sto').onclick=()=>{ S.check[key]={phase:'check',streak:{},asked:0,wrong:0,round:1,ra:0,rw:0,reqs:subReqs(),sub:i,testout:true}; S.q=null; save(); render(); window.scrollTo(0,0); };
   keepScroll(key+'|s'+i); focusMain(); }
 // Flashcards: one full pass required (you see every card); “knew it / again” only decides what repeats.
 function cardsView(t,nx,D,stages,on,done){ const cards=D.cards; const st=S.cards[t.key]=S.cards[t.key]||{q:cards.map((c,i)=>i),seen:{},known:0,pass:false,shown:false};
@@ -625,7 +644,7 @@ function checkView(t,nx){ const C=S.check[t.key], reqs=C.reqs||[];
     if(C.chapter){ delete S.check[t.key]; S.q=null; S.retake=S.retake||{}; S.retake[t.key]=(S.retake[t.key]||0)+1; save(); return render(); }
     if(t.t==='M'){ delete S.check[t.key]; S.retake=S.retake||{}; S.retake[t.key]=(S.retake[t.key]||0)+1; save(); return render(); } // repair done → retake the exam
     return finish(t,nx); }
-  if(!S.q||S.q.task!==t.key){ const r=makeRng(seed()).pick(open); let sp=makeSpec(r.unit,r.type,r.gid)||makeSpec(r.unit,r.type);
+  if(!S.q||S.q.task!==t.key){ const r=makeRng(seed()).pick(open); let sp=r.syn?{syn:1,u:r.unit,k:r.k,j:r.j,s1:seed()}:(makeSpec(r.unit,r.type,r.gid)||makeSpec(r.unit,r.type));
     if(!sp){ $('main').innerHTML=`<div class="card">${head(t,nx)}<div class="note bad">A question failed to load. Reload the page; nothing was skipped.</div></div>`; return; }
     S.q={task:t.key,req:rk(r),sp,answered:false}; save(); }
   const Q=qFrom(S.q.sp); if(!Q){ S.q=null; save(); return render(); }
