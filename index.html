@@ -101,7 +101,8 @@ details.day summary{cursor:pointer;display:flex;gap:10px;align-items:center;padd
 details.day summary::-webkit-details-marker{display:none}
 details.day summary .r{margin-left:auto;font-weight:400;font-size:.82rem;color:var(--muted)}
 .trow{display:flex;gap:8px;align-items:baseline;font-size:.9rem;padding:4px 2px 4px 6px}
-.trow .ic{width:18px;flex:none;text-align:center}.trow.done{color:var(--muted)}.trow.cur{font-weight:700}
+.trow .ic{width:18px;flex:none;text-align:center}
+button.trow{width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:40px;border-radius:8px}button.trow:hover{background:var(--accent-bg)}.trow.done{color:var(--muted)}.trow.cur{font-weight:700}
 .empty{text-align:center;padding:28px 10px}
 .overlay{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
 .overlay .card{max-width:420px;width:100%}
@@ -286,6 +287,7 @@ document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.v
 function chrome(ctx,clockOn){ $('sub').hidden=!ctx; $('ctx').innerHTML=ctx||''; $('clock').hidden=true; document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===VIEW)); }
 function focusMain(){ const h=document.querySelector('#main h1'); if(h){ h.setAttribute('tabindex','-1'); h.focus({preventScroll:true}); } }
 function render(){ clearInterval(TICK); CUR=null; SUB=null; tickUI=()=>{};
+  if(VIEW==='review') return reviewPassed();
   if(VIEW==='home') home(); else if(VIEW==='plan') plan(); else if(VIEW==='mist') mistakes(); else task(); }
 
 // ----- home -----
@@ -302,22 +304,23 @@ function where(t){ if(!t) return ''; const C=S.check[t.key];
 function home(){ chrome('',false); const td=today();
   const col={'54':'var(--c54)','55':'var(--c55)','B':'var(--cB)'}, fin={}; exams.forEach(k=>fin[k.c]=k);
   $('main').innerHTML=`<div class="card"><div class="kicker">Finals Prep</div><h1>Your three courses</h1><p class="small muted">Each course is separate. Work through it in order; your progress and everything you type are saved automatically.</p></div>
-    ${COURSES.map(c=>{ const st=cstats(c), nx=nextTask(c), t=nx.t, k=fin[c];
+    ${COURSES.map(c=>{ const st=cstats(c), op=S.open&&byKey[S.open]&&byKey[S.open].c===c&&!isDone(byKey[S.open])?byKey[S.open]:null, nx=op?{t:op}:nextTask(c), t=nx.t, k=fin[c];
       return `<div class="card"><div class="kicker">${k?esc(k.title.replace(/^.*FINAL · /,''))+' · '+fmt(k.d)+' · '+Math.max(0,daysBetween(td,k.d))+' days':''}</div><h2>${CN[c]}</h2>
         <div class="crow" style="grid-template-columns:1fr auto"><span class="meter" role="img" aria-label="${st.pct} percent"><i style="width:${st.pct}%;background:${col[c]}"></i></span><span class="small"><b>${st.pct}%</b> · ${st.k}/${st.n}</span></div>
         ${t?`<button class="hero" data-c="${c}"><b>${S.start[t.key]?'▶ Continue':'▶ Start'}: ${esc(t.title)}</b><span>about ${fm(t.min)}${where(t)}</span></button>`:`<div class="note ok"><b>Course complete ✓</b></div>`}</div>`; }).join('')}
     <div class="card"><div class="kicker">Move your progress to another device</div><p class="small muted">Progress is saved in this browser. To continue on another device, copy your progress code here and paste it there.</p><div class="row"><button class="btn ghost" id="ex">Copy progress code</button><button class="btn ghost" id="im">Paste a code</button></div></div>`;
-  document.querySelectorAll('.hero[data-c]').forEach(b=>b.onclick=()=>{ S.course=b.dataset.c; save(); go('task'); });
+  document.querySelectorAll('.hero[data-c]').forEach(b=>b.onclick=()=>{ const c=b.dataset.c; if(!(S.open&&byKey[S.open]&&byKey[S.open].c===c)) S.open=null; S.course=c; save(); go('task'); });
   $('ex').onclick=async()=>{ const code=btoa(unescape(encodeURIComponent(JSON.stringify(S)))); try{ await navigator.clipboard.writeText(code); alert('Copied. Open the app on the other device, tap “Paste a code”, and paste.'); }catch(e){ prompt('Copy this code:',code); } };
   $('im').onclick=()=>{ const c=prompt('Paste your progress code:'); if(!c) return; try{ const o=JSON.parse(decodeURIComponent(escape(atob(c.trim())))); if(!o||!o.done) throw 0; if(!confirm('Replace the progress on this device with the pasted progress?')) return; S=o; save(); location.reload(); }catch(e){ alert('That code didn’t work.'); } };
   focusMain(); }
 
 // ----- plan & mistakes -----
 function plan(){ chrome('',false);
-  $('main').innerHTML=`<div class="card"><h1>Course outlines</h1><p class="small muted">Every task in each course, in order.</p>
+  $('main').innerHTML=`<div class="card"><h1>Course outlines</h1><p class="small muted">Tap any task to jump to it. Progress only counts when you pass a task; passed tasks open for review.</p>
     ${COURSES.map(c=>{ const ts=courseTasks(c), cur=nextTask(c).t, st=cstats(c);
       return `<details class="day" ${c===(S.course||'54')?'open':''}><summary>${CN[c]}<span class="r">${st.pct}% · ${st.k}/${st.n}</span></summary>
-      ${ts.map(t=>`<div class="trow ${isDone(t)?'done':''} ${cur&&cur.key===t.key?'cur':''}"><span class="ic">${isDone(t)?'✓':(cur&&cur.key===t.key?'▶':'○')}</span><span>${esc(t.title)}</span></div>`).join('')}</details>`; }).join('')}</div>`;
+      ${ts.map(t=>`<button class="trow jump ${isDone(t)?'done':''} ${cur&&cur.key===t.key?'cur':''}" data-k="${t.key}"><span class="ic">${isDone(t)?'✓':(cur&&cur.key===t.key?'▶':'○')}</span><span>${esc(t.title)}</span><span class="small muted" style="margin-left:auto">${isDone(t)?'passed':'open'}</span></button>`).join('')}</details>`; }).join('')}</div>`;
+  document.querySelectorAll('button.jump').forEach(b=>b.onclick=()=>{ const t=byKey[b.dataset.k]; S.course=t.c; S.open=isDone(t)?null:t.key; if(isDone(t)){ S.review=t.key; } save(); go(isDone(t)?'review':'task'); });
   focusMain(); }
 function mistakes(){ chrome('',false); const open=S.err.filter(e=>!e.cleared&&e.id[0]==='e'), by={};
   open.forEach(e=>{ (by[e.unit]=by[e.unit]||[]).push(e); });
@@ -328,8 +331,16 @@ function mistakes(){ chrome('',false); const open=S.err.filter(e=>!e.cleared&&e.
     <div class="card"><h2>Timed exam scores</h2>${S.notes.filter(n=>n.tot).map(n=>`<div class="trow"><span>${fmt(n.d)} · ${esc(n.title)}</span><span style="margin-left:auto"><b>${Math.round(100*n.pts/n.tot)}%</b></span></div>`).join('')||'<div class="empty muted">None yet.</div>'}</div>`;
   focusMain(); }
 
+// ----- review a passed task (read-only; progress unchanged) -----
+async function reviewPassed(){ const t=byKey[S.review]; if(!t) return go('plan'); chrome(`${tag(t.c)} ${esc(t.title)}`,false);
+  if(!t.u){ $('main').innerHTML=`<div class="card"><h1>${esc(t.title)}</h1><div class="note ok">Passed ✓</div><button class="btn ghost" id="bk">Back to the outline</button></div>`; $('bk').onclick=()=>go('plan'); return; }
+  let D; try{ D=await content(t.u); }catch(e){ return; }
+  const parts=t.t==='L'?D.lesson.map(x=>`<details class="fold"><summary><b>${x.title}</b></summary><div class="lesson">${blocks(x.blocks)}</div></details>`).join(''):D.hard.map((h,k)=>`<details class="fold"><summary><b>${k+1}. ${h.title}</b></summary><div class="lesson">${blocks(h.prompt)}</div><div class="b-example"><span class="lab">Answer</span><b>${h.answer}</b><span class="lab" style="margin-top:10px">Solution</span><div class="lesson">${blocks(h.solution)}</div></div></details>`).join('');
+  $('main').innerHTML=`<div class="card"><div class="kicker">${CN[t.c]} · passed ✓ · review only</div><h1>${esc(t.title)}</h1>${parts}<button class="btn ghost" id="bk">Back to the outline</button></div>`;
+  $('bk').onclick=()=>go('plan'); focusMain(); }
+
 // ----- task -----
-async function task(){ const nx=nextTask(), t=nx.t; if(!t) return go('home');
+async function task(){ const nx=(S.open&&byKey[S.open]&&!isDone(byKey[S.open]))?{t:byKey[S.open],ahead:false}:nextTask(), t=nx.t; if(!t) return go('home');
   chrome(`${tag(t.c)} ${esc(t.title)}`,true); $('clock').textContent='';
   if(t.t==='M') return exam(t,nx);
   if(!S.start[t.key]){ S.start[t.key]=Date.now(); save(); }
@@ -340,7 +351,7 @@ async function task(){ const nx=nextTask(), t=nx.t; if(!t) return go('home');
   if(t.t==='H') return hardView(t,nx);
   return reviewView(t,nx); }
 function head(t,nx,stages,on){ const st=cstats(t.c);
-  return `<div class="kicker">${CN[t.c]} · ${st.pct}% of the course done</div><h1>${esc(t.title)}</h1>
+  return `<div class="kicker">${CN[t.c]} · ${st.pct}% of the course done · <a href="#" class="jumplink" onclick="event.preventDefault();go('plan')">jump to another task</a></div><h1>${esc(t.title)}</h1>
     ${stages?`<div class="rail">${stages.map((s,i)=>`<span class="${i===on?'on':(i<on?'ok':'')}">${i<on?'✓ ':''}${s}</span>`).join('')}</div>`:''}`; }
 async function loadOr(t,u){ try{ return await content(u); }catch(e){
   if(e&&e.missing){ UNAVAIL[t.key]=1; $('main').innerHTML=`<div class="card"><h1>${esc(t.title)}</h1><div class="note warn">The material for ${esc(uname(u))} isn’t ready yet. This task stays in your list; moving on to the next one.</div><button class="btn" id="nt">Next task →</button></div>`; $('nt').onclick=()=>{ render(); }; }
@@ -521,8 +532,8 @@ function checkView(t,nx){ const C=S.check[t.key], reqs=C.reqs||[];
     if(ok){ C.streak[key]=(C.streak[key]||0)+(guessable(Q)?0.5:1); const r=reqs.find(x=>rk(x)===key); if(r&&r.err){ const e=S.err.find(x=>x.id===r.err); if(e&&(!e.lastHit||daysBetween(e.lastHit,today())>=2)){ e.hits++; e.lastHit=today(); if(e.hits>=2) e.cleared=true; else e.due=addDays(today(),5); } } }
     else { C.streak[key]=0; C.wrong++; C.rw++; logMiss(Q); if(C.testout) C.failedOut=true; C.missedTypes=[...new Set([...(C.missedTypes||[]),Q.type])]; }
     save(); showFb(); }; }
-function finish(t,nx){ markDone(t); delete S.check[t.key]; S.q=null; save();
-  const nn=nextTask(t.c), st=cstats(t.c);
+function finish(t,nx){ markDone(t); delete S.check[t.key]; S.q=null; const ct=courseTasks(t.c), ix=ct.indexOf(t), after=ct.slice(ix+1).find(x=>!isDone(x)); S.open=after?after.key:null; save();
+  const nn=after?{t:after}:nextTask(t.c), st=cstats(t.c);
   chrome(`${tag(t.c)} ${esc(t.title)}`,false);
   $('main').innerHTML=`<div class="card"><div class="note ok"><b>Passed ✓</b> ${esc(t.title)}</div>
     <div class="crow" style="grid-template-columns:1fr auto"><span class="meter"><i style="width:${st.pct}%;background:var(--ok)"></i></span><span class="small"><b>${CN[t.c]} ${st.pct}%</b> · ${st.k}/${st.n}</span></div>
