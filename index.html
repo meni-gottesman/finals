@@ -357,6 +357,7 @@ async function learnView(t,nx){ const D=await loadOr(t,t.u); if(!D||VIEW!=='task
     $('main').innerHTML=`<div class="card">${head(t,nx,stages,0)}
       <div class="prog" aria-label="Sections read">${D.lesson.map((x,k)=>`<i class="${seenOK(k)?'ok':(k===i?'on':'')}"></i>`).join('')}</div>
       ${i===0?`<div class="note info">${D.summary}</div>`:''}
+      ${(S.toFail||{})[t.key]?`<div class="note warn small">Test-out missed a question, so learn this unit properly first. The misses come back in your checks.</div>`:`<details class="fold"><summary><b>Already know this unit? Test out</b></summary><p class="small">Take the unit’s check now: a fresh question on every question type. Get them <b>all</b> right with no misses and the whole Learn step is done. One miss ends the test-out and you learn the unit normally.</p><button class="btn ghost" id="to">Start the test-out</button></details>`}
       <div class="kicker">Section ${i+1} of ${n}</div><h2>${s.title}</h2><div class="lesson">${blocks(s.blocks)}</div>
       <div class="note info small">Before reading each worked example’s steps, try it yourself in the workspace below.</div>
       <details class="fold"><summary><b>Workspace</b> <span class="small muted">· your scratch work, saved with this section</span></summary><textarea class="in" id="ws" style="min-height:140px" placeholder="Work the examples here">${esc((S.ws||{})[t.key+'|'+i]||'')}</textarea></details>
@@ -366,6 +367,7 @@ async function learnView(t,nx){ const D=await loadOr(t,t.u); if(!D||VIEW!=='task
     keepScroll(t.key+'|s'+i); focusMain();
     $('pv').onclick=()=>{ S.sec[t.key]=i-1; save(); render(); window.scrollTo(0,0); };
     $('nx').onclick=()=>{ if(i<n-1) S.sec[t.key]=i+1; else S.stage[t.key]='cards'; save(); render(); window.scrollTo(0,0); };
+    if($('to')) $('to').onclick=()=>{ const reqs=reqsFor(t); if(!reqs.length) return; S.check[t.key]={phase:'check',streak:{},asked:0,wrong:0,round:1,ra:0,rw:0,reqs,testout:true}; S.q=null; save(); render(); window.scrollTo(0,0); };
     return; }
   if(st==='cards') return cardsView(t,nx,D,stages,1,()=>{ S.stage[t.key]='check'; save(); render(); });
   const missing=D.lesson.map((x,k)=>seenOK(k)?null:k+1).filter(Boolean);
@@ -479,6 +481,7 @@ function checkGate(t,nx,stages,on,blockers,fix){
   if($('fx')) $('fx').onclick=fix; focusMain(); }
 function reqsPreview(t){ try{ if(t.t==='L') return typesOf(t.u).length; if(t.t==='H') return 2*typesOf(t.u).length; return '10–30'; }catch(e){ return 'a set of'; } }
 function checkView(t,nx){ const C=S.check[t.key], reqs=C.reqs||[];
+  if(C.failedOut&&!(S.q&&S.q.task===t.key&&S.q.answered)){ delete S.check[t.key]; S.toFail=S.toFail||{}; S.toFail[t.key]=1; S.stage[t.key]='lesson'; save(); return render(); }
   const open=reqs.filter(r=>(C.streak[rk(r)]||0)<r.need);
   if(C.cool&&!C.coolAck){     $('main').innerHTML=`<div class="card">${head(t,nx)}<div class="note warn">Too many misses in round ${C.round-1}: not ready yet. Before round ${C.round}, go back over what you missed:</div><ul class="b-list">${(C.lastMissed||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${t.u?'<button class="btn ghost" id="lv">Review the lesson while you wait</button>':''}<p class="small muted">Round ${C.round} allows at most 1 in 10 wrong.</p><button class="btn" id="rg">Start round ${C.round}</button></div>`;
     const iv=0; $('rg').onclick=()=>{ C.coolAck=true; save(); render(); };
@@ -497,7 +500,7 @@ function checkView(t,nx){ const C=S.check[t.key], reqs=C.reqs||[];
     S.q={task:t.key,req:rk(r),sp,answered:false}; save(); }
   const Q=qFrom(S.q.sp); if(!Q){ S.q=null; save(); return render(); }
   const passed=reqs.filter(r=>(C.streak[rk(r)]||0)>=r.need).length;
-  $('main').innerHTML=`<div class="card">${head(t,nx)}<div class="kicker">Check${C.round>1?' · round '+C.round:''} · ${passed} of ${reqs.length} passed</div>
+  $('main').innerHTML=`<div class="card">${head(t,nx)}<div class="kicker">${C.testout?'Test-out (no misses allowed)':'Check'}${C.round>1?' · round '+C.round:''} · ${passed} of ${reqs.length} passed</div>
     <div class="chips">${reqs.map(r=>`<span class="${(C.streak[rk(r)]||0)>=r.need?'ok':''} ${rk(r)===S.q.req?'cur':''}">${r.err?'Redo: ':''}${esc((r.type||'').slice(0,38))}${r.need>1||!Number.isInteger(C.streak[rk(r)]||0)?' '+Math.min(C.streak[rk(r)]||0,r.need)+'/'+r.need:''}</span>`).join('')}</div>
     <form id="qf"><div class="q"><div class="small muted">${esc(uname(Q.unit))}</div>${Q.prompt}</div>${inputHTML(Q,'qa',S.q.answered?S.q.v:S.q.draft)}
     <button class="btn" id="sub" type="submit">Submit</button></form><div id="fb" role="status" aria-live="polite"></div></div>`;
@@ -514,7 +517,7 @@ function checkView(t,nx){ const C=S.check[t.key], reqs=C.reqs||[];
   $('qf').onsubmit=e=>{ e.preventDefault(); const v=readInput(Q,'qa'); if(v==null||S.q.answered) return;
     const ok=grade(Q,v); S.q.answered=true; S.q.v=v; S.q.ok=ok; S.q.at=Date.now(); C.asked++; C.ra++; const key=S.q.req;
     if(ok){ C.streak[key]=(C.streak[key]||0)+(guessable(Q)?0.5:1); const r=reqs.find(x=>rk(x)===key); if(r&&r.err){ const e=S.err.find(x=>x.id===r.err); if(e&&(!e.lastHit||daysBetween(e.lastHit,today())>=2)){ e.hits++; e.lastHit=today(); if(e.hits>=2) e.cleared=true; else e.due=addDays(today(),5); } } }
-    else { C.streak[key]=0; C.wrong++; C.rw++; logMiss(Q); C.missedTypes=[...new Set([...(C.missedTypes||[]),Q.type])]; }
+    else { C.streak[key]=0; C.wrong++; C.rw++; logMiss(Q); if(C.testout) C.failedOut=true; C.missedTypes=[...new Set([...(C.missedTypes||[]),Q.type])]; }
     save(); showFb(); }; }
 function finish(t,nx){ markDone(t); delete S.check[t.key]; S.q=null; save();
   const nn=nextTask(t.c), st=cstats(t.c);
