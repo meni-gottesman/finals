@@ -360,12 +360,13 @@ function unitsOf(c){ return courseTasks(c).filter(t=>t.t==='L').map(t=>t.u); }
 function subStats(c){ let n=0,k=0; unitsOf(c).forEach(u=>{ n+=nSubs(u); k+=subsDone(u); }); return {n,k}; }
 function subStatsOld(c){ let n=0,k=0; unitsOf(c).forEach(u=>{ const D=CONTENT[u]; if(!D) return; const L=byKey['L:'+u]; D.lesson.forEach((x,j)=>{ n++; if((L&&isDone(L))||(S.subok||{})['L:'+u+'|'+j]) k++; }); }); return {n,k}; }
 function cdetail(c){ const us=unitsOf(c), L=us.filter(u=>S.done['L:'+u]).length, H=us.filter(u=>S.done['H:'+u]).length, ex=courseTasks(c).filter(t=>!t.u), E=ex.filter(isDone).length; return {us:us.length,L,H,ex:ex.length,E}; }
+function ctaLabel(t){ if(t&&t.t==='L'){ const D=CONTENT[t.u]; let k=S.sec[t.key]; if(k==null&&D){ k=D.lesson.findIndex((x,j)=>!(S.subok||{})[t.key+'|'+j]); if(k<0) k=0; } if(D&&D.lesson[k]) return 'Sub-chapter: '+D.lesson[k].title.replace(/<[^>]+>/g,'')+' · '+uname(t.u); } return t?t.title:''; }
 function resumeTask(c){ const op=S.open&&byKey[S.open]&&byKey[S.open].c===c&&!isDone(byKey[S.open])?byKey[S.open]:null; return op||nextTask(c).t; }
 function home(){ chrome('',false); const td=today(), fin={}; exams.forEach(k=>fin[k.c]=k);
   $('main').innerHTML=`<div class="tiles">${COURSES.map(c=>{ const st=cstats(c), d=cdetail(c), t=resumeTask(c), k=fin[c], days=k?Math.max(0,daysBetween(td,k.d)):null;
       return `<section class="tile c${c}"><div><div class="kicker">${k?fmt(k.d)+' · '+esc(k.title.replace(/^.*FINAL · /,'')):''}</div><h2>${CN[c]}</h2></div>
         <div class="ringrow"><div class="ring" style="--p:${st.pct}"><b>${st.pct}%</b></div><div class="stats"><b>${subStats(c).k}/${subStats(c).n}</b> sub-chapters passed<br><b>${d.H}/${d.us}</b> practice sets passed<br><b>${d.E}/${d.ex}</b> exams & reviews${days!=null?`<br><b>${days}</b> day${days===1?'':'s'} to the final`:''}</div></div>
-        ${t?`<button class="cta" data-c="${c}">${S.start[t.key]?'Continue':'Start'} →<small>${esc(t.title)}${where(t)}</small></button>`:`<div class="note ok"><b>Course complete ✓</b></div>`}
+        ${t?`<button class="cta" data-c="${c}">${S.start[t.key]?'Continue':'Start'} →<small>${esc(ctaLabel(t))}</small></button>`:`<div class="note ok"><b>Course complete ✓</b></div>`}
         <button class="ghostlink" data-open="${c}">See every sub-chapter</button></section>`; }).join('')}</div>
     <div class="narrow"><details class="fold"><summary><b>Use another device</b> <span class="small muted">· your progress is saved in this browser</span></summary><p class="small muted">Copy your progress code here and paste it on the other device.</p><div class="row"><button class="btn ghost" id="ex">Copy progress code</button><button class="btn ghost" id="im">Paste a code</button></div></details></div>`;
   document.querySelectorAll('.cta[data-c]').forEach(b=>b.onclick=()=>{ const c=b.dataset.c; if(!(S.open&&byKey[S.open]&&byKey[S.open].c===c)) S.open=null; S.course=c; save(); go('task'); });
@@ -380,7 +381,7 @@ async function courseView(){ const c=S.course||'54'; VIEW='course'; chrome('',fa
   const us=unitsOf(c), other=courseTasks(c).filter(t=>!t.u);
   $('main').innerHTML=`<div class="narrow c${c}"><div class="card"><div class="kicker">${k?fmt(k.d)+' · '+esc(k.title.replace(/^.*FINAL · /,''))+' · '+Math.max(0,daysBetween(td,k.d))+' days':''}</div>
       <div class="ringrow"><div class="ring" style="--p:${st.pct}"><b>${st.pct}%</b></div><div><h1 style="margin:0">${CN[c]}</h1><div class="stats"><b>${subStats(c).k}/${subStats(c).n}</b> sub-chapters · <b>${d.H}/${d.us}</b> practice sets · <b>${d.E}/${d.ex}</b> exams & reviews</div></div></div>
-      ${cur?`<button class="cta" id="cc" style="margin-top:14px">${S.start[cur.key]?'Continue':'Start'} →<small>${esc(cur.title)}${where(cur)}</small></button>`:'<div class="note ok"><b>Course complete ✓</b></div>'}</div>
+      ${cur?`<button class="cta" id="cc" style="margin-top:14px">${S.start[cur.key]?'Continue':'Start'} →<small>${esc(ctaLabel(cur))}</small></button>`:'<div class="note ok"><b>Course complete ✓</b></div>'}</div>
     <div class="card"><div class="kicker">The course, sub-chapter by sub-chapter · tap anything to jump; only what you pass counts</div>
       ${(()=>{ let g=0; const curSub=cur&&cur.t==='L'?(S.sec[cur.key]!=null?S.sec[cur.key]:0):-1; return us.map(u=>{ const L=byKey['L:'+u], H=byKey['H:'+u], D=CONTENT[u]||{lesson:[]};
         const rows=D.lesson.map((x,k)=>{ g++; const ok=(L&&isDone(L))||(S.subok||{})['L:'+u+'|'+k], here=cur&&cur.key==='L:'+u&&curSub===k;
@@ -719,6 +720,7 @@ function gradeExam(t){ const C=S.check[t.key]; let ok=0; const miss=new Set();
   C.demoted=[]; miss.forEach(u=>{ if(u!==t.u&&S.done['H:'+u]){ delete S.done['H:'+u]; delete (S.doneDay||{})['H:'+u]; S.stage['H:'+u]='check'; delete S.check['H:'+u]; S.demoted=S.demoted||{}; S.demoted[u]=today(); C.demoted.push(u); } });
   C.score=ok; C.missed=[...miss]; C.phase='result'; S.notes.push({d:today(),key:t.key,title:t.title,pts:ok,tot:C.qs.length}); save(); }
 
+setTimeout(()=>{ Object.keys(CO.U).forEach(u=>content(u).catch(()=>{})); },800);
 if(location.hash&&location.hash!=='#/'){ ROUTING=true; applyHash(); render(); ROUTING=false; } else render();
 </script>
 </body>
