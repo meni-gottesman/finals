@@ -316,7 +316,24 @@ $('brand').onclick=()=>go('home');
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{ const v=b.dataset.v; if(/^c(54|55|B)$/.test(v)){ S.course=v.slice(1); save(); go('course'); } else go(v); });
 function chrome(ctx,clockOn){ $('sub').hidden=true; $('ctx').innerHTML=ctx||''; $('clock').hidden=true; const cur=VIEW==='course'?'c'+S.course:(VIEW==='task'||VIEW==='review')?'c'+(S.course||''):VIEW; document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===cur)); }
 function focusMain(){ const h=document.querySelector('#main h1'); if(h){ h.setAttribute('tabindex','-1'); h.focus({preventScroll:true}); } }
-function render(){ document.getElementById('main').classList.toggle('narrowmain',VIEW==='task'||VIEW==='review'||VIEW==='mist'); clearInterval(TICK); CUR=null; SUB=null; tickUI=()=>{};
+// ----- URLs: every page has its own address, so Back/Forward and bookmarks work -----
+let ROUTING=false;
+function hashFor(){ if(VIEW==='home') return '#/';
+  if(VIEW==='course'||VIEW==='plan') return '#/course/'+(S.course||'54');
+  if(VIEW==='mist') return '#/mistakes';
+  if(VIEW==='review') return '#/review/'+encodeURIComponent(S.review||'');
+  if(VIEW==='task'){ const k=S.open&&byKey[S.open]?S.open:(nextTask(S.course).t||{}).key; if(!k) return '#/course/'+(S.course||'54');
+    const t=byKey[k]; let h='#/task/'+encodeURIComponent(k); if(t.t==='L'&&(S.stage[k]||'lesson')==='lesson') h+='/'+((S.sec[k]||0)+1); return h; }
+  return '#/'; }
+function applyHash(){ const h=decodeURIComponent(location.hash||'#/'); let m;
+  if((m=h.match(/^#\/course\/(54|55|B)$/))){ S.course=m[1]; VIEW='course'; }
+  else if(h==='#/mistakes') VIEW='mist';
+  else if((m=h.match(/^#\/review\/(.+)$/))&&byKey[m[1]]){ S.review=m[1]; S.course=byKey[m[1]].c; VIEW='review'; }
+  else if((m=h.match(/^#\/task\/([^/]+)(?:\/(\d+))?$/))&&byKey[m[1]]){ const t=byKey[m[1]]; S.course=t.c; if(isDone(t)){ S.review=t.key; VIEW='review'; } else { S.open=t.key; VIEW='task'; if(m[2]&&t.t==='L'&&!(S.check[t.key]&&S.check[t.key].phase)){ S.stage[t.key]='lesson'; S.sec[t.key]=(+m[2])-1; } } }
+  else VIEW='home'; }
+addEventListener('popstate',()=>{ ROUTING=true; applyHash(); render(); ROUTING=false; window.scrollTo(0,0); });
+function render(){ { const h=hashFor(); if(!ROUTING&&h!==location.hash){ if(location.hash) history.pushState(null,'',h); else history.replaceState(null,'',h); } }
+  document.getElementById('main').classList.toggle('narrowmain',VIEW==='task'||VIEW==='review'||VIEW==='mist'); clearInterval(TICK); CUR=null; SUB=null; tickUI=()=>{};
   if(VIEW==='review') return reviewPassed();
   if(VIEW==='home') home(); else if(VIEW==='plan'||VIEW==='course') courseView(); else if(VIEW==='mist') mistakes(); else task(); }
 
@@ -665,7 +682,7 @@ function gradeExam(t){ const C=S.check[t.key]; let ok=0; const miss=new Set();
     if(g) ok++; else { miss.add(sp.u); if(Q&&Q.kind!=='pz') logMiss(Q); } return g; });
   C.score=ok; C.missed=[...miss]; C.phase='result'; S.notes.push({d:today(),key:t.key,title:t.title,pts:ok,tot:C.qs.length}); save(); }
 
-render();
+if(location.hash&&location.hash!=='#/'){ ROUTING=true; applyHash(); render(); ROUTING=false; } else render();
 </script>
 </body>
 </html>
