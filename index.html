@@ -680,6 +680,7 @@ function checkView(t,nx){ const C=S.check[t.key], reqs=C.reqs||[];
       return [...g].map(([lab,e])=>`<span class="${e.ok===e.n?'ok':''} ${e.cur?'cur':''}" title="${esc(lab)}">${esc(lab.length>44?lab.slice(0,42)+'…':lab)}${e.n>1?` ${e.ok}/${e.n}`:(e.ok?' ✓':'')}</span>`).join(''); })()}</div>
     <form id="qf"><div class="q"><div class="small muted">${esc(uname(Q.unit))}</div>${Q.prompt}</div>${inputHTML(Q,'qa',S.q.answered?S.q.v:S.q.draft)}
     <button class="btn" id="sub" type="submit">Submit</button></form><div id="fb" role="status" aria-live="polite"></div>
+    <details class="fold"><summary><b>Scratch work</b> <span class="small muted">· saved with this question</span></summary><textarea class="in" id="scr" style="min-height:120px">${esc(S.q.scr||'')}</textarea></details>
     ${t.t==='L'?`<button class="ghostlink" id="lv2">← Back to the lesson (this check is set aside; nothing is credited)</button>`:''}</div></div>`; wireSide(t);
   if($('lv2')) $('lv2').onclick=()=>{ const k=C.sub!=null?C.sub:(S.sec[t.key]||0); leaveCheck(t.key); S.stage[t.key]='lesson'; S.sec[t.key]=Math.max(0,k); save(); render(); window.scrollTo(0,0); };
   const showFb=()=>{ const ok=S.q.ok, wait=0;
@@ -690,6 +691,7 @@ function checkView(t,nx){ const C=S.check[t.key], reqs=C.reqs||[];
     if(!ok&&S.q.fixed){ $('fix').innerHTML='<p class="small">✓ Corrected.</p>'; }
     if($('fx2')) $('fx2').onclick=()=>{ const v=readInput(Q,'qx'); if(v!=null&&grade(Q,v)){ S.q.fixed=true; save(); $('fix').innerHTML='<p class="small">✓ Corrected.</p>'; $('nq').disabled=false; $('nq').focus(); } else $('fxm').textContent='Not yet — read the solution again.'; };
     $('nq').onclick=()=>{ S.q=null; save(); render(); window.scrollTo(0,0); }; if(ok) $('nq').focus(); };
+  if($('scr')){ $('scr').oninput=()=>{ S.q.scr=$('scr').value; save(); }; if(t.c==='B') codeEditor($('scr')); }
   if(S.q.answered){ showFb(); return; }
   const inp=$('qa'); if(inp){ inp.oninput=()=>{ S.q.draft=inp.value; save(); }; inp.focus(); }
   $('qf').onsubmit=e=>{ e.preventDefault(); const v=readInput(Q,'qa'); if(v==null||S.q.answered) return;
