@@ -593,6 +593,9 @@ async function buildChapterTest(t){ const u=t.u, r=makeRng(seed()), qs=[];
   (G[u]||[]).filter(g=>g.level==='hard').forEach(g=>{ const sp=makeSpec(u,'',g.id); if(sp) qs.push(sp); });
   typesOf(u).forEach(ty=>{ const sp=makeSpec(u,ty); if(sp) qs.push(sp); });
   try{ const D=await content(u); (D.parsons||[]).forEach((p,pi)=>qs.push({pz:1,u,pi,s1:seed()})); }catch(e){}
+  // cumulative: one of the hardest questions from EVERY earlier chapter of this course
+  const us=unitsOf(t.c), prev=us.slice(0,us.indexOf(u));
+  prev.forEach(p=>{ const hg=(G[p]||[]).filter(g=>g.level==='hard'); const sp=hg.length?makeSpec(p,'',r.pick(hg).id):makeSpec(p,r.pick(typesOf(p))); if(sp) qs.push(sp); });
   return r.shuffle(qs); }
 async function buildExam(t){ const pool=examPool(t), n=examN(t), r=makeRng(seed()), qs=[];
   // weights: every unit at least once; Math 54 post-Midterm-2 units carry half the exam when present
@@ -611,7 +614,7 @@ async function exam(t,nx){ let C=S.check[t.key];
   const CH=t.t==='H';
   if(!C&&CH){ const hard=(G[t.u]||[]).filter(g=>g.level==='hard').length;
     $('main').innerHTML=`<div class="card">${head(t,nx,['Problems','Check','Chapter test'],2)}${(S.retake||{})[t.key]?`<div class="note warn">Retake ${(S.retake||{})[t.key]}: brand-new questions.</div>`:''}
-      <h2>Chapter test: 100% to pass</h2><p>The hardest version of this chapter: ${hard?`all ${hard} exam-hard questions, `:''}one question of every type, and every proof/code build, all freshly generated. <b>Every answer must be right.</b> Any miss: a repair check on exactly what you missed, then a completely new chapter test.</p>
+      <h2>Chapter test: 100% to pass</h2><p>The hardest version of this chapter: ${hard?`all ${hard} exam-hard questions, `:''}one question of every type, every proof/code build, <b>plus a hard question from every earlier chapter</b> (${Math.max(0,unitsOf(t.c).indexOf(t.u))} of them), all freshly generated. <b>Every answer must be right.</b> Any miss: a repair check on exactly what you missed, then a completely new chapter test.</p>
       <ul class="b-list"><li>Closed notes, no other tabs. No feedback until you submit; answers save as you go.</li></ul><button class="btn" id="go">Start the chapter test</button></div>`;
     $('go').onclick=async()=>{ $('go').disabled=true; const qs=await buildChapterTest(t); if(qs.length<3){ $('go').outerHTML='<div class="note bad">The questions didn’t load. Reload the page.</div>'; return; } S.check[t.key]={phase:'exam',qs,ans:{},i:0,chapterTest:true}; save(); render(); }; focusMain(); return; }
   if(!C){ const pool=examPool(t); $('clock').textContent='';
