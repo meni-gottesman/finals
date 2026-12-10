@@ -367,7 +367,7 @@ function home(){ chrome('',false); const td=today(), fin={}; exams.forEach(k=>fi
   focusMain(); }
 
 // ----- plan & mistakes -----
-async function courseView(){ const c=S.course||'54'; VIEW='course'; chrome('',false); await Promise.all(unitsOf(c).map(u=>content(u).catch(()=>null))); if(VIEW!=='course') return; const td=today(), st=cstats(c), d=cdetail(c), cur=resumeTask(c), k=exams.find(x=>x.c===c);
+async function courseView(){ const c=S.course||'54'; VIEW='course'; chrome('',false); if(unitsOf(c).some(u=>!CONTENT[u])) $('main').innerHTML='<div class="narrow"><div class="card"><h1>'+CN[c]+'</h1><p class="muted">Loading the chapters…</p></div></div>'; await Promise.all(unitsOf(c).map(u=>content(u).catch(()=>null))); if(VIEW!=='course') return; const td=today(), st=cstats(c), d=cdetail(c), cur=resumeTask(c), k=exams.find(x=>x.c===c);
   const step=(t,label)=>!t?'':`<button class="step2 ${isDone(t)?'ok':''} ${cur&&cur.key===t.key?'cur':''}" data-k="${t.key}">${isDone(t)?'✓ ':(cur&&cur.key===t.key?'▶ ':'')}${label}</button>`;
   const us=unitsOf(c), other=courseTasks(c).filter(t=>!t.u);
   $('main').innerHTML=`<div class="narrow c${c}"><div class="card"><div class="kicker">${k?fmt(k.d)+' · '+esc(k.title.replace(/^.*FINAL · /,''))+' · '+Math.max(0,daysBetween(td,k.d))+' days':''}</div>
