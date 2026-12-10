@@ -106,12 +106,39 @@ button.trow{width:100%;border:0;background:none;color:inherit;font:inherit;text-
 .empty{text-align:center;padding:28px 10px}
 .overlay{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
 .overlay .card{max-width:420px;width:100%}
+
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}.d54{background:var(--c54)}.d55{background:var(--c55)}.dB{background:var(--cB)}
+.bar .in{max-width:1080px}
+main{max-width:1080px}
+.narrow{max-width:800px;margin:0 auto} main.narrowmain{max-width:800px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:14px}
+.tile{background:var(--surface);border:1px solid var(--rule);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:10px;border-top:5px solid var(--cc)}
+.tile h2{margin:0;font-size:1.25rem}
+.tile .meta{font-size:.84rem;color:var(--muted)}
+.ringrow{display:flex;align-items:center;gap:14px}
+.ring{--p:0;width:74px;height:74px;border-radius:50%;flex:none;background:conic-gradient(var(--cc) calc(var(--p)*1%),var(--rule) 0);display:grid;place-items:center}
+.ring b{width:58px;height:58px;border-radius:50%;background:var(--surface);display:grid;place-items:center;font-size:1rem}
+.stats{font-size:.84rem;line-height:1.5;color:var(--muted)}.stats b{color:var(--ink)}
+.cta{display:block;width:100%;text-align:left;border:0;border-radius:14px;padding:12px 14px;cursor:pointer;background:var(--cc);color:var(--surface);font-weight:700;line-height:1.35;margin-top:auto}
+.cta small{display:block;font-weight:500;opacity:.92;font-size:.82rem}
+.ghostlink{background:none;border:0;color:var(--accent);font:600 .88rem system-ui;cursor:pointer;padding:8px 0;text-align:left}
+.c54{--cc:var(--c54)}.c55{--cc:var(--c55)}.cB{--cc:var(--cB)}
+.chap{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;padding:10px 4px;border-top:1px solid var(--rule)}
+.chap:first-of-type{border-top:0}
+.chap .num{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.85rem;background:var(--rule);color:var(--muted)}
+.chap .num.done{background:var(--cc);color:var(--surface)}
+.chap .name{font-weight:600;line-height:1.35}.chap .name small{display:block;font-weight:400;color:var(--muted);font-size:.8rem}
+.steps2{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.step2{border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:99px;padding:0 12px;min-height:36px;font:600 .82rem system-ui;cursor:pointer;white-space:nowrap}
+.step2.ok{background:var(--ok-bg);color:var(--ok);border-color:transparent}.step2.cur{background:var(--cc);color:var(--surface);border-color:transparent}
+.crumb{font-size:.84rem;color:var(--muted)}.crumb a{color:var(--muted)}
+@media (max-width:640px){ .bar nav button{padding:0 7px;font-size:.84rem} .chap{grid-template-columns:34px 1fr} .steps2{grid-column:2;justify-content:flex-start} }
 </style>
 </head>
 <body>
 <div class="bar"><div class="in">
   <button class="brand" id="brand">Finals Prep</button>
-  <nav id="nav"><button data-v="home">Courses</button><button data-v="plan">Outlines</button><button data-v="mist">Mistakes</button></nav>
+  <nav id="nav"><button data-v="home">Home</button><button data-v="c54"><span class="dot d54"></span>Math 54</button><button data-v="c55"><span class="dot d55"></span>Math 55</button><button data-v="cB"><span class="dot dB"></span>CS 61B</button><button data-v="mist">Mistakes</button></nav>
   <div class="sub" id="sub" hidden><span class="ctx" id="ctx"></span><span class="clock" id="clock" hidden></span></div>
 </div></div>
 <main id="main" tabindex="-1"></main>
@@ -283,12 +310,12 @@ const rk=r=>r.unit+'|'+(r.type||'')+'|'+(r.gid||'')+'|'+(r.err||'');
 let VIEW='home', TICK=null;
 function go(v){ VIEW=v; render(); window.scrollTo(0,0); }
 $('brand').onclick=()=>go('home');
-document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
-function chrome(ctx,clockOn){ $('sub').hidden=!ctx; $('ctx').innerHTML=ctx||''; $('clock').hidden=true; document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===VIEW)); }
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{ const v=b.dataset.v; if(/^c(54|55|B)$/.test(v)){ S.course=v.slice(1); save(); go('course'); } else go(v); });
+function chrome(ctx,clockOn){ $('sub').hidden=!ctx; $('ctx').innerHTML=ctx||''; $('clock').hidden=true; const cur=VIEW==='course'?'c'+S.course:(VIEW==='task'||VIEW==='review')?'c'+(S.course||''):VIEW; document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===cur)); }
 function focusMain(){ const h=document.querySelector('#main h1'); if(h){ h.setAttribute('tabindex','-1'); h.focus({preventScroll:true}); } }
-function render(){ clearInterval(TICK); CUR=null; SUB=null; tickUI=()=>{};
+function render(){ document.getElementById('main').classList.toggle('narrowmain',VIEW==='task'||VIEW==='review'||VIEW==='mist'); clearInterval(TICK); CUR=null; SUB=null; tickUI=()=>{};
   if(VIEW==='review') return reviewPassed();
-  if(VIEW==='home') home(); else if(VIEW==='plan') plan(); else if(VIEW==='mist') mistakes(); else task(); }
+  if(VIEW==='home') home(); else if(VIEW==='plan'||VIEW==='course') courseView(); else if(VIEW==='mist') mistakes(); else task(); }
 
 // ----- home -----
 function stats(){ const all=TASKS.filter(real), o={};
@@ -301,26 +328,36 @@ function where(t){ if(!t) return ''; const C=S.check[t.key];
   if(t.t==='L'&&S.start[t.key]) return st==='cards'?' · at the flashcards':(st==='check'?' · ready for the check':` · section ${(S.sec[t.key]||0)+1}`);
   if(t.t==='H'&&S.start[t.key]) return st==='check'?' · ready for the check':(st==='proofs'?' · building proofs':` · problem ${(S.hp[t.key]||0)+1}`);
   return ''; }
-function home(){ chrome('',false); const td=today();
-  const col={'54':'var(--c54)','55':'var(--c55)','B':'var(--cB)'}, fin={}; exams.forEach(k=>fin[k.c]=k);
-  $('main').innerHTML=`<div class="card"><div class="kicker">Finals Prep</div><h1>Your three courses</h1><p class="small muted">Each course is separate. Work through it in order; your progress and everything you type are saved automatically.</p></div>
-    ${COURSES.map(c=>{ const st=cstats(c), op=S.open&&byKey[S.open]&&byKey[S.open].c===c&&!isDone(byKey[S.open])?byKey[S.open]:null, nx=op?{t:op}:nextTask(c), t=nx.t, k=fin[c];
-      return `<div class="card"><div class="kicker">${k?esc(k.title.replace(/^.*FINAL · /,''))+' · '+fmt(k.d)+' · '+Math.max(0,daysBetween(td,k.d))+' days':''}</div><h2>${CN[c]}</h2>
-        <div class="crow" style="grid-template-columns:1fr auto"><span class="meter" role="img" aria-label="${st.pct} percent"><i style="width:${st.pct}%;background:${col[c]}"></i></span><span class="small"><b>${st.pct}%</b> · ${st.k}/${st.n}</span></div>
-        ${t?`<button class="hero" data-c="${c}"><b>${S.start[t.key]?'▶ Continue':'▶ Start'}: ${esc(t.title)}</b><span>about ${fm(t.min)}${where(t)}</span></button>`:`<div class="note ok"><b>Course complete ✓</b></div>`}</div>`; }).join('')}
-    <div class="card"><div class="kicker">Move your progress to another device</div><p class="small muted">Progress is saved in this browser. To continue on another device, copy your progress code here and paste it there.</p><div class="row"><button class="btn ghost" id="ex">Copy progress code</button><button class="btn ghost" id="im">Paste a code</button></div></div>`;
-  document.querySelectorAll('.hero[data-c]').forEach(b=>b.onclick=()=>{ const c=b.dataset.c; if(!(S.open&&byKey[S.open]&&byKey[S.open].c===c)) S.open=null; S.course=c; save(); go('task'); });
-  $('ex').onclick=async()=>{ const code=btoa(unescape(encodeURIComponent(JSON.stringify(S)))); try{ await navigator.clipboard.writeText(code); alert('Copied. Open the app on the other device, tap “Paste a code”, and paste.'); }catch(e){ prompt('Copy this code:',code); } };
+function unitsOf(c){ return courseTasks(c).filter(t=>t.t==='L').map(t=>t.u); }
+function cdetail(c){ const us=unitsOf(c), L=us.filter(u=>S.done['L:'+u]).length, H=us.filter(u=>S.done['H:'+u]).length, ex=courseTasks(c).filter(t=>!t.u), E=ex.filter(isDone).length; return {us:us.length,L,H,ex:ex.length,E}; }
+function resumeTask(c){ const op=S.open&&byKey[S.open]&&byKey[S.open].c===c&&!isDone(byKey[S.open])?byKey[S.open]:null; return op||nextTask(c).t; }
+function home(){ chrome('',false); const td=today(), fin={}; exams.forEach(k=>fin[k.c]=k);
+  $('main').innerHTML=`<div class="tiles">${COURSES.map(c=>{ const st=cstats(c), d=cdetail(c), t=resumeTask(c), k=fin[c], days=k?Math.max(0,daysBetween(td,k.d)):null;
+      return `<section class="tile c${c}"><div><div class="kicker">${k?fmt(k.d)+' · '+esc(k.title.replace(/^.*FINAL · /,'')):''}</div><h2>${CN[c]}</h2></div>
+        <div class="ringrow"><div class="ring" style="--p:${st.pct}"><b>${st.pct}%</b></div><div class="stats"><b>${d.L}/${d.us}</b> chapters learned<br><b>${d.H}/${d.us}</b> practice sets passed<br><b>${d.E}/${d.ex}</b> exams & reviews${days!=null?`<br><b>${days}</b> day${days===1?'':'s'} to the final`:''}</div></div>
+        ${t?`<button class="cta" data-c="${c}">${S.start[t.key]?'Continue':'Start'} →<small>${esc(t.title)}${where(t)}</small></button>`:`<div class="note ok"><b>Course complete ✓</b></div>`}
+        <button class="ghostlink" data-open="${c}">See all chapters</button></section>`; }).join('')}</div>
+    <div class="narrow"><details class="fold"><summary><b>Use another device</b> <span class="small muted">· your progress is saved in this browser</span></summary><p class="small muted">Copy your progress code here and paste it on the other device.</p><div class="row"><button class="btn ghost" id="ex">Copy progress code</button><button class="btn ghost" id="im">Paste a code</button></div></details></div>`;
+  document.querySelectorAll('.cta[data-c]').forEach(b=>b.onclick=()=>{ const c=b.dataset.c; if(!(S.open&&byKey[S.open]&&byKey[S.open].c===c)) S.open=null; S.course=c; save(); go('task'); });
+  document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{ S.course=b.dataset.open; save(); go('course'); });
+  $('ex').onclick=async()=>{ const code=btoa(unescape(encodeURIComponent(JSON.stringify(S)))); try{ await navigator.clipboard.writeText(code); alert('Copied. Open the app on the other device and use “Paste a code”.'); }catch(e){ prompt('Copy this code:',code); } };
   $('im').onclick=()=>{ const c=prompt('Paste your progress code:'); if(!c) return; try{ const o=JSON.parse(decodeURIComponent(escape(atob(c.trim())))); if(!o||!o.done) throw 0; if(!confirm('Replace the progress on this device with the pasted progress?')) return; S=o; save(); location.reload(); }catch(e){ alert('That code didn’t work.'); } };
   focusMain(); }
 
 // ----- plan & mistakes -----
-function plan(){ chrome('',false);
-  $('main').innerHTML=`<div class="card"><h1>Course outlines</h1><p class="small muted">Tap any task to jump to it. Progress only counts when you pass a task; passed tasks open for review.</p>
-    ${COURSES.map(c=>{ const ts=courseTasks(c), cur=nextTask(c).t, st=cstats(c);
-      return `<details class="day" ${c===(S.course||'54')?'open':''}><summary>${CN[c]}<span class="r">${st.pct}% · ${st.k}/${st.n}</span></summary>
-      ${ts.map(t=>`<button class="trow jump ${isDone(t)?'done':''} ${cur&&cur.key===t.key?'cur':''}" data-k="${t.key}"><span class="ic">${isDone(t)?'✓':(cur&&cur.key===t.key?'▶':'○')}</span><span>${esc(t.title)}</span><span class="small muted" style="margin-left:auto">${isDone(t)?'passed':'open'}</span></button>`).join('')}</details>`; }).join('')}</div>`;
-  document.querySelectorAll('button.jump').forEach(b=>b.onclick=()=>{ const t=byKey[b.dataset.k]; S.course=t.c; S.open=isDone(t)?null:t.key; if(isDone(t)){ S.review=t.key; } save(); go(isDone(t)?'review':'task'); });
+function courseView(){ const c=S.course||'54'; VIEW='course'; chrome('',false); const td=today(), st=cstats(c), d=cdetail(c), cur=resumeTask(c), k=exams.find(x=>x.c===c);
+  const step=(t,label)=>!t?'':`<button class="step2 ${isDone(t)?'ok':''} ${cur&&cur.key===t.key?'cur':''}" data-k="${t.key}">${isDone(t)?'✓ ':(cur&&cur.key===t.key?'▶ ':'')}${label}</button>`;
+  const us=unitsOf(c), other=courseTasks(c).filter(t=>!t.u);
+  $('main').innerHTML=`<div class="narrow c${c}"><div class="card"><div class="kicker">${k?fmt(k.d)+' · '+esc(k.title.replace(/^.*FINAL · /,''))+' · '+Math.max(0,daysBetween(td,k.d))+' days':''}</div>
+      <div class="ringrow"><div class="ring" style="--p:${st.pct}"><b>${st.pct}%</b></div><div><h1 style="margin:0">${CN[c]}</h1><div class="stats"><b>${d.L}/${d.us}</b> learned · <b>${d.H}/${d.us}</b> practiced · <b>${d.E}/${d.ex}</b> exams & reviews</div></div></div>
+      ${cur?`<button class="cta" id="cc" style="margin-top:14px">${S.start[cur.key]?'Continue':'Start'} →<small>${esc(cur.title)}${where(cur)}</small></button>`:'<div class="note ok"><b>Course complete ✓</b></div>'}</div>
+    <div class="card"><div class="kicker">Chapters · tap any step to jump; only passed steps count</div>
+      ${us.map((u,i)=>{ const L=byKey['L:'+u], H=byKey['H:'+u], both=L&&H&&isDone(L)&&isDone(H);
+        return `<div class="chap"><span class="num ${both?'done':''}">${both?'✓':i+1}</span><div class="name">${esc(uname(u))}<small>${esc((CO.U[u]||{}).s||'')}</small></div><div class="steps2">${step(L,'Learn')}${step(H,'Practice')}</div></div>`; }).join('')}</div>
+    <div class="card"><div class="kicker">Exams & review</div>
+      ${other.map(t=>`<div class="chap"><span class="num ${isDone(t)?'done':''}">${isDone(t)?'✓':(t.t==='M'?'E':(t.t==='W'?'S':'R'))}</span><div class="name">${esc(t.title.replace(/ · (Math 54|Math 55|CS 61B)/,''))}<small>${t.t==='M'?'App-graded exam · pass at 85%':(t.t==='W'?'Every question type in the course':'Recall + check on your weakest chapters')}</small></div><div class="steps2">${step(t,isDone(t)?'Passed':'Open')}</div></div>`).join('')}</div></div>`;
+  document.querySelectorAll('.step2[data-k]').forEach(b=>b.onclick=()=>{ const t=byKey[b.dataset.k]; S.course=t.c; if(isDone(t)){ S.review=t.key; save(); go('review'); } else { S.open=t.key; save(); go('task'); } });
+  if($('cc')) $('cc').onclick=()=>{ S.open=cur.key; save(); go('task'); };
   focusMain(); }
 function mistakes(){ chrome('',false); const open=S.err.filter(e=>!e.cleared&&e.id[0]==='e'), by={};
   open.forEach(e=>{ (by[e.unit]=by[e.unit]||[]).push(e); });
@@ -333,14 +370,14 @@ function mistakes(){ chrome('',false); const open=S.err.filter(e=>!e.cleared&&e.
 
 // ----- review a passed task (read-only; progress unchanged) -----
 async function reviewPassed(){ const t=byKey[S.review]; if(!t) return go('plan'); chrome(`${tag(t.c)} ${esc(t.title)}`,false);
-  if(!t.u){ $('main').innerHTML=`<div class="card"><h1>${esc(t.title)}</h1><div class="note ok">Passed ✓</div><button class="btn ghost" id="bk">Back to the outline</button></div>`; $('bk').onclick=()=>go('plan'); return; }
+  if(!t.u){ $('main').innerHTML=`<div class="card"><h1>${esc(t.title)}</h1><div class="note ok">Passed ✓</div><button class="btn ghost" id="bk">Back to the course</button></div>`; $('bk').onclick=()=>go('course'); return; }
   let D; try{ D=await content(t.u); }catch(e){ return; }
   const parts=t.t==='L'?D.lesson.map(x=>`<details class="fold"><summary><b>${x.title}</b></summary><div class="lesson">${blocks(x.blocks)}</div></details>`).join(''):D.hard.map((h,k)=>`<details class="fold"><summary><b>${k+1}. ${h.title}</b></summary><div class="lesson">${blocks(h.prompt)}</div><div class="b-example"><span class="lab">Answer</span><b>${h.answer}</b><span class="lab" style="margin-top:10px">Solution</span><div class="lesson">${blocks(h.solution)}</div></div></details>`).join('');
-  $('main').innerHTML=`<div class="card"><div class="kicker">${CN[t.c]} · passed ✓ · review only</div><h1>${esc(t.title)}</h1>${parts}<button class="btn ghost" id="bk">Back to the outline</button></div>`;
-  $('bk').onclick=()=>go('plan'); focusMain(); }
+  $('main').innerHTML=`<div class="card"><div class="kicker">${CN[t.c]} · passed ✓ · review only</div><h1>${esc(t.title)}</h1>${parts}<button class="btn ghost" id="bk">Back to the course</button></div>`;
+  $('bk').onclick=()=>go('course'); focusMain(); }
 
 // ----- task -----
-async function task(){ const nx=(S.open&&byKey[S.open]&&!isDone(byKey[S.open]))?{t:byKey[S.open],ahead:false}:nextTask(), t=nx.t; if(!t) return go('home');
+async function task(){ document.getElementById('main').classList.add('narrowmain'); const nx=(S.open&&byKey[S.open]&&!isDone(byKey[S.open]))?{t:byKey[S.open],ahead:false}:nextTask(), t=nx.t; if(!t) return go('home');
   chrome(`${tag(t.c)} ${esc(t.title)}`,true); $('clock').textContent='';
   if(t.t==='M') return exam(t,nx);
   if(!S.start[t.key]){ S.start[t.key]=Date.now(); save(); }
@@ -351,7 +388,8 @@ async function task(){ const nx=(S.open&&byKey[S.open]&&!isDone(byKey[S.open]))?
   if(t.t==='H') return hardView(t,nx);
   return reviewView(t,nx); }
 function head(t,nx,stages,on){ const st=cstats(t.c);
-  return `<div class="kicker">${CN[t.c]} · ${st.pct}% of the course done · <a href="#" class="jumplink" onclick="event.preventDefault();go('plan')">jump to another task</a></div><h1>${esc(t.title)}</h1>
+  const us=t.u?unitsOf(t.c):[], n=t.u?us.indexOf(t.u)+1:0;
+  return `<div class="crumb"><a href="#" onclick="event.preventDefault();S.course='${t.c}';go('course')">${CN[t.c]}</a> › ${n?'Chapter '+n+' · '+(t.t==='L'?'Learn':'Practice'):'Exams & review'} · ${st.pct}% done</div><h1>${esc(t.u?uname(t.u):t.title.replace(/ · (Math 54|Math 55|CS 61B)/,''))}</h1>
     ${stages?`<div class="rail">${stages.map((s,i)=>`<span class="${i===on?'on':(i<on?'ok':'')}">${i<on?'✓ ':''}${s}</span>`).join('')}</div>`:''}`; }
 async function loadOr(t,u){ try{ return await content(u); }catch(e){
   if(e&&e.missing){ UNAVAIL[t.key]=1; $('main').innerHTML=`<div class="card"><h1>${esc(t.title)}</h1><div class="note warn">The material for ${esc(uname(u))} isn’t ready yet. This task stays in your list; moving on to the next one.</div><button class="btn" id="nt">Next task →</button></div>`; $('nt').onclick=()=>{ render(); }; }
@@ -538,8 +576,8 @@ function finish(t,nx){ markDone(t); delete S.check[t.key]; S.q=null; const ct=co
   $('main').innerHTML=`<div class="card"><div class="note ok"><b>Passed ✓</b> ${esc(t.title)}</div>
     <div class="crow" style="grid-template-columns:1fr auto"><span class="meter"><i style="width:${st.pct}%;background:var(--ok)"></i></span><span class="small"><b>${CN[t.c]} ${st.pct}%</b> · ${st.k}/${st.n}</span></div>
     ${nn.t?`<button class="hero" id="cont"><b>▶ Next: ${esc(nn.t.title)}</b><span>${CN[nn.t.c]} · about ${fm(nn.t.min)}</span></button>`:'<div class="note ok"><b>Course complete ✓</b></div>'}
-    <button class="btn ghost" id="hm">Back to home</button></div>`;
-  if($('cont')) $('cont').onclick=()=>{ render(); window.scrollTo(0,0); }; $('hm').onclick=()=>go('home'); focusMain(); }
+    <button class="btn ghost" id="hm">Back to the course</button></div>`;
+  if($('cont')) $('cont').onclick=()=>{ render(); window.scrollTo(0,0); }; $('hm').onclick=()=>go('course'); focusMain(); }
 
 // ----- timed exam: built from every unit covered so far, weighted like the final, graded by the app -----
 const POST={'54':['54-10','54-11','54-12','54-13','54-14'],'55':['55-K','55-L','55-M','55-N','55-O','55-P']}; // ~half of each final is post-Midterm-2

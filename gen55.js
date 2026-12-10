@@ -1569,8 +1569,419 @@ G['55-P']=[
 ];
 
 
+// =========================================================
+// Final-exam additions: matchings (Lectures 25–26) and “State it exactly” (info-sheet definitions/theorems)
+// =========================================================
+const TPM='Matchings: Hall’s theorem, complete and maximum matchings, vertex covers';
+// bipartite helpers: V₁ = {1..n1}, V₂ = {n1+1..n1+n2}; edges [i, j] with i ∈ V₁ (0-based i < n1), j ∈ V₂ (0-based index into V₂)
+const bipRand=(r,n1,n2,p)=>{const E=[];for(let i=0;i<n1;i++)for(let j=0;j<n2;j++)if(r.float()<p)E.push([i,j]);return E;};
+const bipFmt=(n1,E)=>E.map(([i,j])=>`{${i+1}, ${n1+j+1}}`).join(', ');
+const bipN=(n1,n2,E,A)=>range(0,n2-1).filter(j=>E.some(([i,jj])=>jj===j&&A.includes(i)));
+const setH=(xs,off)=>'{'+xs.map(x=>x+1+(off||0)).join(', ')+'}';
+// maximum matching by augmenting paths (Kuhn); records each augmenting path for the solution
+function bipMatch(n1,n2,E){const adj=Array.from({length:n1},()=>[]);E.forEach(([i,j])=>adj[i].push(j));adj.forEach(a=>a.sort((x,y)=>x-y));
+  const mR=Array(n2).fill(-1),mL=Array(n1).fill(-1);const log=[];
+  for(let s=0;s<n1;s++){const seen=Array(n2).fill(false);const path=[];
+    const dfs=u=>{for(const v of adj[u]){if(seen[v])continue;seen[v]=true;if(mR[v]===-1||dfs(mR[v])){path.unshift([u,v]);mR[v]=u;mL[u]=v;return true;}}return false;};
+    if(dfs(s))log.push(path.slice());}
+  const M=[];for(let i=0;i<n1;i++)if(mL[i]>=0)M.push([i,mL[i]]);
+  // Kőnig–Egerváry cover: Z = vertices reachable from unmatched V₁ vertices by alternating paths; cover = (V₁ − Z) ∪ (V₂ ∩ Z)
+  const zL=Array(n1).fill(false),zR=Array(n2).fill(false);const st=[];for(let i=0;i<n1;i++)if(mL[i]<0){zL[i]=true;st.push(i);}
+  while(st.length){const u=st.pop();for(const v of adj[u])if(!zR[v]&&mL[u]!==v){zR[v]=true;const w=mR[v];if(w>=0&&!zL[w]){zL[w]=true;st.push(w);}}}
+  const cover={L:range(0,n1-1).filter(i=>!zL[i]),R:range(0,n2-1).filter(j=>zR[j])};
+  const viol=range(0,n1-1).filter(i=>zL[i]);   // Hall violator: |N(viol)| = |viol| − (n1 − |M|)
+  return {M,log,cover,viol};}
+const augTxt=(n1,log)=>log.map((p,k)=>`step ${k+1}: ${p.length===1?`match ${p[0][0]+1}–${n1+p[0][1]+1}`:`augmenting path ${p.map(([u,v],t)=>`${u+1} → ${n1+v+1}`).join(' ⇢ ')} (flip it)`}`).join('; ');
+const subsetsOf=n=>{const o=[];for(let m=1;m<(1<<n);m++)o.push(range(0,n-1).filter(i=>m>>i&1));return o;};
+
+G['55-P'].push(
+ gen('55-P-hall-complete',TPM,r=>{const n1=r.int(3,5),n2=r.int(n1,n1+1);const E=bipRand(r,n1,n2,r.pick([0.3,0.4,0.5]));if(E.length<n1)return null;
+   const {M,log,viol}=bipMatch(n1,n2,E);const yes=M.length===n1;const NA=bipN(n1,n2,E,viol);
+   return Q(`<p>A bipartite simple graph has bipartition V₁ = ${setH(range(0,n1-1))}, V₂ = ${setH(range(0,n2-1),n1)} and edges ${bipFmt(n1,E)}.</p><p>True or false: there is a <b>complete matching from V₁ to V₂</b>.</p>`,'tf',yes,{
+     hint:'Try to match V₁ greedily and repair with augmenting paths; if it fails, look for A ⊆ V₁ with |N(A)| &lt; |A| (Hall).',
+     solution:`<p>Build a matching with augmenting paths: ${augTxt(n1,log)}.</p>`+(yes?`<p>Every vertex of V₁ is matched: M = ${bipFmt(n1,M)}. So a complete matching exists: <b>true</b>.</p>`
+       :`<p>The maximum matching ${bipFmt(n1,M)} has only ${M.length} &lt; ${n1} edges. Hall’s condition fails for A = ${setH(viol)}: N(A) = ${setH(NA,n1)}, so |N(A)| = ${NA.length} &lt; |A| = ${viol.length}. By Hall’s theorem there is no complete matching: <b>false</b>.</p>`),meta:{n1,n2,E}});}),
+ gen('55-P-hall-violator',TPM,r=>{const n1=r.int(4,5),n2=r.int(n1-1,n1+1);const E=bipRand(r,n1,n2,r.pick([0.3,0.4]));if(E.length<n1)return null;
+   const subs=subsetsOf(n1);const bad=subs.filter(A=>bipN(n1,n2,E,A).length<A.length);if(!bad.length)return null;
+   const cor=r.pick(bad);const good=subs.filter(A=>bipN(n1,n2,E,A).length>=A.length);const same=r.shuffle(good.filter(A=>A.length===cor.length)),other=r.shuffle(good.filter(A=>A.length!==cor.length));
+   const wr=same.concat(other).slice(0,4);if(wr.length<4)return null;const all=[cor].concat(wr);const m=mc(r,setH(cor),wr.map(A=>setH(A)),5);if(!m)return null;
+   return Q(`<p>A bipartite simple graph has bipartition V₁ = ${setH(range(0,n1-1))}, V₂ = ${setH(range(0,n2-1),n1)} and edges ${bipFmt(n1,E)}. It has no complete matching from V₁ to V₂.</p><p>Which set A ⊆ V₁ violates Hall’s condition (|N(A)| &lt; |A|)?</p>`,'mc',m.answer,{choices:m.choices,
+     hint:'For each candidate A, list N(A) = all vertices of V₂ adjacent to some vertex of A, and compare sizes.',
+     solution:`<p>Compute N(A) for each candidate:</p>${ul(all.map(A=>{const N=bipN(n1,n2,E,A);return `A = ${setH(A)}: N(A) = ${setH(N,n1)}, |N(A)| = ${N.length} ${N.length<A.length?'&lt;':'≥'} |A| = ${A.length}`;}))}<p>Only <b>${setH(cor)}</b> violates Hall’s condition, which certifies that no complete matching exists.</p>`,
+     meta:{n1,n2,E,sets:m.choices}});}),
+ gen('55-P-hall-deficiency',TPM,r=>{const n1=r.int(4,5),n2=r.int(n1-1,n1+1);const E=bipRand(r,n1,n2,r.pick([0.25,0.35,0.45]));if(E.length<n1-1)return null;
+   const {M,log,viol}=bipMatch(n1,n2,E);const d=n1-M.length;const NA=bipN(n1,n2,E,viol);
+   return Q(`<p>A bipartite simple graph has bipartition V₁ = ${setH(range(0,n1-1))}, V₂ = ${setH(range(0,n2-1),n1)} and edges ${bipFmt(n1,E)}.</p><p>Find the largest value of |A| − |N(A)| over all subsets A ⊆ V₁ (A = ∅ is allowed, giving 0).</p>`,'num',d,{
+     hint:'Hall’s theorem with a deficiency: the largest |A| − |N(A)| equals |V₁| minus the size of a maximum matching.',
+     solution:`<p>Maximum matching by augmenting paths: ${augTxt(n1,log)}; M = ${M.length?bipFmt(n1,M):'∅'} has ${M.length} edges, so ${d} vertices of V₁ stay unmatched.</p><p>${d?`The vertices reachable from unmatched V₁ vertices by alternating paths in V₁ give A = ${setH(viol)}, N(A) = ${setH(NA,n1)}: |A| − |N(A)| = ${viol.length} − ${NA.length} = ${d}.`:'Every vertex of V₁ is matched, so |N(A)| ≥ |A| for every A (Hall) and the maximum is attained by A = ∅.'} No A can do better, since the |A| vertices of A are matched into N(A) except for at most ${d} of them. Answer <b>${d}</b>.</p>`,meta:{n1,n2,E}});}),
+ gen('55-P-max-matching',TPM,r=>{const n1=r.int(3,6),n2=r.int(3,6);const E=bipRand(r,n1,n2,r.pick([0.25,0.35,0.45]));if(E.length<3)return null;
+   const {M,log}=bipMatch(n1,n2,E);const {cover}=bipMatch(n1,n2,E);
+   return Q(`<p>A bipartite simple graph has bipartition V₁ = ${setH(range(0,n1-1))}, V₂ = ${setH(range(0,n2-1),n1)} and edges ${bipFmt(n1,E)}.</p><p>What is the size of a <b>maximum matching</b>?</p>`,'num',M.length,{
+     hint:'Grow a matching; whenever a vertex of V₁ cannot be matched directly, look for an augmenting path (alternating unmatched/matched edges ending at a free vertex of V₂).',
+     solution:`<p>${augTxt(n1,log)}.</p><p>Final matching M = ${bipFmt(n1,M)} (${M.length} edges). It is maximum: the ${cover.L.length+cover.R.length} vertices ${setH(cover.L)} ∪ ${setH(cover.R,n1)} touch every edge, and each edge of a matching needs its own such vertex. Answer <b>${M.length}</b>.</p>`,meta:{n1,n2,E}});}),
+ gen('55-P-vertex-cover',TPM,r=>{const n1=r.int(3,6),n2=r.int(3,6);const E=bipRand(r,n1,n2,r.pick([0.3,0.4,0.5]));if(E.length<3)return null;
+   const {M,log,cover}=bipMatch(n1,n2,E);const c=cover.L.length+cover.R.length;
+   return Q(`<p>A bipartite simple graph has bipartition V₁ = ${setH(range(0,n1-1))}, V₂ = ${setH(range(0,n2-1),n1)} and edges ${bipFmt(n1,E)}.</p><p>A <b>vertex cover</b> is a set of vertices containing at least one endpoint of every edge. What is the minimum size of a vertex cover?</p>`,'num',c,{
+     hint:'In a bipartite graph the minimum vertex cover has the same size as a maximum matching (Kőnig–Egerváry). Find both and check they agree.',
+     solution:`<p>Maximum matching (augmenting paths): ${augTxt(n1,log)}; M = ${bipFmt(n1,M)}, ${M.length} edges. Any cover needs a different vertex for each edge of M, so a cover has at least ${M.length} vertices.</p><p>A cover of that size: mark the vertices reachable from unmatched vertices of V₁ by alternating paths; take the unmarked vertices of V₁ and the marked vertices of V₂: ${setH(cover.L)} ∪ ${setH(cover.R,n1)}. Check: every edge ${bipFmt(n1,E)} has an endpoint in it.</p><p>Minimum vertex cover size = maximum matching size = <b>${c}</b>. (This equality is the Kőnig–Egerváry theorem; the lecture’s “Kőnig’s theorem” is the related fact that a bipartite graph whose vertices all have the same degree k ≥ 1 has a complete matching.)</p>`,meta:{n1,n2,E}});}),
+ gen('55-P-nbhd',TPM,r=>{const n=r.int(7,9);const E=randGraph(r,n,0.3);if(E.length<5)return null;const A=r.sample(range(0,n-1),r.int(2,3)).sort((a,b)=>a-b);
+   const N=range(0,n-1).filter(v=>E.some(([a,b])=>(A.includes(a)&&b===v)||(A.includes(b)&&a===v)));if(!N.length)return null;const per=A.map(u=>[u,range(0,n-1).filter(v=>E.some(([a,b])=>(a===u&&b===v)||(b===u&&a===v)))]);
+   return Q(`<p>A simple graph has vertices 1…${n} and edges ${fmtE(E)}. Let A = ${setH(A)}. List the neighbourhood N(A) = {v : there is a u ∈ A with {u, v} an edge} (any order).</p>`,'list',N.map(x=>x+1),{unordered:true,
+     hint:'N(A) is the union of N(u) over u ∈ A. A vertex of A belongs to N(A) only if it is adjacent to some vertex of A.',
+     solution:`<p>${per.map(([u,L])=>`N(${u+1}) = ${setH(L)}`).join('; ')}.</p><p>N(A) is their union: <b>${setH(N)}</b>.</p>`,meta:{n,E,A}});}),
+ gen('55-P-handshake-count',TP[0],r=>{const n=r.int(6,10);const E=randGraph(r,n,r.pick([0.3,0.45,0.6]));if(E.length<4)return null;const d=degSeq(n,E);const t=r.int(0,2);
+   if(t===0)return Q(`<p>A simple graph has degree sequence ${d.slice().sort((a,b)=>b-a).join(', ')}. How many edges does it have?</p>`,'num',E.length,{hint:'Handshaking lemma: 2|E| = Σ deg(v).',
+     solution:`<p>Σ deg(v) = ${d.slice().sort((a,b)=>b-a).join(' + ')} = ${sum(d)} = 2|E|, so |E| = ${sum(d)}/2 = <b>${E.length}</b>.</p>`,meta:{t,d,m:E.length}});
+   if(t===1){const k=r.int(0,n-1);const rest=d.filter((_,i)=>i!==k);return Q(`<p>A simple graph has ${n} vertices and ${E.length} edges. ${n-1} of its vertices have degrees ${rest.join(', ')}. What is the degree of the remaining vertex?</p>`,'num',d[k],{hint:'Handshaking lemma: the degrees add up to 2|E|.',
+     solution:`<p>Σ deg = 2|E| = ${2*E.length}. The known degrees add to ${sum(rest)}, so the last degree is ${2*E.length} − ${sum(rest)} = <b>${d[k]}</b>.</p>`,meta:{t,d,m:E.length,k}});}
+   const odd=d.filter(x=>x%2).length;return Q(`<p>A simple graph has vertices 1…${n} and edges ${fmtE(E)}. How many vertices have ODD degree?</p>`,'num',odd,{hint:'Compute each degree; by the handshaking lemma the count must come out even.',
+     solution:`<p>Degrees: ${d.map((x,i)=>`deg(${i+1}) = ${x}`).join(', ')}. Odd ones: ${d.map((x,i)=>x%2?i+1:null).filter(x=>x).join(', ')||'none'}, so <b>${odd}</b> vertices. (Always even: Σ deg = 2|E| = ${2*E.length} is even.)</p>`,meta:{t,n,E}});})
+);
+
+// ---------- “State it exactly”: pick the exact definition/theorem among subtle misstatements ----------
+// Each item: [question, correct, [[wrong, why wrong] ×4]]. The correct statement follows the final-exam info sheet’s wording.
+const STATEBAL={};   // each “State it exactly” generator: the item (definition/theorem) is chosen uniformly first
+const SX=(id,unit,type,items)=>(STATEBAL[id]={key:q=>q.meta.item,classes:items.map(it=>it[0])},G[unit].push(gen(id,type,r=>{const it=r.pick(items);const [qq,c,W]=it;const m=mc(r,c,r.shuffle(W.map(w=>w[0])),5);if(!m||m.choices.length!==5)return null;
+  return Q(`<p><b>State it exactly.</b> ${qq}</p>`,'mc',m.answer,{choices:m.choices,hint:'Read every word: quantifiers (every/some), the direction of each implication, the exact hypotheses (prime? gcd = 1? p(E) &gt; 0?), indices and ≤ vs &lt;.',
+    solution:`<p>Exact statement: <b>${c}</b></p><p>Why the others are wrong:</p>${ul(W.map(([w,why])=>`“${w}” — ${why}.`))}`,meta:{item:qq,correct:c}});})));
+const XA='State it exactly: tautology and related definitions';
+SX('55-A-state','55-A',XA,[
+ ['Which statement is exactly the definition of a <b>tautology</b>?','A compound proposition that is always true, no matter what the truth values of the propositional variables that occur in it are.',[
+  ['A compound proposition that is true for at least one choice of truth values of the propositional variables that occur in it.','“at least one choice” makes it satisfiable, not always true'],
+  ['A compound proposition that is always false, no matter what the truth values of the propositional variables that occur in it are.','that is a contradiction'],
+  ['A compound proposition that is true whenever all of the propositional variables that occur in it are true.','only one row of the truth table is checked'],
+  ['A compound proposition that is neither always true nor always false, depending on the truth values of its propositional variables.','that is a contingency']]],
+ ['Which statement is exactly the definition of a <b>contradiction</b>?','A compound proposition that is always false, no matter what the truth values of the propositional variables that occur in it are.',[
+  ['A compound proposition that is always true, no matter what the truth values of the propositional variables that occur in it are.','that is a tautology'],
+  ['A compound proposition that is false for at least one choice of truth values of the propositional variables that occur in it.','that only says it is not a tautology'],
+  ['A compound proposition that is false whenever all of the propositional variables that occur in it are false.','only one row of the truth table is checked'],
+  ['A compound proposition that is the negation of some other compound proposition built from the same propositional variables.','every proposition is the negation of its own negation']]],
+ ['Which statement is exactly the definition of a <b>contingency</b>?','A compound proposition that is neither a tautology nor a contradiction.',[
+  ['A compound proposition that is either a tautology or a contradiction.','that is the opposite'],
+  ['A compound proposition that is true for exactly one choice of truth values of its propositional variables.','too narrow: it only has to take both values'],
+  ['A compound proposition whose truth value is the same for every choice of truth values of its propositional variables.','that describes tautologies and contradictions'],
+  ['A compound proposition that is false for at least one choice of truth values of its propositional variables.','contradictions also satisfy this']]],
+ ['Which statement is exactly the definition of <b>logically equivalent</b> compound propositions p and q?','p and q are logically equivalent if p ↔ q is a tautology.',[
+  ['p and q are logically equivalent if p → q is a tautology.','only one direction: that is “p implies q”'],
+  ['p and q are logically equivalent if p ↔ q is true for at least one assignment of truth values.','must hold for every assignment'],
+  ['p and q are logically equivalent if p ↔ q is a contingency.','a contingency is false in some row'],
+  ['p and q are logically equivalent if p and q are both tautologies or p ∧ q is a contingency.','not the definition; e.g. p and p ∧ q have p ∧ (p ∧ q) a contingency but are not equivalent']]]]);
+const XC='State it exactly: functions and cardinality';
+SX('55-C-state','55-C',XC,[
+ ['Which statement is exactly the definition of an <b>injective (one-to-one)</b> function f : A → B?','f is injective if f(a) = f(b) implies a = b, for all a and b in A.',[
+  ['f is injective if a = b implies f(a) = f(b), for all a and b in A.','the direction is swapped: every function satisfies this'],
+  ['f is injective if f(a) = f(b) implies a = b, for some a and b in A.','wrong quantifier: it must hold for all a, b'],
+  ['f is injective if for every b in B there is an a in A with f(a) = b.','that is surjectivity'],
+  ['f is injective if f(a) ≠ f(b) implies a ≠ b, for all a and b in A.','this is the contrapositive of the swapped direction, true for every function']]],
+ ['Which statement is exactly the definition of a <b>surjective (onto)</b> function f : A → B?','f is surjective if for every b ∈ B there is an a ∈ A with f(a) = b.',[
+  ['f is surjective if there is a b ∈ B such that f(a) = b for every a ∈ A.','quantifiers swapped: that says f is constant'],
+  ['f is surjective if for every a ∈ A there is a b ∈ B with f(a) = b.','every function satisfies this'],
+  ['f is surjective if for every b ∈ B there is exactly one a ∈ A with f(a) = b.','“exactly one” makes it bijective'],
+  ['f is surjective if for some b ∈ B there is an a ∈ A with f(a) = b, and B is nonempty.','“some” instead of “every”']]],
+ ['Which statement is exactly the definition of a <b>bijective</b> function f : A → B?','f is bijective if it is both injective (one-to-one) and surjective (onto).',[
+  ['f is bijective if it is injective (one-to-one) or surjective (onto).','“or” instead of “and”'],
+  ['f is bijective if it is injective and A and B have the same cardinality.','fails for infinite sets: n ↦ 2n on ℕ is injective, |ℕ| = |ℕ|, not onto'],
+  ['f is bijective if it is surjective and every element of B has at least one preimage.','that is just surjectivity said twice'],
+  ['f is bijective if there is a function g : B → A with g(f(a)) = a for every a ∈ A.','a left inverse only gives injectivity']]],
+ ['Which statement is exactly the definition of the <b>inverse</b> of a function?','If f : A → B is a bijection, its inverse f⁻¹ : B → A is the function with f⁻¹(b) = a exactly when f(a) = b.',[
+  ['If f : A → B is any function, its inverse f⁻¹ : B → A is the function with f⁻¹(b) = a exactly when f(a) = b.','missing hypothesis: f must be a bijection for f⁻¹ to be a function'],
+  ['If f : A → B is a bijection, its inverse f⁻¹ : B → A is the function given by f⁻¹(b) = 1/f(b) for b ∈ B.','an inverse function is not a reciprocal'],
+  ['If f : A → B is injective, its inverse f⁻¹ : B → A is the function with f⁻¹(b) = a exactly when f(a) = b.','injective is not enough: elements of B outside the range have no image'],
+  ['If f : A → B is a bijection, its inverse f⁻¹ : A → B is the function with f⁻¹(a) = b exactly when f(b) = a.','domain and codomain are swapped the wrong way']]],
+ ['Which statement is exactly the definition of the <b>composition</b> f ∘ g?','For g : A → B and f : B → C, the composition f ∘ g : A → C is defined by (f ∘ g)(a) = f(g(a)).',[
+  ['For g : A → B and f : B → C, the composition f ∘ g : A → C is defined by (f ∘ g)(a) = g(f(a)).','order reversed: g is applied first'],
+  ['For g : A → B and f : B → C, the composition f ∘ g : C → A is defined by (f ∘ g)(a) = f(g(a)).','wrong domain and codomain'],
+  ['For f : A → B and g : B → C, the composition f ∘ g : A → C is defined by (f ∘ g)(a) = f(g(a)).','the types do not fit: g(a) is not defined for a ∈ A'],
+  ['For g : A → B and f : B → C, the composition f ∘ g : A → C is defined by (f ∘ g)(a) = f(a) · g(a).','composition is not a product']]],
+ ['Which statement is exactly the definition of two sets A and B having the <b>same cardinality</b>?','A and B have the same cardinality if and only if there is a bijection from A to B.',[
+  ['A and B have the same cardinality if and only if there is an injection from A to B.','an injection only gives |A| ≤ |B|'],
+  ['A and B have the same cardinality if and only if there is a surjection from A onto B, even when A is empty.','a surjection only gives |A| ≥ |B| (and none exists from ∅ onto a nonempty set)'],
+  ['A and B have the same cardinality if and only if A ⊆ B and B ⊆ A.','that is A = B'],
+  ['A and B have the same cardinality if and only if every function from A to B is a bijection.','“every” instead of “some”']]]]);
+const XD='State it exactly: divisibility, mod and congruence';
+SX('55-D-state','55-D',XD,[
+ ['Which statement is exactly the definition of <b>a | b</b>?','If a and b are integers with a ≠ 0, then a divides b (a | b) if there is an integer c with b = ac.',[
+  ['If a and b are integers with a ≠ 0, then a divides b (a | b) if there is an integer c with a = bc.','roles of a and b swapped'],
+  ['If a and b are integers with a ≠ 0, then a divides b (a | b) if there is a real number c with b = ac.','c must be an integer; with reals every a ≠ 0 divides every b'],
+  ['If a and b are integers with b ≠ 0, then a divides b (a | b) if there is an integer c with b = ac.','the hypothesis is a ≠ 0, not b ≠ 0'],
+  ['If a and b are integers with a ≠ 0, then a divides b (a | b) if b/a is a positive integer.','b/a may be zero or negative (3 | 0, 3 | −6)']]],
+ ['Which statement is exactly the definition of <b>a mod m</b>?','For an integer a and a positive integer m, a mod m is the remainder r with 0 ≤ r &lt; m when a is divided by m, i.e. a = qm + r for an integer q.',[
+  ['For an integer a and a positive integer m, a mod m is the remainder r with 0 ≤ r ≤ m when a is divided by m, i.e. a = qm + r for an integer q.','≤ m would allow r = m, so r would not be unique'],
+  ['For an integer a and a positive integer m, a mod m is the remainder r with −m &lt; r &lt; m when a is divided by m, i.e. a = qm + r for an integer q.','the remainder must be nonnegative (−7 mod 3 = 2, not −1)'],
+  ['For an integer a and a positive integer m, a mod m is the quotient q in a = qm + r with 0 ≤ r &lt; m.','that is a div m'],
+  ['For integers a and m, a mod m is any integer r such that m divides a − r, i.e. a = qm + r for some integer q.','not unique, and m must be positive']]],
+ ['Which statement is exactly the definition of <b>a ≡ b (mod m)</b>?','If a and b are integers and m is a positive integer, then a ≡ b (mod m) if m divides a − b.',[
+  ['If a and b are integers and m is a positive integer, then a ≡ b (mod m) if m divides a + b.','the difference, not the sum'],
+  ['If a and b are integers and m is a positive integer, then a ≡ b (mod m) if a − b divides m.','direction of divisibility swapped'],
+  ['If a and b are integers and m is a positive integer, then a ≡ b (mod m) if a mod m and b mod m are both 0.','that only covers multiples of m'],
+  ['If a and b are integers and m is any integer, then a ≡ b (mod m) if m divides a − b.','m must be a positive integer']]],
+ ['Which statement correctly relates congruence and the mod function (m a positive integer)?','a ≡ b (mod m) if and only if a mod m = b mod m.',[
+  ['a ≡ b (mod m) if and only if a = b mod m.','a need not lie in 0…m − 1 (8 ≡ 3 (mod 5) but 8 ≠ 3 mod 5 = 3)'],
+  ['a ≡ b (mod m) if and only if a mod b = m mod b.','the roles of b and m are mixed up'],
+  ['a ≡ b (mod m) if and only if (a mod m) − (b mod m) = m.','that difference is always between −(m − 1) and m − 1'],
+  ['a ≡ b (mod m) if and only if a mod m ≤ b mod m and b mod m ≤ a mod m + 1.','allows the remainders to differ by 1']]]]);
+const XE='State it exactly: primes, gcd/lcm, inverses, Bézout';
+SX('55-E-state','55-E',XE,[
+ ['Which statement is exactly the definition of a <b>prime</b>?','An integer p greater than 1 is prime if the only positive factors of p are 1 and p.',[
+  ['An integer p greater than or equal to 1 is prime if the only positive factors of p are 1 and p.','1 is not prime: p must be greater than 1'],
+  ['An integer p greater than 1 is prime if p has no factors at all other than 1 and p, counting negative ones.','−1 and −p always divide p, so no integer would be prime'],
+  ['An integer p greater than 1 is prime if p is odd and is not divisible by any smaller odd number.','2 is prime; and the condition is stated wrongly'],
+  ['An integer p greater than 1 is prime if p has exactly one positive factor.','primes have exactly two positive factors']]],
+ ['Which statement is exactly the definition of a <b>composite</b> number?','An integer n greater than 1 is composite if it is not prime, i.e. it has a positive factor other than 1 and n.',[
+  ['An integer n greater than or equal to 1 is composite if it is not prime.','1 is neither prime nor composite'],
+  ['An integer n greater than 1 is composite if it has a positive factor other than 1.','n itself is such a factor, so every n &gt; 1 would be composite'],
+  ['An integer n greater than 1 is composite if n is even, i.e. it has the positive factor 2 besides 1 and n.','9 is composite and odd; 2 is prime'],
+  ['An integer n greater than 1 is composite if it has exactly two positive factors.','that describes primes']]],
+ ['Which statement is exactly the definition of <b>gcd(a, b)</b>?','For integers a and b, not both zero, gcd(a, b) is the largest integer d such that d | a and d | b.',[
+  ['For any integers a and b, gcd(a, b) is the largest integer d such that d | a and d | b.','missing hypothesis: if a = b = 0 every integer divides both, so there is no largest'],
+  ['For integers a and b, not both zero, gcd(a, b) is the smallest positive integer d such that a | d and b | d.','that is lcm(a, b)'],
+  ['For integers a and b, not both zero, gcd(a, b) is the largest integer d such that d | a or d | b.','“or” instead of “and”'],
+  ['For integers a and b, not both zero, gcd(a, b) is the smallest integer d &gt; 1 such that d | a and d | b.','smallest common factor &gt; 1, not the greatest']]],
+ ['Which statement is exactly the definition of <b>lcm(a, b)</b>?','For positive integers a and b, lcm(a, b) is the smallest positive integer that is divisible by both a and b.',[
+  ['For positive integers a and b, lcm(a, b) is the smallest positive integer that divides both a and b.','that is always 1'],
+  ['For positive integers a and b, lcm(a, b) is the largest integer that is divisible by both a and b.','there is no largest common multiple'],
+  ['For positive integers a and b, lcm(a, b) is the smallest positive integer that is divisible by a or by b.','“or” instead of “both”'],
+  ['For positive integers a and b, lcm(a, b) is the product ab divided by the smallest common factor of a and b.','ab/gcd(a, b), not divided by the smallest common factor']]],
+ ['Which statement is exactly the definition of an <b>inverse of a modulo m</b> (m &gt; 1)?','An inverse of a modulo m is an integer ā with āa ≡ 1 (mod m); one exists when gcd(a, m) = 1.',[
+  ['An inverse of a modulo m is an integer ā with āa ≡ 0 (mod m); one exists when gcd(a, m) = 1.','≡ 0 instead of ≡ 1'],
+  ['An inverse of a modulo m is an integer ā with ā + a ≡ 0 (mod m); one exists when gcd(a, m) = 1.','that is an additive inverse'],
+  ['An inverse of a modulo m is an integer ā with āa ≡ 1 (mod m); one exists for every integer a.','missing hypothesis gcd(a, m) = 1 (2 has no inverse mod 4)'],
+  ['An inverse of a modulo m is an integer ā with āa ≡ 1 (mod m); one exists when gcd(a, m) &gt; 1.','the condition is reversed']]],
+ ['Which statement is exactly <b>Bézout’s theorem</b>?','If a and b are positive integers, then there exist integers s and t such that gcd(a, b) = sa + tb.',[
+  ['If a and b are positive integers, then there exist positive integers s and t such that gcd(a, b) = sa + tb.','s and t usually need opposite signs (gcd(2, 3) = 1 needs a negative coefficient)'],
+  ['If a and b are positive integers, then there exist integers s and t such that lcm(a, b) = sa + tb.','it is the gcd that is a combination'],
+  ['If a and b are positive integers, then every integer of the form sa + tb with s, t integers equals gcd(a, b).','gcd(a, b) is one such combination; the others are its multiples'],
+  ['If a and b are positive integers, then there exist integers s and t such that gcd(a, b) = sa · tb.','a sum, not a product']]]]);
+const XF='State it exactly: Chinese remainder theorem and Fermat';
+SX('55-F-state','55-F',XF,[
+ ['Which statement is exactly the <b>Chinese remainder theorem</b>?','If m₁, …, mₙ are pairwise relatively prime positive integers greater than 1 and a₁, …, aₙ are integers, then the system x ≡ aᵢ (mod mᵢ), i = 1, …, n, has a unique solution modulo m = m₁m₂⋯mₙ.',[
+  ['If m₁, …, mₙ are positive integers greater than 1 and a₁, …, aₙ are integers, then the system x ≡ aᵢ (mod mᵢ), i = 1, …, n, always has a unique solution modulo m = m₁m₂⋯mₙ, whatever the moduli are.','missing hypothesis: the moduli must be pairwise relatively prime (x ≡ 0 (mod 2), x ≡ 1 (mod 4) has no solution)'],
+  ['If m₁, …, mₙ are pairwise relatively prime positive integers greater than 1 and a₁, …, aₙ are integers, then the system x ≡ aᵢ (mod mᵢ), i = 1, …, n, has a unique solution modulo m₁ + m₂ + ⋯ + mₙ.','unique modulo the product, not the sum'],
+  ['If m₁, …, mₙ are relatively prime as a whole (gcd(m₁, …, mₙ) = 1) positive integers greater than 1 and a₁, …, aₙ are integers, then the system x ≡ aᵢ (mod mᵢ) has a unique solution modulo m₁m₂⋯mₙ.','gcd of all of them = 1 is weaker than pairwise relatively prime (2, 4, 3)'],
+  ['If m₁, …, mₙ are pairwise relatively prime positive integers greater than 1 and a₁, …, aₙ are integers, then the system x ≡ aᵢ (mod mᵢ), i = 1, …, n, has exactly n solutions modulo m = m₁m₂⋯mₙ.','there is exactly one solution modulo m']]],
+ ['Which statement is exactly <b>Fermat’s little theorem</b>?','If p is prime and a is an integer not divisible by p, then a<sup>p−1</sup> ≡ 1 (mod p).',[
+  ['If p is any positive integer and a is an integer not divisible by p, then a<sup>p−1</sup> ≡ 1 (mod p).','missing hypothesis p prime (2<sup>3</sup> = 8 ≢ 1 (mod 4))'],
+  ['If p is prime and a is any integer, then a<sup>p−1</sup> ≡ 1 (mod p).','fails for multiples of p (p<sup>p−1</sup> ≡ 0)'],
+  ['If p is prime and a is an integer not divisible by p, then a<sup>p</sup> ≡ 1 (mod p).','wrong exponent: a<sup>p</sup> ≡ a'],
+  ['If p is prime and a is an integer not divisible by p, then a<sup>p−1</sup> ≡ 0 (mod p).','≡ 1, not ≡ 0']]],
+ ['Which statement is exactly the <b>second form of Fermat’s little theorem</b>?','If p is prime, then a<sup>p</sup> ≡ a (mod p) for every integer a.',[
+  ['If p is prime, then a<sup>p</sup> ≡ 1 (mod p) for every integer a.','≡ a, not ≡ 1 (fails for a = 0)'],
+  ['If p is prime, then a<sup>p−1</sup> ≡ a (mod p) for every integer a.','wrong exponent (2<sup>2</sup> = 4 ≢ 2 (mod 3))'],
+  ['If n is any positive integer, then a<sup>n</sup> ≡ a (mod n) for every integer a.','missing hypothesis n prime (2<sup>4</sup> = 16 ≢ 2 (mod 4))'],
+  ['If p is prime, then a<sup>p</sup> ≡ a (mod p), but only for integers a not divisible by p.','it also holds for multiples of p (both sides ≡ 0)']]],
+ ['In the Chinese remainder theorem, which hypothesis on the moduli m₁, …, mₙ is required?','The moduli must be pairwise relatively prime: gcd(mᵢ, mⱼ) = 1 for all i ≠ j.',[
+  ['The moduli must all be prime numbers.','too strong: 4 and 9 work'],
+  ['The moduli must satisfy gcd(m₁, m₂, …, mₙ) = 1 taken all together.','weaker than pairwise: 2, 4, 3 has overall gcd 1 but 2 and 4 share a factor'],
+  ['The moduli must be distinct positive integers greater than 1, nothing more.','2 and 4 are distinct but the theorem fails'],
+  ['The moduli must be pairwise relatively prime, and each aᵢ must also be relatively prime to its modulus mᵢ.','no condition on the aᵢ is needed']]]]);
+const XM='State it exactly: the Fibonacci numbers (f₀ = f₁ = 1)';
+SX('55-M-state','55-M',XM,[
+ ['Which is exactly the course’s definition of the <b>Fibonacci numbers</b>?','f₀ = f₁ = 1 and fₙ = fₙ₋₁ + fₙ₋₂ for n ≥ 2.',[
+  ['f₀ = 0, f₁ = 1 and fₙ = fₙ₋₁ + fₙ₋₂ for n ≥ 2.','that is Rosen’s convention, not the course’s'],
+  ['f₀ = f₁ = 1 and fₙ = fₙ₋₁ + fₙ₋₂ for n ≥ 1.','n = 1 would need f₋₁ and override f₁ = 1'],
+  ['f₀ = f₁ = 1 and fₙ = fₙ₋₁ · fₙ₋₂ for n ≥ 2.','a sum, not a product'],
+  ['f₀ = f₁ = 1 and fₙ = fₙ₋₁ + fₙ₋₂ + 1 for n ≥ 2.','no + 1']]],
+ ['With the course’s convention f₀ = f₁ = 1, what are f₀, f₁, …, f₆?','1, 1, 2, 3, 5, 8, 13',[
+  ['0, 1, 1, 2, 3, 5, 8','this starts with f₀ = 0'],
+  ['1, 1, 2, 3, 5, 8, 11','8 + 5 = 13, not 11'],
+  ['1, 2, 3, 5, 8, 13, 21','this starts at f₁ (missing f₀ = 1)'],
+  ['1, 1, 2, 4, 7, 12, 20','adds 1 at every step']]],
+ ['With the course’s convention f₀ = f₁ = 1, what is f₁₀?','89',[['55','that is f₉'],['144','that is f₁₁'],['88','arithmetic slip: 34 + 55 = 89'],['34','that is f₈']]],
+ ['Which identity holds for the course’s Fibonacci numbers (f₀ = f₁ = 1) for every n ≥ 0?','f₀ + f₁ + ⋯ + fₙ = fₙ₊₂ − 1',[
+  ['f₀ + f₁ + ⋯ + fₙ = fₙ₊₁ − 1','n = 0: 1 ≠ f₁ − 1 = 0'],
+  ['f₀ + f₁ + ⋯ + fₙ = fₙ₊₂','n = 0: 1 ≠ f₂ = 2'],
+  ['f₀ + f₁ + ⋯ + fₙ = fₙ₊₂ + 1','n = 0: 1 ≠ 3'],
+  ['f₀ + f₁ + ⋯ + fₙ = 2fₙ − 1','n = 1: 2 ≠ 1']]]]);
+const XI='State it exactly: permutations, combinations, pigeonhole';
+SX('55-I-state','55-I',XI,[
+ ['Which statement is exactly the definition of a <b>permutation</b> of a set of distinct objects?','A permutation of a set of distinct objects is an ordered arrangement of these objects.',[
+  ['A permutation of a set of distinct objects is an unordered selection of these objects.','order matters in a permutation'],
+  ['A permutation of a set of distinct objects is an ordered arrangement of some of them, with repetition allowed.','all of the objects, each used once'],
+  ['A permutation of a set of distinct objects is a subset of these objects.','a subset is unordered and need not use all of them'],
+  ['A permutation of a set of distinct objects is an ordered arrangement of these objects in which no object stays in its original position.','that is a derangement']]],
+ ['Which statement is exactly the definition of an <b>r-permutation</b> of a set?','An r-permutation of a set is an ordered arrangement of r distinct elements of the set.',[
+  ['An r-permutation of a set is an unordered selection of r distinct elements of the set.','that is an r-combination'],
+  ['An r-permutation of a set is an ordered arrangement of r elements of the set, repetition allowed.','the r elements must be distinct'],
+  ['An r-permutation of a set is an ordered arrangement of at most r distinct elements of the set.','exactly r elements'],
+  ['An r-permutation of a set is an ordered arrangement of all elements of the set in which r of them are fixed.','not about fixed points']]],
+ ['Which statement is exactly the definition of an <b>r-combination</b> of a set?','An r-combination of a set is an unordered selection of r elements of the set, i.e. a subset with r elements.',[
+  ['An r-combination of a set is an ordered arrangement of r distinct elements of the set.','that is an r-permutation'],
+  ['An r-combination of a set is a subset of the set with at most r elements.','exactly r elements'],
+  ['An r-combination of a set is an unordered selection of r elements of the set with repetition allowed.','that is an r-combination with repetition'],
+  ['An r-combination of a set is an unordered selection of r elements of the set together with a chosen ordering of them.','with an ordering it is an r-permutation']]],
+ ['Which formula for <b>P(n, r)</b> (integers 0 ≤ r ≤ n) is exactly right?','P(n, r) = n!/(n − r)!',[
+  ['P(n, r) = n!/(r!(n − r)!)','that is C(n, r)'],['P(n, r) = n!/r!','divides by the wrong factorial'],
+  ['P(n, r) = n(n − 1)⋯(n − r)','one factor too many: the last factor is n − r + 1'],['P(n, r) = nʳ','that counts ordered selections with repetition']]],
+ ['Which formula for <b>C(n, r)</b> (integers 0 ≤ r ≤ n) is exactly right?','C(n, r) = n!/(r!(n − r)!)',[
+  ['C(n, r) = n!/(n − r)!','that is P(n, r)'],['C(n, r) = n!/r!','missing the (n − r)! in the denominator'],
+  ['C(n, r) = (n + r − 1)!/(r!(n − 1)!)','that counts r-combinations with repetition'],['C(n, r) = P(n, r) · r!','divide by r!, do not multiply']]],
+ ['Which statement is exactly the <b>pigeonhole principle</b>?','If k is a positive integer and k + 1 or more objects are placed into k boxes, then there is at least one box containing two or more of the objects.',[
+  ['If k is a positive integer and k or more objects are placed into k boxes, then there is at least one box containing two or more of the objects.','k objects can go one per box'],
+  ['If k is a positive integer and k + 1 or more objects are placed into k boxes, then every box contains at least one of the objects.','boxes can be empty'],
+  ['If k is a positive integer and k + 1 or more objects are placed into k boxes, then there is exactly one box containing two or more of the objects.','“at least one”, not “exactly one”'],
+  ['If N objects are placed into k boxes, then there is at least one box containing at least ⌊N/k⌋ + 1 of the objects.','the generalized version says ⌈N/k⌉ (N = 4, k = 2 gives 3, false)']]]]);
+const XJ='State it exactly: the binomial theorem';
+SX('55-J-state','55-J',XJ,[
+ ['Which statement is exactly the <b>binomial theorem</b>?','If x and y are variables and n is a nonnegative integer, then (x + y)ⁿ = Σ<sub>j=0</sub><sup>n</sup> C(n, j) x<sup>n−j</sup>y<sup>j</sup>.',[
+  ['If x and y are variables and n is a nonnegative integer, then (x + y)ⁿ = Σ<sub>j=0</sub><sup>n</sup> C(n, j) x<sup>j</sup>y<sup>j</sup>.','the exponents must add up to n'],
+  ['If x and y are variables and n is a nonnegative integer, then (x + y)ⁿ = Σ<sub>j=1</sub><sup>n</sup> C(n, j) x<sup>n−j</sup>y<sup>j</sup>.','the sum starts at j = 0 (the xⁿ term is missing)'],
+  ['If x and y are variables and n is a nonnegative integer, then (x + y)ⁿ = Σ<sub>j=0</sub><sup>n</sup> P(n, j) x<sup>n−j</sup>y<sup>j</sup>.','binomial coefficients C(n, j), not P(n, j)'],
+  ['If x and y are variables and n is a nonnegative integer, then (x + y)ⁿ = Σ<sub>j=0</sub><sup>n</sup> C(n, j) x<sup>n+j</sup>y<sup>j</sup>.','exponent of x is n − j']]],
+ ['Which statement about the expansion of (x + y)ⁿ is exactly right?','The coefficient of x<sup>n−j</sup>y<sup>j</sup> in the expansion of (x + y)ⁿ is C(n, j).',[
+  ['The coefficient of x<sup>n−j</sup>y<sup>j</sup> in the expansion of (x + y)ⁿ is P(n, j).','order of the j factors does not matter'],
+  ['The coefficient of x<sup>n−j</sup>y<sup>j</sup> in the expansion of (x + y)ⁿ is C(n, j)·j!.','that is P(n, j)'],
+  ['The coefficient of x<sup>n−j</sup>y<sup>j</sup> in the expansion of (x + y)ⁿ is C(n − j, j).','choose j of the n factors: C(n, j)'],
+  ['The coefficient of x<sup>n−j</sup>y<sup>j</sup> in the expansion of (x + y)ⁿ is (−1)<sup>j</sup>C(n, j).','the sign appears only for (x − y)ⁿ']]],
+ ['Which consequence of the binomial theorem is exactly right?','For every nonnegative integer n, Σ<sub>k=0</sub><sup>n</sup> C(n, k) = 2ⁿ.',[
+  ['For every nonnegative integer n, Σ<sub>k=0</sub><sup>n</sup> C(n, k) = n².','n = 3: 8 ≠ 9'],
+  ['For every nonnegative integer n, Σ<sub>k=0</sub><sup>n</sup> C(n, k) = 2ⁿ − 1.','n = 0: 1 ≠ 0'],
+  ['For every nonnegative integer n, Σ<sub>k=1</sub><sup>n</sup> C(n, k) = 2ⁿ.','missing the k = 0 term'],
+  ['For every nonnegative integer n, Σ<sub>k=0</sub><sup>n</sup> C(n, k) = n!.','n = 3: 8 ≠ 6']]],
+ ['Which consequence of the binomial theorem is exactly right?','For every positive integer n, Σ<sub>k=0</sub><sup>n</sup> (−1)<sup>k</sup>C(n, k) = 0.',[
+  ['For every nonnegative integer n, Σ<sub>k=0</sub><sup>n</sup> (−1)<sup>k</sup>C(n, k) = 0.','fails for n = 0 (the sum is 1)'],
+  ['For every positive integer n, Σ<sub>k=0</sub><sup>n</sup> (−1)<sup>k</sup>C(n, k) = 1.','(1 − 1)ⁿ = 0'],
+  ['For every positive integer n, Σ<sub>k=0</sub><sup>n</sup> (−1)<sup>k</sup>C(n, k) = (−1)ⁿ.','(1 − 1)ⁿ = 0'],
+  ['For every positive integer n, Σ<sub>k=0</sub><sup>n</sup> (−1)<sup>k</sup>C(n, k) = 2<sup>n−1</sup>.','that is the sum over even k only']]]]);
+const XK='State it exactly: union bound, independence, Bayes';
+SX('55-K-state','55-K',XK,[
+ ['Which statement is exactly the <b>union bound</b>?','For any events E₁, …, Eₙ, p(E₁ ∪ ⋯ ∪ Eₙ) ≤ p(E₁) + ⋯ + p(Eₙ).',[
+  ['For any events E₁, …, Eₙ, p(E₁ ∪ ⋯ ∪ Eₙ) = p(E₁) + ⋯ + p(Eₙ).','equality needs pairwise disjoint events'],
+  ['For any events E₁, …, Eₙ, p(E₁ ∪ ⋯ ∪ Eₙ) ≥ p(E₁) + ⋯ + p(Eₙ).','inequality reversed'],
+  ['For any events E₁, …, Eₙ, p(E₁ ∪ ⋯ ∪ Eₙ) ≤ p(E₁)p(E₂)⋯p(Eₙ).','a sum, not a product'],
+  ['For pairwise disjoint events only, p(E₁ ∪ ⋯ ∪ Eₙ) ≤ p(E₁) + ⋯ + p(Eₙ); it can fail for overlapping events.','it holds for all events']]],
+ ['Which statement is exactly the definition of a pair of <b>independent events</b>?','Events E and F are independent if p(E ∩ F) = p(E)p(F).',[
+  ['Events E and F are independent if p(E ∪ F) = p(E) + p(F).','that says they are (essentially) disjoint'],
+  ['Events E and F are independent if E ∩ F = ∅.','disjoint events of positive probability are never independent'],
+  ['Events E and F are independent if p(E ∩ F) = p(E) + p(F).','a product, not a sum'],
+  ['Events E and F are independent if p(E | F) = p(F | E).','this only says p(E) = p(F) when p(E ∩ F) &gt; 0']]],
+ ['Which statement is exactly the definition of <b>mutually independent</b> events E₁, …, Eₙ?','E₁, …, Eₙ are mutually independent if p(E<sub>i₁</sub> ∩ ⋯ ∩ E<sub>iₘ</sub>) = p(E<sub>i₁</sub>)⋯p(E<sub>iₘ</sub>) for all distinct i₁, …, iₘ ≤ n.',[
+  ['E₁, …, Eₙ are mutually independent if p(Eᵢ ∩ Eⱼ) = p(Eᵢ)p(Eⱼ) for all i ≠ j.','that is only pairwise independence'],
+  ['E₁, …, Eₙ are mutually independent if p(E₁ ∩ ⋯ ∩ Eₙ) = p(E₁)⋯p(Eₙ) for the whole collection.','every subcollection must factor, not just the whole one'],
+  ['E₁, …, Eₙ are mutually independent if Eᵢ ∩ Eⱼ = ∅ for all i ≠ j.','that is mutually disjoint'],
+  ['E₁, …, Eₙ are mutually independent if p(E<sub>i₁</sub> ∪ ⋯ ∪ E<sub>iₘ</sub>) = p(E<sub>i₁</sub>) + ⋯ + p(E<sub>iₘ</sub>) for all distinct i₁, …, iₘ ≤ n.','unions and sums describe disjointness']]],
+ ['Which statement is exactly <b>Bayes’s theorem</b> (the version on the info sheet)?','If E and F are events with p(E) &gt; 0, then p(F | E) = p(E | F)p(F)/p(E).',[
+  ['If E and F are events with p(E) &gt; 0, then p(F | E) = p(E | F)p(E)/p(F).','p(F) and p(E) swapped'],
+  ['If E and F are events with p(F) &gt; 0, then p(F | E) = p(E | F)p(F)/p(E).','the hypothesis must be p(E) &gt; 0 (we divide by p(E))'],
+  ['If E and F are events with p(E) &gt; 0, then p(F | E) = p(E | F), always.','conditional probabilities are not symmetric'],
+  ['If E and F are events with p(E) &gt; 0, then p(F | E) = p(E ∩ F)p(F)/p(E).','p(E | F), not p(E ∩ F), multiplies p(F)']]],
+ ['Which statement is exactly the definition of <b>conditional probability</b>?','For events E and F with p(F) &gt; 0, p(E | F) = p(E ∩ F)/p(F).',[
+  ['For events E and F with p(F) &gt; 0, p(E | F) = p(E ∩ F)/p(E).','divide by the probability of the condition F'],
+  ['For events E and F with p(F) &gt; 0, p(E | F) = p(E ∪ F)/p(F).','intersection, not union'],
+  ['For any events E and F, p(E | F) = p(E ∩ F)/p(F), including when p(F) = 0.','missing hypothesis p(F) &gt; 0'],
+  ['For events E and F with p(F) &gt; 0, p(E | F) = p(E)p(F)/p(F).','that equals p(E) and only holds for independent events']]]]);
+const XL='State it exactly: random variables, expectation, Bienaymé';
+SX('55-L-state','55-L',XL,[
+ ['Which statement is exactly the definition of a <b>random variable</b>?','A random variable is a function from the sample space of an experiment to the set of real numbers.',[
+  ['A random variable is a function from the set of real numbers to the sample space of an experiment.','direction reversed'],
+  ['A random variable is a variable whose value is chosen uniformly at random from the real numbers.','it is a function on outcomes, not a randomly chosen number'],
+  ['A random variable is a function from the sample space to [0, 1] giving the probability of each outcome.','that is a probability distribution'],
+  ['A random variable is an event of an experiment, i.e. a subset of the sample space of that experiment.','an event is a set of outcomes, not a number-valued function']]],
+ ['Which statement is exactly the definition of the <b>expected value</b> of a random variable X on a sample space S?','E(X) = Σ<sub>s∈S</sub> p(s)X(s).',[
+  ['E(X) = Σ<sub>s∈S</sub> X(s)/|S| for every probability distribution on S.','only for the uniform distribution'],
+  ['E(X) = Σ<sub>s∈S</sub> p(s)X(s)².','that is E(X²)'],
+  ['E(X) = Σ<sub>s∈S</sub> p(X(s)).','weights must multiply the values X(s)'],
+  ['E(X) = the value X(s) of an outcome s ∈ S with the largest probability p(s).','that is a most likely value, not the average']]],
+ ['Which statement is exactly the definition of <b>independent random variables</b> X and Y on a sample space S?','X and Y are independent if p(X = r₁ and Y = r₂) = p(X = r₁)·p(Y = r₂) for all real numbers r₁ and r₂.',[
+  ['X and Y are independent if p(X = r₁ and Y = r₂) = p(X = r₁)·p(Y = r₂) for some real numbers r₁ and r₂.','wrong quantifier: for all r₁, r₂'],
+  ['X and Y are independent if E(XY) = E(X)E(Y).','a consequence of independence, not equivalent to it'],
+  ['X and Y are independent if p(X = r₁ and Y = r₂) = p(X = r₁) + p(Y = r₂) for all real numbers r₁ and r₂.','a product, not a sum'],
+  ['X and Y are independent if V(X + Y) = V(X) + V(Y).','a consequence, not the definition']]],
+ ['Which statement is exactly <b>Bienaymé’s formula</b>?','If X₁, …, Xₙ are independent random variables, then V(X₁ + ⋯ + Xₙ) = V(X₁) + ⋯ + V(Xₙ).',[
+  ['If X₁, …, Xₙ are any random variables, then V(X₁ + ⋯ + Xₙ) = V(X₁) + ⋯ + V(Xₙ).','missing hypothesis: independence (X + X has variance 4V(X))'],
+  ['If X₁, …, Xₙ are independent random variables, then V(X₁ + ⋯ + Xₙ) = V(X₁)V(X₂)⋯V(Xₙ).','a sum, not a product'],
+  ['If X₁, …, Xₙ are independent random variables, then V(X₁ + ⋯ + Xₙ) = (V(X₁) + ⋯ + V(Xₙ))².','no square'],
+  ['If X₁, …, Xₙ are independent random variables, then V(X₁ + ⋯ + Xₙ) = n·V(X₁).','only if all the Xᵢ have the same variance']]],
+ ['Which statement is exactly <b>linearity of expectation</b>?','If X₁, …, Xₙ are random variables on S, then E(X₁ + ⋯ + Xₙ) = E(X₁) + ⋯ + E(Xₙ).',[
+  ['Only if X₁, …, Xₙ are independent random variables on S, E(X₁ + ⋯ + Xₙ) = E(X₁) + ⋯ + E(Xₙ).','no independence is needed'],
+  ['If X₁, …, Xₙ are random variables on S, then E(X₁X₂⋯Xₙ) = E(X₁)E(X₂)⋯E(Xₙ).','products need independence'],
+  ['If X is a random variable on S and a, b ∈ ℝ, then E(aX + b) = aE(X).','the constant b is missing'],
+  ['If X₁, …, Xₙ are random variables on S, then E(X₁ + ⋯ + Xₙ) = n·E(X₁), always.','only if they all have the same mean']]]]);
+const XO='State it exactly: relations and equivalence relations';
+SX('55-O-state','55-O',XO,[
+ ['Which statement is exactly the definition of a <b>binary relation from A to B</b>?','A binary relation from A to B is a subset of A × B.',[
+  ['A binary relation from A to B is a subset of B × A.','the pairs are (a, b) with a ∈ A first'],
+  ['A binary relation from A to B is a function from A to B.','a function is a special kind of relation'],
+  ['A binary relation from A to B is a subset of A ∪ B.','a relation is a set of ordered pairs'],
+  ['A binary relation from A to B is a subset of A × B containing a pair (a, b) for every a ∈ A.','no such requirement']]],
+ ['Which statement is exactly the definition of a <b>relation on a set A</b>?','A relation on A is a relation from A to A, i.e. a subset of A × A.',[
+  ['A relation on A is a subset of A.','a relation is a set of ordered pairs'],
+  ['A relation on A is a function from A to A.','a function is a special kind of relation'],
+  ['A relation on A is a subset of A × A containing (a, a) for every a ∈ A.','that is a reflexive relation'],
+  ['A relation on A is a subset of 𝒫(A), the power set of A.','pairs of elements, not subsets']]],
+ ['Which statement is exactly the definition of a <b>reflexive</b> relation R on A?','R is reflexive if (a, a) ∈ R for every element a ∈ A.',[
+  ['R is reflexive if (a, a) ∈ R for some element a ∈ A.','“every”, not “some”'],
+  ['R is reflexive if (a, b) ∈ R implies (b, a) ∈ R, for all a, b ∈ A.','that is symmetry'],
+  ['R is reflexive if (a, a) ∈ R whenever (a, b) ∈ R for some b ∈ A.','elements related to nothing must also satisfy (a, a) ∈ R'],
+  ['R is reflexive if (a, a) ∉ R for every element a ∈ A.','that is irreflexive']]],
+ ['Which statement is exactly the definition of a <b>symmetric</b> relation R on A?','R is symmetric if (b, a) ∈ R whenever (a, b) ∈ R, for all a, b ∈ A.',[
+  ['R is symmetric if (a, b) ∈ R and (b, a) ∈ R imply a = b, for all a, b ∈ A.','that is antisymmetry'],
+  ['R is symmetric if (a, b) ∈ R for all a, b ∈ A.','that is the full relation A × A'],
+  ['R is symmetric if (b, a) ∉ R whenever (a, b) ∈ R, for all a, b ∈ A.','that is asymmetry'],
+  ['R is symmetric if (b, a) ∈ R whenever (a, b) ∈ R, for some a, b ∈ A.','“for all”, not “for some”']]],
+ ['Which statement is exactly the definition of an <b>antisymmetric</b> relation R on A?','R is antisymmetric if (a, b) ∈ R and (b, a) ∈ R imply a = b, for all a, b ∈ A.',[
+  ['R is antisymmetric if (a, b) ∈ R implies (b, a) ∉ R, for all a, b ∈ A.','that forbids loops (a, a): it is asymmetry'],
+  ['R is antisymmetric if R is not symmetric, i.e. some (a, b) ∈ R has (b, a) ∉ R.','antisymmetric is not the negation of symmetric'],
+  ['R is antisymmetric if (a, b) ∈ R and (b, a) ∈ R imply a ≠ b, for all a, b ∈ A.','the conclusion should be a = b'],
+  ['R is antisymmetric if a = b implies (a, b) ∈ R and (b, a) ∈ R, for all a, b ∈ A.','that says R is reflexive']]],
+ ['Which statement is exactly the definition of a <b>transitive</b> relation R on A?','R is transitive if (a, b) ∈ R and (b, c) ∈ R imply (a, c) ∈ R, for all a, b, c ∈ A.',[
+  ['R is transitive if (a, b) ∈ R and (b, c) ∈ R imply (c, a) ∈ R, for all a, b, c ∈ A.','(a, c), not (c, a)'],
+  ['R is transitive if (a, b) ∈ R implies (b, c) ∈ R, for all a, b, c ∈ A.','missing the second hypothesis'],
+  ['R is transitive if (a, b) ∈ R and (a, c) ∈ R imply (b, c) ∈ R, for all a, b, c ∈ A.','the chain is a → b → c, not two arrows out of a'],
+  ['R is transitive if (a, b) ∈ R and (b, c) ∈ R imply (a, c) ∈ R, for some a, b, c ∈ A.','“for all”, not “for some”']]],
+ ['Which statement is exactly the definition of an <b>equivalence relation</b>?','A relation on a set A is an equivalence relation if it is reflexive, symmetric, and transitive.',[
+  ['A relation on a set A is an equivalence relation if it is reflexive, antisymmetric, and transitive.','that is a partial ordering'],
+  ['A relation on a set A is an equivalence relation if it is symmetric and transitive.','reflexive is also required (∅ on a nonempty set)'],
+  ['A relation on a set A is an equivalence relation if it is reflexive and symmetric.','transitive is also required'],
+  ['A relation on a set A is an equivalence relation if it is reflexive, symmetric, transitive, and antisymmetric.','that only allows equality']]],
+ ['Which statement is exactly the definition of the <b>equivalence class</b> of a ∈ A for an equivalence relation R on A?','[a]<sub>R</sub> = {s ∈ A : (a, s) ∈ R}, the set of all elements related to a.',[
+  ['[a]<sub>R</sub> = {s ∈ A : (a, s) ∉ R}, the set of elements not related to a.','related, not unrelated'],
+  ['[a]<sub>R</sub> = {(a, s) : s ∈ A}, the set of all pairs with first entry a.','a set of elements, not pairs, and only related ones'],
+  ['[a]<sub>R</sub> = {s ∈ A : s = a}, the set containing only a itself.','other related elements belong too'],
+  ['[a]<sub>R</sub> = {s ∈ R : (a, s) ∈ A}, the set of related elements of R.','the roles of A and R are mixed up']]]]);
+const XP='State it exactly: simple graphs, neighbourhoods, Hall';
+SX('55-P-state','55-P',XP,[
+ ['Which statement is exactly the definition of a <b>simple graph</b>?','A simple graph G = (V, E) consists of a set V of vertices and a set E of edges, each an unordered pair {u, v} of distinct vertices.',[
+  ['A simple graph G = (V, E) consists of a set V of vertices and a set E of edges, each an ordered pair (u, v) of vertices.','ordered pairs give a directed graph'],
+  ['A simple graph G = (V, E) consists of a set V of vertices and a multiset E of edges, each an unordered pair of distinct vertices.','multiple edges make it a multigraph'],
+  ['A simple graph G = (V, E) consists of a set V of vertices and a set E of edges, each an unordered pair {u, v} of vertices, where u = v is allowed.','loops are not allowed'],
+  ['A simple graph G = (V, E) consists of a set V of vertices and the set E of all unordered pairs {u, v} of distinct vertices.','that is the complete graph']]],
+ ['Which statement is exactly the definition of the <b>neighbourhood N(v)</b> of a vertex v in a simple graph G = (V, E)?','N(v) = {u ∈ V : {u, v} ∈ E}, the set of vertices adjacent to v.',[
+  ['N(v) = {u ∈ V : {u, v} ∉ E}, the set of vertices not adjacent to v.','adjacent, not non-adjacent'],
+  ['N(v) = {e ∈ E : v ∈ e}, the set of edges incident to v.','vertices, not edges'],
+  ['N(v) is the number of edges incident to v.','that is deg(v) = |N(v)|'],
+  ['N(v) = {u ∈ V : u ≠ v}, the set of all other vertices of the graph.','only the adjacent ones']]],
+ ['Which statement is exactly the definition of the <b>neighbourhood N(A)</b> of a set A of vertices?','N(A) = {v ∈ V : there is a u ∈ A so that {u, v} ∈ E}.',[
+  ['N(A) = {v ∈ V : for every u ∈ A, {u, v} ∈ E}.','“there is a u”, not “every u”'],
+  ['N(A) = {v ∈ V − A : there is a u ∈ A so that {u, v} ∈ E}.','vertices of A adjacent to A also belong to N(A)'],
+  ['N(A) = {u ∈ A : there is a v ∈ V so that {u, v} ∈ E}.','the neighbours, not the vertices of A that have neighbours'],
+  ['N(A) is the number Σ<sub>u∈A</sub> deg(u) of edges leaving A.','a set of vertices, not a number']]],
+ ['Which statement is exactly <b>Hall’s matching theorem</b>?','A bipartite graph G with bipartition (V₁, V₂) has a complete matching from V₁ to V₂ if and only if |N(A)| ≥ |A| for all subsets A of V₁.',[
+  ['A bipartite graph G with bipartition (V₁, V₂) has a complete matching from V₁ to V₂ if and only if |N(A)| ≥ |A| for some subset A of V₁.','“for all”, not “for some” (A = ∅ always works)'],
+  ['A bipartite graph G with bipartition (V₁, V₂) has a complete matching from V₁ to V₂ if and only if |N(A)| ≤ |A| for all subsets A of V₁.','inequality reversed'],
+  ['A bipartite graph G with bipartition (V₁, V₂) has a complete matching from V₁ to V₂ if and only if |V₂| ≥ |V₁|.','necessary but not sufficient'],
+  ['A bipartite graph G with bipartition (V₁, V₂) has a complete matching from V₁ to V₂ if and only if |N(A)| ≥ |A| for all subsets A of V₂.','the condition is on subsets of V₁']]],
+ ['Which statement is exactly the definition of a <b>complete matching from V₁ to V₂</b> in a bipartite graph with bipartition (V₁, V₂)?','A matching M in which every vertex of V₁ is incident to an edge of M.',[
+  ['A matching M in which every vertex of V₂ is incident to an edge of M.','the vertices of V₁ must all be matched'],
+  ['A matching M in which every vertex of V₁ ∪ V₂ is incident to an edge of M.','that is a perfect matching'],
+  ['A set M of edges in which every vertex of V₁ is incident to at least one edge of M.','M must be a matching (no shared endpoints)'],
+  ['A matching M that has as many edges as possible.','that is a maximum matching']]],
+ ['Which statement is exactly <b>Kőnig’s theorem</b> as proved in lecture?','If G is a bipartite simple graph with bipartition (V₁, V₂) and there is a constant k ≥ 1 so that deg(v) = k for every vertex v, then G has a complete matching from V₁ to V₂.',[
+  ['If G is a bipartite simple graph with bipartition (V₁, V₂) and there is a constant k ≥ 1 so that deg(v) ≥ k for every vertex v ∈ V₁, then G has a complete matching from V₁ to V₂.','a lower bound on V₁ alone is not enough (two vertices of V₁ joined only to the same vertex)'],
+  ['If G is a bipartite simple graph with bipartition (V₁, V₂) and there is a constant k ≥ 0 so that deg(v) = k for every vertex v, then G has a complete matching from V₁ to V₂.','k = 0 means no edges at all'],
+  ['If G is a bipartite simple graph with bipartition (V₁, V₂) and there is a constant k ≥ 1 so that deg(v) = k for every vertex v ∈ V₂, then G has a complete matching from V₁ to V₂.','the degrees of V₁ matter too'],
+  ['If G is a bipartite simple graph with bipartition (V₁, V₂) and |V₁| = |V₂|, then G has a complete matching from V₁ to V₂.','equal sizes are not enough']]],
+ ['Which statement is exactly the <b>handshaking lemma</b>?','If G = (V, E) is a simple graph with finitely many edges, then 2|E| = Σ<sub>v∈V</sub> deg(v).',[
+  ['If G = (V, E) is a simple graph with finitely many edges, then |E| = Σ<sub>v∈V</sub> deg(v).','each edge is counted twice'],
+  ['If G = (V, E) is a simple graph with finitely many edges, then 2|V| = Σ<sub>v∈V</sub> deg(v).','edges, not vertices'],
+  ['If G = (V, E) is a simple graph with finitely many edges, then |E| = 2Σ<sub>v∈V</sub> deg(v).','factor 2 on the wrong side'],
+  ['If G = (V, E) is a simple graph with finitely many edges, then 2|E| = Σ<sub>v∈V</sub> deg(v) − |V|.','no − |V| term']]]]);
+
 // ---------- answer balancing table (class chosen uniformly first; see balanced()) ----------
 const BAL={
+  "55-P-hall-complete":{key:kAns,classes:["true","false"]},
+  "55-P-hall-deficiency":{key:kAns,classes:["0","1","2"]},
+  "55-P-max-matching":{key:kAns,classes:["2","3","4","5"]},
+  "55-P-vertex-cover":{key:kAns,classes:["2","3","4","5"]},
   "55-B-bogus-step":{key:q=>stripT(q.choices[q.answer]),classes:["Step 2: x² > y²","Step 3: (−k)2/2 = ((−k)²)1/2","Step 4: n − a = a − n","Step 5: a + b = b","Step 5: m − s = n − s","Step 2: ct &lt; (c + 1)t"]},
   "55-O-eqclasses":{key:kAns,classes:["1","2","3","4","5","6","7","8","9","10","11","12","13"]},
   "55-P-walks":{key:kAns,classes:["0","1","2","3","4","5","6","7","8","9"]},
@@ -1614,6 +2025,7 @@ const BAL={
   "55-O-props-matrix":{key:kMulti,classes:["(none)", "irreflexive", "antisymmetric | reflexive | transitive", "reflexive", "symmetric", "reflexive | symmetric | transitive", "antisymmetric | transitive", "antisymmetric", "antisymmetric | irreflexive", "antisymmetric | irreflexive | transitive", "antisymmetric | reflexive", "reflexive | transitive"]},
   "55-O-props-formula":{key:kMulti,classes:["reflexive | symmetric | transitive", "symmetric", "reflexive", "antisymmetric | reflexive | transitive", "reflexive | symmetric", "antisymmetric | irreflexive | transitive", "antisymmetric | reflexive"]},
 };
+Object.assign(BAL,STATEBAL);
 for(const u of Object.keys(G))if(u.startsWith('55-'))G[u]=G[u].map(g=>BAL[g.id]?Object.assign({},g,{make:balanced(g._f,BAL[g.id])}):g);
 
 })();
