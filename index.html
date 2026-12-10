@@ -224,7 +224,7 @@ function subsDone(u){ const L=byKey['L:'+u]; if(L&&isDone(L)) return nSubs(u); l
 function cstats(c){ const us=courseTasks(c).filter(t=>t.t==='L').map(t=>t.u); let tot=0,dn=0; us.forEach(u=>{ tot+=nSubs(u); dn+=subsDone(u); }); const rest=courseTasks(c).filter(t=>t.t!=='L'); tot+=rest.length*2; dn+=rest.filter(isDone).length*2; const ts=courseTasks(c); return {n:ts.length,k:ts.filter(isDone).length,pct:tot?Math.floor(100*dn/tot):0}; }
 
 // ---------- content: one uniform format, rendered natively ----------
-const CONTENT={}; let SECMAP={}; const MAPS_READY=[]; MAPS_READY[0]=fetch('content/sections.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{ SECMAP=j||{}; if(VIEW==='home'||VIEW==='course') render(); if(VIEW==='task'&&!(S.check[S.open||'']&&S.check[S.open||''].phase)) render(); }).catch(()=>{});
+let BOOTED=false; const CONTENT={}; let SECMAP={}; const MAPS_READY=[]; MAPS_READY[0]=fetch('content/sections.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{ SECMAP=j||{}; if(!BOOTED) return; if(VIEW==='home'||VIEW==='course') render(); if(VIEW==='task'&&!(S.check[S.open||'']&&S.check[S.open||''].phase)) render(); }).catch(()=>{});
 let CARDSEC={}; MAPS_READY[1]=fetch('content/cardsec.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{ CARDSEC=j||{}; }).catch(()=>{});
 const secTypes=(u,k)=>((SECMAP[u]||[])[k]||[]).filter(t=>typesOf(u).includes(t));
 async function content(u){ if(CONTENT[u]) return CONTENT[u];
@@ -773,8 +773,9 @@ function gradeExam(t){ const C=S.check[t.key]; let ok=0; const miss=new Set();
   C.demoted=[]; miss.forEach(u=>{ if(u!==t.u&&S.done['H:'+u]){ delete S.done['H:'+u]; delete (S.doneDay||{})['H:'+u]; S.stage['H:'+u]='check'; delete S.check['H:'+u]; S.demoted=S.demoted||{}; S.demoted[u]=today(); C.demoted.push(u); } });
   C.score=ok; C.missed=[...miss]; C.phase='result'; S.notes.push({d:today(),key:t.key,title:t.title,pts:ok,tot:C.qs.length}); save(); }
 
-setTimeout(()=>{ Promise.all(Object.keys(CO.U).map(u=>content(u).catch(()=>{}))).then(()=>{ if(VIEW==='home') render(); }); },300);
-Promise.race([Promise.all(MAPS_READY),new Promise(r=>setTimeout(r,4000))]).then(()=>{ if(location.hash&&location.hash!=='#/'){ ROUTING=true; applyHash(); render(); ROUTING=false; } else render(); });
+setTimeout(()=>{ Promise.all(Object.keys(CO.U).map(u=>content(u).catch(()=>{}))).then(()=>{ if(BOOTED&&VIEW==='home') render(); }); },300);
+$('main').innerHTML='<div class="narrow"><div class="card"><p class="muted">Loading…</p></div></div>';
+Promise.race([Promise.all(MAPS_READY),new Promise(r=>setTimeout(r,4000))]).then(()=>{ BOOTED=true; if(location.hash&&location.hash!=='#/'){ ROUTING=true; applyHash(); render(); ROUTING=false; } else render(); });
 </script>
 </body>
 </html>
