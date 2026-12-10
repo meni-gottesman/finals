@@ -314,7 +314,7 @@ function home(){ chrome('',false); const td=today();
 function plan(){ chrome('',false);
   $('main').innerHTML=`<div class="card"><h1>Course outlines</h1><p class="small muted">Every task in each course, in order.</p>
     ${COURSES.map(c=>{ const ts=courseTasks(c), cur=nextTask(c).t, st=cstats(c);
-      return `<details class="day" ${c===(S.course||'54')?'open':''}><summary>${tag(c)} ${CN[c]}<span class="r">${st.pct}% · ${st.k}/${st.n}</span></summary>
+      return `<details class="day" ${c===(S.course||'54')?'open':''}><summary>${CN[c]}<span class="r">${st.pct}% · ${st.k}/${st.n}</span></summary>
       ${ts.map(t=>`<div class="trow ${isDone(t)?'done':''} ${cur&&cur.key===t.key?'cur':''}"><span class="ic">${isDone(t)?'✓':(cur&&cur.key===t.key?'▶':'○')}</span><span>${esc(t.title)}</span></div>`).join('')}</details>`; }).join('')}</div>`;
   focusMain(); }
 function mistakes(){ chrome('',false); const open=S.err.filter(e=>!e.cleared&&e.id[0]==='e'), by={};
