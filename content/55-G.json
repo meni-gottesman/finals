@@ -360,6 +360,18 @@
       "The IH is now “assume P(k) for some k ≥ a”, and you are allowed to use k ≥ a in the step (for example, k ≥ 4 gives k + 1 ≥ 2).",
       "Test the step at the smallest k = a with real numbers. If the step needs a larger k to work, you need a larger a."
      ]
+    },
+    {
+     "type": "example",
+     "title": "Which n does a skip-by-2 induction reach?",
+     "prompt": "Suppose P(0) and P(1) are true, and P(k) → P(k + 2) is proved only for k ≥ 1. For which n does this prove P(n)?",
+     "steps": [
+      "From P(1) and k = 1: P(3); then P(5), P(7), … — all odd n.",
+      "P(0) is true, but the step is never available at k = 0, so P(2) is never derived.",
+      "Without P(2), none of P(4), P(6), … follows either.",
+      "Fix: prove the step for every k ≥ 0 (then the two chains 0, 2, 4, … and 1, 3, 5, … cover all n)."
+     ],
+     "answer": "Only n = 0 and the odd n ≥ 1; the even n ≥ 2 are not proved."
     }
    ]
   },
@@ -513,6 +525,19 @@
       "fₖ₊₁ = fₖ + fₖ₋₁ &lt; 2ᵏ + 2ᵏ⁻¹ &lt; 2ᵏ + 2ᵏ = 2ᵏ⁺¹. □"
      ],
      "answer": "fₙ &lt; 2ⁿ for all n ≥ 0"
+    },
+    {
+     "type": "example",
+     "title": "Induction on one variable with the other fixed",
+     "prompt": "Fibonacci numbers f₀ = f₁ = 1, fₙ = fₙ₋₁ + fₙ₋₂. Prove f<sub>m+n</sub> ≥ f<sub>m</sub>f<sub>n</sub> for all m, n ≥ 0.",
+     "steps": [
+      "Fix an arbitrary m ≥ 0 and prove P(n): f<sub>m+n</sub> ≥ f<sub>m</sub>f<sub>n</sub> for all n ≥ 0 by strong induction on n.",
+      "Base n = 0: f<sub>m</sub> ≥ f<sub>m</sub>·1. Base n = 1: f<sub>m+1</sub> = f<sub>m</sub> + f<sub>m−1</sub> ≥ f<sub>m</sub> (for m ≥ 1; for m = 0 it reads 1 ≥ 1). Two bases because the step uses two earlier cases.",
+      "Step: let n ≥ 1 and assume P(n) and P(n − 1).",
+      "f<sub>m+n+1</sub> = f<sub>m+n</sub> + f<sub>m+n−1</sub> ≥ f<sub>m</sub>f<sub>n</sub> + f<sub>m</sub>f<sub>n−1</sub> = f<sub>m</sub>(f<sub>n</sub> + f<sub>n−1</sub>) = f<sub>m</sub>f<sub>n+1</sub>.",
+      "So P(n + 1) holds; since m was arbitrary, the inequality holds for all m, n ≥ 0. Check: m = 3, n = 4 gives f₇ = 21 ≥ 3·5 = 15."
+     ],
+     "answer": "Proved by strong induction on n with m fixed (two base cases n = 0, 1)."
     }
    ]
   },
@@ -934,6 +959,15 @@
      "text": "Strong induction: 2 is prime. If k + 1 is not prime, k + 1 = ab with 2 ≤ a, b ≤ k; by the IH both factor into primes, so k + 1 does."
     }
    ]
+  },
+  {
+   "front": "With f₀ = f₁ = 1, how do you prove a two-variable identity like f<sub>m+n</sub> = f<sub>m</sub>f<sub>n</sub> + f<sub>m−1</sub>f<sub>n−1</sub>?",
+   "back": [
+    {
+     "type": "p",
+     "text": "Fix m arbitrary, then induct on n (usually strong induction with two base cases, because fₙ uses two earlier terms). Expand f<sub>m+n+1</sub> = f<sub>m+n</sub> + f<sub>m+n−1</sub> and apply the hypothesis to both."
+    }
+   ]
   }
  ],
  "hard": [
@@ -1213,6 +1247,51 @@
     {
      "type": "tip",
      "text": "<b>Tests:</b> an induction that <i>builds</i> the object, and the hypothesis has to carry the factorization N = 2<sup>n</sup>m. <b>Common mistake:</b> appending the digit at the end. That changes divisibility by powers of 2 unpredictably; putting it in front keeps N’s factor."
+    }
+   ]
+  },
+  {
+   "title": "Cassini’s identity with f₀ = f₁ = 1",
+   "level": "hard",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "With f₀ = f₁ = 1 and fₙ = fₙ₋₁ + fₙ₋₂ for n ≥ 2, prove that f<sub>n+1</sub>f<sub>n−1</sub> − f<sub>n</sub>² = (−1)<sup>n+1</sup> for every n ≥ 1. Check it for n = 4."
+    }
+   ],
+   "answer": "Induction on n: base n = 1 gives 2·1 − 1 = 1; the step rewrites f_{n+2}f_n − f_{n+1}² as −(f_{n+1}f_{n−1} − f_n²). n = 4: 8·3 − 25 = −1.",
+   "solution": [
+    {
+     "type": "p",
+     "text": "Let P(n): f<sub>n+1</sub>f<sub>n−1</sub> − f<sub>n</sub>² = (−1)<sup>n+1</sup>."
+    },
+    {
+     "type": "p",
+     "text": "<b>Base n = 1:</b> f₂f₀ − f₁² = 2·1 − 1 = 1 = (−1)²."
+    },
+    {
+     "type": "p",
+     "text": "<b>Step:</b> assume P(n) for some n ≥ 1. Then"
+    },
+    {
+     "type": "formula",
+     "text": "f<sub>n+2</sub>f<sub>n</sub> − f<sub>n+1</sub>² = (f<sub>n+1</sub> + f<sub>n</sub>)f<sub>n</sub> − f<sub>n+1</sub>(f<sub>n</sub> + f<sub>n−1</sub>)"
+    },
+    {
+     "type": "formula",
+     "text": "= f<sub>n</sub>² − f<sub>n+1</sub>f<sub>n−1</sub> = −(f<sub>n+1</sub>f<sub>n−1</sub> − f<sub>n</sub>²) = −(−1)<sup>n+1</sup> = (−1)<sup>n+2</sup>,"
+    },
+    {
+     "type": "p",
+     "text": "which is P(n + 1). By induction P(n) holds for all n ≥ 1. ∎"
+    },
+    {
+     "type": "p",
+     "text": "Check n = 4: f₅f₃ − f₄² = 8·3 − 5² = 24 − 25 = −1 = (−1)⁵."
+    },
+    {
+     "type": "tip",
+     "text": "<b>Tests:</b> using the recurrence to expand the larger indices so the hypothesis appears. <b>Common mistake:</b> using Rosen’s indexing (f₀ = 0) — with f₀ = f₁ = 1 the sign is (−1)<sup>n+1</sup>, not (−1)ⁿ."
     }
    ]
   }

@@ -648,6 +648,20 @@
     {
      "type": "warn",
      "text": "<b>Wrong:</b> proving an identity with a Venn diagram picture or one example, or doing only one inclusion. <b>Right:</b> use an arbitrary x and get both directions. A single example can only <i>disprove</i>."
+    },
+    {
+     "type": "example",
+     "title": "Preimages respect set difference",
+     "prompt": "Let f : A → B and T₁, T₂ ⊆ B, with f⁻¹(T) = {a ∈ A : f(a) ∈ T}. Prove f⁻¹(T₁ − T₂) = f⁻¹(T₁) − f⁻¹(T₂).",
+     "steps": [
+      "Element-chase both inclusions at once with a chain of ⟺ (each step is a definition).",
+      "a ∈ f⁻¹(T₁ − T₂) ⟺ f(a) ∈ T₁ − T₂ — <i>definition of preimage</i>",
+      "⟺ f(a) ∈ T₁ and f(a) ∉ T₂ — <i>definition of set difference</i>",
+      "⟺ a ∈ f⁻¹(T₁) and a ∉ f⁻¹(T₂) — <i>definition of preimage, twice</i>",
+      "⟺ a ∈ f⁻¹(T₁) − f⁻¹(T₂) — <i>definition of set difference</i>",
+      "For images the same chain breaks: “y = f(a) for some a ∈ S₁” does not say which a, so image statements usually give only one inclusion."
+     ],
+     "answer": "Equal: each step of the chain is reversible, so both inclusions hold."
     }
    ]
   },
@@ -1468,15 +1482,23 @@
    ]
   },
   {
-   "front": "Definitions: injective, surjective, bijective.",
+   "front": "State exactly: injective (one-to-one), surjective (onto), bijective",
    "back": [
+    {
+     "type": "p",
+     "text": "Let f : A → B."
+    },
     {
      "type": "list",
      "items": [
-      "injective: f(a) = f(b) ⇒ a = b",
-      "surjective: every b in the codomain has some a with f(a) = b",
-      "bijective: both; exactly then f⁻¹ exists"
+      "<b>Injective:</b> for all a, b ∈ A, f(a) = f(b) implies a = b.",
+      "<b>Surjective:</b> for every b ∈ B there is an a ∈ A with f(a) = b.",
+      "<b>Bijective:</b> both injective and surjective."
      ]
+    },
+    {
+     "type": "warn",
+     "text": "Injective is not “every a has one f(a)” (every function does that); it is “different inputs give different outputs”."
     }
    ]
   },
@@ -1531,11 +1553,15 @@
    ]
   },
   {
-   "front": "When do A and B have the same cardinality? What is countable?",
+   "front": "State exactly: A and B have the same cardinality",
    "back": [
     {
      "type": "p",
-     "text": "|A| = |B| iff there is a bijection A → B. Countable = finite or in bijection with ℕ (can be listed a₀, a₁, a₂, …)."
+     "text": "Sets A and B have the <b>same cardinality</b>, written |A| = |B|, if and only if there is a bijection (one-to-one correspondence) from A to B."
+    },
+    {
+     "type": "p",
+     "text": "Related: |A| ≤ |B| iff there is an injection A → B. A set is countable if it is finite or has the same cardinality as ℤ⁺."
     }
    ]
   },
@@ -1572,6 +1598,32 @@
     {
      "type": "p",
      "text": "If there are injections A → B and B → A, then |A| = |B|. Example: (0, 1) ⊂ [0, 1] and x ↦ x/2 + ¼ maps [0, 1] into (0, 1)."
+    }
+   ]
+  },
+  {
+   "front": "State exactly: the inverse of a function",
+   "back": [
+    {
+     "type": "p",
+     "text": "Let f : A → B be a <b>bijection</b>. The inverse function f⁻¹ : B → A assigns to each b ∈ B the unique a ∈ A with f(a) = b. So f⁻¹(b) = a if and only if f(a) = b."
+    },
+    {
+     "type": "warn",
+     "text": "Only bijections have inverses. If f is not one-to-one or not onto, f⁻¹ as a function does not exist."
+    }
+   ]
+  },
+  {
+   "front": "State exactly: the composition f ∘ g",
+   "back": [
+    {
+     "type": "p",
+     "text": "Let g : A → B and f : B → C. The composition f ∘ g : A → C is defined by (f ∘ g)(a) = f(g(a)) for every a ∈ A."
+    },
+    {
+     "type": "p",
+     "text": "It is defined only when the range of g is contained in the domain of f. Apply g first, then f."
     }
    ]
   }
@@ -1927,6 +1979,43 @@
     {
      "type": "tip",
      "text": "<b>Tests:</b> adapting the diagonal argument so that the new object stays in the set. <b>Common mistake:</b> making g differ from each f<sub>n</sub> without checking that g is still a bijection."
+    }
+   ]
+  },
+  {
+   "title": "Images of a set difference and injectivity",
+   "level": "hard",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Let f : A → B and S₁, S₂ ⊆ A, with f(S) = {f(s) : s ∈ S}."
+    },
+    {
+     "type": "list",
+     "items": [
+      "(a) Show that f(S₁ − S₂) ⊆ f(S₁) − f(S₂) can fail.",
+      "(b) Prove that it holds whenever f is injective.",
+      "(c) Prove that if f(S₁ − S₂) ⊆ f(S₁) − f(S₂) holds for all S₁, S₂ ⊆ A, then f is injective."
+     ]
+    }
+   ],
+   "answer": "(a) f constant on A = {1, 2}, S₁ = {1}, S₂ = {2} (b) true for injective f (c) take S₁ = {a}, S₂ = {b} with f(a) = f(b), a ≠ b to get a contradiction",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) A = {1, 2}, B = {0}, f(1) = f(2) = 0, S₁ = {1}, S₂ = {2}. Then f(S₁ − S₂) = f({1}) = {0}, but f(S₁) − f(S₂) = {0} − {0} = ∅."
+    },
+    {
+     "type": "p",
+     "text": "(b) Let y ∈ f(S₁ − S₂), so y = f(a) with a ∈ S₁, a ∉ S₂. Then y ∈ f(S₁). Suppose y ∈ f(S₂): y = f(b) with b ∈ S₂. Then f(a) = f(b), and injectivity gives a = b ∈ S₂, a contradiction. So y ∈ f(S₁) − f(S₂). ∎"
+    },
+    {
+     "type": "p",
+     "text": "(c) Contrapositive: suppose f is not injective, so f(a) = f(b) for some a ≠ b. Take S₁ = {a}, S₂ = {b}. Then S₁ − S₂ = {a} and f(S₁ − S₂) = {f(a)}, while f(S₁) − f(S₂) = {f(a)} − {f(a)} = ∅. So the inclusion fails. ∎"
+    },
+    {
+     "type": "tip",
+     "text": "<b>Tests:</b> element-chasing with images, where “y ∈ f(S)” only gives you <i>some</i> preimage. <b>Common mistake:</b> assuming the preimage you picked is the only one; that is exactly what injectivity provides."
     }
    ]
   }

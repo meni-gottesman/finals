@@ -2,12 +2,45 @@
  "id": "55-P",
  "course": "55",
  "title": "Graphs: terminology, special graphs, isomorphism, connectivity",
- "source": "Rosen 10.1–10.4",
+ "source": "Rosen 10.1–10.5 · Lec25–26 (matchings, Hall, Kőnig)",
  "summary": "Graph vocabulary, the handshaking theorem, the standard families Kₙ, Cₙ, Wₙ, Qₙ and Kₘ,ₙ, bipartite graphs, matrix representations, isomorphism and invariants, and connectivity including cut vertices, strong components and counting paths with Aʳ. Final questions test degree sequences, bipartite and isomorphism decisions, and walk counts.",
  "lesson": [
   {
    "title": "Graph vocabulary",
    "blocks": [
+    {
+     "type": "def",
+     "term": "simple graph",
+     "text": "<b>State it exactly:</b> a <b>simple graph</b> G = (V, E) consists of a set V of vertices and a set E of edges, where each edge is an <b>unordered pair {u, v} of distinct vertices</b>, representing an edge between u and v. (No loops, no multiple edges, no directions.)"
+    },
+    {
+     "type": "def",
+     "term": "adjacent / incident",
+     "text": "u and v are <b>adjacent</b> (neighbours) if {u, v} ∈ E. The edge e = {u, v} is <b>incident</b> to its two endpoints u and v."
+    },
+    {
+     "type": "def",
+     "term": "neighbourhood",
+     "text": "<b>State it exactly:</b> for a simple graph G = (V, E) and v ∈ V, the <b>neighbourhood</b> of v is N(v) = {u ∈ V : {u, v} ∈ E}, the set of vertices adjacent to v. For a set A ⊆ V, N(A) = {v ∈ V : there is a u ∈ A with {u, v} ∈ E}, all the neighbours of vertices in A."
+    },
+    {
+     "type": "example",
+     "title": "Neighbourhoods and degrees",
+     "prompt": "V = {1, 2, 3, 4, 5, 6}, E = {{1,2}, {1,4}, {2,3}, {3,4}, {4,5}}. Find N(1), N(4), N(6), N({1, 3}) and the degrees of 1, 4 and 6.",
+     "steps": [
+      "N(1): the edges at 1 are {1,2} and {1,4}, so N(1) = {2, 4}.",
+      "N(4): edges {1,4}, {3,4}, {4,5}, so N(4) = {1, 3, 5}.",
+      "N(6) = ∅: no edge contains 6 (an isolated vertex).",
+      "N({1, 3}) = N(1) ∪ N(3) = {2, 4} ∪ {2, 4} = {2, 4}.",
+      "In a simple graph deg(v) = |N(v)|: deg(1) = 2, deg(4) = 3, deg(6) = 0.",
+      "Check with handshaking: the degrees are 2, 2, 2, 3, 1, 0, summing to 10 = 2·5 edges."
+     ],
+     "answer": "N(1) = {2,4}, N(4) = {1,3,5}, N(6) = ∅, N({1,3}) = {2,4}; degrees 2, 3, 0"
+    },
+    {
+     "type": "warn",
+     "text": "N(A) is the set of neighbours of A; it may contain vertices of A itself in a general graph. In a bipartite graph with A ⊆ V₁, N(A) ⊆ V₂."
+    },
     {
      "type": "formula",
      "text": "graph G = (V, E): a nonempty set V of <b>vertices</b> and a set E of <b>edges</b>, each edge joining one or two vertices (its <b>endpoints</b>)"
@@ -105,6 +138,33 @@
       {
        "type": "p",
        "text": "Count “edge-ends”. Every edge has two ends, so there are 2|E| ends in total. Each end sits at a vertex, and deg(v) is exactly the number of ends at v (a loop puts both of its ends at the same vertex, which is why it counts twice). Summing deg(v) over all vertices counts every end once. ∎"
+      }
+     ]
+    },
+    {
+     "type": "thm",
+     "name": "Handshaking lemma (proof by induction on the number of edges)",
+     "text": "If G = (V, E) is a simple graph with finitely many edges, |E| = n, then Σ<sub>v ∈ V</sub> deg(v) = 2n.",
+     "proof": [
+      {
+       "type": "p",
+       "text": "Induction on the number of edges n, for all graphs on a given vertex set at once."
+      },
+      {
+       "type": "p",
+       "text": "<b>Base case n = 0.</b> No edges, so deg(v) = 0 for every v, and Σ deg(v) = 0 = 2·0."
+      },
+      {
+       "type": "p",
+       "text": "<b>Inductive step.</b> Assume every simple graph with n edges has degree sum 2n. Let H = (V, E) have n + 1 edges and pick an edge {x, y} ∈ E. Let G = (V, E − {{x, y}}), which has n edges, so Σ deg<sub>G</sub>(v) = 2n by the inductive hypothesis."
+      },
+      {
+       "type": "p",
+       "text": "Removing {x, y} lowers only the degrees of x and y, each by exactly 1: deg<sub>H</sub>(x) = deg<sub>G</sub>(x) + 1, deg<sub>H</sub>(y) = deg<sub>G</sub>(y) + 1, and deg<sub>H</sub>(v) = deg<sub>G</sub>(v) for every other v."
+      },
+      {
+       "type": "p",
+       "text": "So Σ deg<sub>H</sub>(v) = 2 + Σ deg<sub>G</sub>(v) = 2 + 2n = 2(n + 1). ∎"
       }
      ]
     },
@@ -323,10 +383,193 @@
       "Adding 26 joins two blue vertices; 1–2–6–1 is then a triangle (odd cycle), so the new graph is not bipartite."
      ],
      "answer": "Bipartite with sides {1, 3, 5} and {2, 4, 6, 7}; adding 26 creates the triangle 1–2–6, so not bipartite"
+    }
+   ]
+  },
+  {
+   "title": "Matchings and Hall’s theorem",
+   "blocks": [
+    {
+     "type": "tip",
+     "text": "A matching pairs up vertices along edges with nobody used twice: jobs to workers, students to projects. Hall’s theorem says exactly when everyone on one side can be matched: no group of k people may have fewer than k acceptable partners between them."
     },
     {
-     "type": "p",
-     "text": "A <b>matching</b> is a set of edges with no shared endpoints. In a bipartite graph with sides V<sub>1</sub>, V<sub>2</sub>, a <b>complete matching from V<sub>1</sub></b> matches every vertex of V<sub>1</sub>. <b>Hall’s theorem:</b> one exists if and only if |N(A)| ≥ |A| for every subset A ⊆ V<sub>1</sub>. The “only if” is easy: the matched partners of A are |A| different neighbors of A."
+     "type": "def",
+     "term": "matching",
+     "text": "In a simple graph G = (V, E), a <b>matching</b> is a set M ⊆ E of edges such that every vertex is incident to at most one edge of M (no two edges of M share an endpoint)."
+    },
+    {
+     "type": "def",
+     "term": "complete matching from V₁ to V₂",
+     "text": "<b>State it exactly:</b> let G be bipartite with bipartition (V₁, V₂). A <b>complete matching from V₁ to V₂</b> is a matching M such that every vertex of V₁ is incident to exactly one edge of M (and every vertex of V₂ to at most one). Equivalently, it is a one-to-one function f : V₁ → V₂ with {v, f(v)} ∈ E for every v ∈ V₁."
+    },
+    {
+     "type": "warn",
+     "text": "A complete matching from V₁ to V₂ needs |V₁| ≤ |V₂| but does not have to use all of V₂. A matching that covers every vertex of the graph is called <b>perfect</b>."
+    },
+    {
+     "type": "thm",
+     "name": "Hall’s matching theorem",
+     "text": "<b>State it exactly:</b> let G = (V, E) be a bipartite graph with bipartition (V₁, V₂). Then there is a complete matching from V₁ to V₂ <b>if and only if</b> |N(A)| ≥ |A| for every subset A ⊆ V₁. (The condition is called <b>Hall’s condition</b>.)",
+     "proof": [
+      {
+       "type": "p",
+       "text": "<b>(⇒)</b> Suppose M is a complete matching from V₁ to V₂ and A ⊆ V₁. Each u ∈ A is matched to a vertex m(u) ∈ N(A), and two different vertices of A are matched to different vertices (M is a matching). So u ↦ m(u) is a one-to-one map A → N(A), and by the pigeonhole principle |N(A)| ≥ |A|."
+      },
+      {
+       "type": "p",
+       "text": "<b>(⇐)</b> Strong induction on n = |V₁|: the claim is that every bipartite graph satisfying Hall’s condition has a complete matching from V₁."
+      },
+      {
+       "type": "p",
+       "text": "<b>Base case |V₁| = 0:</b> the empty set of edges is a complete matching."
+      },
+      {
+       "type": "p",
+       "text": "<b>Inductive step.</b> Assume the claim for all bipartite graphs with |V₁| ≤ n. Let H have bipartition (W₁, W₂), |W₁| = n + 1, and |N(A)| ≥ |A| for all A ⊆ W₁. Two cases."
+      },
+      {
+       "type": "p",
+       "text": "<b>Case 1: every nonempty A ⊊ W₁ has |N(A)| ≥ |A| + 1</b> (one to spare). Pick any u ∈ W₁. Since |N({u})| ≥ 1 there is an edge {u, v}; put it in the matching. Delete u and v to get G with sides W₁ − {u}, W₂ − {v}. For A ⊆ W₁ − {u}, N<sub>G</sub>(A) ⊇ N<sub>H</sub>(A) − {v}, so |N<sub>G</sub>(A)| ≥ |A| + 1 − 1 = |A|. By the inductive hypothesis G has a complete matching; adding {u, v} gives one for H."
+      },
+      {
+       "type": "p",
+       "text": "<b>Case 2: some nonempty A ⊊ W₁ has |N(A)| = |A|</b> (tight). Let G₁ be H restricted to A and N(A). For B ⊆ A, N<sub>G₁</sub>(B) = N<sub>H</sub>(B), so Hall’s condition holds and |A| ≤ n, so G₁ has a complete matching from A onto N(A). Let G₂ be H restricted to W₁ − A and W₂ − N(A). For B ⊆ W₁ − A: |N<sub>G₂</sub>(B)| = |N<sub>H</sub>(A ∪ B)| − |N<sub>H</sub>(A)| ≥ |A ∪ B| − |A| = |B|. So G₂ also satisfies Hall’s condition, has fewer than n + 1 vertices on its left side, and has a complete matching. The two matchings use disjoint vertices, so together they form a complete matching from W₁ to W₂. ∎"
+      }
+     ]
+    },
+    {
+     "type": "steps",
+     "title": "Deciding whether a complete matching from V₁ exists",
+     "items": [
+      "Look for a small set A ⊆ V₁ whose neighbours are few: start with vertices of degree 1 and vertices that share the same short neighbour list.",
+      "If some A has |N(A)| &lt; |A|, write it down: that is a certificate that <b>no</b> complete matching exists (Hall, ⇒ direction).",
+      "Otherwise build a matching greedily, starting with the most constrained vertices; if you get stuck, reassign along an alternating path.",
+      "A full list of matched pairs is the certificate that one <b>does</b> exist. You never need to check all 2<sup>|V₁|</sup> subsets by hand if you exhibit the matching."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "A Hall violator",
+     "prompt": "V₁ = {a, b, c, d}, V₂ = {1, 2, 3, 4}, with N(a) = {1, 2}, N(b) = {1}, N(c) = {1, 2}, N(d) = {2, 3, 4}. Is there a complete matching from V₁ to V₂?",
+     "steps": [
+      "a, b and c only ever see 1 and 2.",
+      "Take A = {a, b, c}: N(A) = {1, 2}, so |N(A)| = 2 &lt; 3 = |A|.",
+      "Hall’s condition fails, so there is no complete matching (three people cannot share two partners).",
+      "The best possible is 3 matched pairs, e.g. b–1, a–2, d–3."
+     ],
+     "answer": "No: A = {a, b, c} has N(A) = {1, 2}"
+    },
+    {
+     "type": "example",
+     "title": "Exhibiting a complete matching",
+     "prompt": "V₁ = {a, b, c, d}, V₂ = {1, 2, 3, 4}, with N(a) = {1, 2}, N(b) = {2, 3}, N(c) = {1, 3}, N(d) = {3, 4}. Find a complete matching from V₁ to V₂.",
+     "steps": [
+      "d is the only vertex adjacent to 4, so try d–4.",
+      "Then a, b, c must use 1, 2, 3: a–1, b–2, c–3 works (c is adjacent to 3).",
+      "Check: four edges, no shared endpoints, every vertex of V₁ used once.",
+      "Hall’s condition therefore holds automatically for all 15 nonempty A ⊆ V₁. There is exactly one other complete matching: a–2, b–3, c–1, d–4."
+     ],
+     "answer": "a–1, b–2, c–3, d–4"
+    },
+    {
+     "type": "warn",
+     "text": "To show a complete matching does NOT exist you need one violating set A. To show it DOES exist, give the matching. “I checked a few sets A” proves neither."
+    }
+   ]
+  },
+  {
+   "title": "Kőnig’s theorem, vertex covers and Latin squares",
+   "blocks": [
+    {
+     "type": "thm",
+     "name": "Kőnig’s theorem (regular bipartite graphs)",
+     "text": "Let G be a bipartite simple graph with bipartition (V₁, V₂), and suppose there is a constant k ≥ 1 with deg(v) = k for every vertex v. Then G has a complete matching from V₁ to V₂ (in fact |V₁| = |V₂|, so the matching covers every vertex).",
+     "proof": [
+      {
+       "type": "p",
+       "text": "We check Hall’s condition. Let A ⊆ V₁. Each vertex of A has k neighbours, so exactly k|A| edges are incident to A."
+      },
+      {
+       "type": "p",
+       "text": "Every one of these edges ends in N(A), and the vertices of N(A) have exactly k|N(A)| incident edges in total."
+      },
+      {
+       "type": "p",
+       "text": "So k|A| ≤ k|N(A)|, and dividing by k ≥ 1 gives |A| ≤ |N(A)|. By Hall’s theorem there is a complete matching from V₁ to V₂."
+      },
+      {
+       "type": "p",
+       "text": "Counting all edges from each side gives k|V₁| = |E| = k|V₂|, so |V₁| = |V₂|. ∎"
+      }
+     ]
+    },
+    {
+     "type": "thm",
+     "name": "Application: extending a Latin rectangle",
+     "text": "A Latin square is an n × n grid in which each of 1, …, n appears exactly once in each row and each column. If r &lt; n rows are filled so that each row uses every number once and no column repeats a number, then the next row can always be filled in.",
+     "proof": [
+      {
+       "type": "p",
+       "text": "Make a bipartite graph: V₁ = the numbers 1, …, n, V₂ = the n cells of the next row, and join number i to a cell when i does not yet appear in that cell’s column."
+      },
+      {
+       "type": "p",
+       "text": "Each column is missing exactly n − r numbers, and each number is missing from exactly n − r columns (it appears once in each of the r rows, in r different columns). So the graph is (n − r)-regular with n − r ≥ 1."
+      },
+      {
+       "type": "p",
+       "text": "By Kőnig’s theorem there is a complete matching: each number gets its own cell, which is a valid next row. ∎"
+      }
+     ]
+    },
+    {
+     "type": "example",
+     "title": "Filling the next row",
+     "prompt": "Rows 1 and 2 of a 4 × 4 Latin square are 1 2 3 4 and 2 1 4 3. Fill row 3.",
+     "steps": [
+      "Column 1 has 1, 2, so it may take 3 or 4; column 2 has 2, 1 → 3 or 4; column 3 has 3, 4 → 1 or 2; column 4 has 4, 3 → 1 or 2.",
+      "Every number is allowed in exactly 2 cells, every cell takes exactly 2 numbers: a 2-regular bipartite graph, so a matching exists.",
+      "Pick 3 in column 1, 4 in column 2, 1 in column 3, 2 in column 4.",
+      "Row 3 = 3 4 1 2; columns now hold {1,2,3}, {2,1,4}, {3,4,1}, {4,3,2}, all without repeats."
+     ],
+     "answer": "3 4 1 2 (one of 4 possible rows)"
+    },
+    {
+     "type": "def",
+     "term": "vertex cover",
+     "text": "A <b>vertex cover</b> of G is a set C of vertices such that every edge has at least one endpoint in C."
+    },
+    {
+     "type": "thm",
+     "name": "Kőnig’s theorem (matching–cover form)",
+     "text": "In a bipartite graph, the maximum size of a matching equals the minimum size of a vertex cover.",
+     "proof": [
+      {
+       "type": "p",
+       "text": "<b>Easy half (any graph):</b> if M is a matching and C a vertex cover, each edge of M has an endpoint in C, and these endpoints are all different because edges of M share no vertex. So |M| ≤ |C|. Hence max matching ≤ min cover."
+      },
+      {
+       "type": "p",
+       "text": "<b>Hard half (bipartite):</b> there is always a matching and a cover of the same size; it can be derived from Hall’s theorem applied to a suitably modified graph. On exams you use it by exhibiting a matching and a cover of equal size, which proves both are optimal."
+      }
+     ]
+    },
+    {
+     "type": "example",
+     "title": "Maximum matching = minimum cover",
+     "prompt": "V₁ = {x₁, …, x₅}, V₂ = {y₁, …, y₄}, with N(x₁) = {y₁, y₂}, N(x₂) = {y₁}, N(x₃) = {y₁, y₂}, N(x₄) = {y₂, y₃, y₄}, N(x₅) = {y₄}. Find a maximum matching and a minimum vertex cover.",
+     "steps": [
+      "Hall fails for {x₁, x₂, x₃} (neighbours {y₁, y₂}), so not all 5 can be matched; at most 2 of x₁, x₂, x₃ are matched, so a matching has size ≤ 4.",
+      "Matching of size 4: x₂–y₁, x₁–y₂, x₄–y₃, x₅–y₄.",
+      "Cover of size 4: C = {y₁, y₂, x₄, x₅}. Check: edges at x₁, x₂, x₃ end in y₁ or y₂; edges at x₄ and x₅ are covered by x₄, x₅.",
+      "A matching of size 4 and a cover of size 4 certify each other: max matching = min cover = 4."
+     ],
+     "answer": "Maximum matching 4, minimum vertex cover 4"
+    },
+    {
+     "type": "warn",
+     "text": "Two different “Kőnig’s theorems” appear in textbooks: the regular-graph matching theorem above and max matching = min vertex cover. Say which one you use, and remember both need the graph to be bipartite (in a triangle, max matching 1 but min cover 2)."
     }
    ]
   },
@@ -1181,23 +1424,6 @@
    ]
   },
   {
-   "front": "What is a complete matching, and what does Hall’s theorem say?",
-   "back": [
-    {
-     "type": "p",
-     "text": "A matching is a set of edges with no shared endpoints. In a bipartite graph, a complete matching from V₁ matches every vertex of V₁."
-    },
-    {
-     "type": "formula",
-     "text": "exists ⟺ |N(A)| ≥ |A| for every A ⊆ V₁"
-    },
-    {
-     "type": "p",
-     "text": "“Only if”: A’s matched partners are |A| distinct neighbors of A."
-    }
-   ]
-  },
-  {
    "front": "Subgraph vs induced subgraph; G − e vs G − v; union; complement?",
    "back": [
     {
@@ -1470,6 +1696,88 @@
       "a cut vertex",
       "bipartite with parts of different sizes (e.g. K₂,₃)"
      ]
+    }
+   ]
+  },
+  {
+   "front": "State exactly: a simple graph.",
+   "back": [
+    {
+     "type": "p",
+     "text": "A simple graph G = (V, E) consists of a set V of vertices and a set E of edges, each edge an unordered pair {u, v} of two distinct vertices of V."
+    },
+    {
+     "type": "p",
+     "text": "So no loops, no multiple edges, no directions."
+    }
+   ]
+  },
+  {
+   "front": "State exactly: the neighbourhood of a vertex, and of a set of vertices.",
+   "back": [
+    {
+     "type": "formula",
+     "text": "N(v) = {u ∈ V : {u, v} ∈ E}"
+    },
+    {
+     "type": "formula",
+     "text": "N(A) = {v ∈ V : {u, v} ∈ E for some u ∈ A}"
+    },
+    {
+     "type": "p",
+     "text": "In a simple graph deg(v) = |N(v)|."
+    }
+   ]
+  },
+  {
+   "front": "State exactly: a matching, and a complete matching from V₁ to V₂.",
+   "back": [
+    {
+     "type": "p",
+     "text": "A matching is a set M of edges such that every vertex is incident to at most one edge of M."
+    },
+    {
+     "type": "p",
+     "text": "For a bipartite graph with bipartition (V₁, V₂), a complete matching from V₁ to V₂ is a matching in which every vertex of V₁ is incident to exactly one edge of M."
+    }
+   ]
+  },
+  {
+   "front": "State exactly: Hall’s matching theorem.",
+   "back": [
+    {
+     "type": "p",
+     "text": "Let G be a bipartite graph with bipartition (V₁, V₂). There is a complete matching from V₁ to V₂ if and only if |N(A)| ≥ |A| for every subset A ⊆ V₁."
+    },
+    {
+     "type": "p",
+     "text": "<b>⇒:</b> matched partners of A are |A| distinct vertices of N(A) (pigeonhole). <b>⇐:</b> strong induction on |V₁|, splitting into the case where every proper A has a spare neighbour and the case where some A is tight."
+    }
+   ]
+  },
+  {
+   "front": "Kőnig’s theorem for regular bipartite graphs: statement and proof idea?",
+   "back": [
+    {
+     "type": "p",
+     "text": "If a bipartite graph has deg(v) = k ≥ 1 for every vertex, it has a complete matching from V₁ to V₂."
+    },
+    {
+     "type": "p",
+     "text": "Proof: k|A| edges leave A and all land in N(A), which has only k|N(A)| edge-ends, so |A| ≤ |N(A)|; apply Hall. Application: any r &lt; n rows of a Latin square extend by one more row."
+    }
+   ]
+  },
+  {
+   "front": "Max matching vs min vertex cover?",
+   "back": [
+    {
+     "type": "p",
+     "text": "In any graph |M| ≤ |C| for every matching M and vertex cover C (each matched edge needs its own cover vertex)."
+    },
+    {
+     "type": "p",
+     "text": "Kőnig: in a bipartite graph, max matching = min vertex cover. Exhibit a matching and a cover of the same size to prove both optimal."
     }
    ]
   }
@@ -1793,6 +2101,146 @@
      "text": "<b>Tests:</b> a BFS-distance 2-coloring, and getting from an odd closed walk to an odd cycle. <b>Common mistake:</b> claiming that the closed walk is itself a cycle. It can repeat vertices, which is why the lemma is needed."
     }
    ]
+  },
+  {
+   "title": "Hall violator, maximum matching and minimum cover",
+   "level": "hard",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "V₁ = {a, b, c, d, e, f}, V₂ = {1, 2, 3, 4, 5, 6}, with N(a) = {1, 2, 3}, N(b) = {1, 4}, N(c) = {4}, N(d) = {1, 4}, N(e) = {2, 5, 6}, N(f) = {3, 5}."
+    },
+    {
+     "type": "list",
+     "items": [
+      "(a) Show there is no complete matching from V₁ to V₂ by exhibiting a set violating Hall’s condition.",
+      "(b) Find a maximum matching.",
+      "(c) Find a minimum vertex cover and explain why (b) and (c) are optimal."
+     ]
+    }
+   ],
+   "answer": "(a) A = {b, c, d}, N(A) = {1, 4} (b) size 5, e.g. b–1, c–4, a–2, e–6, f–3 (c) {a, e, f, 1, 4}, size 5",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) b, c, d are adjacent only to 1 and 4: N({b, c, d}) = {1, 4}, so |N(A)| = 2 &lt; 3 = |A|. By Hall’s theorem there is no complete matching. (Brute force confirms this is the only violating set.)"
+    },
+    {
+     "type": "p",
+     "text": "(b) At most 2 of b, c, d can be matched, so a matching has at most 5 edges. b–1, c–4, a–2, e–6, f–3 uses 5 edges with no repeated vertex."
+    },
+    {
+     "type": "p",
+     "text": "(c) C = {a, e, f, 1, 4}: every edge at a, e or f is covered by that vertex, and every edge at b, c or d goes to 1 or 4. |C| = 5."
+    },
+    {
+     "type": "p",
+     "text": "Since every matching satisfies |M| ≤ |C| for every cover, the matching of size 5 and the cover of size 5 are both optimal (Kőnig: max matching = min cover = 5)."
+    }
+   ]
+  },
+  {
+   "title": "Extending a 3 × 5 Latin rectangle",
+   "level": "hard",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "The first three rows of a 5 × 5 Latin square are 1 2 3 4 5, 2 3 4 5 1 and 4 5 1 2 3."
+    },
+    {
+     "type": "list",
+     "items": [
+      "(a) Build the bipartite graph numbers ↔ cells of row 4 and show it is 2-regular.",
+      "(b) Explain, using Kőnig’s theorem, why row 4 can be filled.",
+      "(c) Find every possible row 4, and complete the square."
+     ]
+    }
+   ],
+   "answer": "(a) each number fits 2 cells, each cell takes 2 numbers (b) 2-regular bipartite ⇒ complete matching (c) 3 4 5 1 2 or 5 1 2 3 4; square completes with rows 3 4 5 1 2 and 5 1 2 3 4",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) Missing from columns 1–5: {3, 5}, {1, 4}, {2, 5}, {1, 3}, {2, 4}. So number 1 fits columns 2, 4; 2 fits 3, 5; 3 fits 1, 4; 4 fits 2, 5; 5 fits 1, 3. Every vertex has degree 2 = n − r."
+    },
+    {
+     "type": "p",
+     "text": "(b) A k-regular bipartite graph with k ≥ 1 satisfies Hall’s condition (k|A| ≤ k|N(A)|), so it has a complete matching from the numbers to the cells, i.e. a valid row 4."
+    },
+    {
+     "type": "p",
+     "text": "(c) Column 1 is 3 or 5. If it is 3, then 3 is used, column 4 must be 1, column 2 must be 4, column 5 must be 2, column 3 must be 5: row 3 4 5 1 2. If it is 5, column 3 must be 2, column 5 must be 4, column 2 must be 1, column 4 must be 3: row 5 1 2 3 4. These are the only two."
+    },
+    {
+     "type": "p",
+     "text": "Taking row 4 = 3 4 5 1 2 leaves row 5 = 5 1 2 3 4 forced, and the 5 × 5 square has no repeat in any row or column."
+    }
+   ]
+  },
+  {
+   "title": "Counting perfect matchings in regular bipartite graphs",
+   "level": "very hard",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "(a) Prove that a k-regular bipartite graph (k ≥ 1) with bipartition (V₁, V₂) has |V₁| = |V₂|. (b) Count the perfect matchings of C₆, K₃,₃ and the cube Q₃."
+    }
+   ],
+   "answer": "(a) k|V₁| = |E| = k|V₂| (b) C₆: 2, K₃,₃: 6, Q₃: 9",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) Every edge has exactly one endpoint in V₁, so |E| = Σ<sub>v∈V₁</sub> deg(v) = k|V₁|; likewise |E| = k|V₂|. Divide by k."
+    },
+    {
+     "type": "p",
+     "text": "(b) C₆ = 1–2–3–4–5–6–1: once the edge at vertex 1 is chosen (2 ways), the rest of the cycle is forced: 2."
+    },
+    {
+     "type": "p",
+     "text": "K₃,₃: a perfect matching is a bijection between the two sides, 3! = 6."
+    },
+    {
+     "type": "p",
+     "text": "Q₃: sides = even-weight strings {000, 011, 101, 110} and odd-weight strings. Match 000 to one of 3 neighbours, say 001; brute-force counting (or a short case analysis: the remaining graph is a 6-cycle plus forced choices) gives 3 perfect matchings for each choice, so 3·3 = 9. Brute-force enumeration over all 4! bijections confirms 9."
+    },
+    {
+     "type": "p",
+     "text": "Kőnig’s theorem guarantees at least one in each case; the counts show there can be many."
+    }
+   ]
+  },
+  {
+   "title": "A degree condition that forces a complete matching",
+   "level": "very hard",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "G is bipartite with bipartition (V₁, V₂), k ≥ 1, every vertex of V₁ has degree at least k and every vertex of V₂ has degree at most k. Prove there is a complete matching from V₁ to V₂."
+    }
+   ],
+   "answer": "Edges from A number ≥ k|A| and all land in N(A), which receives ≤ k|N(A)|, so |A| ≤ |N(A)|; apply Hall.",
+   "solution": [
+    {
+     "type": "p",
+     "text": "Let A ⊆ V₁. Count the edges with an endpoint in A: at least k|A|, since each vertex of A has degree ≥ k and no edge joins two vertices of A."
+    },
+    {
+     "type": "p",
+     "text": "Each of these edges has its other endpoint in N(A). The vertices of N(A) have at most k|N(A)| edges incident to them in total."
+    },
+    {
+     "type": "p",
+     "text": "So k|A| ≤ (edges at A) ≤ k|N(A)|, and since k ≥ 1, |A| ≤ |N(A)|."
+    },
+    {
+     "type": "p",
+     "text": "Hall’s condition holds for every A ⊆ V₁, so by Hall’s theorem a complete matching from V₁ to V₂ exists. ∎ (Kőnig’s regular-graph theorem is the special case where every degree equals k.)"
+    },
+    {
+     "type": "tip",
+     "text": "Tests: double counting edges between A and N(A). Common mistake: using “at least k” on both sides, which gives no inequality."
+    }
+   ]
   }
  ],
  "keyFacts": [
@@ -1804,7 +2252,8 @@
   "Isomorphic: give a bijection and check every edge; not isomorphic: one differing invariant",
   "Invariants: |V|, |E|, degree sequence, cycle counts, bipartite, connected components",
   "Cut edge ⟺ lies on no cycle; κ(G) ≤ λ(G) ≤ minimum degree",
-  "(Aʳ)ᵢⱼ = number of walks of length r from i to j; trace(A³) = 6 · #triangles"
+  "(Aʳ)ᵢⱼ = number of walks of length r from i to j; trace(A³) = 6 · #triangles",
+  "Hall: a bipartite graph has a complete matching from V₁ to V₂ iff |N(A)| ≥ |A| for all A ⊆ V₁; k-regular bipartite ⇒ complete matching (Kőnig)"
  ],
  "parsons": [
   {
@@ -1887,6 +2336,57 @@
     "Otherwise, N(u) and N(w) are both subsets of all n vertices.",
     "Their sizes add up to at least (n − 1)/2, which is more than half the vertices.",
     "Every two vertices are adjacent, so G is complete and hence connected."
+   ]
+  },
+  {
+   "title": "Handshaking lemma by induction on edges",
+   "goal": "If G = (V, E) is a simple graph with |E| = n, then Σ<sub>v∈V</sub> deg(v) = 2n.",
+   "lines": [
+    "Induct on the number of edges n.",
+    "Base case n = 0: every vertex has degree 0, so Σ deg(v) = 0 = 2·0.",
+    "Inductive hypothesis: every simple graph with n edges has degree sum 2n.",
+    "Let H have n + 1 edges, pick an edge {x, y}, and let G be H with that edge removed, so G has n edges.",
+    "By the inductive hypothesis, Σ deg<sub>G</sub>(v) = 2n.",
+    "Putting {x, y} back raises deg(x) and deg(y) by 1 each and changes no other degree.",
+    "So Σ deg<sub>H</sub>(v) = 2n + 2 = 2(n + 1), completing the induction."
+   ],
+   "distractors": [
+    "Putting {x, y} back raises the degree sum by 1, since one edge was added.",
+    "Assume Σ deg<sub>H</sub>(v) = 2(n + 1) for the graph H with n + 1 edges.",
+    "Let H be any graph with n edges and add an edge to get a graph with n + 1 edges, which covers every graph with n + 1 edges."
+   ]
+  },
+  {
+   "title": "Hall’s theorem, the ⇒ direction",
+   "goal": "If a bipartite graph with bipartition (V₁, V₂) has a complete matching M from V₁ to V₂, then |N(A)| ≥ |A| for every A ⊆ V₁.",
+   "lines": [
+    "Let A ⊆ V₁ be arbitrary.",
+    "Each u ∈ A is incident to exactly one edge of M; call its other endpoint m(u).",
+    "Since {u, m(u)} is an edge, m(u) ∈ N(A) for every u ∈ A.",
+    "If u ≠ w in A then m(u) ≠ m(w), because no vertex of V₂ is incident to two edges of M.",
+    "So m is a one-to-one function from A to N(A).",
+    "By the pigeonhole principle, |N(A)| ≥ |A|. ∎"
+   ],
+   "distractors": [
+    "Since every vertex of V₂ is matched, |N(A)| = |A|.",
+    "Each u ∈ A has at least one neighbour, so |N(A)| ≥ |A|.",
+    "Check A = V₁: N(V₁) contains the matched partners of all of V₁, so the condition holds for every A."
+   ]
+  },
+  {
+   "title": "Kőnig’s theorem for regular bipartite graphs",
+   "goal": "If G is bipartite with bipartition (V₁, V₂) and deg(v) = k ≥ 1 for every vertex v, then G has a complete matching from V₁ to V₂.",
+   "lines": [
+    "By Hall’s theorem it suffices to show |N(A)| ≥ |A| for every A ⊆ V₁.",
+    "Let A ⊆ V₁; since each vertex of A has degree k and no edge joins two vertices of A, exactly k|A| edges are incident to A.",
+    "Each of these edges has its other endpoint in N(A).",
+    "The vertices of N(A) are incident to k|N(A)| edges in total, so k|A| ≤ k|N(A)|.",
+    "Dividing by k ≥ 1 gives |A| ≤ |N(A)|, so Hall’s condition holds and the matching exists. ∎"
+   ],
+   "distractors": [
+    "The vertices of N(A) are incident to k|N(A)| edges in total, so k|A| = k|N(A)|.",
+    "Since every vertex has degree k ≥ 1, every vertex has a neighbour, so a complete matching exists.",
+    "Dividing by k gives |A| ≤ |N(A)|, which works even when k = 0."
    ]
   }
  ]

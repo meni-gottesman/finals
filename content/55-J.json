@@ -150,6 +150,18 @@
       "(c) a = 3, b = 2: (3 + 2)¹⁰ = 5¹⁰ = 9,765,625."
      ],
      "answer": "(a) 5ⁿ (b) 0 (c) 5¹⁰ = 9,765,625"
+    },
+    {
+     "type": "example",
+     "title": "Coefficient in a product of two binomial powers",
+     "prompt": "Find the coefficient of x⁵ in (1 + x)⁷(1 − x²)³.",
+     "steps": [
+      "Expand the second factor: (1 − x²)³ = 1 − 3x² + 3x⁴ − x⁶.",
+      "An x⁵ term comes from x<sup>5−2j</sup> in (1 + x)⁷ times the x<sup>2j</sup> term, j = 0, 1, 2 (j = 3 would need x<sup>−1</sup>).",
+      "j = 0: C(7,5)·1 = 21. j = 1: C(7,3)·(−3) = −105. j = 2: C(7,1)·3 = 21.",
+      "Add: 21 − 105 + 21."
+     ],
+     "answer": "−63"
     }
    ]
   },
@@ -298,6 +310,19 @@
     {
      "type": "warn",
      "text": "<b>Wrong:</b> n | C(n, k) for every n. <b>Right:</b> only for a <b>prime</b> p and 0 &lt; k &lt; p. C(4, 2) = 6 is not divisible by 4. (The proof needs p ∤ k.)"
+    },
+    {
+     "type": "example",
+     "title": "Double counting through pairs",
+     "prompt": "2n people stand in n couples. Prove C(2n, m) = Σ<sub>k</sub> C(n, k)·C(n − k, m − 2k)·2<sup>m−2k</sup>.",
+     "steps": [
+      "Question: how many ways to choose m of the 2n people? Answer 1: C(2n, m).",
+      "Answer 2: classify a choice by k = the number of couples with <i>both</i> members chosen.",
+      "Pick those k couples: C(n, k). The other m − 2k chosen people come from different couples: choose those couples among the remaining n − k, C(n − k, m − 2k), and one of 2 people in each, 2<sup>m−2k</sup>.",
+      "Different k give disjoint cases and every choice has exactly one k, so sum over k.",
+      "Check n = 3, m = 3: k = 0 gives 1·1·8 = 8, k = 1 gives 3·2·2 = 12; total 20 = C(6, 3)."
+     ],
+     "answer": "Both sides count m-person selections from n couples."
     }
    ]
   },
@@ -885,19 +910,15 @@
    ]
   },
   {
-   "front": "State the binomial theorem.",
+   "front": "State exactly: the binomial theorem",
    "back": [
     {
+     "type": "p",
+     "text": "Let x and y be variables and n a nonnegative integer. Then"
+    },
+    {
      "type": "formula",
-     "text": "(x + y)ⁿ = Σ<sub>j=0</sub><sup>n</sup> C(n, j) xⁿ⁻ʲ yʲ"
-    },
-    {
-     "type": "p",
-     "text": "The exponents always add to n, and the coefficient of xⁿ⁻ʲyʲ is C(n, j)."
-    },
-    {
-     "type": "p",
-     "text": "(x + y)³ = x³ + 3x²y + 3xy² + y³ (coefficients from row 3 of Pascal’s triangle)."
+     "text": "(x + y)ⁿ = Σ<sub>j=0</sub><sup>n</sup> C(n, j) x<sup>n−j</sup> y<sup>j</sup> = C(n,0)xⁿ + C(n,1)xⁿ⁻¹y + ⋯ + C(n,n)yⁿ"
     }
    ]
   },
@@ -1413,6 +1434,87 @@
     {
      "type": "tip",
      "text": "<b>Tests:</b> double counting, Euclid’s lemma and induction together. <b>Common mistake:</b> in (b), claiming p | C(p,k) “because p is in the numerator p!/(k!(p−k)!)” without explaining why nothing in the denominator cancels it."
+    }
+   ]
+  },
+  {
+   "title": "Choosing from couples: a double-counting identity",
+   "level": "very hard",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Give a combinatorial proof that for integers n ≥ 1 and 0 ≤ m ≤ 2n,"
+    },
+    {
+     "type": "formula",
+     "text": "C(2n, m) = Σ<sub>k=0</sub><sup>⌊m/2⌋</sup> C(n, k) · C(n − k, m − 2k) · 2<sup>m−2k</sup>."
+    },
+    {
+     "type": "p",
+     "text": "Then check the identity for n = 3, m = 3."
+    }
+   ],
+   "answer": "Count m-subsets of 2n people in n couples by k = number of couples fully chosen; n = 3, m = 3: 8 + 12 = 20 = C(6,3).",
+   "solution": [
+    {
+     "type": "p",
+     "text": "<b>Setup.</b> Arrange 2n people into n couples. Count the ways to choose m of them."
+    },
+    {
+     "type": "p",
+     "text": "<b>Left side.</b> Choose m of 2n people directly: C(2n, m)."
+    },
+    {
+     "type": "p",
+     "text": "<b>Right side.</b> Let k be the number of couples both of whose members are chosen. Choose these k couples: C(n, k). The remaining m − 2k chosen people lie in m − 2k different couples, none of the k already used: choose those couples, C(n − k, m − 2k), then one person from each, 2<sup>m−2k</sup>. Every selection has exactly one value of k, so by the sum rule the total is the sum over k."
+    },
+    {
+     "type": "p",
+     "text": "Both sides count the same set, so they are equal. ∎ (Terms with m − 2k &gt; n − k are 0.)"
+    },
+    {
+     "type": "p",
+     "text": "<b>Check n = 3, m = 3:</b> k = 0: C(3,0)C(3,3)2³ = 8; k = 1: C(3,1)C(2,1)2¹ = 12. Sum 20 = C(6, 3)."
+    },
+    {
+     "type": "tip",
+     "text": "<b>Tests:</b> splitting by a statistic so each case is a product. <b>Common mistake:</b> forgetting the factor 2 per singly-chosen couple, or letting the singly-chosen people come from the k full couples."
+    }
+   ]
+  },
+  {
+   "title": "Partitions into blocks of size 1 or 2",
+   "level": "very hard",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Let sₙ be the number of partitions of an n-element set in which every block has size 1 or 2 (s₀ = 1). Prove sₙ = sₙ₋₁ + (n − 1)sₙ₋₂ for n ≥ 2 by looking at the block containing element n, and compute s₆."
+    }
+   ],
+   "answer": "Case on n’s block: singleton gives sₙ₋₁, a pair {n, j} gives (n − 1)sₙ₋₂. s₀…s₆ = 1, 1, 2, 4, 10, 26, 76, so s₆ = 76.",
+   "solution": [
+    {
+     "type": "p",
+     "text": "Consider the block containing element n. Exactly one of two things happens:"
+    },
+    {
+     "type": "list",
+     "items": [
+      "<b>{n} is a block.</b> The other n − 1 elements form any such partition: sₙ₋₁ ways.",
+      "<b>n is paired with some j ≠ n.</b> Choose j: n − 1 ways. The other n − 2 elements form any such partition: sₙ₋₂ ways. Product rule: (n − 1)sₙ₋₂."
+     ]
+    },
+    {
+     "type": "p",
+     "text": "The cases are disjoint and exhaustive, so sₙ = sₙ₋₁ + (n − 1)sₙ₋₂ for n ≥ 2, with s₀ = 1 (the empty partition) and s₁ = 1."
+    },
+    {
+     "type": "p",
+     "text": "Values: s₂ = 1 + 1 = 2, s₃ = 2 + 2·1 = 4, s₄ = 4 + 3·2 = 10, s₅ = 10 + 4·4 = 26, s₆ = 26 + 5·10 = <b>76</b>. (Brute force over permutations that are their own inverse agrees.)"
+    },
+    {
+     "type": "tip",
+     "text": "<b>Tests:</b> deriving a recurrence by focusing on one special element, the same idea as the recurrence for the number of all set partitions, pₙ = Σ C(n − 1, k)pₖ. <b>Common mistake:</b> multiplying by C(n, 2) instead of n − 1, which counts each pair choice for every element."
     }
    ]
   }

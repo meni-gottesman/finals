@@ -1311,31 +1311,15 @@
  ],
  "cards": [
   {
-   "front": "What is a binary relation from A to B?",
+   "front": "State exactly: a binary relation from A to B, and a relation on A",
    "back": [
     {
-     "type": "formula",
-     "text": "R ⊆ A × B"
+     "type": "p",
+     "text": "A <b>binary relation from A to B</b> is a subset R ⊆ A × B. We write a R b when (a, b) ∈ R."
     },
     {
      "type": "p",
-     "text": "A relation is just a <b>set of ordered pairs</b> (a, b) with a ∈ A and b ∈ B. Write <b>aRb</b> when (a, b) ∈ R. Any set of pairs counts, with or without a pattern."
-    },
-    {
-     "type": "p",
-     "text": "<b>Examples.</b>"
-    },
-    {
-     "type": "list",
-     "items": [
-      "A = {1, 2, 3}, B = {a, b, c, d}, R = {(1,a), (1,b), (2,c), (2,d)}: 1Ra true, 3Ra false.",
-      "Classes and classrooms: Math 55 R Wheeler 150.",
-      "Web pages: aRb if page a links to page b."
-     ]
-    },
-    {
-     "type": "warn",
-     "text": "Order matters: aRb doesn’t mean bRa."
+     "text": "A <b>relation on a set A</b> is a relation from A to A, i.e. a subset of A × A."
     }
    ]
   },
@@ -1425,15 +1409,24 @@
    ]
   },
   {
-   "front": "Is R = {(1, 2), (2, 1)} on {1, 2} transitive?",
+   "front": "State exactly: reflexive, symmetric, antisymmetric, transitive",
    "back": [
     {
      "type": "p",
-     "text": "<b>No.</b> 1R2 and 2R1 would require 1R1, which is missing (and 2R2 too)."
+     "text": "Let R be a relation on a set A."
+    },
+    {
+     "type": "list",
+     "items": [
+      "<b>Reflexive:</b> (a, a) ∈ R for every a ∈ A.",
+      "<b>Symmetric:</b> (b, a) ∈ R whenever (a, b) ∈ R, for all a, b ∈ A.",
+      "<b>Antisymmetric:</b> for all a, b ∈ A, if (a, b) ∈ R and (b, a) ∈ R, then a = b.",
+      "<b>Transitive:</b> whenever (a, b) ∈ R and (b, c) ∈ R, then (a, c) ∈ R, for all a, b, c ∈ A."
+     ]
     },
     {
      "type": "warn",
-     "text": "Watch for chains that come back to where they started: they force loops."
+     "text": "Antisymmetric is not “not symmetric”: = is both, and some relations are neither."
     }
    ]
   },
@@ -1745,19 +1738,19 @@
    ]
   },
   {
-   "front": "What is the fastest way to prove a relation is an equivalence relation?",
+   "front": "State exactly: equivalence relation and equivalence classes",
    "back": [
     {
-     "type": "formula",
-     "text": "a ∼ b ⟺ f(a) = f(b) is always an equivalence relation"
+     "type": "p",
+     "text": "A relation on a set A is an <b>equivalence relation</b> if it is reflexive, symmetric and transitive."
     },
     {
      "type": "p",
-     "text": "Rewrite the relation as “same value of some function f”. It inherits reflexive, symmetric, transitive from =. Otherwise check the three properties directly."
+     "text": "If R is an equivalence relation on A, the <b>equivalence class</b> of a ∈ A is [a]<sub>R</sub> = {s ∈ A : (a, s) ∈ R}. Any element of [a] is a representative of the class."
     },
     {
      "type": "p",
-     "text": "a ≡ b (mod m) ⟺ a mod m = b mod m. Same length: f = length. x − y ∈ ℤ ⟺ same fractional part."
+     "text": "To prove a relation is an equivalence relation, check the three properties one by one with arbitrary elements."
     }
    ]
   },
@@ -2392,6 +2385,39 @@
     {
      "type": "tip",
      "text": "<b>Tests:</b> lub/glb definitions, and induction over a finite list. <b>Common mistake:</b> in (c), taking a maximal element and asserting it is greatest without using the lattice property."
+    }
+   ]
+  },
+  {
+   "title": "Intersections and unions of relations",
+   "level": "hard",
+   "prompt": [
+    {
+     "type": "list",
+     "items": [
+      "(a) Prove: if R and S are partial orders on A, then R ∩ S is a partial order on A.",
+      "(b) Show that the union of two equivalence relations on {1, 2, 3} need not be an equivalence relation, and name the property that fails.",
+      "(c) Which of reflexive, symmetric, transitive are always preserved by unions?"
+     ]
+    }
+   ],
+   "answer": "(a) R ∩ S is reflexive, antisymmetric, transitive (b) classes {1,2},{3} and {1},{2,3}: union has (1,2),(2,3) but not (1,3), transitivity fails (c) reflexive and symmetric; not transitive",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) <b>Reflexive:</b> for a ∈ A, (a,a) ∈ R and (a,a) ∈ S, so (a,a) ∈ R ∩ S. <b>Antisymmetric:</b> if (a,b), (b,a) ∈ R ∩ S then both are in R, and R is antisymmetric, so a = b. <b>Transitive:</b> if (a,b), (b,c) ∈ R ∩ S, then (a,c) ∈ R since R is transitive and (a,c) ∈ S since S is transitive, so (a,c) ∈ R ∩ S. ∎"
+    },
+    {
+     "type": "p",
+     "text": "(b) Let R have classes {1, 2}, {3} and S have classes {1}, {2, 3}. Then (1,2) ∈ R ⊆ R ∪ S and (2,3) ∈ S ⊆ R ∪ S, but (1,3) is in neither R nor S. So R ∪ S is not transitive (it is still reflexive and symmetric)."
+    },
+    {
+     "type": "p",
+     "text": "(c) If R, S are reflexive, every (a,a) is in R ⊆ R ∪ S. If both are symmetric and (a,b) ∈ R ∪ S, it lies in one of them, so (b,a) lies in that one too. Transitivity fails by (b). The smallest equivalence relation containing R ∪ S is the transitive closure of R ∪ S."
+    },
+    {
+     "type": "tip",
+     "text": "<b>Tests:</b> proving each property with arbitrary elements, and finding a minimal counterexample. <b>Common mistake:</b> “proving” transitivity of R ∪ S by assuming both pairs lie in the same relation."
     }
    ]
   }
