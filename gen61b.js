@@ -3420,4 +3420,1363 @@
         ' c2: new Pt(' + x0 + ', ' + y0 + ') has the old hash ' + stored + ', but the stored object now equals (' + x + ', ' + y + ') → ' + containsOrig + '.' + (readd ? ' s.add(p) ' + (containsP ? 'finds it (size 1).' : 'cannot find it, so p is stored twice (size 2).') : '') + ' Output <b>' + out.join(' ') + '</b>.'),
       _java: { src: ITER_IMPORT + javaProg(body, '', cls + '\n'), expect: { kind: 'out', out: out.join(' ') } } });
   } });
+  // =====================================================================================================
+  // ===================== EXAM-HARD TIER (level: 'hard') — real-61B-final difficulty =====================
+  // =====================================================================================================
+  const HD = g => { g.level = 'hard'; return g; };
+  const oneLine = s => s.replace(/\s*\n\s*/g, ' ');
+
+  // ---------- B-1 hard ----------
+  B1.push(HD({ id: 'B-1-hard-static-objects', type: B1T[0], make(r) {
+    return retry(r, () => {
+      const cls = r.pick(['Acct', 'Jar', 'Tank', 'Wallet']);
+      const T0 = r.int(0, 9), R = r.int(2, 9);
+      const st = { total: T0 }; const objs = [];
+      const mk = v => { objs.push({ bal: v }); st.total += v; return objs.length - 1; };
+      const dep = (o, x) => { objs[o].bal += x; st.total += x; };
+      const arr = []; const lines = [cls + '[] arr = new ' + cls + '[3];']; const log = [];
+      const snap = () => 'arr → [' + arr.map(o => 'O' + (o + 1) + '(bal ' + objs[o].bal + ')').join(', ') + '], total = ' + st.total;
+      [r.int(1, 9), r.int(1, 9), r.int(1, 9)].forEach((v, i) => { arr[i] = mk(v); lines.push('arr[' + i + '] = new ' + cls + '(' + v + ');'); });
+      log.push('After the three constructors (each adds its balance to the static total, which starts at ' + T0 + '): ' + snap());
+      const T = {
+        alias: () => { const [i, j] = r.sample([0, 1, 2], 2); arr[i] = arr[j]; return 'arr[' + i + '] = arr[' + j + '];'; },
+        fresh: () => { const i = r.int(0, 2), v = r.int(1, 9); arr[i] = mk(v); return 'arr[' + i + '] = new ' + cls + '(' + v + ');'; },
+        loopNext: () => { for (let i = 0; i < 3; i++) dep(arr[i], objs[arr[(i + 1) % 3]].bal); return 'for (int i = 0; i < 3; i++) {\n  arr[i].dep(arr[(i + 1) % 3].bal);\n}'; },
+        loopBack: () => { const c = r.int(1, 5); for (let i = 2; i >= 0; i--) dep(arr[i], i + c); return 'for (int i = 2; i >= 0; i--) {\n  arr[i].dep(i + ' + c + ');\n}'; },
+        reset: () => { const i = r.int(0, 2); const o = mk(R); dep(o, 1); return cls + '.reset(arr[' + i + ']);'; },
+        swap: () => { const [i, j] = r.sample([0, 1, 2], 2); const a = arr[i], b = arr[j]; const t = objs[a].bal; objs[a].bal = objs[b].bal; objs[b].bal = t; return cls + '.swap(arr[' + i + '], arr[' + j + ']);'; },
+        temp: () => { const i = r.int(0, 2), x = r.int(1, 5), y = r.int(1, 9); dep(arr[i], x); const o = mk(y); dep(o, x); return '{\n  ' + cls + ' t = arr[' + i + '];\n  t.dep(' + x + ');\n  t = new ' + cls + '(' + y + ');\n  t.dep(' + x + ');\n}'; },
+      };
+      const plan = ['alias'].concat(r.shuffle([r.pick(['loopNext', 'loopBack']), r.pick(['reset', 'temp']), r.pick(['loopNext', 'swap', 'fresh', 'alias']), r.pick(['loopBack', 'temp', 'swap', 'reset'])]));
+      for (const p of plan) { const s = T[p](); lines.push(s); log.push('<code>' + esc(oneLine(s)) + '</code> → ' + snap()); }
+      const vals = arr.map(o => objs[o].bal).concat([st.total]);
+      if (vals.some(v => v > 999)) return null;
+      if (new Set(arr).size === 3) return null; // keep an alias alive to the end
+      const classSrc = 'class ' + cls + ' {\n  static int total = ' + T0 + ';\n  int bal;\n  ' + cls + '(int b) { bal = b; total += b; }\n  void dep(int x) { bal += x; total += x; }\n' +
+        '  static void reset(' + cls + ' a) { a = new ' + cls + '(' + R + '); a.dep(1); }\n  static void swap(' + cls + ' a, ' + cls + ' b) { int t = a.bal; a.bal = b.bal; b.bal = t; }\n}\n';
+      const body = lines.concat([printLine(['arr[0].bal', 'arr[1].bal', 'arr[2].bal', cls + '.total'])]).join('\n');
+      return Q({ kind: 'list', answer: vals,
+        prompt: P('What does this program print? Enter the 4 numbers in order, comma-separated.') + code(classSrc + '\n// in main:\n' + body),
+        hint: 'Name every object (O1, O2, …). arr[i] = arr[j] copies an arrow; a static field has ONE box shared by all objects; reset() only re-points its own parameter.',
+        solution: P('Track each object by name, the arrows in arr, and the single static <code>total</code>. Every constructor and every dep() adds to total, including objects nobody keeps (inside reset and in the temp block). When two slots point at the same object, a loop over the slots hits that object twice.') +
+          P(log.join('<br>')) + P('Output: <b>' + vals.join(' ') + '</b>'),
+        _java: { src: javaProg(body, '', classSrc), expect: { kind: 'out', out: vals.join(' ') } } });
+    });
+  } }));
+
+  const HIL = {
+    dfilter: { k: true, src: 'static IntList dfilter(IntList L, int k) {\n  if (L == null) return null;\n  if (L.first < k) return dfilter(L.rest, k);\n  L.rest = dfilter(L.rest, k);\n  return L;\n}',
+      run: (L, k) => { const go = p => { if (!p) return null; if (p.f < k) return go(p.r); p.r = go(p.r); return p; }; return go(L); },
+      note: 'dfilter drops a node with first &lt; k by returning the filtered rest instead; it re-links the rest of every KEPT node. A dropped node is never modified, so its rest still points where it always did.' },
+    dskip: { k: false, src: 'static IntList dskip(IntList L) {\n  if (L == null || L.rest == null) return L;\n  L.rest = dskip(L.rest.rest);\n  return L;\n}',
+      run: L => { const go = p => { if (!p || !p.r) return p; p.r = go(p.r.r); return p; }; return go(L); },
+      note: 'dskip keeps nodes 1, 3, 5, … (of the list it is called on) and re-links each kept node past the next one. The skipped nodes are untouched, so they still point at the node after them.' },
+    dreverse: { k: false, src: 'static IntList dreverse(IntList L) {\n  IntList prev = null;\n  while (L != null) {\n    IntList next = L.rest;\n    L.rest = prev;\n    prev = L;\n    L = next;\n  }\n  return prev;\n}',
+      run: L => { let prev = null; while (L) { const nx = L.r; L.r = prev; prev = L; L = nx; } return prev; },
+      note: 'dreverse flips every rest arrow in place. The old first node becomes the last node (its rest is now null); every other node now points at its old predecessor.' },
+    addUntil: { k: true, src: 'static IntList addUntil(IntList L, int k) {\n  if (L == null) return null;\n  if (L.first > k) return L;\n  return new IntList(L.first + k, addUntil(L.rest, k));\n}',
+      run: (L, k) => { const go = p => { if (!p) return null; if (p.f > k) return p; return { f: p.f + k, r: go(p.r) }; }; return go(L); },
+      note: 'addUntil copies nodes (adding k) only up to the first item &gt; k; from there on it returns the ORIGINAL node, so the result shares its tail with the original list.' },
+  };
+  B1.push(HD({ id: 'B-1-hard-intlist-aliases', type: B1T[2], make(r) {
+    return retry(r, () => {
+      const fn = r.pick(Object.keys(HIL)), F = HIL[fn];
+      const xs = range(0, r.int(5, 7)).map(() => r.int(1, 9));
+      const nodes = []; let A = null; for (let i = xs.length - 1; i >= 0; i--) { A = { f: xs[i], r: A }; nodes.unshift(A); }
+      const bAt = r.int(1, 2); const B = nodes[bAt];
+      const tgt = r.pick(['A', 'B']); const L = tgt === 'A' ? A : B;
+      const sorted = xs.slice().sort((a, b) => a - b);
+      const k = fn === 'dfilter' ? r.int(sorted[1], sorted[sorted.length - 2]) : r.int(2, 6);
+      const C = F.k ? F.run(L, k) : F.run(L);
+      const lines = ['IntList A = IntList.of(' + xs.join(', ') + ');', 'IntList B = A' + '.rest'.repeat(bAt) + ';', 'IntList C = ' + fn + '(' + tgt + (F.k ? ', ' + k : '') + ');'];
+      const post = r.pick(['none', 'B', 'C', 'CR']);
+      if (post === 'B') { B.f += 10; lines.push('B.first += 10;'); }
+      if (post === 'C') { if (!C) return null; C.f += 20; lines.push('C.first += 20;'); }
+      if (post === 'CR') { if (!C || !C.r) return null; C.r.f = 0; lines.push('C.rest.first = 0;'); }
+      const outs = [A, B, C].map(x => (x ? ilToArr(x, 20) : null));
+      if (outs.some(o => !o || !o.length)) return null;
+      const naive = [xs.slice(), xs.slice(bAt)]; if (outs[0].join() === naive[0].join() && outs[1].join() === naive[1].join()) return null;
+      const ans = [].concat(outs[0], outs[1], outs[2]);
+      const body = lines.concat(['System.out.println(A);', 'System.out.println(B);', 'System.out.println(C);']).join('\n');
+      return Q({ kind: 'list', answer: ans,
+        prompt: P('What do the three println calls print? Enter ALL printed numbers in order (A’s line, then B’s, then C’s), comma-separated.') + code(INTLIST_SHOW + '\n\n' + F.src + '\n\n// in main:\n' + body),
+        hint: 'Draw all ' + xs.length + ' nodes first and keep A and B as arrows into them. A destructive method rewires rest fields; a node it skips keeps its old rest.',
+        solution: P('Nodes: ' + xs.map((v, i) => 'n' + (i + 1) + '(' + v + ')').join(' → ') + '. A → n1, B → n' + (bAt + 1) + '. ' + F.note) +
+          P('After the call' + (post !== 'none' ? ' and <code>' + esc(lines[3]) + '</code>' : '') + ': A prints ' + outs[0].join(' ') + '; B prints ' + outs[1].join(' ') + '; C prints ' + outs[2].join(' ') + '.') +
+          P('Answer: <b>' + ans.join(', ') + '</b>'),
+        _java: { src: javaProg(body, F.src, INTLIST_SRC), expect: { kind: 'out', out: outs.map(o => o.join(' ')).join('\n') } } });
+    });
+  } }));
+
+  B1.push(HD({ id: 'B-1-hard-2d-aliasing', type: B1T[3], make(r) {
+    return retry(r, () => {
+      const rows = []; const nr = v => { rows.push(v.slice()); return rows.length - 1; };
+      const outers = []; const no = v => { outers.push(v.slice()); return outers.length - 1; };
+      const M0 = [0, 1, 2].map(() => [r.int(1, 9), r.int(1, 9), r.int(1, 9)]);
+      const V = { m: no(M0.map(nr)) };
+      const lines = ['int[][] m = {' + M0.map(rw => '{' + rw.join(', ') + '}').join(', ') + '};'];
+      const mode = r.pick(['alias', 'shallow', 'deep']);
+      if (mode === 'alias') { V.n = V.m; lines.push('int[][] n = m;'); }
+      else if (mode === 'shallow') { V.n = no(outers[V.m]); lines.push('int[][] n = m.clone();'); }
+      else { V.n = no(outers[V.m].map(id => nr(rows[id]))); lines.push('int[][] n = new int[3][];', 'for (int i = 0; i < 3; i++) {\n  n[i] = m[i].clone();\n}'); }
+      const O = X => outers[V[X]]; const XY = () => r.pick(['m', 'n']);
+      const T = [
+        () => { const X = XY(), Y = XY(); const [i, j] = r.sample([0, 1, 2], 2); O(X)[i] = O(Y)[j]; return X + '[' + i + '] = ' + Y + '[' + j + '];'; },
+        () => { const X = XY(), i = r.int(0, 2), j = r.int(0, 2), v = r.int(10, 40); rows[O(X)[i]][j] = v; return X + '[' + i + '][' + j + '] = ' + v + ';'; },
+        () => { const X = XY(), Y = XY(), i = r.int(0, 2), j = r.int(0, 2), k = r.int(0, 2), l = r.int(0, 2); rows[O(X)[i]][j] += rows[O(Y)[k]][l]; return X + '[' + i + '][' + j + '] += ' + Y + '[' + k + '][' + l + '];'; },
+        () => { const X = XY(), c = r.int(1, 9); for (let i = 0; i < 3; i++) rows[O(X)[i]][i] += c; return 'for (int i = 0; i < 3; i++) {\n  ' + X + '[i][i] += ' + c + ';\n}'; },
+        () => { const X = XY(), Y = XY(); for (let i = 0; i < 3; i++) rows[O(X)[i]][(i + 1) % 3] = rows[O(Y)[(i + 2) % 3]][i]; return 'for (int i = 0; i < 3; i++) {\n  ' + X + '[i][(i + 1) % 3] = ' + Y + '[(i + 2) % 3][i];\n}'; },
+        () => { const X = XY(); const [i, j] = r.sample([0, 1, 2], 2); const o = O(X); const t = o[i]; o[i] = o[j]; o[j] = t; return '{\n  int[] t = ' + X + '[' + i + '];\n  ' + X + '[' + i + '] = ' + X + '[' + j + '];\n  ' + X + '[' + j + '] = t;\n}'; },
+        () => { const X = XY(), i = r.int(0, 2), v = [r.int(1, 9), r.int(1, 9), r.int(1, 9)]; O(X)[i] = nr(v); return X + '[' + i + '] = new int[]{' + v.join(', ') + '};'; },
+      ];
+      const plan = [0].concat(r.shuffle([r.pick([3, 4]), r.pick([1, 2]), r.pick([2, 5, 6]), r.pick([1, 3, 4, 5])]));
+      const log = []; const rowName = id => 'R' + (id + 1);
+      const snap = () => 'm → [' + O('m').map(rowName).join(', ') + ']' + (V.n === V.m ? ' (n is the same outer array)' : ', n → [' + O('n').map(rowName).join(', ') + ']') + '; ' +
+        Array.from(new Set(O('m').concat(O('n')))).sort((a, b) => a - b).map(id => rowName(id) + ' = ' + fmtArr(rows[id])).join(', ');
+      log.push('Start: ' + snap());
+      for (const t of plan) { const s = T[t](); lines.push(s); log.push('<code>' + esc(oneLine(s)) + '</code> → ' + snap()); }
+      const p = r.int(0, 2), q = r.int(0, 2);
+      const vals = rows[O('m')[p]].concat(rows[O('n')[q]]);
+      const body = lines.concat([printLine([0, 1, 2].map(j => 'm[' + p + '][' + j + ']').concat([0, 1, 2].map(j => 'n[' + q + '][' + j + ']')))]).join('\n');
+      return Q({ kind: 'list', answer: vals,
+        prompt: P('What does this print? Enter the 6 numbers in order, comma-separated.') + code('// in main:\n' + body),
+        hint: 'A 2-D array is an array of arrows to row arrays. clone() of the outer array copies the arrows (rows stay shared); X[i] = Y[j] makes two slots share one row.',
+        solution: P('Name each row array R1, R2, … and track which row every slot of m and n points to; a write through any slot changes the row, and every slot pointing at that row sees it. Loops are traced one iteration at a time (a later iteration can read a value an earlier one wrote).') +
+          P(log.join('<br>')) + P('m[' + p + '] → ' + fmtArr(rows[O('m')[p]]) + ', n[' + q + '] → ' + fmtArr(rows[O('n')[q]]) + '. Output: <b>' + vals.join(' ') + '</b>'),
+        _java: { src: javaProg(body, '', ''), expect: { kind: 'out', out: vals.join(' ') } } });
+    });
+  } }));
+
+  B1.push(HD({ id: 'B-1-hard-exceptions', type: B1T[0], make(r) {
+    return retry(r, () => {
+      const A = r.int(3, 5), Bm = r.pick([2, 3, 4].filter(x => x !== A)), s = r.int(1, 12), Ln = r.int(5, 6), C = r.int(2, 5), finRet = r.bool();
+      const xsR = range(s, s + Ln);
+      const Kc = xsR.filter(x => x % Bm === 0 && x % A !== 0); if (!Kc.length) return null;
+      const K = r.pick(Kc);
+      let count = 0, total = 0; const log = [];
+      for (const x of xsR) {
+        count += 1; let res = null, exc = false, path;
+        if (x % A === 0) { count += 10; res = -x; path = 'x % ' + A + ' == 0 → throw ISE, caught in f: count += 10, return −' + x; }
+        else if (x % Bm === 0) { if (x === K) { exc = true; path = 'x % ' + Bm + ' == 0 → 100 / (' + x + ' − ' + K + ') divides by zero → ArithmeticException (not caught in f)'; } else { res = Math.trunc(100 / (x - K)); path = 'x % ' + Bm + ' == 0 → return 100 / (' + (x - K) + ') = ' + res + ' (integer division truncates)'; } }
+        else { res = x; path = 'return ' + x; }
+        count += 100; let fin = 'finally: count += 100';
+        if (finRet && x % C === 0) { res = 0; fin += '; x % ' + C + ' == 0 → finally returns 0' + (exc ? ', which DISCARDS the pending exception' : ', replacing the pending return value'); exc = false; }
+        if (exc) { total += 1000; fin += '; exception reaches main → total += 1000'; } else { total += res; fin += '; total += ' + res; }
+        log.push('f(' + x + '): count += 1; ' + path + '; ' + fin + ' → total = ' + total + ', count = ' + count);
+      }
+      if (finRet && !xsR.some(x => x % C === 0 && x % A !== 0)) return null;
+      const helper = 'static int count = 0;\n\nstatic int f(int x) {\n  try {\n    count += 1;\n    if (x % ' + A + ' == 0) throw new IllegalStateException();\n    if (x % ' + Bm + ' == 0) return 100 / (x - ' + K + ');\n    return x;\n' +
+        '  } catch (IllegalStateException e) {\n    count += 10;\n    return -x;\n  } finally {\n    count += 100;\n' + (finRet ? '    if (x % ' + C + ' == 0) return 0;\n' : '') + '  }\n}';
+      const body = 'int total = 0;\nfor (int i = ' + s + '; i < ' + (s + Ln) + '; i++) {\n  try {\n    total += f(i);\n  } catch (ArithmeticException e) {\n    total += 1000;\n  }\n}\nSystem.out.println(total + " " + count);';
+      return Q({ kind: 'list', answer: [total, count],
+        prompt: P('What does this program print? Enter the two numbers, comma-separated.') + code(helper + '\n\n// in main:\n' + body),
+        hint: 'finally ALWAYS runs (after a return or a throw). A return inside finally overrides the pending return value and swallows a pending exception. If f throws, the += in main never happens.',
+        solution: P('Trace each call. Order inside f: try body → (catch if it matches) → finally, and only then does the pending return value or exception leave f.') + P(log.join('<br>')) + P('Output: <b>' + total + ' ' + count + '</b>'),
+        _java: { src: javaProg(body, helper, ''), expect: { kind: 'out', out: total + ' ' + count } } });
+    });
+  } }));
+
+  // ---------- B-2 hard ----------
+  const DEQUE_HARD_CONV = 'addFirst writes at nextFirst, then moves nextFirst left; addLast writes at nextLast, then moves it right (both wrap around mod the capacity). removeFirst moves nextFirst right, then clears that slot; removeLast moves nextLast left, then clears that slot. ' +
+    '<b>Resizing:</b> an add that finds the array full first resizes to 2× capacity; right after a remove, if capacity ≥ 16 and size &lt; capacity/4, it resizes to capacity/2. A resize copies the items front-to-back into indices 0 … size−1 of the new array and sets nextFirst = newCapacity − 1, nextLast = size.';
+  function dequeSim2(nf0, ops) {
+    let cap = 8, a = new Array(8).fill(null), nf = nf0, nl = (nf0 + 1) % 8, size = 0; const log = []; let grows = 0, shrinks = 0;
+    const resize = nc => { const b = new Array(nc).fill(null); for (let i = 0; i < size; i++) b[i] = a[(nf + 1 + i) % cap]; a = b; cap = nc; nf = cap - 1; nl = size; };
+    ops.forEach(op => {
+      let note = '';
+      if (op[0].startsWith('add') && size === cap) { resize(cap * 2); grows++; note = ' (full: grow to ' + cap + ', items copied to 0…' + (size - 1) + ')'; }
+      if (op[0] === 'addFirst') { a[nf] = op[1]; nf = floorMod(nf - 1, cap); size++; }
+      else if (op[0] === 'addLast') { a[nl] = op[1]; nl = (nl + 1) % cap; size++; }
+      else if (op[0] === 'removeFirst') { nf = (nf + 1) % cap; a[nf] = null; size--; }
+      else { nl = floorMod(nl - 1, cap); a[nl] = null; size--; }
+      if (op[0].startsWith('remove') && cap >= 16 && size < cap / 4) { resize(cap / 2); shrinks++; note = ' (size ' + size + ' &lt; ' + (cap * 2) + '/4: shrink to ' + cap + ')'; }
+      log.push(opStr(op) + note + ': nextFirst = ' + nf + ', nextLast = ' + nl + ', size ' + size);
+    });
+    return { a, cap, nf, nl, size, grows, shrinks, log, get: i => a[(nf + 1 + i) % cap] };
+  }
+  B2.push(HD({ id: 'B-2-hard-deque-grow-shrink', type: B2T[2], make(r) {
+    return retry(r, () => {
+      const nf0 = r.int(0, 7); const ops = []; let size = 0, v = r.int(1, 5);
+      const add = () => { ops.push([r.pick(['addFirst', 'addLast']), v]); v += r.int(1, 3); size++; };
+      const rem = () => { ops.push([r.pick(['removeFirst', 'removeLast'])]); size--; };
+      const n1 = r.int(9, 11); while (size < n1) { if (size > 2 && r.float() < 0.15) rem(); add(); }
+      const lowT = r.int(2, 3); while (size > lowT) { if (r.float() < 0.12) add(); rem(); }
+      const tail = r.int(2, 4); for (let i = tail; i > 0; i--) { if (size > 1 && r.bool()) rem(); else add(); }
+      if (ops.length > 26) return null;
+      const s = dequeSim2(nf0, ops); if (!s.grows || !s.shrinks || s.size < 2) return null;
+      const k = r.int(0, s.size - 1);
+      const ans = [s.grows + s.shrinks, s.cap, s.nf, s.nl, s.get(k)];
+      return Q({ kind: 'list', answer: ans,
+        prompt: P('An ArrayDeque starts empty with capacity 8, <code>nextFirst = ' + nf0 + '</code>, <code>nextLast = ' + ((nf0 + 1) % 8) + '</code>. ' + DEQUE_HARD_CONV) +
+          P('Operations: <code>' + ops.map(opStr).join(', ') + '</code>.') +
+          P('Give five numbers: the total number of resizes, the final capacity, the final nextFirst, the final nextLast, and <code>get(' + k + ')</code>.'),
+        hint: 'Only the pointers and size matter between resizes; after a resize everything restarts at index 0 with nextFirst = capacity − 1.',
+        solution: P(s.log.join('<br>')) + P('Final array (capacity ' + s.cap + '): ' + fmtArr(s.a.map(x => (x === null ? '_' : x))) + '; logical order front→back: ' + range(0, s.size).map(i => s.get(i)).join(' ') +
+          '. get(' + k + ') is the item at index (nextFirst + 1 + ' + k + ') mod ' + s.cap + ' = ' + ((s.nf + 1 + k) % s.cap) + ', i.e. ' + s.get(k) + '.') + P('Answer: <b>' + ans.join(', ') + '</b>'),
+        _chk: { nf0, ops, k } });
+    });
+  } }));
+
+  const SLL_METHODS = {
+    swapPairs: { arg: false, src: 'void swapPairs() {\n  Node p = sentinel;\n  while (p.next != null && p.next.next != null) {\n    Node a = p.next, b = a.next;\n    a.next = b.next;\n    b.next = a;\n    p.next = b;\n    p = a;\n  }\n}',
+      run: S => { let p = S; while (p.next && p.next.next) { const a = p.next, b = a.next; a.next = b.next; b.next = a; p.next = b; p = a; } } },
+    removeEvery: { arg: true, src: 'void removeEvery(int k) {\n  Node p = sentinel;\n  int i = 1;\n  while (p.next != null) {\n    if (i % k == 0) p.next = p.next.next;\n    else p = p.next;\n    i++;\n  }\n}',
+      run: (S, k) => { let p = S, i = 1; while (p.next) { if (i % k === 0) p.next = p.next.next; else p = p.next; i++; } } },
+    removeEvery2: { name: 'removeEvery', arg: true, src: 'void removeEvery(int k) {\n  Node p = sentinel;\n  int i = 1;\n  while (p.next != null) {\n    if (i % k == 0) p.next = p.next.next;\n    else { p = p.next; i++; }\n  }\n}',
+      run: (S, k) => { let p = S, i = 1; while (p.next) { if (i % k === 0) p.next = p.next.next; else { p = p.next; i++; } } } },
+    moveBigToFront: { arg: true, src: 'void moveBigToFront(int x) {   // first node with item > x\n  Node p = sentinel;\n  while (p.next != null && p.next.item <= x) p = p.next;\n  if (p.next != null) {\n    Node t = p.next;\n    p.next = t.next;\n    t.next = sentinel.next;\n    sentinel.next = t;\n  }\n}',
+      run: (S, x) => { let p = S; while (p.next && p.next.item <= x) p = p.next; if (p.next) { const t = p.next; p.next = t.next; t.next = S.next; S.next = t; } } },
+    dupSmall: { arg: true, src: 'void dupSmall(int x) {\n  for (Node p = sentinel.next; p != null; p = p.next) {\n    if (p.item < x) {\n      p.next = new Node(p.item * 10, p.next);\n      p = p.next;\n    }\n  }\n}',
+      run: (S, x) => { for (let p = S.next; p; p = p.next) { if (p.item < x) { p.next = { item: p.item * 10, next: p.next }; p = p.next; } } } },
+  };
+  B2.push(HD({ id: 'B-2-hard-sllist-methods', type: B2T[0], make(r) {
+    return retry(r, () => {
+      const xs = distinctInts(r, r.int(6, 8), 1, 9);
+      const S = { next: null }; let t = S; for (const x of xs) { t.next = { item: x, next: null }; t = t.next; }
+      const toArr = () => { const o = []; for (let p = S.next; p; p = p.next) { o.push(p.item); if (o.length > 40) return null; } return o; };
+      const names = r.sample(['swapPairs', r.pick(['removeEvery', 'removeEvery2']), 'moveBigToFront', 'dupSmall'], 3);
+      const calls = []; const log = ['start: ' + xs.join(' ')];
+      for (const nm of names.concat([r.pick(names)])) {
+        const M = SLL_METHODS[nm]; const a = nm.startsWith('removeEvery') ? r.int(2, 3) : r.int(3, 7);
+        if (M.arg) M.run(S, a); else M.run(S);
+        const c = 'L.' + (M.name || nm) + '(' + (M.arg ? a : '') + ');'; calls.push(c);
+        const cur = toArr(); if (!cur || cur.length < 2) return null; log.push('<code>' + esc(c) + '</code> → ' + cur.join(' '));
+      }
+      const ans = toArr(); if (ans.length > 12) return null;
+      const used = Array.from(new Set(names)); const srcs = used.map(n => SLL_METHODS[n].src);
+      const cls = 'class SLList {\n  private static class Node {\n    int item; Node next;\n    Node(int i, Node n) { item = i; next = n; }\n  }\n  private Node sentinel = new Node(0, null);\n' +
+        '  void addLast(int x) { Node p = sentinel; while (p.next != null) p = p.next; p.next = new Node(x, null); }\n' +
+        '  public String toString() { StringBuilder sb = new StringBuilder(); for (Node p = sentinel.next; p != null; p = p.next) { if (sb.length() > 0) sb.append(" "); sb.append(p.item); } return sb.toString(); }\n' +
+        srcs.map(s => indent(s, 2)).join('\n') + '\n}\n';
+      const body = 'SLList L = new SLList();\nfor (int x : new int[]{' + xs.join(', ') + '}) L.addLast(x);\n' + calls.join('\n') + '\nSystem.out.println(L);';
+      return Q({ kind: 'list', answer: ans,
+        prompt: P('SLList with a sentinel node (<code>sentinel.next</code> is the first real node). Methods:') + code(srcs.join('\n\n')) +
+          P('Starting from the list ' + xs.join(' ') + ', we call:') + code(calls.join('\n')) + P('Give the final list, front to back, comma-separated.'),
+        hint: 'Trace the code exactly as written (pointer by pointer), especially when the loop counter does or does not advance and where p ends up after an insertion or swap.',
+        solution: P('Run each method on the current list, tracing p (and the counter i) line by line.') + P(log.join('<br>')) + P('Answer: <b>' + ans.join(', ') + '</b>'),
+        _java: { src: javaProg(body, '', cls), expect: { kind: 'out', out: ans.join(' ') } } });
+    });
+  } }));
+
+  B2.push(HD({ id: 'B-2-hard-alist-copies', type: B2T[1], make(r) {
+    const c0 = r.pick([2, 3, 4, 5, 8]), pol = r.pick([{ t: 'mul', f: 2 }, { t: 'mul', f: 3 }, { t: 'add', k: r.pick([4, 5, 10]) }]);
+    const n1 = r.int(20, 60), n2 = r.int(Math.floor(n1 / 2), n1 - 2), n3 = r.int(3, 20);
+    let cap = c0, size = 0, copies = 0, rs = 0; const ev = [];
+    const grow = () => (pol.t === 'mul' ? cap * pol.f : cap + pol.k);
+    for (let i = 0; i < n1; i++) { if (size === cap) { copies += size; rs++; const nc = grow(); ev.push('grow at size ' + size + ': copy ' + size + ', ' + cap + ' → ' + nc); cap = nc; } size++; }
+    const capPeak = cap;
+    for (let i = 0; i < n2; i++) { size--; if (cap >= 16 && size < cap / 4) { copies += size; rs++; const nc = Math.floor(cap / 2); ev.push('shrink at size ' + size + ': copy ' + size + ', ' + cap + ' → ' + nc); cap = nc; } }
+    for (let i = 0; i < n3; i++) { if (size === cap) { copies += size; rs++; const nc = grow(); ev.push('grow at size ' + size + ': copy ' + size + ', ' + cap + ' → ' + nc); cap = nc; } size++; }
+    const polS = pol.t === 'mul' ? 'multiplies the capacity by ' + pol.f : 'adds ' + pol.k + ' to the capacity';
+    return Q({ kind: 'list', answer: [rs, copies, cap],
+      prompt: P('An AList starts empty with capacity ' + c0 + '. When an addLast finds the array full, it first ' + polS + '. After each removeLast, if capacity ≥ 16 and size &lt; capacity/4, the capacity becomes ⌊capacity/2⌋. Every resize copies all current items (cost = size at that moment).') +
+        P('We do ' + n1 + ' addLasts, then ' + n2 + ' removeLasts, then ' + n3 + ' addLasts. Give: the number of resizes, the total number of items copied by all resizes, and the final capacity.'),
+      hint: 'Grow happens at size == capacity (before the add); a shrink is checked after each remove with the new size.',
+      solution: P(ev.join('<br>')) + P('Peak capacity ' + capPeak + '. Resizes = <b>' + rs + '</b>, items copied = <b>' + copies + '</b>, final capacity <b>' + cap + '</b>.' +
+        (pol.t === 'add' ? ' (Additive growth: the copy total grows like N², i.e. Θ(N) amortized per add.)' : ' (Geometric growth keeps the copy total below a constant × N: Θ(1) amortized.)')),
+      _chk: { c0, pol, n1, n2, n3 } });
+  } }));
+
+  // ---------- B-3 hard ----------
+  const HX_HIER = { A: null, B: 'A', C: 'B', D: 'A' };
+  const ancOf = X => { const o = []; for (let c = X; c; c = HX_HIER[c]) o.push(c); return o; };
+  const isSubT = (X, Y) => ancOf(X).includes(Y);
+  const relatedT = (X, Y) => isSubT(X, Y) || isSubT(Y, X);
+  const subsOf = X => Object.keys(HX_HIER).filter(c => isSubT(c, X));
+  function hierMethods(r, paramPool, requireA) {
+    const decl = {}; let lab = 0; const labels = {};
+    for (const c of ['A', 'B', 'C', 'D']) {
+      const n = c === 'A' ? r.int(1, 2) : r.int(c === 'D' ? 0 : 1, 2);
+      let ps = r.sample(paramPool, n); if (c === 'A' && requireA && !ps.includes('A')) ps[0] = 'A';
+      ps = paramPool.filter(p => ps.includes(p)); decl[c] = ps; ps.forEach(p => { labels[c + p] = ++lab; });
+    }
+    const src = ['A', 'B', 'C', 'D'].map(c => 'class ' + c + (HX_HIER[c] ? ' extends ' + HX_HIER[c] : '') + ' {\n' + decl[c].map(p => '  void f(' + p + ' x) { System.out.print("' + labels[c + p] + ' "); }').join('\n') + (decl[c].length ? '\n' : '') + '}').join('\n');
+    const choose = (recvS, argS) => { const vis = new Set(); ancOf(recvS).forEach(c => decl[c].forEach(p => vis.add(p))); return ancOf(argS).find(p => vis.has(p)) || null; };
+    const run = (recvD, sig) => { for (const c of ancOf(recvD)) if (decl[c].includes(sig)) return { cls: c, lab: labels[c + sig] }; return null; };
+    return { decl, labels, src, choose, run };
+  }
+  function hierVars(r, names) {
+    const vars = {};
+    for (const nm of names) { const S = r.pick(['A', 'A', 'B', 'D', 'C']); const Dy = r.pick(subsOf(S)); vars[nm] = { S, D: Dy }; }
+    return vars;
+  }
+  const varDecls = vars => Object.keys(vars).map(v => vars[v].S + ' ' + v + ' = new ' + vars[v].D + '();').join('\n');
+  function randCall(r, vars, allowNew) {
+    const names = Object.keys(vars);
+    const side = () => {
+      if (allowNew && r.float() < 0.2) { const K = r.pick(['A', 'B', 'C', 'D']); return { src: 'new ' + K + '()', S: K, D: K, castOk: true, compileOk: true }; }
+      const v = r.pick(names), o = vars[v];
+      if (r.float() < 0.4) { const T = r.pick(['A', 'B', 'C', 'D'].filter(t => t !== o.S)); return { src: '(' + T + ') ' + v, S: T, D: o.D, compileOk: relatedT(T, o.S), castOk: isSubT(o.D, T), cast: true }; }
+      return { src: v, S: o.S, D: o.D, castOk: true, compileOk: true };
+    };
+    let recv = side(); while (recv.src.startsWith('new')) recv = side();
+    const arg = side(); if (recv.cast && arg.cast) return null;
+    return { src: (recv.cast ? '(' + recv.src + ')' : recv.src) + '.f(' + arg.src + ');', recv, arg };
+  }
+  function evalCall(H, c) {
+    if (!c.recv.compileOk || !c.arg.compileOk) return { code: -1, why: 'compile error: the cast ' + (c.recv.compileOk ? c.arg.src : c.recv.src) + ' is between unrelated classes (neither extends the other)' };
+    const sig = H.choose(c.recv.S, c.arg.S);
+    if (!sig) return { code: -1, why: 'compile error: static type ' + c.recv.S + ' has no f(…) that accepts a ' + c.arg.S };
+    if (!c.recv.castOk || !c.arg.castOk) { const bad = !c.recv.castOk ? c.recv : c.arg; return { code: 0, sig, why: 'compiles (picks f(' + sig + ')), but at runtime the object in ' + bad.src.split(' ').pop() + ' is a ' + bad.D + ', not a ' + bad.S + ' → ClassCastException' }; }
+    const m = H.run(c.recv.D, sig);
+    return { code: m.lab, sig, why: 'compile time: static type ' + c.recv.S + ' + argument static type ' + c.arg.S + ' → most specific visible f(' + sig + '); runtime: object is a ' + c.recv.D + ' → ' + m.cls + '.f(' + sig + ') prints ' + m.lab };
+  }
+  B3.push(HD({ id: 'B-3-hard-overload-override', type: B3T[1], make(r) {
+    return retry(r, () => {
+      const H = hierMethods(r, ['A', 'B', 'C'], true);
+      const vars = hierVars(r, ['p', 'q', 's']);
+      const calls = []; let traps = 0, guard = 0;
+      while (calls.length < 5 && guard++ < 200) {
+        const c = randCall(r, vars, true); if (!c) continue; const e = evalCall(H, c); if (e.code <= 0) continue;
+        if (calls.some(x => x.c.src === c.src)) continue;
+        const nsig = H.choose(c.recv.D, c.arg.D); const naive = nsig ? H.run(c.recv.D, nsig).lab : -9;
+        if (naive !== e.code) traps++;
+        calls.push({ c, e });
+      }
+      if (calls.length < 5 || traps < 2) return null;
+      const ans = calls.map(x => x.e.code);
+      const body = varDecls(vars) + '\n' + calls.map(x => x.c.src).join('\n');
+      return Q({ kind: 'list', answer: ans,
+        prompt: P('What does main print? Each f prints its label. Enter the 5 printed numbers in order, comma-separated.') + code(H.src + '\n\n// in main:\n' + body),
+        hint: 'Two steps per call. Compile time: in the receiver’s STATIC type (incl. inherited), choose the most specific f whose parameter accepts the argument’s STATIC type; this fixes the signature. Runtime: run the version of THAT signature from the receiver’s DYNAMIC type upward.',
+        solution: P('A cast changes only the static type (it never changes the object). Overloads are chosen with static types; only the receiver’s dynamic type matters afterwards, and only among methods with exactly the chosen signature.') +
+          P(calls.map((x, i) => '(' + (i + 1) + ') <code>' + esc(x.c.src) + '</code>: ' + x.e.why).join('<br>')) + P('Output: <b>' + ans.join(' ') + '</b>'),
+        _java: { src: javaProg(body, '', H.src + '\n'), expect: { kind: 'out', out: ans.join(' ') } } });
+    });
+  } }));
+
+  B3.push(HD({ id: 'B-3-hard-compile-or-cce', type: B3T[2], make(r) {
+    return retry(r, () => {
+      const H = hierMethods(r, ['A', 'B', 'D'], false);
+      const vars = hierVars(r, ['p', 'q', 's']);
+      const want = r.shuffle([-1, 0, 1, r.pick([-1, 0, 1])]);
+      const sts = [];
+      for (const w of want) {
+        let got = null;
+        for (let g = 0; g < 300 && !got; g++) { const c = randCall(r, vars, true); if (!c) continue; const e = evalCall(H, c); const cls = e.code > 0 ? 1 : e.code; if (cls === w && !sts.some(x => x.c.src === c.src)) got = { c, e }; }
+        if (!got) return null; sts.push(got);
+      }
+      const ans = sts.map(x => x.e.code);
+      const decl = varDecls(vars);
+      const javas = sts.map(x => ({ src: javaProg(decl + '\n' + x.c.src, '', H.src + '\n'), expect: x.e.code === -1 ? { kind: 'compile' } : x.e.code === 0 ? { kind: 'cce' } : { kind: 'out', out: String(x.e.code) } }));
+      return Q({ kind: 'list', answer: ans,
+        prompt: P('Consider each numbered line <b>on its own</b> (as the only statement after the declarations). For each, enter −1 if it causes a compile error, 0 if it compiles but throws a ClassCastException, otherwise the label it prints. Four numbers, comma-separated.') +
+          code(H.src + '\n\n// in main:\n' + decl) + code(sts.map((x, i) => '(' + (i + 1) + ') ' + x.c.src).join('\n')),
+        hint: 'Compile errors: a cast between unrelated classes (e.g. B and D), or no f in the receiver’s STATIC type that accepts the argument’s STATIC type. A ClassCastException needs a cast that compiles but whose object is not an instance of the target.',
+        solution: P('Check compile-time rules with static types only (casts included), then runtime with the actual objects.') + P(sts.map((x, i) => '(' + (i + 1) + ') <code>' + esc(x.c.src) + '</code>: ' + x.e.why + ' → <b>' + x.e.code + '</b>').join('<br>')) +
+          P('Answer: <b>' + ans.join(', ') + '</b>'),
+        _java: javas });
+    });
+  } }));
+
+  B3.push(HD({ id: 'B-3-hard-hiding', type: B3T[0], make(r) {
+    return retry(r, () => {
+      const xv = distinctInts(r, 3, 1, 9), sv = distinctInts(r, 3, 10, 99);
+      const D = { A: { x: xv[0], s: sv[0], get: 'plain' }, B: {}, C: {} };
+      for (const [c, i] of [['B', 1], ['C', 2]]) { if (r.float() < 0.7) D[c].x = xv[i]; if (r.bool()) D[c].s = sv[i]; D[c].get = r.pick([null, 'plain', 'super']); }
+      if (D.B.x === undefined && D.C.x === undefined) return null;
+      const par = { A: null, B: 'A', C: 'B' };
+      const up = (K, f) => { for (let c = K; c; c = par[c]) if (D[c][f] !== undefined && D[c][f] !== null) return c; return null; };
+      const field = K => D[up(K, 'x')].x;
+      const evalGet = K => (D[K].get === 'plain' ? field(K) : evalGet(up(par[K], 'get')) + field(K));
+      const dynGet = Dy => evalGet(up(Dy, 'get'));
+      const both = Dy => field('A') * 10 + dynGet(Dy);
+      const subs = { A: ['A', 'B', 'C'], B: ['B', 'C'], C: ['C'] };
+      const vars = {}; for (const nm of ['p', 'q', 't']) { const S = r.pick(['A', 'A', 'B']); vars[nm] = { S, D: r.pick(subs[S].filter(c => c !== 'A' || S === 'A')) }; }
+      if (!Object.values(vars).some(v => v.S !== v.D)) return null;
+      const pool = [];
+      for (const v of Object.keys(vars)) {
+        const { S, D: Dy } = vars[v];
+        pool.push({ e: v + '.x', val: field(S), why: 'field: static type ' + S + ' → ' + up(S, 'x') + '.x = ' + field(S) });
+        pool.push({ e: v + '.get()', val: dynGet(Dy), why: 'instance method: dynamic type ' + Dy + ' → ' + up(Dy, 'get') + '.get() = ' + dynGet(Dy) });
+        pool.push({ e: v + '.s()', val: D[up(S, 's')].s, why: 'static method: chosen by static type ' + S + ' → ' + up(S, 's') + '.s() = ' + D[up(S, 's')].s });
+        pool.push({ e: v + '.both()', val: both(Dy), why: 'both() lives in A: its x is A.x = ' + field('A') + '; its get() is dynamic (' + Dy + ') = ' + dynGet(Dy) + ' → ' + both(Dy) });
+        for (const T of ['A', 'B', 'C']) if (T !== S && isSubT(Dy, T)) {
+          pool.push({ e: '((' + T + ') ' + v + ').x', val: field(T), why: 'the cast makes the static type ' + T + ' → ' + up(T, 'x') + '.x = ' + field(T) });
+          pool.push({ e: '((' + T + ') ' + v + ').get()', val: dynGet(Dy), why: 'a cast does not change the object: still a ' + Dy + ' → ' + dynGet(Dy) });
+        }
+      }
+      const pick = r.sample(pool, 6);
+      if (new Set(pick.map(x => x.val)).size < 4) return null;
+      const getSrc = c => (D[c].get === 'plain' ? '  int get() { return x; }\n' : D[c].get === 'super' ? '  int get() { return super.get() + x; }\n' : '');
+      const cls = ['A', 'B', 'C'].map(c => 'class ' + c + (par[c] ? ' extends ' + par[c] : '') + ' {\n' + (D[c].x !== undefined ? '  int x = ' + D[c].x + ';\n' : '') + (D[c].s !== undefined ? '  static int s() { return ' + D[c].s + '; }\n' : '') + getSrc(c) +
+        (c === 'A' ? '  int both() { return x * 10 + get(); }\n' : '') + '}').join('\n');
+      const ans = pick.map(x => x.val);
+      const body = Object.keys(vars).map(v => vars[v].S + ' ' + v + ' = new ' + vars[v].D + '();').join('\n') + '\n' + printLine(pick.map(x => x.e));
+      return Q({ kind: 'list', answer: ans,
+        prompt: P('What does this print? Enter the 6 numbers in order, comma-separated.') + code(cls + '\n\n// in main:\n' + body),
+        hint: 'Fields and static methods are resolved by the STATIC type (they are hidden, not overridden). Only instance methods use the dynamic type. Inside a method, a bare x means the x visible in the class where that method is written.',
+        solution: P('Rules: <code>e.x</code> uses e’s static type; <code>e.s()</code> (static) uses e’s static type; <code>e.get()</code> runs the most specific get() of the object’s dynamic type; inside get()/both(), x is the field of the class that contains that code, and super.get() runs the parent’s version.') +
+          P(pick.map(x => '<code>' + esc(x.e) + '</code>: ' + x.why).join('<br>')) + P('Output: <b>' + ans.join(' ') + '</b>'),
+        _java: { src: javaProg(body, '', cls + '\n'), expect: { kind: 'out', out: ans.join(' ') } } });
+    });
+  } }));
+
+  B3.push(HD({ id: 'B-3-hard-lambdas', type: B3T[4], make(r) {
+    return retry(r, () => {
+      const c = r.int(1, 4), b0 = r.int(1, 5), b1 = r.int(6, 9);
+      const box = [b0]; const ops = [0, 1, 2].map(i => { const j = i * c; return x => x * 2 - j; });
+      const kf = x => x + box[0];
+      const atom = () => { const t = r.int(0, 4); if (t <= 2) return { s: 'ops[' + t + ']', f: ops[t] }; if (t === 3) return { s: 'k', f: kf }; const a = r.int(1, 5); return { s: 'adder(' + a + ')', f: x => x + a }; };
+      const expr = depth => {
+        if (depth === 0) return atom();
+        if (r.bool()) { const f = expr(depth - 1), g = atom(); return r.bool() ? { s: 'compose(' + f.s + ', ' + g.s + ')', f: x => f.f(g.f(x)) } : { s: 'compose(' + g.s + ', ' + f.s + ')', f: x => g.f(f.f(x)) }; }
+        const f = expr(depth - 1); return { s: 'twice(' + f.s + ')', f: x => f.f(f.f(x)) };
+      };
+      const hs = [expr(2), expr(1), expr(2)]; const vs = [r.int(1, 5), r.int(1, 5), r.int(1, 5)];
+      if (!hs.some(h => /\bk\b/.test(h.s))) return null;
+      box[0] = b1; // assigned before the calls run
+      const ans = hs.map((h, i) => h.f(vs[i]));
+      if (ans.some(v => Math.abs(v) > 5000) || new Set(ans).size < 2) return null;
+      const helpers = 'static IntOp compose(IntOp f, IntOp g) { return x -> f.apply(g.apply(x)); }\nstatic IntOp twice(IntOp f) { return x -> f.apply(f.apply(x)); }\nstatic IntOp adder(int a) { return x -> x + a; }';
+      const body = 'int[] box = {' + b0 + '};\nIntOp[] ops = new IntOp[3];\nfor (int i = 0; i < 3; i++) {\n  int j = i * ' + c + ';\n  ops[i] = x -> x * 2 - j;\n}\nIntOp k = x -> x + box[0];\n' +
+        hs.map((h, i) => 'IntOp h' + (i + 1) + ' = ' + h.s + ';').join('\n') + '\nbox[0] = ' + b1 + ';\n' + printLine(hs.map((h, i) => 'h' + (i + 1) + '.apply(' + vs[i] + ')'));
+      return Q({ kind: 'list', answer: ans,
+        prompt: P('What does this print? Enter the 3 numbers in order, comma-separated.') + code('interface IntOp { int apply(int x); }\n\n' + helpers + '\n\n// in main:\n' + body),
+        hint: 'compose(f, g) applies g FIRST, then f. Each loop iteration captures its own j. k reads box[0] when it is CALLED, not when it is created.',
+        solution: P('ops[i] is x ↦ 2x − ' + c + '·i (ops[0]: 2x, ops[1]: 2x − ' + c + ', ops[2]: 2x − ' + 2 * c + '); each iteration has its own effectively-final j. k captures the array reference, so at call time box[0] = ' + b1 + ' and k is x ↦ x + ' + b1 + '. compose(f, g)(x) = f(g(x)); twice(f)(x) = f(f(x)).') +
+          P(hs.map((h, i) => 'h' + (i + 1) + ' = <code>' + esc(h.s) + '</code>, applied to ' + vs[i] + ' → <b>' + ans[i] + '</b>').join('<br>')) + P('Output: <b>' + ans.join(' ') + '</b>'),
+        _java: { src: javaProg(body, helpers, 'interface IntOp { int apply(int x); }\n'), expect: { kind: 'out', out: ans.join(' ') } } });
+    });
+  } }));
+
+  // ---------- B-4 hard ----------
+  B4.push(HD({ id: 'B-4-hard-live-iterator', type: B4T[0], make(r) {
+    return retry(r, () => {
+      const n = r.int(7, 9), d = range(0, n).map(() => r.int(1, 20)), d0 = d.slice();
+      const step = r.int(1, 2), start = r.int(0, 1), filt = r.pick(['mod', 'lt']), M = r.int(2, 4), Tt = r.int(5, 10), C = r.int(1, 9);
+      const skip = v => (filt === 'mod' ? v % M === 0 : v < Tt);
+      const condS = filt === 'mod' ? 'data[pos] % ' + M + ' == 0' : 'data[pos] < ' + Tt;
+      const out = []; const log = [];
+      const iterate = (mutate) => { let pos = start; for (;;) { while (pos < n && skip(d[pos])) pos++; if (pos >= n) break; const v = d[pos]; pos += step; out.push(v); if (mutate) { const idx = v % n; const old = d[idx]; d[idx] += C; log.push('x = ' + v + ': d[' + v + ' % ' + n + '] = d[' + idx + '] : ' + old + ' → ' + d[idx]); } else log.push('second loop: x = ' + v); } };
+      iterate(true); const n1 = out.length; iterate(false);
+      if (n1 < 3 || out.length - n1 < 2 || out.length > 14) return null;
+      const cls = 'class Skipper implements Iterable<Integer> {\n  private int[] data; private int step;\n  Skipper(int[] data, int step) { this.data = data; this.step = step; }\n  public Iterator<Integer> iterator() { return new SkipIt(); }\n' +
+        '  private class SkipIt implements Iterator<Integer> {\n    private int pos = ' + start + ';\n    public boolean hasNext() {\n      while (pos < data.length && ' + condS + ') pos++;\n      return pos < data.length;\n    }\n' +
+        '    public Integer next() {\n      int v = data[pos];\n      pos += step;\n      return v;\n    }\n  }\n}\n';
+      const body = 'int[] d = {' + d0.join(', ') + '};\nSkipper s = new Skipper(d, ' + step + ');\nfor (int x : s) {\n  System.out.print(x + " ");\n  d[x % d.length] += ' + C + ';\n}\nfor (int x : s) System.out.print(x + " ");\nSystem.out.println();';
+      return Q({ kind: 'list', answer: out,
+        prompt: P('What does this print (both loops, on one line)? Enter the numbers in order, comma-separated.') + code(cls + '\n// in main:\n' + body),
+        hint: 'The iterator reads the LIVE array d (no copy), so writes made inside the first loop can change what hasNext skips later; each for-each loop calls iterator() and gets a fresh pos.',
+        solution: P('Each for-each calls hasNext() (which skips entries with ' + esc(condS).replace('data[pos]', 'value') + ') and then next() (which returns data[pos] and jumps ' + step + ' ahead). The array is shared with main.') +
+          P(log.join('<br>')) + P('Output: <b>' + out.join(' ') + '</b>'),
+        _java: { src: ITER_IMPORT + javaProg(body, '', cls), expect: { kind: 'out', out: out.join(' ') } } });
+    });
+  } }));
+
+  B4.push(HD({ id: 'B-4-hard-comparator-chain', type: B4T[3], make(r) {
+    return retry(r, () => {
+      const n = r.int(6, 7); const names = r.sample(NAMES, n);
+      const ps = names.map(nm => ({ name: nm, age: r.int(18, 21), score: r.int(1, 6) }));
+      const M = r.int(2, 3); const v = r.int(0, 5);
+      const sc = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+      const V = [
+        { s: 'ps.sort(Comparator.comparingInt((P p) -> p.age % ' + M + ')\n    .thenComparing(p -> p.name, Comparator.reverseOrder()));', f: (a, b) => (a.age % M - b.age % M) || -sc(a.name, b.name), d: 'age % ' + M + ' ascending, ties by name in REVERSE alphabetical order' },
+        { s: 'ps.sort(Comparator.comparingInt((P p) -> p.score).reversed());', f: (a, b) => b.score - a.score, d: 'score descending; reversed() only flips the comparator, so equal scores stay in their original list order (List.sort is stable)' },
+        { s: 'Comparator<P> c = (a, b) -> a.name.length() - b.name.length();\nps.sort(c.reversed().thenComparingInt(p -> p.age));', f: (a, b) => (b.name.length - a.name.length) || (a.age - b.age), d: 'name length descending, then age ascending, remaining ties in original order' },
+        { s: 'ps.sort(Comparator.comparingInt((P p) -> p.age)\n    .thenComparingInt(p -> p.score).reversed());', f: (a, b) => (b.age - a.age) || (b.score - a.score), d: 'the WHOLE chain is reversed: age descending, then score descending, remaining ties in original order' },
+        { s: 'ps.sort(Comparator.comparing((P p) -> p.name.charAt(p.name.length() - 1))\n    .thenComparingInt(p -> -p.score));', f: (a, b) => (a.name.charCodeAt(a.name.length - 1) - b.name.charCodeAt(b.name.length - 1)) || (b.score - a.score), d: 'last letter of the name ascending (character codes), then score descending' },
+        { s: 'ps.sort((a, b) -> (a.score + a.age) % ' + M + ' - (b.score + b.age) % ' + M + ');', f: (a, b) => (a.score + a.age) % M - (b.score + b.age) % M, d: '(score + age) % ' + M + ' ascending; ties keep their original order' },
+      ][v];
+      const sorted = ps.slice().sort(V.f);
+      const ansNames = sorted.map(p => p.name);
+      if (ansNames.join() === names.join()) return null;
+      const cls = 'class P {\n  String name; int age, score;\n  P(String n, int a, int s) { name = n; age = a; score = s; }\n}\n';
+      const body = 'List<P> ps = new ArrayList<>();\n' + ps.map(p => 'ps.add(new P("' + p.name + '", ' + p.age + ', ' + p.score + '));').join('\n') + '\n' + V.s + '\nfor (P p : ps) System.out.print(p.name + " ");\nSystem.out.println();';
+      return Q({ kind: 'text', answer: [ansNames.join(' '), ansNames.join(','), ansNames.join(', ')],
+        prompt: P('What does this print? (names separated by spaces)') + code(cls + '\n// in main:\n' + body),
+        hint: 'List.sort is STABLE. x.reversed() reverses everything chained BEFORE it; thenComparing only breaks ties of what comes before it.',
+        solution: P('The comparator orders by ' + V.d + '.') + P('Items as (name, age, score): ' + ps.map(p => '(' + p.name + ', ' + p.age + ', ' + p.score + ')').join(' ') + '.') +
+          P('Sorted: <b>' + ansNames.join(' ') + '</b>'),
+        _java: { src: ITER_IMPORT + javaProg(body, '', cls), expect: { kind: 'out', out: ansNames.join(' ') } } });
+    });
+  } }));
+
+  B4.push(HD({ id: 'B-4-hard-equals-traps', type: B4T[2], make(r) {
+    return retry(r, () => {
+      const variant = r.pick(['good', 'nohash', 'overload', 'mutate']);
+      const a = r.int(1, 9), b = r.int(1, 9), d = r.int(1, 3);
+      const p = { x: a, y: b, id: 0 }, q = { x: a, y: b, id: 1 };
+      const eqObj = (u, w) => (variant === 'overload' ? u === w : u.x === w.x && u.y === w.y);
+      const eqStatic = (u, w) => (variant === 'overload' ? u.x === w.x && u.y === w.y : eqObj(u, w));
+      const hash = o => (variant === 'nohash' ? 'id' + o.id : 31 * o.x + o.y);
+      const set = []; const has = e => set.some(en => en.h === hash(e) && (en.o === e || eqObj(e, en.o)));
+      const add = e => { if (!has(e)) set.push({ o: e, h: hash(e) }); };
+      add(p); add(q);
+      const lines = ['Pt p = new Pt(' + a + ', ' + b + ');', 'Pt q = new Pt(' + a + ', ' + b + ');', 'Object o = q;', 'List<Pt> list = new ArrayList<>();', 'list.add(p);', 'Set<Pt> set = new HashSet<>();', 'set.add(p);', 'set.add(q);'];
+      if (variant === 'mutate') { p.x += d; lines.push('p.x += ' + d + ';'); }
+      const fresh = { x: a, y: b, id: 9 };
+      const pool = [
+        ['p.equals(q)', eqStatic(p, q)], ['p.equals(o)', eqObj(p, q)], ['o.equals(p)', eqObj(q, p)], ['list.contains(q)', eqObj(q, p)],
+        ['set.contains(q)', has(q)], ['set.contains(p)', has(p)], ['set.contains(new Pt(' + a + ', ' + b + '))', has(fresh)], ['set.size()', set.length],
+      ];
+      const pick = r.sample(pool, 5);
+      const vals = pick.map(x => String(x[1]));
+      const eqSrc = variant === 'overload' ? '  public boolean equals(Pt p) {\n    return x == p.x && y == p.y;\n  }\n' : '  @Override\n  public boolean equals(Object o) {\n    if (!(o instanceof Pt)) return false;\n    Pt p = (Pt) o;\n    return x == p.x && y == p.y;\n  }\n';
+      const hSrc0 = variant === 'nohash' ? '' : '  @Override\n  public int hashCode() { return 31 * x + y; }\n';
+      const cls = 'class Pt {\n  int x, y;\n  Pt(int x, int y) { this.x = x; this.y = y; }\n' + eqSrc + hSrc0 + '}\n';
+      const body = lines.join('\n') + '\n' + printLine(pick.map(x => x[0]));
+      const expl = { good: 'equals(Object) and hashCode are both correct, so equal fields mean equal objects everywhere.', nohash: 'equals is overridden but hashCode is NOT: p and q get different identity hash codes, so the HashSet stores both and only finds an object by its own reference.',
+        overload: 'equals(Pt) is an OVERLOAD, not an override. It runs only when the compiler sees an argument of static type Pt; collections and calls with a static Object argument use Object.equals (identity).',
+        mutate: 'p was filed in the HashSet under hash 31·' + a + ' + ' + b + ' = ' + (31 * a + b) + '; after p.x changes, p hashes to ' + (31 * p.x + b) + ' and lookups no longer find it (and q no longer equals p).' }[variant];
+      return Q({ kind: 'text', answer: [vals.join(' '), vals.join(','), vals.join(', ')],
+        prompt: P('What does this print? (5 values separated by spaces)') + code(cls + '\n// in main:\n' + body),
+        hint: 'HashSet: hashCode first, then equals(Object). ArrayList.contains: equals(Object). Which equals runs depends on the STATIC type of the argument.',
+        solution: P(expl) + P(pick.map(x => '<code>' + esc(x[0]) + '</code> → ' + x[1]).join('<br>') + '<br>(set.size() = ' + set.length + ' after adding p and q.)') + P('Output: <b>' + vals.join(' ') + '</b>'),
+        _java: { src: ITER_IMPORT + javaProg(body, '', cls), expect: { kind: 'out', out: vals.join(' ') } } });
+    });
+  } }));
+
+  // ---------- B-5 hard: generalized loop/recursion AST ----------
+  // nodes: for{v,init,cond,upd,body} while{cond,body} set{v,op,e,decl} if{cond,body} op call{arg:{div}|{sub}|{v}}
+  const HF = (v, init, cond, upd, body) => ({ t: 'for', v, init, cond, upd, body });
+  const HW = (cond, body) => ({ t: 'while', cond, body });
+  const HS = (v, op, e, decl) => ({ t: 'set', v, op, e, decl: !!decl });
+  const HI = (cond, body) => ({ t: 'if', cond, body });
+  const HO = { t: 'op' };
+  const HC = arg => ({ t: 'call', arg });
+  function hSrc(nd, ind) {
+    ind = ind || '';
+    const blk = b => b.map(x => hSrc(x, ind + '  ')).join('\n');
+    if (nd.t === 'op') return ind + 'count++;';
+    if (nd.t === 'call') return ind + 'f(' + (nd.arg.div ? 'n / ' + nd.arg.div : nd.arg.sub ? 'n - ' + nd.arg.sub : nd.arg.v) + ');';
+    if (nd.t === 'set') return ind + (nd.decl ? 'int ' + nd.v + ' = ' + nd.e : nd.v + ' ' + nd.op + ' ' + nd.e) + ';';
+    if (nd.t === 'if') return ind + 'if (' + nd.cond + ') {\n' + blk(nd.body) + '\n' + ind + '}';
+    if (nd.t === 'while') return ind + 'while (' + nd.cond + ') {\n' + blk(nd.body) + '\n' + ind + '}';
+    const u = nd.upd.trim() === '++' ? nd.v + '++' : nd.v + ' ' + nd.upd.trim();
+    return ind + 'for (int ' + nd.v + ' = ' + nd.init + '; ' + nd.cond + '; ' + u + ') {\n' + blk(nd.body) + '\n' + ind + '}';
+  }
+  const H_FN = new Map();
+  const hEv = (e, env) => { let f = H_FN.get(e); if (!f) { f = Function('n', 'i', 'j', 'k', 'm', 'return (' + e + ');'); H_FN.set(e, f); } return f(env.n, env.i, env.j, env.k, env.m); };
+  // count of count++ executions; rec = true → the AST is the body of f(n) with base case n <= 1
+  function hCount(ast, n, rec) {
+    const memo = new Map();
+    const runBody = (nn) => {
+      if (rec && nn <= 1) return 0;
+      if (memo.has(nn)) return memo.get(nn);
+      const env = { n: nn, i: 0, j: 0, k: 0, m: 0 }; let c = 0;
+      const apply = (v, op, x) => { env[v] = op === '=' ? x : op === '+=' ? env[v] + x : op === '-=' ? env[v] - x : op === '*=' ? env[v] * x : Math.trunc(env[v] / x); };
+      const run = nd => {
+        if (nd.t === 'op') { c++; return; }
+        if (nd.t === 'call') { const a = nd.arg.div ? Math.trunc(env.n / nd.arg.div) : nd.arg.sub ? env.n - nd.arg.sub : env[nd.arg.v]; c += runBody(a); return; }
+        if (nd.t === 'set') { apply(nd.v, nd.decl ? '=' : nd.op, hEv(nd.e, env)); return; }
+        if (nd.t === 'if') { if (hEv(nd.cond, env)) nd.body.forEach(run); return; }
+        if (nd.t === 'while') { while (hEv(nd.cond, env)) nd.body.forEach(run); return; }
+        const saved = env[nd.v]; env[nd.v] = hEv(nd.init, env);
+        while (hEv(nd.cond, env)) { nd.body.forEach(run); const u = nd.upd.trim(); if (u === '++') env[nd.v]++; else { const [op, x] = u.split(/\s+/); apply(nd.v, op, hEv(x, env)); } }
+        env[nd.v] = saved;
+      };
+      ast.forEach(run);
+      if (rec) memo.set(nn, c);
+      return c;
+    };
+    if (rec && ast.some(function has(nd) { return (nd.t === 'call' && nd.arg.sub) || (nd.body || []).some(has); })) for (let m = 2; m < n; m++) runBody(m);
+    return runBody(n);
+  }
+  const TH_EVAL = { 'Θ(√n)': n => Math.sqrt(n), 'Θ(log² n)': n => Math.log2(n) ** 2, 'Θ(n)': n => n, 'Θ(n log n)': n => n * Math.log2(n), 'Θ(n log² n)': n => n * Math.log2(n) ** 2, 'Θ(n²)': n => n * n, 'Θ(n² log n)': n => n * n * Math.log2(n), 'Θ(n³)': n => n ** 3 };
+  const H_CHECK_MEMO = new Map();
+  function hCheckLine(ast, th, rec) {
+    const key = JSON.stringify(ast) + th + rec; if (H_CHECK_MEMO.has(key)) return H_CHECK_MEMO.get(key);
+    let n1 = 16; for (const c of [32, 64, 128, 256, 512, 1024, 2048]) if (TH_EVAL[th](4 * c) <= 2e6) n1 = c;
+    const a = hCount(ast, n1, rec), b = hCount(ast, 4 * n1, rec);
+    const line = 'Check with real counts: n = ' + n1 + ' → count = ' + a + '; n = ' + 4 * n1 + ' → count = ' + b + ' (n ×4 made the count ×' + (b / Math.max(1, a)).toFixed(2) + '; ' + th + ' predicts ×' + (TH_EVAL[th](4 * n1) / TH_EVAL[th](n1)).toFixed(2) + ').';
+    H_CHECK_MEMO.set(key, line); return line;
+  }
+  const HLOOPS = [
+    { th: 'Θ(n)', mk: c => [HF('i', '1', 'i < n', ' *= ' + c, [HF('j', 'i', 'j < n', ' += i', [HO])])], why: c => 'For a fixed i the inner loop runs about n/i times. i only takes the values 1, ' + c + ', ' + c + '², … so the total is n(1 + 1/' + c + ' + 1/' + c + '² + …) ≤ ' + (c === 2 ? '2n' : '1.5n') + ': geometric, Θ(n).' },
+    { th: 'Θ(n)', mk: c => [HF('i', '0', 'i < n', '++', [HF('j', 'n', 'j > i', ' /= ' + c, [HO])])], why: c => 'j starts at n and is divided by ' + c + ' until it is ≤ i: about log(n/i) steps. Σ log(n/i) over i = n log n − log(n!) ≈ n log e (Stirling), so the total is only Θ(n).' },
+    { th: 'Θ(n)', mk: c => [HF('i', 'n', 'i > 1', ' /= ' + c, [HF('j', '0', 'j < n', ' += i', [HO])])], why: c => 'The inner loop runs n/i times, and i = n, n/' + c + ', n/' + c + '², …: the sum 1 + ' + c + ' + ' + c + '² + … + n/' + c + ' is geometric, dominated by its last term → Θ(n).' },
+    { th: 'Θ(n log n)', mk: c => [HF('i', '1', 'i < n', ' *= ' + c, [HF('j', '0', 'j < i', '++', [HF('k', '0', 'k < n', ' += i', [HO])])])], why: c => 'For each i the j,k loops do i · (n/i) = n work, independent of i, and there are log_' + c + ' n values of i → Θ(n log n).' },
+    { th: 'Θ(n log n)', mk: c => [HF('i', '1', 'i * i < n', '++', [HF('j', '0', 'j < n', ' += i', [HO])])], why: c => 'i runs up to √n and the inner loop does n/i steps: n(1 + 1/2 + … + 1/√n) ≈ n ln √n = (n ln n)/2 → Θ(n log n).' },
+    { th: 'Θ(n log n)', mk: c => [HF('i', 'n', 'i > 0', ' /= ' + c, [HF('j', '0', 'j < i', '++', [HF('k', '1', 'k < j', ' *= 2', [HO])])])], why: c => 'For a fixed i the inner two loops do about i log i work; i = n, n/' + c + ', … so the total is dominated by the first term: Θ(n log n).' },
+    { th: 'Θ(n log n)', mk: c => [HF('i', '0', 'i < n', '++', [HF('j', 'i', 'j > 0', ' /= ' + c, [HO])])], why: c => 'The inner loop runs about log_' + c + ' i times; Σ log i = log(n!) = Θ(n log n).' },
+    { th: 'Θ(n²)', mk: c => [HF('i', '0', 'i < n', '++', [HF('j', '1', 'j < n', ' *= ' + c, [HF('k', '0', 'k < j', '++', [HO])])])], why: c => 'For each i: Σ j over j = 1, ' + c + ', ' + c + '², … &lt; n is geometric, between n/' + c + ' and about ' + c + 'n/' + (c - 1) + ' → Θ(n) per i, n values of i → Θ(n²).' },
+    { th: 'Θ(n²)', mk: c => [HF('i', '0', 'i < n', '++', [HF('j', '0', 'j < i * i', ' += i', [HO])])], why: c => 'j goes up to i² in steps of i: only i iterations (not i²). Σ i ≈ n²/2 → Θ(n²).' },
+    { th: 'Θ(n²)', mk: c => [HF('i', '1', 'i < n', ' *= ' + c, [HF('j', '0', 'j < n', '++', [HF('k', '0', 'k < n', ' += i', [HO])])])], why: c => 'For each i: n · (n/i) work. Summing over i = 1, ' + c + ', ' + c + '², … gives n²(1 + 1/' + c + ' + …) — geometric, so Θ(n²), NOT n² log n.' },
+    { th: 'Θ(log² n)', mk: c => [HF('i', '1', 'i < n', ' *= ' + c, [HF('j', 'i', 'j < n', ' *= 2', [HO])])], why: c => 'If i = ' + c + '^a, the inner loop runs log₂(n/i) times. Summing over the log_' + c + ' n values of i: an arithmetic series of logarithms → Θ(log² n).' },
+    { th: 'Θ(log² n)', mk: c => [HF('i', 'n', 'i > 1', ' /= ' + c, [HF('j', '1', 'j < i', ' *= 2', [HO])])], why: c => 'The inner loop runs log₂ i times for i = n, n/' + c + ', …: (log n) + (log n − log ' + c + ') + … ≈ Θ(log² n).' },
+    { th: 'Θ(n² log n)', mk: c => [HF('i', '0', 'i < n', '++', [HF('j', '1', 'j < n', ' *= ' + c, [HF('k', '0', 'k < i', '++', [HO])])])], why: c => 'For each i: log_' + c + ' n values of j, each doing i work → i log n. Σ i log n ≈ (n²/2) log n → Θ(n² log n).' },
+    { th: 'Θ(n² log n)', mk: c => [HF('i', '0', 'i < n', '++', [HF('j', '0', 'j < i', '++', [HF('k', 'n', 'k > 1', ' /= ' + c, [HO])])])], why: c => 'The i,j loops run about n²/2 times and the k loop takes log_' + c + ' n steps each → Θ(n² log n).' },
+  ];
+  const H_LADDER = ['Θ(1)', 'Θ(log n)', 'Θ(log² n)', 'Θ(√n)', 'Θ(n)', 'Θ(n log n)', 'Θ(n log² n)', 'Θ(n²)', 'Θ(n² log n)', 'Θ(n³)', 'Θ(2ⁿ)'];
+  const hNeighbors = t => { const i = H_LADDER.indexOf(t); return H_LADDER.filter((x, j) => j !== i && Math.abs(j - i) <= 3); };
+  function hThetaQ(r, pool, idPrefix, rec, intro) {
+    const cls = r.pick(Array.from(new Set(pool.map(t => t.th))));
+    const t = r.pick(pool.filter(x => x.th === cls)); const c = r.pick([2, 3]);
+    const ast = t.mk(c); const th = t.th;
+    const src = rec ? 'static void f(int n) {\n  if (n <= 1) return;\n' + ast.map(a => hSrc(a, '  ')).join('\n') + '\n}' : 'int count = 0;\n' + ast.map(a => hSrc(a)).join('\n');
+    const m = mcq(r, th, hNeighbors(th), H_LADDER, 5);
+    return Q({ kind: 'mc', choices: m.choices, answer: m.answer,
+      prompt: P(intro) + code(src),
+      hint: rec ? 'Recursion tree: calls per level × work per call, summed over the levels (the work is a loop, so count its iterations as a function of the call’s n).' : 'Write the inner work as a function of the outer variable, then sum over the values the outer variable ACTUALLY takes (watch the steps: += i, *= 2, /= 2).',
+      solution: P(t.why(c)) + P(hCheckLine(ast, th, rec)) + P('Answer: <b>' + th + '</b>.'), _chk: { ast, th, rec: !!rec } });
+  }
+  B5.push(HD({ id: 'B-5-hard-loops', type: B5T[0], make(r) {
+    return hThetaQ(r, HLOOPS, 'loops', false, 'Give the tight bound (Θ) on the final value of <code>count</code> (count++ is the only work, so this is also the runtime) as a function of n. All variables are ints.');
+  } }));
+  const HRECS = [
+    { th: 'Θ(n²)', mk: c => [HF('i', '0', 'i < n', '++', [HF('j', '0', 'j < n', '++', [HO])]), HC({ div: 2 }), HC({ div: 2 })], why: () => 'T(n) = 2T(n/2) + n². Level k: 2^k calls × (n/2^k)² = n²/2^k work — a decreasing geometric series, so the root’s n² dominates → Θ(n²).' },
+    { th: 'Θ(n²)', mk: c => [HO, HC({ div: 2 }), HC({ div: 2 }), HC({ div: 2 }), HC({ div: 2 })], why: () => '4 calls on n/2 with Θ(1) work: level k has 4^k calls; depth log₂ n → 4^{log₂ n} = n² calls at the bottom dominate → Θ(n²).' },
+    { th: 'Θ(n² log n)', mk: c => [HC({ div: 2 }), HC({ div: 2 }), HC({ div: 2 }), HC({ div: 2 }), HF('i', '0', 'i < n', '++', [HF('j', '0', 'j < n', '++', [HO])])], why: () => 'T(n) = 4T(n/2) + n². Level k: 4^k × (n/2^k)² = n² — every level costs the same n², over log₂ n levels → Θ(n² log n).' },
+    { th: 'Θ(n)', mk: c => [HC({ div: 2 }), HC({ div: 2 }), HF('i', '1', 'i < n', ' *= 2', [HO])], why: () => 'T(n) = 2T(n/2) + log n. Level k does 2^k·log(n/2^k); the sum is dominated by the ~n calls near the bottom (Σ 2^k (log n − k) = Θ(n)) → Θ(n).' },
+    { th: 'Θ(n log n)', mk: c => [HC({ div: 2 }), HF('i', '0', 'i < n', '++', [HF('j', '1', 'j < n', ' *= 2', [HO])])], why: () => 'One call on n/2 plus n log n work: n log n + (n/2) log(n/2) + … ≤ 2 n log n → Θ(n log n) (the top level dominates).' },
+    { th: 'Θ(n³)', mk: c => [HC({ sub: 1 }), HF('i', '0', 'i < n', '++', [HF('j', '0', 'j < i', '++', [HO])])], why: () => 'T(n) = T(n−1) + n²/2: a chain of n calls with work k²/2 for k = n, n−1, …: Σ k²/2 ≈ n³/6 → Θ(n³).' },
+    { th: 'Θ(n log n)', mk: c => [HC({ sub: 1 }), HF('i', '1', 'i < n', ' *= 2', [HO])], why: () => 'A chain of n calls; the call on k does log k work: Σ log k = log(n!) = Θ(n log n).' },
+    { th: 'Θ(n)', mk: c => [HO, HF('i', '1', 'i < n', ' *= 2', [HC({ v: 'i' })])], why: () => 'f(n) calls f(1), f(2), f(4), … f(n/2). So T(n) = T(n/2) + T(n/4) + … + T(1) + O(log n), and therefore T(n) − T(n/2) ≈ T(n/2): T doubles when n doubles → Θ(n).' },
+    { th: 'Θ(n log² n)', mk: c => [HC({ div: 2 }), HC({ div: 2 }), HF('i', '0', 'i < n', '++', [HF('j', '1', 'j < i', ' *= 2', [HO])])], why: () => 'Each call on size m does Σ_{i&lt;m} log i ≈ m log m work, with 2 calls on m/2: every level does ≈ n log(n/2^k), summed over log n levels → Θ(n log² n).' },
+    { th: 'Θ(n)', mk: c => [HC({ div: 4 }), HC({ div: 4 }), HF('i', '0', 'i < n', '++', [HO])], why: () => 'T(n) = 2T(n/4) + n. Level k: 2^k × n/4^k = n/2^k — geometric, decreasing, so the root’s n dominates → Θ(n).' },
+    { th: 'Θ(n³)', mk: c => [HO].concat(range(0, 8).map(() => HC({ div: 2 }))), why: () => '8 calls on n/2: level k has 8^k calls; 8^{log₂ n} = n³ → Θ(n³).' },
+    { th: 'Θ(n log n)', mk: c => [HF('i', '0', 'i < 2', '++', [HC({ div: 2 })]), HF('i', '0', 'i < n', '++', [HO])], why: () => 'The first loop just makes 2 calls on n/2, so T(n) = 2T(n/2) + n: n work per level, log n levels → Θ(n log n).' },
+  ];
+  B5.push(HD({ id: 'B-5-hard-recursion', type: B5T[1], make(r) {
+    return hThetaQ(r, HRECS, 'rec', true, 'Give the tight bound (Θ) on the runtime of <code>f(n)</code> (<code>count</code> is a static int; integer division).');
+  } }));
+  const HSNEAKY = [
+    { th: 'Θ(n)', mk: c => [HS('j', '=', '0', true), HF('i', '0', 'i < n', '++', [HO, HW('j < ' + c + ' * i', [HS('j', '+=', '1'), HO])])], why: c => 'j is declared OUTSIDE the for loop and never reset: across the whole run the while loop increments j at most ' + c + 'n times in total. Total = n + ' + c + 'n → Θ(n) (amortized Θ(1) per outer iteration).' },
+    { th: 'Θ(n²)', mk: c => [HF('i', '0', 'i < n', '++', [HO, HS('j', '=', '0', true), HW('j < ' + c + ' * i', [HS('j', '+=', '1'), HO])])], why: c => 'j is reset to 0 for every i, so the while loop runs ' + c + 'i times for each i: Σ ' + c + 'i ≈ ' + c + 'n²/2 → Θ(n²).' },
+    { th: 'Θ(n)', mk: c => [HS('j', '=', '1', true), HF('i', '0', 'i < n', '++', [HO, HI('i == j', [HF('k', '0', 'k < i', '++', [HO]), HS('j', '*=', String(c))])])], why: c => 'The expensive branch runs only when i reaches j = 1, ' + c + ', ' + c + '², … and costs i then. Σ of those i is geometric (&lt; ' + c + 'n/' + (c - 1) + '), plus n cheap iterations → Θ(n). (This is exactly the array-doubling argument.)' },
+    { th: 'Θ(n²)', mk: c => [HS('j', '=', String(c + 2), true), HF('i', '0', 'i < n', '++', [HO, HI('i == j', [HF('k', '0', 'k < i', '++', [HO]), HS('j', '+=', String(c + 2))])])], why: c => 'The expensive branch runs every ' + (c + 2) + ' iterations (j grows additively), costing i each time: Σ over i = ' + (c + 2) + ', ' + 2 * (c + 2) + ', … ≈ n²/' + 2 * (c + 2) + ' → Θ(n²). (Like growing an array by a constant.)' },
+    { th: 'Θ(n log n)', mk: c => [HS('j', '=', '1', true), HF('i', '0', 'i < n', '++', [HO, HI('i == j', [HF('k', '0', 'k < n', '++', [HO]), HS('j', '*=', String(c))])])], why: c => 'The branch runs log_' + c + ' n times (i = 1, ' + c + ', ' + c + '², …) and costs n EVERY time (k &lt; n, not k &lt; i) → Θ(n log n).' },
+    { th: 'Θ(n)', mk: c => [HS('j', '=', 'n', true), HF('i', '0', 'i < n', '++', [HO, HW('j > i', [HS('j', '/=', String(c)), HO])])], why: c => 'j is shared by all iterations and only shrinks: after about log_' + c + ' n divisions it is 0 and the while loop never runs again. Total n + log n → Θ(n).' },
+    { th: 'Θ(n)', mk: c => [HF('i', '1', 'i <= n', '++', [HO, HS('j', '=', 'i', true), HW('j % ' + c + ' == 0', [HS('j', '/=', String(c)), HO])])], why: c => 'The while loop runs once per factor ' + c + ' of i. Only 1/' + c + ' of the i are divisible by ' + c + ', 1/' + c + '² by ' + c + '², …: total ≈ n/' + c + ' + n/' + c + '² + … &lt; n → Θ(n).' },
+    { th: 'Θ(n log n)', mk: c => [HF('i', '1', 'i < n', '++', [HS('j', '=', '1', true), HW('j < i', [HS('j', '*=', String(c)), HO])])], why: c => 'For each i the while loop runs about log_' + c + ' i times: Σ log i = log(n!) = Θ(n log n).' },
+    { th: 'Θ(√n)', mk: c => [HS('j', '=', '0', true), HS('i', '=', '0', true), HW('i < n', [HS('j', '+=', String(c)), HS('i', '+=', 'j'), HO])], why: c => 'After t iterations i = ' + c + '(1 + 2 + … + t) ≈ ' + c + 't²/2, so the loop stops when ' + c + 't²/2 ≥ n, i.e. t ≈ √(2n/' + c + ') → Θ(√n).' },
+    { th: 'Θ(√n)', mk: c => [HS('m', '=', '1', true), HW('m * m < n', [HS('m', '+=', '1'), HO])], why: c => 'The loop runs while m² &lt; n, i.e. about √n times → Θ(√n).' },
+  ];
+  B5.push(HD({ id: 'B-5-hard-amortized-loops', type: B5T[3], make(r) {
+    return hThetaQ(r, HSNEAKY, 'sneaky', false, 'Give the tight bound (Θ) on the runtime (equivalently, the final value of <code>count</code>) as a function of n. Watch which variables are reset and which persist.');
+  } }));
+
+  // ---------- B-6 hard ----------
+  function wquLog(N, ops) { // ops: ['c', p, q] | ['find', x] ; WQU + full path compression
+    const a = new Array(N).fill(-1); const log = [];
+    const find = x => { let root = x; while (a[root] >= 0) root = a[root]; const path = []; while (x !== root) { const nx = a[x]; if (nx !== root) path.push(x); a[x] = root; x = nx; } return { root, path }; };
+    for (const o of ops) {
+      if (o[0] === 'find') { const f = find(o[1]); log.push('find(' + o[1] + ') → root ' + f.root + (f.path.length ? '; compress ' + f.path.join(', ') + ' to point at ' + f.root : '') + ' → ' + fmtArr(a)); continue; }
+      const fp = find(o[1]), fq = find(o[2]); const rp = fp.root, rq = fq.root; let msg = 'connect(' + o[1] + ', ' + o[2] + '): roots ' + rp + ', ' + rq;
+      const comp = fp.path.concat(fq.path); if (comp.length) msg += ' (compressing ' + comp.join(', ') + ')';
+      if (rp === rq) msg += ', already connected';
+      else { const sp = -a[rp], sq = -a[rq]; if (sp > sq) { a[rp] -= sq; a[rq] = rp; msg += ', sizes ' + sp + ' &gt; ' + sq + ': ' + rq + ' → ' + rp; } else { a[rq] -= sp; a[rp] = rq; msg += ', sizes ' + sp + ' ≤ ' + sq + ': ' + rp + ' → ' + rq; } }
+      log.push(msg + ' → ' + fmtArr(a));
+    }
+    return { a, log };
+  }
+  const wquNoPC = (N, ops) => { const a = new Array(N).fill(-1); const root = x => { while (a[x] >= 0) x = a[x]; return x; };
+    for (const o of ops) { if (o[0] === 'find') continue; const rp = root(o[1]), rq = root(o[2]); if (rp === rq) continue; const sp = -a[rp], sq = -a[rq]; if (sp > sq) { a[rp] -= sq; a[rq] = rp; } else { a[rq] -= sp; a[rp] = rq; } }
+    const depth = x => { let d = 0; while (a[x] >= 0) { x = a[x]; d++; } return d; }; return { a, height: Math.max.apply(null, range(0, N).map(depth)), depth }; };
+  const opDisp = o => (o[0] === 'find' ? 'find(' + o[1] + ')' : 'connect(' + o[1] + ', ' + o[2] + ')');
+  B6.push(HD({ id: 'B-6-hard-wqu-pc-ops', type: B6T[0], make(r) {
+    return retry(r, () => {
+      const N = r.int(10, 12); const ops = [];
+      // build up merges of equal-size groups so trees get tall, then mix in finds
+      const nOps = r.int(9, 11); for (let i = 0; i < nOps; i++) { const [p, q] = r.sample(range(0, N), 2); ops.push(['c', p, q]); }
+      const nf = r.int(2, 3); for (let i = 0; i < nf; i++) ops.splice(r.int(5, ops.length), 0, ['find', r.int(0, N - 1)]);
+      const res = wquLog(N, ops); const plain = wquNoPC(N, ops);
+      if (plain.height < 2 || res.a.join() === plain.a.join()) return null;
+      return Q({ kind: 'list', answer: res.a.slice(),
+        prompt: P(WQU_CONV + ' <b>Path compression:</b> every find (including the two finds inside connect) re-points every node it passes on the way up directly at the root.') +
+          P('Items 0…' + (N - 1) + ', all separate. Operations: <code>' + ops.map(opDisp).join(', ') + '</code>. Give the final parent array (roots as −size), comma-separated.'),
+        hint: 'Compression happens during the finds of a connect too (before linking). Only nodes on the find path move; sizes at roots never change from compression.',
+        solution: P(res.log.join('<br>')) + P('Without path compression the array would be ' + fmtArr(plain.a) + '; with it: <b>' + fmtArr(res.a) + '</b>.'),
+        _chk: { N, ops } });
+    });
+  } }));
+  B6.push(HD({ id: 'B-6-hard-pc-given-array', type: B6T[0], make(r) {
+    return retry(r, () => {
+      const N = r.int(11, 14); const ops = [];
+      for (let i = 0; i < 2 * N; i++) { const [p, q] = r.sample(range(0, N), 2); ops.push(['c', p, q]); const w = wquNoPC(N, ops); if (w.height >= 3) break; }
+      const base = wquNoPC(N, ops); if (base.height < 3) return null;
+      const byDepth = range(0, N).sort((x, y) => base.depth(y) - base.depth(x));
+      const x = byDepth[0]; const y = r.pick(byDepth.filter(v => v !== x && base.depth(v) >= 2)); if (y === undefined) return null;
+      const extra = r.bool() ? [['find', x], ['find', y]] : [['find', x], ['c', y, r.pick(range(0, N).filter(v => v !== y))]];
+      const start = base.a.slice();
+      // replay: start array then extra ops with compression
+      const a = start.slice(); const log = [];
+      const find = v => { let root = v; while (a[root] >= 0) root = a[root]; const moved = []; while (v !== root) { const nx = a[v]; if (nx !== root) moved.push(v); a[v] = root; v = nx; } return { root, moved }; };
+      for (const o of extra) {
+        if (o[0] === 'find') { const f = find(o[1]); log.push('find(' + o[1] + '): path to root ' + f.root + '; re-point ' + (f.moved.length ? f.moved.join(', ') : 'nothing') + ' → ' + fmtArr(a)); }
+        else { const fp = find(o[1]), fq = find(o[2]); let msg = 'connect(' + o[1] + ', ' + o[2] + '): finds re-point ' + (fp.moved.concat(fq.moved).join(', ') || 'nothing') + '; roots ' + fp.root + ', ' + fq.root;
+          if (fp.root !== fq.root) { const sp = -a[fp.root], sq = -a[fq.root]; if (sp > sq) { a[fp.root] -= sq; a[fq.root] = fp.root; msg += ': ' + fq.root + ' → ' + fp.root; } else { a[fq.root] -= sp; a[fp.root] = fq.root; msg += ': ' + fp.root + ' → ' + fq.root; } } else msg += ' (same set)';
+          log.push(msg + ' → ' + fmtArr(a)); }
+      }
+      if (a.join() === start.join()) return null;
+      return Q({ kind: 'list', answer: a.slice(),
+        prompt: P('A weighted quick-union (roots store −size; on equal sizes connect(p, q) puts p’s root under q’s) has this parent array for items 0…' + (N - 1) + ':') + P('<code>' + fmtArr(start) + '</code>') +
+          P('With <b>path compression</b> (every node on a find path is re-pointed at the root), we run <code>' + extra.map(opDisp).join(', ') + '</code>. Give the parent array afterwards.'),
+        hint: 'Draw the tree first: follow parent pointers from ' + x + ' to its root. Every node on that path (except the root and its direct child) changes.',
+        solution: P('Depth of ' + x + ' in the given tree: ' + base.depth(x) + '.') + P(log.join('<br>')) + P('Answer: <b>' + fmtArr(a) + '</b>'),
+        _chk: { N, start, extra } });
+    });
+  } }));
+  B6.push(HD({ id: 'B-6-hard-qu-vs-wqu', type: B6T[1], make(r) {
+    const combos = [[2, 1], [3, 1], [4, 1], [5, 1], [6, 1], [3, 2], [4, 2], [5, 2], [6, 2]];
+    const want = r.pick(combos);
+    return retry(r, () => {
+      const N = r.int(8, 10); const ops = []; const nOps = r.int(4, 9), bias = r.float();
+      const par0 = range(0, N); const rt0 = x => { while (par0[x] !== x) x = par0[x]; return x; };
+      for (let i = 0; i < nOps; i++) {
+        let p, q;
+        if (r.float() < bias) { const sizes = {}; range(0, N).forEach(x => { const z = rt0(x); sizes[z] = (sizes[z] || 0) + 1; }); const big = +Object.keys(sizes).sort((a, b) => sizes[b] - sizes[a])[0];
+          const members = range(0, N).filter(x => rt0(x) === big), singles = range(0, N).filter(x => sizes[rt0(x)] === 1); if (!singles.length) break; p = r.pick(members); q = r.pick(singles); if (p === q) continue; }
+        else [p, q] = r.sample(range(0, N), 2);
+        ops.push(['c', p, q]); const a = rt0(p), b = rt0(q); if (a !== b) par0[a] = b;
+      }
+      if (ops.length < 3) return null;
+      const par = range(0, N); const root = x => { while (par[x] !== x) x = par[x]; return x; }; const qlog = [];
+      for (const [, p, q] of ops) { const a = root(p), b = root(q); if (a !== b) par[a] = b; qlog.push('connect(' + p + ', ' + q + ') → ' + fmtArr(par)); }
+      const dq = x => { let d = 0; while (par[x] !== x) { x = par[x]; d++; } return d; }; const hq = Math.max.apply(null, range(0, N).map(dq));
+      const w = wquNoPC(N, ops);
+      if (hq !== want[0] || w.height !== want[1]) return null;
+      return Q({ kind: 'list', answer: [hq, w.height],
+        prompt: P('Items 0…' + (N - 1) + ' start separate. Run <code>' + ops.map(opDisp).join(', ') + '</code> twice: once with plain <b>quick union</b> (connect(p, q) sets parent[root(p)] = root(q)) and once with <b>weighted quick union</b> (smaller tree’s root goes under the larger’s; on a tie p’s root goes under q’s; no path compression).') +
+          P('Give the height of the tallest tree (a lone root has height 0) for quick union, then for WQU.'),
+        hint: 'Quick union can build long chains; WQU keeps the height ≤ log₂ N because a node’s depth grows only when its tree at least doubles in size.',
+        solution: P('Quick union:<br>' + qlog.join('<br>')) + P('Height ' + hq + '. WQU final array ' + fmtArr(w.a) + ' has height ' + w.height + ' (≤ ⌊log₂ ' + N + '⌋ = ' + Math.floor(Math.log2(N)) + ').') + P('Answer: <b>' + hq + ', ' + w.height + '</b>'),
+        _chk: { N, ops } });
+    }, 20000);
+  } }));
+  B6.push(HD({ id: 'B-6-hard-percolation', type: B6T[3], make(r) {
+    return retry(r, () => {
+      const R = r.int(3, 4), C = r.int(4, 5); const cells = r.shuffle(range(0, R * C)).slice(0, r.int(Math.floor(R * C * 0.5), Math.floor(R * C * 0.7)));
+      const N = R * C, TOP = N, BOT = N + 1; const par = range(0, N + 2), sz = new Array(N + 2).fill(1); const open = new Set();
+      const f = x => { while (par[x] !== x) x = par[x]; return x; }; const u = (a, b) => { a = f(a); b = f(b); if (a === b) return; if (sz[a] > sz[b]) { par[b] = a; sz[a] += sz[b]; } else { par[a] = b; sz[b] += sz[a]; } };
+      let first = 0; const log = [];
+      cells.forEach((cIdx, s) => {
+        open.add(cIdx); const rr = Math.floor(cIdx / C), cc = cIdx % C; const nb = [];
+        if (rr === 0) u(cIdx, TOP); if (rr === R - 1) u(cIdx, BOT);
+        for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { const r2 = rr + dr, c2 = cc + dc; if (r2 >= 0 && r2 < R && c2 >= 0 && c2 < C && open.has(r2 * C + c2)) { u(cIdx, r2 * C + c2); nb.push('(' + r2 + ',' + c2 + ')'); } }
+        const perc = f(TOP) === f(BOT); if (perc && !first) first = s + 1;
+        log.push((s + 1) + '. open (' + rr + ',' + cc + ')' + (nb.length ? ', union with ' + nb.join(' ') : '') + (perc && first === s + 1 ? ' → <b>percolates now</b>' : ''));
+      });
+      const seen = new Set(); let comps = 0;
+      for (const s0 of open) { if (seen.has(s0)) continue; comps++; const st = [s0]; seen.add(s0); while (st.length) { const x = st.pop(); const xr = Math.floor(x / C), xc = x % C; for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { const r2 = xr + dr, c2 = xc + dc, y = r2 * C + c2; if (r2 >= 0 && r2 < R && c2 >= 0 && c2 < C && open.has(y) && !seen.has(y)) { seen.add(y); st.push(y); } } } }
+      if (!first && r.float() < 0.6) return null;
+      return Q({ kind: 'list', answer: [comps, first],
+        prompt: P('Percolation with disjoint sets on a ' + R + '×' + C + ' grid (rows 0…' + (R - 1) + ' top to bottom). Opening a site unions it with each OPEN neighbor (up/down/left/right); sites in the top row are also unioned with a virtual top node, bottom-row sites with a virtual bottom node. The system percolates when top and bottom are connected.') +
+          P('Sites opened in order (row, col): ' + cells.map(x => '(' + Math.floor(x / C) + ',' + (x % C) + ')').join(' ') + '.') +
+          P('Give: the number of connected components among the OPEN sites at the end (virtual nodes do not count as sites, and two open sites linked only through a virtual node are in DIFFERENT components), and the step number (1-based) at which the system first percolates (0 if never).'),
+        hint: 'Draw the grid and shade sites as they open. Watch out: the virtual top/bottom nodes join top-row sites together in the union-find structure, but they are not real paths between sites.',
+        solution: P(log.join('<br>')) + P('Components of open sites (adjacency only): <b>' + comps + '</b>; ' + (first ? 'first percolation at step <b>' + first + '</b>.' : 'no open path ever joins the top row to the bottom row, so the answer is <b>0</b>.')),
+        _chk: { R, C, cells } });
+    });
+  } }));
+
+  // ---------- B-7 hard ----------
+  function llrbCounted(keys) {
+    const cnt = { L: 0, R: 0, F: 0 }; const log = [];
+    const isRed = x => !!(x && x.red);
+    const rotL = h => { cnt.L++; const x = h.r; h.r = x.l; x.l = h; x.red = h.red; h.red = true; return x; };
+    const rotR = h => { cnt.R++; const x = h.l; h.l = x.r; x.r = h; x.red = h.red; h.red = true; return x; };
+    const flip = h => { cnt.F++; h.red = true; h.l.red = false; h.r.red = false; };
+    let root = null;
+    for (const k of keys) {
+      const before = [cnt.L, cnt.R, cnt.F];
+      const ins = h => { if (!h) return { k, l: null, r: null, red: true }; if (k < h.k) h.l = ins(h.l); else if (k > h.k) h.r = ins(h.r);
+        if (isRed(h.r) && !isRed(h.l)) h = rotL(h); if (isRed(h.l) && isRed(h.l.l)) h = rotR(h); if (isRed(h.l) && isRed(h.r)) flip(h); return h; };
+      root = ins(root); root.red = false;
+      const d = [cnt.L - before[0], cnt.R - before[1], cnt.F - before[2]];
+      log.push('insert ' + k + ': ' + (d[0] + d[1] + d[2] ? [d[0] ? d[0] + ' rotateLeft' : '', d[1] ? d[1] + ' rotateRight' : '', d[2] ? d[2] + ' flip' : ''].filter(Boolean).join(', ') : 'no fix-up') + ' → ' + llrbStr(root));
+    }
+    return { root, cnt, log };
+  }
+  B7.push(HD({ id: 'B-7-hard-llrb-shape', type: B7T[2], make(r) {
+    return retry(r, () => {
+      const keys = distinctInts(r, r.int(8, 11), 1, 99); const L = llrbCounted(keys);
+      const lo = levelOrder(L.root); const reds = []; const walk = x => { if (!x) return; if (x.red) reds.push(x.k); walk(x.l); walk(x.r); }; walk(L.root); reds.sort((a, b) => a - b);
+      if (!reds.length || height(L.root) < 3) return null;
+      return Q({ kind: 'list', answer: lo.concat(reds),
+        prompt: P('Insert ' + keys.join(', ') + ' (in order) into an empty left-leaning red-black BST (61B: insert as red; then rotateLeft if the right child is red and the left is not, rotateRight if the left child and its left child are red, flip colours if both children are red; the root is recoloured black).') +
+          P('Give the keys in level order (top to bottom, left to right), followed by the keys of all RED nodes (node whose link from its parent is red) in increasing order — all comma-separated.'),
+        hint: 'Shortcut: insert into the corresponding 2-3 tree; every 3-node [a b] becomes b with a red left child a.',
+        solution: P(L.log.join('<br>')) + P('Level order: ' + lo.join(', ') + '; red: ' + reds.join(', ') + '. Answer: <b>' + lo.concat(reds).join(', ') + '</b>'),
+        _chk: { keys } });
+    });
+  } }));
+  B7.push(HD({ id: 'B-7-hard-llrb-op-counts', type: B7T[2], make(r) {
+    return retry(r, () => {
+      const keys = distinctInts(r, r.int(7, 9), 1, 99); const L = llrbCounted(keys);
+      if (!L.cnt.L || !L.cnt.R || !L.cnt.F) return null;
+      return Q({ kind: 'list', answer: [L.cnt.L, L.cnt.R, L.cnt.F],
+        prompt: P('Insert ' + keys.join(', ') + ' (in order) into an empty LLRB using the standard 61B insert (on the way back up at every node: if right red and left black → rotateLeft; if left red and left.left red → rotateRight; if both children red → flipColors).') +
+          P('How many rotateLefts, rotateRights and colour flips happen in total? Three numbers, comma-separated.'),
+        hint: 'The fix-ups run at EVERY node on the way back up, in that fixed order, so one insert can trigger several.',
+        solution: P(L.log.join('<br>')) + P('Totals: <b>' + L.cnt.L + ' rotateLeft, ' + L.cnt.R + ' rotateRight, ' + L.cnt.F + ' flips</b>.'),
+        _chk: { keys } });
+    });
+  } }));
+  B7.push(HD({ id: 'B-7-hard-23-stats', type: B7T[1], make(r) {
+    return retry(r, () => {
+      const keys = distinctInts(r, r.int(10, 14), 1, 99); let t = null; const log = [];
+      keys.forEach(k => { const before = t ? btCount(t) : 0, hb = t ? btHeight(t) : 0; t = btInsert(t, k, 2); const sp = t && before ? btCount(t) - before - (btHeight(t) - hb) : 0; log.push('insert ' + k + (sp ? ' (' + sp + ' split' + (sp > 1 ? 's' : '') + (btHeight(t) > hb ? ', root split: height +1' : '') + ')' : '') + ': ' + btStr(t)); });
+      const h = btHeight(t), n = btCount(t), three = bt3nodes(t), two = n - three, splits = n - 1 - h;
+      if (h < 2) return null;
+      return Q({ kind: 'list', answer: [h, two, three, splits],
+        prompt: P('Insert ' + keys.join(', ') + ' (in order) into an empty 2-3 tree (an overfull node [a b c] splits, sending b up). Give: the height (single leaf = 0), the number of 2-nodes, the number of 3-nodes, and the total number of node splits performed (a root split counts as one split).'),
+        hint: 'Each split turns one node into two (+1 node); a root split also creates a new root (+1 more and height +1). So #nodes = 1 + splits + height.',
+        solution: P(log.join('<br>')) + P('Final: ' + btStr(t) + '. Height ' + h + ', ' + two + ' 2-nodes, ' + three + ' 3-nodes, ' + n + ' nodes in all, so splits = nodes − 1 − height = ' + splits + '.') + P('Answer: <b>' + [h, two, three, splits].join(', ') + '</b>'),
+        _chk: { keys } });
+    });
+  } }));
+  const binom = (n, k) => { let x = 1; for (let i = 1; i <= k; i++) x = x * (n - k + i) / i; return Math.round(x); };
+  B7.push(HD({ id: 'B-7-hard-bst-insert-orders', type: B7T[0], make(r) {
+    const bucket = r.pick([[4, 9], [10, 24], [25, 59], [60, 139], [140, 40320]]);
+    return retry(r, () => {
+      const n = r.int(6, 8); const keys = distinctInts(r, n, 1, 30); let t = null; keys.forEach(k => { t = bstIns(t, k); });
+      const sz = x => (x ? 1 + sz(x.l) + sz(x.r) : 0);
+      const lines = [];
+      const ways = x => { if (!x) return 1; const a = sz(x.l), b = sz(x.r); const w = binom(a + b, a) * ways(x.l) * ways(x.r); if (a && b) lines.push('node ' + x.k + ': left subtree ' + a + ' keys, right ' + b + ' → C(' + (a + b) + ', ' + a + ') = ' + binom(a + b, a) + ' interleavings'); return w; };
+      const w = ways(t); if (w < bucket[0] || w > bucket[1] || height(t) < 3) return null;
+      return Q({ kind: 'num', answer: w,
+        prompt: P('Inserting ' + keys.join(', ') + ' (in that order) into an empty BST gives the tree ' + nested(t) + ' (written key(left, right)). How many of the ' + n + '! orderings of these ' + n + ' keys produce exactly this same tree?'),
+        hint: 'The root must come first. After that, the left subtree’s keys and the right subtree’s keys may be interleaved in any way, as long as each side’s own order produces its own subtree: ways(T) = C(|L|+|R|, |L|) · ways(L) · ways(R).',
+        solution: P('ways(T) = C(|L| + |R|, |L|) × ways(L) × ways(R): the root must be inserted first; each subtree’s keys must appear in an order that builds that subtree, and the two sequences can be merged arbitrarily.') +
+          P(lines.join('<br>') || 'every node has at most one child: only one interleaving at each node') + P('Multiplying all node factors: <b>' + w + '</b>.'),
+        _chk: { keys } });
+    }, 20000);
+  } }));
+
+  // ---------- B-8 hard ----------
+  function heapH(isMax) {
+    const a = [null]; const less = (x, y) => (isMax ? x > y : x < y); const log = []; let swaps = 0;
+    const swim = k => { while (k > 1 && less(a[k], a[k >> 1])) { [a[k], a[k >> 1]] = [a[k >> 1], a[k]]; k >>= 1; swaps++; } };
+    const sink = k => { const n = a.length - 1; while (2 * k <= n) { let j = 2 * k; if (j < n && less(a[j + 1], a[j])) j++; if (!less(a[j], a[k])) break; [a[k], a[j]] = [a[j], a[k]]; k = j; swaps++; } };
+    return { a, log, swaps: () => swaps, add(x) { a.push(x); swim(a.length - 1); }, removeTop() { const m = a[1]; const last = a.pop(); if (a.length > 1) { a[1] = last; sink(1); } return m; },
+      heapify(arr) { a.length = 1; arr.forEach(x => a.push(x)); for (let k = (a.length - 1) >> 1; k >= 1; k--) { sink(k); log.push('sink(' + k + ') → ' + fmtArr(a.slice(1))); } } };
+  }
+  B8.push(HD({ id: 'B-8-hard-heapify-then-ops', type: B8T[0], make(r) {
+    return retry(r, () => {
+      const isMax = r.bool(); const vals = r.shuffle(range(1, 50)); const init = vals.slice(0, r.int(7, 8)); let vi = init.length;
+      const H = heapH(isMax); H.heapify(init); const after = H.a.slice(1); const ops = []; const log = H.log.slice();
+      const top = isMax ? 'removeMax' : 'removeMin';
+      const nOps = r.int(5, 6); for (let i = 0; i < nOps; i++) { if (i > 0 && r.float() < 0.45) { const m = H.removeTop(); ops.push(top + '()'); log.push(top + '() returns ' + m + ' → ' + fmtArr(H.a.slice(1))); } else { const x = vals[vi++]; H.add(x); ops.push('insert(' + x + ')'); log.push('insert(' + x + ') → ' + fmtArr(H.a.slice(1))); } }
+      if (!ops.some(o => o.startsWith('remove'))) return null;
+      const ans = H.a.slice(1);
+      return Q({ kind: 'list', answer: ans,
+        prompt: P('A binary <b>' + (isMax ? 'max' : 'min') + '-heap</b> is stored with the root at index 1. First, bottom-up heapify ' + fmtArr(init) + ' (as indices 1…' + init.length + '): sink k = ' + (init.length >> 1) + ', ' + ((init.length >> 1) - 1) + ', …, 1, each time swapping with the ' + (isMax ? 'larger' : 'smaller') + ' child while it is out of order.') +
+          P('Then: <code>' + ops.join(', ') + '</code> (insert appends and swims; ' + top + ' moves the last item to the root and sinks it). Give the final array (indices 1…), comma-separated.'),
+        hint: 'Heapify works bottom-up from the last internal node n/2; a sink may move an item several levels. During removal, the LAST item (not the smaller child) goes to the root first.',
+        solution: P('Heapify: ' + log.slice(0, H.log.length).join('<br>') + '<br>heap = ' + fmtArr(after)) + P(log.slice(H.log.length).join('<br>')) + P('Answer: <b>' + fmtArr(ans) + '</b>'),
+        _chk: { isMax, init, ops } });
+    });
+  } }));
+  B8.push(HD({ id: 'B-8-hard-heap-track', type: B8T[0], make(r) {
+    return retry(r, () => {
+      const xs = r.shuffle(range(1, 40)).slice(0, r.int(9, 11)); const H = heapH(false); const log = [];
+      xs.forEach(x => { H.add(x); log.push('insert ' + x + ' → ' + fmtArr(H.a.slice(1))); });
+      const nr = r.int(2, 3); for (let i = 0; i < nr; i++) { const m = H.removeTop(); log.push('removeMin → ' + m + ', heap ' + fmtArr(H.a.slice(1))); }
+      const X = r.pick(H.a.slice(2)); const idx = H.a.indexOf(X);
+      return Q({ kind: 'list', answer: [idx, H.swaps()],
+        prompt: P('Insert ' + xs.join(', ') + ' (in order) into an empty min-heap (root at index 1), then call removeMin ' + nr + ' times (last item to the root, then sink, swapping with the smaller child).') +
+          P('Give the index where ' + X + ' ends up, and the total number of swaps performed by all swims and sinks.'),
+        hint: 'Count every exchange of a parent and child, in both the swims (inserts) and the sinks (removals).',
+        solution: P(log.join('<br>')) + P(X + ' is at index <b>' + idx + '</b>; total swaps = <b>' + H.swaps() + '</b>.'),
+        _chk: { xs, nr, X } });
+    });
+  } }));
+  B8.push(HD({ id: 'B-8-hard-rebuild-tree', type: B8T[3], make(r) {
+    return retry(r, () => {
+      const n = r.int(8, 10); const letters = r.sample('ABCDEFGHJKLMNPRSTUVWXYZ'.split(''), n);
+      // random binary tree shape with these letters
+      const build = arr => { if (!arr.length) return null; const i = r.int(0, arr.length - 1); return { k: arr[i], l: build(arr.slice(0, i)), r: build(arr.slice(i + 1)) }; };
+      const t = build(letters); if (height(t) < 3 || height(t) > 5) return null;
+      const pre = preOrder(t), ino = inOrder(t), post = postOrder(t), lvl = levelOrder(t);
+      const v = r.int(0, 1);
+      const given = v === 0 ? 'preorder ' + pre.join(' ') + ' and inorder ' + ino.join(' ') : 'postorder ' + post.join(' ') + ' and inorder ' + ino.join(' ');
+      const askK = v === 0 ? r.pick(['postorder', 'level order']) : r.pick(['preorder', 'level order']);
+      const ans = { postorder: post, preorder: pre, 'level order': lvl }[askK];
+      return Q({ kind: 'text', answer: [ans.join(' '), ans.join(''), ans.join(',')], caseSensitive: false,
+        prompt: P('A binary tree with distinct letters has ' + given + '. Give its <b>' + askK + '</b> (letters separated by spaces).'),
+        hint: (v === 0 ? 'The first preorder letter is the root' : 'The last postorder letter is the root') + '; its position in the inorder splits the remaining letters into left and right subtrees. Recurse.',
+        solution: P('Root = ' + t.k + ' (' + (v === 0 ? 'first in preorder' : 'last in postorder') + '); in the inorder it splits ' + inOrder(t.l).join('') + ' | ' + inOrder(t.r).join('') + '. Recursing gives the tree ' + nested(t) + '.') +
+          P(askK + ': <b>' + ans.join(' ') + '</b>'),
+        _chk: { t, askK } });
+    });
+  } }));
+
+  // ---------- B-9 hard ----------
+  const adjListStr = adj => adj.map((l, v) => v + ': ' + (l.length ? l.join(', ') : '—')).join('<br>');
+  B9.push(HD({ id: 'B-9-hard-topo-adj-order', type: B9T[3], make(r) {
+    return retry(r, () => {
+      const V = r.int(7, 8); const g = randDAG(r, V, r.int(V + 2, V + 4));
+      const adj = g.adj.map(l => r.shuffle(l));
+      const o = dfsOrders(adj, range(0, V)), o2 = dfsOrders(g.adj, range(0, V));
+      if (o2.post.join() === o.post.join()) return null;
+      const rpo = o.post.slice().reverse();
+      return Q({ kind: 'list', answer: rpo,
+        prompt: P('A directed acyclic graph on 0…' + (V - 1) + ' has these adjacency lists (neighbors are visited <b>in the order listed</b>, not sorted):') + P(adjListStr(adj)) +
+          P('Run DFS from 0; whenever it finishes, restart from the smallest unmarked vertex. Give the topological order produced by <b>reverse DFS postorder</b>.'),
+        hint: 'Postorder records a vertex when its recursive call RETURNS. Reverse the whole postorder at the end (do not reverse each tree separately and concatenate in start order).',
+        solution: P('DFS preorder: ' + o.pre.join(' ') + '. Postorder (finish order): ' + o.post.join(' ') + '.') + P('Reverse postorder = <b>' + rpo.join(', ') + '</b>. Every edge u→v has v finishing before u, so u comes first after reversing.'),
+        _chk: { adj } });
+    });
+  } }));
+  B9.push(HD({ id: 'B-9-hard-bfs-adj-order', type: B9T[2], make(r) {
+    return retry(r, () => {
+      const V = 8; const g = randUGraph(r, V, r.int(V + 3, V + 5), true);
+      const adj = g.adj.map(l => r.shuffle(l)); const s = r.int(0, V - 1);
+      const b = bfs(adj, s); const ts = range(0, V).filter(v => b.dist[v] >= 2); if (!ts.length) return null;
+      const t = r.pick(ts); const bs = bfs(g.adj, s);
+      if (bs.order.join() === b.order.join()) return null;
+      const ans = b.order.concat([b.edgeTo[t], b.dist[t]]);
+      return Q({ kind: 'list', answer: ans,
+        prompt: P('An undirected graph has these adjacency lists (a BFS scans each list <b>in the order shown</b>):') + P(adjListStr(adj)) +
+          P('Run BFS from ' + s + ' (mark a vertex when it is ENQUEUED and set edgeTo then). Give the order in which vertices are dequeued, followed by edgeTo[' + t + '] and distTo[' + t + '] (' + (V + 2) + ' numbers).'),
+        hint: 'A vertex’s edgeTo is the FIRST dequeued vertex whose list contains it — even if another neighbor at the same distance is listed earlier elsewhere.',
+        solution: P('Queue trace (dequeue v, enqueue its unmarked neighbors in list order): order ' + b.order.join(' ') + '. distTo: ' + range(0, V).map(v => v + ':' + b.dist[v]).join(' ') + '; edgeTo: ' + range(0, V).map(v => v + '←' + (b.edgeTo[v] < 0 ? '—' : b.edgeTo[v])).join(' ') + '.') +
+          P('Answer: <b>' + ans.join(', ') + '</b>'),
+        _chk: { adj, s, t } });
+    });
+  } }));
+  function topoCount(V, edges) {
+    const pred = new Array(V).fill(0); edges.forEach(([u, v]) => { pred[v] |= 1 << u; });
+    const ways = new Array(1 << V).fill(0); ways[(1 << V) - 1] = 1;
+    for (let m = (1 << V) - 2; m >= 0; m--) { let w = 0; for (let v = 0; v < V; v++) if (!(m >> v & 1) && (pred[v] & m) === pred[v]) w += ways[m | 1 << v]; ways[m] = w; }
+    const first = range(0, V).filter(v => pred[v] === 0).map(v => [v, ways[1 << v]]);
+    return { total: ways[0], first };
+  }
+  B9.push(HD({ id: 'B-9-hard-topo-count', type: B9T[3], make(r) {
+    return retry(r, () => {
+      const V = r.int(6, 7); const g = randDAG(r, V, r.int(V, V + 3)); const tc = topoCount(V, g.edges);
+      if (tc.total < 4 || tc.total > 400) return null;
+      return Q({ kind: 'num', answer: tc.total,
+        prompt: P('How many different topological orderings does this DAG on vertices 0…' + (V - 1) + ' have? Edges: ' + dEdgeStr(g) + '.'),
+        hint: 'Pick the first vertex among the current sources, remove it, recurse; add up over the choices (memoize on the set of removed vertices). Independent chains interleave: C(a + b, a) ways.',
+        solution: P('Count by the first vertex: it must be a source (in-degree 0). ' + tc.first.map(([v, w]) => 'starting with ' + v + ': ' + w + ' orderings').join('; ') + ' (each found by the same rule on the remaining graph).') +
+          P('Total = ' + tc.first.map(x => x[1]).join(' + ') + ' = <b>' + tc.total + '</b>.'),
+        _chk: { V, edges: g.edges } });
+    });
+  } }));
+  B9.push(HD({ id: 'B-9-hard-stack-dfs', type: B9T[1], make(r) {
+    return retry(r, () => {
+      const V = r.int(7, 8); const g = randUGraph(r, V, r.int(V + 2, V + 4), true); const s = r.int(0, V - 1);
+      const mark = new Array(V).fill(false), order = [], st = [s], log = [];
+      while (st.length) { const v = st.pop(); if (mark[v]) { log.push('pop ' + v + ' (already marked, skip)'); continue; } mark[v] = true; order.push(v); const pushed = g.adj[v].filter(w => !mark[w]); pushed.forEach(w => st.push(w)); log.push('pop ' + v + ': visit; push ' + (pushed.join(' ') || '—') + ' → stack [' + st.join(' ') + ']'); }
+      const rec = dfsOrders(g.adj, [s]).pre; if (rec.join() === order.join()) return null;
+      return Q({ kind: 'list', answer: order,
+        prompt: P('Undirected graph on 0…' + (V - 1) + ', edges ' + uEdgeStr(g) + ' (adjacency lists in increasing order). This <b>iterative</b> traversal is run from ' + s + ':') +
+          code('Stack<Integer> st = new Stack<>();\nst.push(' + s + ');\nwhile (!st.isEmpty()) {\n  int v = st.pop();\n  if (marked[v]) continue;\n  marked[v] = true;\n  visit(v);\n  for (int w : adj(v))        // increasing order\n    if (!marked[w]) st.push(w);\n}') +
+          P('In what order are vertices visited?'),
+        hint: 'Neighbors are pushed in increasing order, so the LARGEST unmarked neighbor is popped first; a vertex can be on the stack several times and is visited when first popped.',
+        solution: P(log.join('<br>')) + P('Visit order: <b>' + order.join(', ') + '</b> (recursive DFS with increasing neighbors would give ' + rec.join(' ') + ' — a different order).'),
+        _chk: { V, edges: g.edges, s } });
+    });
+  } }));
+
+  // ---------- B-10 hard ----------
+  B10.push(HD({ id: 'B-10-hard-dijkstra-edgeto', type: B10T[0], make(r) {
+    return retry(r, () => {
+      const V = r.int(7, 8); const edges = randWDigraph(r, V, r.int(12, 15), 1, 4);
+      const d = dijkstra(V, edges, 0); if (d.order.length < V) return null;
+      // require at least one tie during relaxation (equal distance offered later)
+      let ties = 0; { const dist = new Array(V).fill(Infinity), done = new Array(V).fill(false); dist[0] = 0;
+        for (const v of d.order) { done[v] = true; for (const [u, w, c] of edges) if (u === v && !done[w] && dist[v] + c === dist[w]) ties++; else if (u === v && !done[w] && dist[v] + c < dist[w]) dist[w] = dist[v] + c; } }
+      if (!ties) return null;
+      const ans = d.order.concat(d.edgeTo);
+      return Q({ kind: 'list', answer: ans,
+        prompt: P('Weighted digraph on 0…' + (V - 1) + ' with edges (weight): ' + wEdgeStr(edges) + '.') +
+          P('Run Dijkstra from 0. Ties in the PQ go to the smaller vertex number; a relaxation updates distTo/edgeTo only on a <b>strictly</b> shorter distance. Give the order in which vertices are removed from the PQ, then edgeTo[0…' + (V - 1) + '] (−1 for the source): ' + 2 * V + ' numbers.'),
+        hint: 'When a later vertex offers the SAME distance, edgeTo keeps the earlier parent. Ties in the PQ: smaller vertex first.',
+        solution: P(dijkTrace(V, edges, 0)) + P('Final distTo: ' + d.dist.join(', ') + '; edgeTo: ' + d.edgeTo.join(', ') + '.') + P('Answer: <b>' + ans.join(', ') + '</b>'),
+        _chk: { V, edges } });
+    });
+  } }));
+  B10.push(HD({ id: 'B-10-hard-astar', type: B10T[1], make(r) {
+    return retry(r, () => {
+      const V = r.int(7, 8); const edges = randWDigraph(r, V, r.int(12, 15), 1, 6); const goal = r.int(2, V - 1);
+      const td = trueDistTo(V, edges, goal); if (td[0] === Infinity) return null;
+      const bad = r.bool();
+      const h = range(0, V).map(v => (td[v] === Infinity ? r.int(0, 6) : v === goal ? 0 : Math.max(0, td[v] - r.int(0, 3))));
+      if (bad) { const cands = range(0, V).filter(v => v !== goal && v !== 0 && td[v] < Infinity); if (!cands.length) return null; const v = r.pick(cands); h[v] = td[v] + r.int(3, 8); }
+      const A = dijkstra(V, edges, 0, v => h[v], goal), D = dijkstra(V, edges, 0);
+      if (A.order[A.order.length - 1] !== goal) return null;
+      if (bad && A.dist[goal] === D.dist[goal] && r.float() < 0.5) return null;
+      const ans = A.order.concat([A.dist[goal], D.dist[goal]]);
+      const adm = range(0, V).every(v => td[v] === Infinity || h[v] <= td[v]);
+      return Q({ kind: 'list', answer: ans,
+        prompt: P('Weighted digraph on 0…' + (V - 1) + ': ' + wEdgeStr(edges) + '. Heuristic h: ' + h.map((x, v) => 'h(' + v + ') = ' + x).join(', ') + '.') +
+          P('Run A* from 0 to ' + goal + ' (PQ priority distTo + h, ties → smaller vertex; stop when ' + goal + ' is removed; vertices already removed are never updated again). Give the removal order, then distTo[' + goal + '] when A* stops, then the true shortest distance from 0 to ' + goal + '.'),
+        hint: 'Priority = distTo(v) + h(v). If h overestimates somewhere (not admissible), A* can remove the goal with a distance that is too large.',
+        solution: P(dijkTrace(V, edges, 0, v => h[v], goal)) + P('A* returns ' + A.dist[goal] + '; the true shortest distance (plain Dijkstra) is ' + D.dist[goal] + '. The heuristic is ' + (adm ? 'admissible (never above the true distance), so A* is guaranteed correct here.' : 'NOT admissible (some h(v) exceeds the true distance from v to the goal), so the answer is not guaranteed to be optimal.')) +
+          P('Answer: <b>' + ans.join(', ') + '</b>'),
+        _chk: { V, edges, goal, h } });
+    });
+  } }));
+  B10.push(HD({ id: 'B-10-hard-prim-ties', type: B10T[2], make(r) {
+    return retry(r, () => {
+      const V = r.int(7, 8); const edges = randWUGraph(r, V, r.int(11, 14), false); const s = r.int(0, V - 1);
+      const inT = new Array(V).fill(false), dist = new Array(V).fill(Infinity), from = new Array(V).fill(-1); dist[s] = 0; const order = []; let total = 0; const log = [];
+      for (let it = 0; it < V; it++) {
+        let b = -1; for (let v = 0; v < V; v++) if (!inT[v] && dist[v] < Infinity && (b < 0 || dist[v] < dist[b])) b = v;
+        inT[b] = true; order.push(b); total += dist[b];
+        const upd = [];
+        for (const e of edges) { const w = e[0] === b ? e[1] : e[1] === b ? e[0] : -1; if (w >= 0 && !inT[w] && e[2] < dist[w]) { dist[w] = e[2]; from[w] = b; upd.push(w + ':' + e[2]); } }
+        log.push('add ' + b + (from[b] >= 0 ? ' via ' + from[b] + '–' + b + ' (' + dist[b] + ')' : ' (start)') + (upd.length ? '; distTo updates ' + upd.join(', ') : ''));
+      }
+      const tiesAt = order.filter((v, i) => i > 0).length; void tiesAt;
+      const ans = order.concat([total]);
+      return Q({ kind: 'list', answer: ans,
+        prompt: P('Undirected weighted graph on 0…' + (V - 1) + ': ' + wEdgeStr(edges, '–') + '.') +
+          P('Run (eager) Prim from ' + s + ': repeatedly add the non-tree vertex with the smallest distTo (ties → smaller vertex number); distTo[w] is updated only on a strictly smaller edge weight. Give the order in which vertices are added, then the MST weight.'),
+        hint: 'distTo(v) is the lightest edge from v to ANY tree vertex (not the distance from the start, as in Dijkstra).',
+        solution: P(log.join('<br>')) + P('Answer: <b>' + ans.join(', ') + '</b>'),
+        _chk: { V, edges, s } });
+    });
+  } }));
+  B10.push(HD({ id: 'B-10-hard-kruskal-pairs', type: B10T[2], make(r) {
+    return retry(r, () => {
+      const V = r.int(7, 8); const edges = randWUGraph(r, V, r.int(11, 13), false);
+      const acc = kruskal(V, edges); if (acc.length !== V - 1) return null;
+      const ws = edges.map(e => e[2]); if (new Set(ws).size === ws.length) return null;
+      const sortedE = edges.slice().sort((a, b) => a[2] - b[2]);
+      const comp = range(0, V); const log = [];
+      for (const e of sortedE) { const a = comp[e[0]], b = comp[e[1]]; if (a !== b) { for (let i = 0; i < V; i++) if (comp[i] === a) comp[i] = b; log.push(e[0] + '–' + e[1] + ' (' + e[2] + '): add'); } else log.push(e[0] + '–' + e[1] + ' (' + e[2] + '): skip (cycle)'); if (log.filter(x => x.endsWith('add')).length === V - 1) break; }
+      const ans = [].concat.apply([], acc.map(e => [e[0], e[1]])).concat([sum(acc.map(e => e[2]))]);
+      return Q({ kind: 'list', answer: ans,
+        prompt: P('Undirected weighted graph on 0…' + (V - 1) + ': ' + wEdgeStr(edges, '–') + '.') +
+          P('Run Kruskal. Edges are considered by weight; equal weights in the order listed above (i.e. by smaller endpoint, then larger endpoint). Give the edges added, in order, as endpoint pairs (smaller first), flattened, then the MST weight. Example format: 0, 3, 2, 5, …, total.'),
+        hint: 'Skip an edge exactly when its endpoints are already connected by edges chosen so far (WQU find).',
+        solution: P(log.join('<br>')) + P('Answer: <b>' + ans.join(', ') + '</b>'),
+        _chk: { V, edges } });
+    });
+  } }));
+
+  // ---------- B-11 hard ----------
+  B11.push(HD({ id: 'B-11-hard-resize-buckets', type: B11T[0], make(r) {
+    return retry(r, () => {
+      const M0 = r.pick([3, 4, 5]), alpha = r.pick([0.75, 1, 1.5]);
+      const keys = r.sample(range(-30, 70), r.int(9, 12));
+      const h = hashTrace(keys, M0, alpha); if (h.resizes < 1) return null;
+      const cand = range(0, h.M).filter(b => h.buckets[b].length >= 1); if (cand.length < 2) return null;
+      const [b1, b2] = r.sample(cand, 2).sort((x, y) => x - y); if (h.buckets[b1].length + h.buckets[b2].length < 3) return null;
+      if (!keys.some(k => k < 0 && (h.buckets[b1].includes(k) || h.buckets[b2].includes(k))) && r.float() < 0.7) return null;
+      const ans = [h.M, h.resizes, h.buckets[b1].length].concat(h.buckets[b1], [h.buckets[b2].length], h.buckets[b2]);
+      return Q({ kind: 'list', answer: ans,
+        prompt: P('Separate chaining with ' + M0 + ' buckets; key k goes to bucket <code>Math.floorMod(k, M)</code> and is appended to the END of that chain. After each insert, if N/M &gt; ' + alpha + ', M doubles and the table is rebuilt by walking the old buckets 0, 1, 2, … and each chain front to back, appending each key to its new chain.') +
+          P('Insert ' + keys.join(', ') + '. Give: final M, number of resizes, the size of bucket ' + b1 + ' followed by its keys (front to back), then the size of bucket ' + b2 + ' followed by its keys.'),
+        hint: 'floorMod of a negative key is non-negative (floorMod(−7, 4) = 1, unlike −7 % 4 = −3). After a resize, the chain order comes from the rebuild walk, not from the original insertion order.',
+        solution: P(h.log.join('<br>') || 'no resize') + P('Final M = ' + h.M + '. Buckets: ' + h.buckets.map((b, i) => i + ': ' + (b.length ? b.join(' ') : '—')).join('; ') + '.') + P('Answer: <b>' + ans.join(', ') + '</b>'),
+        _chk: { keys, M0, alpha, b1, b2 } });
+    });
+  } }));
+  B11.push(HD({ id: 'B-11-hard-hashmap-wwjd', type: B11T[3], make(r) {
+    return retry(r, () => {
+      const hv = r.pick(['sum', 'a', 'full', 'const']), ev = r.pick(['full', 'full', 'aonly', 'aonly', 'none']);
+      const H = { sum: o => o.a + o.b, a: o => o.a, full: o => 31 * o.a + o.b, const: () => 7 }[hv];
+      const hS = { sum: 'return a + b;', a: 'return a;', full: 'return 31 * a + b;', const: 'return 7;' }[hv];
+      const eq = (x, y) => (ev === 'none' ? x === y : ev === 'aonly' ? x.a === y.a : x.a === y.a && x.b === y.b);
+      const eqS = ev === 'none' ? '' : '  @Override public boolean equals(Object o) {\n    if (!(o instanceof K)) return false;\n    K k = (K) o;\n    return ' + (ev === 'aonly' ? 'a == k.a' : 'a == k.a && b == k.b') + ';\n  }\n';
+      const map = []; const find = k => map.find(e => e.h === H(k) && (e.k === k || eq(k, e.k)));
+      const put = (k, v) => { const e = find(k); if (e) e.v = v; else map.push({ k, h: H(k), v }); };
+      const get = k => { const e = find(k); return e ? String(e.v) : 'null'; };
+      const vals = () => [r.int(1, 4), r.int(1, 4)];
+      const [a1, b1] = vals(), [a2, b2] = vals(), [a3, b3] = vals();
+      const k1 = { a: a1, b: b1 }, k2 = { a: a2, b: b2 }, k3 = { a: a3, b: b3 };
+      const pv = distinctInts(r, 3, 10, 99); put(k1, pv[0]); put(k2, pv[1]); put(k3, pv[2]);
+      const mut = r.pick(['a', 'b', 'none']), d = r.int(1, 2);
+      const lines = ['Map<K, Integer> m = new HashMap<>();', 'K k1 = new K(' + a1 + ', ' + b1 + ');', 'K k2 = new K(' + a2 + ', ' + b2 + ');', 'm.put(k1, ' + pv[0] + ');', 'm.put(k2, ' + pv[1] + ');', 'm.put(new K(' + a3 + ', ' + b3 + '), ' + pv[2] + ');'];
+      if (mut !== 'none') { k1[mut] += d; lines.push('k1.' + mut + ' += ' + d + ';'); }
+      const pr = r.sample([[a1, b1], [a2, b2], [a3, b3], [k1.a, k1.b], [r.int(1, 4), r.int(1, 4)]], 2);
+      const exprs = [['m.get(k1)', get(k1)], ['m.get(new K(' + pr[0][0] + ', ' + pr[0][1] + '))', get({ a: pr[0][0], b: pr[0][1] })], ['m.get(new K(' + pr[1][0] + ', ' + pr[1][1] + '))', get({ a: pr[1][0], b: pr[1][1] })], ['m.size()', String(map.length)]];
+      const out = exprs.map(x => x[1]);
+      const cls = 'class K {\n  int a, b;\n  K(int a, int b) { this.a = a; this.b = b; }\n  @Override public int hashCode() { ' + hS + ' }\n' + eqS + '}\n';
+      const body = lines.join('\n') + '\n' + printLine(exprs.map(x => x[0]));
+      const contract = ev === 'aonly' && hv !== 'a' && hv !== 'const' ? ' Note the contract bug: equals looks only at a, but hashCode also uses b, so “equal” keys can have different hash codes.' : '';
+      return Q({ kind: 'text', answer: [out.join(' '), out.join(','), out.join(', ')],
+        prompt: P('What does this print? (4 values separated by spaces; a missing key prints null)') + code(cls + '\n// in main:\n' + body),
+        hint: 'HashMap finds a key only if the probe’s CURRENT hashCode equals the hash stored when the entry was put AND (same object or probe.equals(stored key)). put on an “equal” key replaces the value; size does not grow.',
+        solution: P('hashCode = ' + esc(hS.replace('return ', '').replace(';', '')) + '; equals ' + (ev === 'none' ? 'is NOT overridden (identity only)' : ev === 'aonly' ? 'compares only a' : 'compares a and b') + '.' + contract) +
+          P('Entries after the puts: ' + map.map(e => '[key (' + (e.k === k1 ? 'k1' : e.k === k2 ? 'k2' : 'new K') + '), stored hash ' + e.h + ', value ' + e.v + ']').join(', ') + (mut !== 'none' ? '; then k1 is mutated to (' + k1.a + ', ' + k1.b + '), so its current hash is ' + H(k1) + ' but its entry still has the stored hash.' : '.')) +
+          P(exprs.map(x => '<code>' + esc(x[0]) + '</code> → ' + x[1]).join('<br>')) + P('Output: <b>' + out.join(' ') + '</b>'),
+        _java: { src: ITER_IMPORT + javaProg(body, '', cls), expect: { kind: 'out', out: out.join(' ') } } });
+    });
+  } }));
+  const DS_DESIGN = [
+    { ans: 'Balanced search tree (TreeMap / LLRB)', why: 'it keeps keys in sorted order with Θ(log N) worst-case insert/delete/search, and ordered queries (ceiling, floor, range, k-th smallest with sizes) follow one root-to-leaf path.',
+      ss: [(N, x) => 'Store ' + N + ' ' + x + ' with insert, delete, and “smallest ' + x.replace(/s$/, '') + ' ≥ q” queries, each in Θ(log N) worst case.', (N, x) => 'Maintain a changing set of ' + x + ' and answer “how many are between lo and hi?” plus inserts and deletes, all in O(log N + output) worst case.'] },
+    { ans: 'Hash table (HashMap / HashSet)', why: 'expected Θ(1) insert and lookup when the hash code spreads keys and the table resizes to keep N/M bounded; it does not need (or provide) any ordering.',
+      ss: [(N, x) => 'Check whether each incoming ' + x.replace(/s$/, '') + ' was seen before, in expected Θ(1) per check; order never matters.', (N, x) => 'Count how often each of ' + N + ' ' + x + ' appears in a stream, with expected constant time per update.'] },
+    { ans: 'Binary heap (priority queue)', why: 'insert and removeMin are Θ(log N) and peek is Θ(1); a heap is the standard structure for “repeatedly take the smallest/most urgent”.',
+      ss: [(N, x) => 'Repeatedly remove the ' + x.replace(/s$/, '') + ' with the smallest priority while new ones keep arriving; Θ(log N) per operation, Θ(1) to look at the smallest.', (N, x) => 'Keep the k largest of a stream of ' + x + ' using Θ(k) memory and Θ(log k) per item.'] },
+    { ans: 'Trie', why: 'operations take time proportional to the length of the query string, independent of how many keys are stored, and all keys with a prefix sit in one subtree.',
+      ss: [(N, x) => 'Given a prefix of length L, count the stored ' + x + ' (strings) that start with it, in Θ(L) time independent of N = ' + N + '.', (N, x) => 'Autocomplete over ' + N + ' ' + x + ' (strings): find the stored key that is the longest prefix of a query string, in time proportional to the query’s length.'] },
+    { ans: 'Weighted quick-union with path compression', why: 'connect and isConnected run in nearly constant amortized time (inverse Ackermann), which is exactly the “merge groups / same group?” workload.',
+      ss: [(N, x) => 'Merge groups of ' + x + ' and answer “are these two in the same group?” for ' + N + ' items, in nearly constant amortized time per operation.', (N, x) => 'Process a stream of “' + x + ' i and j are linked” facts and, at any time, report whether two ' + x + ' are (transitively) linked.'] },
+    { ans: 'Sorted array + binary search', why: 'with no updates, a sorted array gives Θ(log N) search and range queries using only the keys themselves (no per-node pointers), and it is built once in Θ(N log N).',
+      ss: [(N, x) => 'The ' + N + ' ' + x + ' are loaded ONCE and never change; answer membership and range queries in Θ(log N) with no memory beyond the keys themselves.', (N, x) => 'A read-only dictionary of ' + x + ': Θ(log N) lookups, minimum memory overhead, and iteration in sorted order.'] },
+    { ans: 'Deque (circular array or doubly linked list)', why: 'adding and removing at BOTH ends is Θ(1) (amortized for the circular array), which none of the search structures offer.',
+      ss: [(N, x) => 'Add and remove ' + x + ' at both the front and the back in Θ(1) (amortized) time, and iterate front to back.', (N, x) => 'A sliding window over a stream of ' + x + ': push new items at the back, drop old items from the front, and occasionally pop from the back — all Θ(1).'] },
+    { ans: 'Resizing array list (ArrayList)', why: 'get(i) is Θ(1) by index arithmetic and add at the end is Θ(1) amortized thanks to multiplicative resizing.',
+      ss: [(N, x) => 'Append ' + x + ' at the end in amortized Θ(1) and read the i-th one in Θ(1).', (N, x) => 'Store ' + N + ' ' + x + ' in arrival order with constant-time random access by position and amortized constant-time appends.'] },
+  ];
+  B11.push(HD({ id: 'B-11-hard-ds-design', type: B11T[4], make(r) {
+    const k = r.int(0, DS_DESIGN.length - 1), D = DS_DESIGN[k];
+    const x = r.pick(['usernames', 'flight IDs', 'student IDs', 'URLs', 'product codes', 'words']), N = r.pick(['N', '10⁶', 'N = 50,000']);
+    const sc = r.pick(D.ss)(N, x);
+    const m = mcq(r, D.ans, DS_DESIGN.filter((_, i) => i !== k).map(d => d.ans), null, 5);
+    return Q({ kind: 'mc', choices: m.choices, answer: m.answer,
+      prompt: P('Which data structure best meets ALL of these requirements?') + P(sc),
+      hint: 'Match each runtime bound to a structure: ordered queries → search tree; expected Θ(1) unordered → hashing; repeated min → heap; prefixes → trie; group merging → disjoint sets.',
+      solution: P('<b>' + D.ans + '</b>: ' + D.why) + P('Why not the others: a hash table has no order; a search tree is Θ(log N), not Θ(1); a heap only gives the min; a trie needs string keys; disjoint sets only answer connectivity; arrays need Θ(N) to insert in the middle.'),
+      _chk: { k } });
+  } }));
+
+  // ---------- B-12 hard ----------
+  const pfxSet = ws => { const s = new Set(); ws.forEach(w => { for (let i = 1; i <= w.length; i++) s.add(w.slice(0, i)); }); return s; };
+  B12.push(HD({ id: 'B-12-hard-trie-stats', type: B12T[0], make(r) {
+    return retry(r, () => {
+      const alpha = r.pick([['a', 'b', 'c'], ['s', 'a', 't', 'e'], ['o', 'n', 'e']]);
+      const words = Array.from(new Set(randWords(r, r.int(7, 9), alpha, 1, 5)));
+      const P0 = pfxSet(words); const nodes = P0.size + 1;
+      const keyInternal = words.filter(w => words.some(v => v !== w && v.startsWith(w))).length;
+      const ps = Array.from(P0).filter(p => p.length <= 2 && words.filter(w => w.startsWith(p)).length >= 2); if (!ps.length) return null;
+      const p = r.pick(ps); const sub = Array.from(P0).filter(x => x.startsWith(p)).length; const cnt = words.filter(w => w.startsWith(p)).length;
+      if (!keyInternal) return null;
+      const ans = [nodes, keyInternal, sub, cnt];
+      return Q({ kind: 'list', answer: ans,
+        prompt: P('Insert the keys ' + words.map(w => '"' + w + '"').join(', ') + ' into an empty trie (one character per link; the root stores no character).') +
+          P('Give four numbers: the total number of nodes (including the root); how many key-ending nodes still have at least one child; how many nodes are in the subtree of the node for prefix "' + p + '" (including that node); and how many keys keysWithPrefix("' + p + '") returns.'),
+        hint: 'Each distinct non-empty prefix of a key is exactly one node. A key that is a prefix of another key ends at an internal node.',
+        solution: P('Distinct non-empty prefixes: ' + Array.from(P0).sort().join(', ') + ' → ' + P0.size + ' nodes + root = ' + nodes + '.') +
+          P('Keys that are prefixes of other keys: ' + words.filter(w => words.some(v => v !== w && v.startsWith(w))).join(', ') + ' (' + keyInternal + ').') +
+          P('Prefixes starting with "' + p + '": ' + Array.from(P0).filter(x => x.startsWith(p)).sort().join(', ') + ' (' + sub + ' nodes); keys among them: ' + words.filter(w => w.startsWith(p)).sort().join(', ') + ' (' + cnt + ').') +
+          P('Answer: <b>' + ans.join(', ') + '</b>'),
+        _chk: { words, p } });
+    });
+  } }));
+  B12.push(HD({ id: 'B-12-hard-trie-delete', type: B12T[0], make(r) {
+    return retry(r, () => {
+      const alpha = r.pick([['a', 'b', 'c'], ['t', 'o', 'p'], ['m', 'a', 'e', 'd']]);
+      const words = Array.from(new Set(randWords(r, r.int(8, 9), alpha, 1, 5))); if (words.length < 7) return null;
+      const dels = r.sample(words, 3); const rest = words.filter(w => !dels.includes(w));
+      const before = pfxSet(words).size + 1, after = pfxSet(rest).size + 1;
+      if (before === after || dels.every(w => rest.some(v => v.startsWith(w)))) return null;
+      const log = dels.map((w, i) => { const remaining = words.filter(v => !dels.slice(0, i + 1).includes(v)); const prev = words.filter(v => !dels.slice(0, i).includes(v)); return 'delete "' + w + '": ' + (pfxSet(prev).size - pfxSet(remaining).size) + ' node(s) removed' + (pfxSet(prev).size === pfxSet(remaining).size ? ' (it is a prefix of another key or shares all its nodes: only the key mark is cleared)' : ''); });
+      return Q({ kind: 'list', answer: [before, after],
+        prompt: P('Insert ' + words.map(w => '"' + w + '"').join(', ') + ' into an empty trie. Then delete ' + dels.map(w => '"' + w + '"').join(', ') + '. Deletion clears the key mark and then removes, bottom-up, every node that is neither a key end nor has children.') +
+          P('Give the number of nodes (including the root) before and after the deletions.'),
+        hint: 'Node count = 1 + number of distinct non-empty prefixes of the CURRENT keys, so recount prefixes of the keys that remain.',
+        solution: P(log.join('<br>')) + P('Before: ' + (before - 1) + ' prefixes + root = ' + before + '; after: prefixes of ' + rest.join(', ') + ' = ' + (after - 1) + ', + root = ' + after + '.') + P('Answer: <b>' + before + ', ' + after + '</b>'),
+        _chk: { words, dels } });
+    });
+  } }));
+  B12.push(HD({ id: 'B-12-hard-longest-prefix', type: B12T[1], make(r) {
+    return retry(r, () => {
+      const alpha = r.pick([['a', 'b'], ['s', 'h', 'e'], ['c', 'a', 't']]);
+      const words = Array.from(new Set(randWords(r, r.int(6, 8), alpha, 1, 4)));
+      const qs = range(0, 3).map(() => { const base = r.pick(words); return base.slice(0, r.int(1, base.length)) + range(0, r.int(1, 3)).map(() => r.pick(alpha)).join(''); });
+      const lp = q => words.filter(w => q.startsWith(w)).reduce((m, w) => Math.max(m, w.length), 0);
+      const p = r.pick(Array.from(pfxSet(words)).filter(x => x.length <= 2));
+      const lens = qs.map(lp); const cnt = words.filter(w => w.startsWith(p)).length;
+      if (new Set(lens).size < 2) return null;
+      const ans = lens.concat([cnt]);
+      return Q({ kind: 'list', answer: ans,
+        prompt: P('A trie stores the keys ' + words.map(w => '"' + w + '"').join(', ') + '. Give the LENGTH of longestPrefixOf(q) (the longest stored key that is a prefix of q; 0 if none) for q = ' + qs.map(q => '"' + q + '"').join(', ') + ', then the number of keys returned by keysWithPrefix("' + p + '").'),
+        hint: 'Walk q down the trie character by character and remember the LAST key-ending node you passed; stop when a link is missing.',
+        solution: P(qs.map((q, i) => 'longestPrefixOf("' + q + '"): stored keys that are prefixes: ' + (words.filter(w => q.startsWith(w)).join(', ') || 'none') + ' → length ' + lens[i]).join('<br>')) +
+          P('keysWithPrefix("' + p + '") = ' + words.filter(w => w.startsWith(p)).sort().join(', ') + ' (' + cnt + ').') + P('Answer: <b>' + ans.join(', ') + '</b>'),
+        _chk: { words, qs, p } });
+    });
+  } }));
+  B12.push(HD({ id: 'B-12-hard-tst', type: B12T[3], make(r) {
+    return retry(r, () => {
+      const alpha = r.pick([['a', 'c', 'e', 'g'], ['b', 'd', 'f', 'h'], ['m', 'o', 'r', 't']]);
+      const words = Array.from(new Set(randWords(r, r.int(6, 7), alpha, 2, 4)));
+      const T = tstBuild(words); const q1 = r.pick(words);
+      let q2 = null; for (let g = 0; g < 30 && !q2; g++) { const base = r.pick(words); const c = base.slice(0, r.int(1, base.length)) + r.pick(alpha); if (!words.includes(c)) q2 = c; }
+      if (!q2) return null;
+      const v1 = T.visits(q1), v2 = T.visits(q2); if (v1 <= q1.length) return null;
+      const ans = [T.nodes, v1, v2];
+      return Q({ kind: 'list', answer: ans,
+        prompt: P('Insert ' + words.map(w => '"' + w + '"').join(', ') + ' (in this order) into an empty ternary search trie (TST): at each node compare the current character — smaller → left, larger → right, equal → middle and advance to the next character.') +
+          P('Give: the number of TST nodes, the number of nodes examined by contains("' + q1 + '"), and by contains("' + q2 + '") (count every node whose character is compared, until the search ends).'),
+        hint: 'Left/right links stay on the same character position; only a middle link advances. Insertion order decides the shape (the first key’s characters form the top middle chain).',
+        solution: P('The TST has one node per distinct prefix: ' + T.nodes + ' nodes. contains("' + q1 + '") examines ' + v1 + ' nodes (one middle step per character plus every left/right detour); contains("' + q2 + '") examines ' + v2 + ' before it falls off the tree or ends on a non-key.') +
+          P('Answer: <b>' + ans.join(', ') + '</b>'),
+        _chk: { words, q1, q2 } });
+    });
+  } }));
+
+  // ---------- B-13 hard ----------
+  B13.push(HD({ id: 'B-13-hard-merge-kth', type: B13T[0], make(r) {
+    return retry(r, () => {
+      const n = r.int(8, 10); const a = distinctInts(r, n, 1, 60); const st = SORT_STATES.mergesort(a);
+      const k = r.int(3, st.length - 2); if (st[k - 1].join() === st[k - 2].join()) return null;
+      return Q({ kind: 'list', answer: st[k - 1].slice(),
+        prompt: P('Top-down mergesort on ' + fmtArr(a) + ': sort(lo, hi) with mid = (lo + hi) / 2 sorts a[lo..mid], then a[mid+1..hi], then merges them back into a. Give the array right after the <b>' + k + 'th merge</b> completes (counting every merge, including merges of two single items).'),
+        hint: 'The merges happen in recursion (postorder) order: the whole left half is finished before any merge in the right half.',
+        solution: P(st.slice(0, k).map((s, i) => 'merge ' + (i + 1) + ': ' + fmtArr(s)).join('<br>')) + P('Answer: <b>' + fmtArr(st[k - 1]) + '</b>'),
+        _chk: { a, k } });
+    });
+  } }));
+  B13.push(HD({ id: 'B-13-hard-heapsort-snapshot', type: B13T[0], make(r) {
+    const n = r.int(9, 11); const a = distinctInts(r, n, 1, 60); const st = SORT_STATES.heapsort(a); const k = r.int(3, 5);
+    return Q({ kind: 'list', answer: st[k].slice(),
+      prompt: P('In-place heapsort on ' + fmtArr(a) + ' (0-indexed max-heap: children of i are 2i+1 and 2i+2). Phase 1: bottom-up heapify (sink i = n/2 − 1 down to 0). Phase 2: repeatedly swap a[0] with the last item of the heap part, shrink the heap by one, and sink a[0]. Give the array after heapify and ' + k + ' removals.'),
+      hint: 'Sink swaps with the LARGER child while the child is bigger. The sorted suffix grows from the right.',
+      solution: P('After heapify: ' + fmtArr(st[0]) + '<br>' + range(1, k + 1).map(i => 'after removal ' + i + ': ' + fmtArr(st[i])).join('<br>')) + P('Answer: <b>' + fmtArr(st[k]) + '</b>'),
+      _chk: { a, k } });
+  } }));
+  const SORT_DESIGN = [
+    { ans: 'Insertion sort', why: 'its runtime is Θ(N + K) where K is the number of inversions, so it is linear on almost-sorted input (and the fastest choice for tiny arrays); it is in-place and stable.',
+      ss: ['The array of N items is already sorted except that about 10 items are out of place; you want close to linear time, in place.', 'Sort arrays of at most 12 items, as fast as possible in practice, in place.'] },
+    { ans: 'Mergesort', why: 'it is stable with a guaranteed Θ(N log N) worst case, and it only needs sequential access (works on linked lists / external files).',
+      ss: ['Sort objects by a key so that items with equal keys keep their original relative order, with a guaranteed Θ(N log N) worst case.', 'Sort a singly linked list of N items in Θ(N log N) worst case without random access.'] },
+    { ans: 'Heapsort', why: 'it is Θ(N log N) in the WORST case while using only Θ(1) extra memory (in place); it is not stable, which is allowed here.',
+      ss: ['Guarantee Θ(N log N) worst-case time using only Θ(1) extra memory; stability does not matter.', 'Memory is extremely tight (no auxiliary array, no deep recursion) but an adversary may choose the input, so the worst case must be Θ(N log N).'] },
+    { ans: 'Selection sort', why: 'it performs at most N − 1 swaps (each item is written into its final spot once), minimizing writes even though it uses Θ(N²) comparisons.',
+      ss: ['Comparisons are cheap but every WRITE (swap) to the array is extremely expensive; minimize the number of swaps.', 'Sort items stored on flash memory that wears out with each write: use as few exchanges as possible, Θ(N²) compares are fine.'] },
+    { ans: 'Quicksort', why: 'with random pivots it is Θ(N log N) expected, in place, and has the best constant factors in practice; stability and worst-case guarantees were not required.',
+      ss: ['Sort a large array of primitive ints as fast as possible on average, in place; stability is irrelevant and the input is random.', 'Randomly shuffled numbers, no stability requirement, and you want the fastest typical runtime with Θ(log N) extra space.'] },
+  ];
+  B13.push(HD({ id: 'B-13-hard-sort-design', type: B13T[3], make(r) {
+    const k = r.int(0, SORT_DESIGN.length - 1), D = SORT_DESIGN[k];
+    const m = mcq(r, D.ans, SORT_DESIGN.filter((_, i) => i !== k).map(d => d.ans), null, 5);
+    return Q({ kind: 'mc', choices: m.choices, answer: m.answer,
+      prompt: P('Which comparison sort fits best?') + P(r.pick(D.ss)),
+      hint: 'Stable + guaranteed → mergesort; in place + guaranteed → heapsort; few inversions → insertion; fewest writes → selection; fastest on average → quicksort.',
+      solution: P('<b>' + D.ans + '</b>: ' + D.why),
+      _chk: { k } });
+  } }));
+  B13.push(HD({ id: 'B-13-hard-insertion-progress', type: B13T[3], make(r) {
+    return retry(r, () => {
+      const n = r.int(8, 10); const a = distinctInts(r, n, 1, 50); const k = r.int(3, n - 3);
+      let inv = 0; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (a[i] > a[j]) inv++;
+      const b = a.slice(); let sw = 0; const log = [];
+      for (let i = 1; i <= k; i++) { let s = 0; for (let j = i; j > 0 && b[j - 1] > b[j]; j--) { [b[j], b[j - 1]] = [b[j - 1], b[j]]; s++; } sw += s; log.push('i = ' + i + ': ' + s + ' swap' + (s === 1 ? '' : 's') + ' → ' + fmtArr(b)); }
+      const ans = [inv, sw, inv - sw];
+      if (sw === 0 || inv - sw === 0) return null;
+      return Q({ kind: 'list', answer: ans,
+        prompt: P('Array ' + fmtArr(a) + '. Give: its number of inversions; the number of swaps insertion sort makes during its first ' + k + ' iterations (i = 1 … ' + k + ', each swapping a[j] leftward while a[j−1] &gt; a[j]); and the number of inversions left after those iterations.'),
+        hint: 'Each insertion-sort swap fixes exactly one inversion. Iterations 1…k sort the prefix a[0..k], so they fix exactly the inversions inside that prefix.',
+        solution: P('Inversions (pairs i &lt; j with a[i] &gt; a[j]): ' + inv + '.') + P(log.join('<br>')) + P('Each swap removes one inversion, so ' + inv + ' − ' + sw + ' = ' + (inv - sw) + ' remain. Answer: <b>' + ans.join(', ') + '</b>'),
+        _chk: { a, k } });
+    });
+  } }));
+
+  // ---------- B-14 hard ----------
+  B14.push(HD({ id: 'B-14-hard-quicksort-levels', type: B14T[0], make(r) {
+    return retry(r, () => {
+      const n = r.int(9, 10); const a = distinctInts(r, n, 1, 60); const h1 = hoare(a); const p = h1.pos;
+      if (p < 2 || n - 1 - p < 2) return null;
+      const L = hoare(h1.a.slice(0, p)), R = hoare(h1.a.slice(p + 1));
+      const fin = L.a.concat([h1.a[p]], R.a);
+      return Q({ kind: 'list', answer: fin,
+        prompt: P('Quicksort with <b>Hoare partitioning</b> (61B version): pivot = leftmost item; L starts just right of the pivot and stops at an item ≥ pivot, G starts at the right end and stops at an item ≤ pivot; if L &lt; G swap them and move both inward, otherwise stop and swap the pivot with a[G].') +
+          P('Partition ' + fmtArr(a) + ', then partition the subarray left of the pivot and the subarray right of the pivot (each with its own leftmost pivot). Give the whole array after these three partitions.'),
+        hint: 'Both pointers stop on items EQUAL to the pivot, and the final pivot swap uses G (the right pointer).',
+        solution: P('Level 1: ' + h1.steps.join('<br>')) + P('Left part ' + fmtArr(h1.a.slice(0, p)) + ': ' + L.steps.join('<br>')) + P('Right part ' + fmtArr(h1.a.slice(p + 1)) + ': ' + R.steps.join('<br>')) + P('Answer: <b>' + fmtArr(fin) + '</b>'),
+        _chk: { a } });
+    });
+  } }));
+  B14.push(HD({ id: 'B-14-hard-lsd-strings', type: B14T[3], make(r) {
+    return retry(r, () => {
+      const alpha = r.pick([['a', 'b', 'c', 'd'], ['c', 'o', 'w', 'x']]); const W = 3;
+      const ws = range(0, r.int(7, 8)).map(() => range(0, W).map(() => r.pick(alpha)).join('')); const k = r.int(1, 2);
+      let cur = ws.slice(); const log = [];
+      for (let p = 0; p < k; p++) { const d = W - 1 - p; cur = cur.map((w, i) => [w, i]).sort((x, y) => (x[0][d] < y[0][d] ? -1 : x[0][d] > y[0][d] ? 1 : x[1] - y[1])).map(x => x[0]); log.push('pass ' + (p + 1) + ' (stable counting sort on character ' + d + '): ' + cur.join(' ')); }
+      const full = ws.slice().sort(); if (cur.join() === full.join() || cur.join() === ws.join()) return null;
+      return Q({ kind: 'text', answer: [cur.join(' '), cur.join(','), cur.join(', ')],
+        prompt: P('LSD radix sort on the strings ' + ws.join(' ') + ' (each pass is a <b>stable</b> counting sort on one character, starting from the LAST character). Give the order after ' + k + ' pass' + (k > 1 ? 'es' : '') + ' (strings separated by spaces).'),
+        hint: 'Each pass keys on ONE character; ties keep the order from the previous pass. After k passes the strings are sorted by their last k characters.',
+        solution: P(log.join('<br>')) + P('Answer: <b>' + cur.join(' ') + '</b>'),
+        _chk: { ws, k } });
+    });
+  } }));
+  B14.push(HD({ id: 'B-14-hard-msd-two-levels', type: B14T[3], make(r) {
+    return retry(r, () => {
+      const alpha = r.pick([['a', 'b', 'c'], ['d', 'o', 'g']]);
+      const ws = range(0, r.int(8, 9)).map(() => range(0, r.int(1, 4)).map(() => r.pick(alpha)).join(''));
+      if (!ws.some(w => w.length === 1)) return null;
+      const key = (w, d) => (d < w.length ? w.charCodeAt(d) : -1);
+      const p1 = ws.map((w, i) => [w, i]).sort((x, y) => key(x[0], 0) - key(y[0], 0) || x[1] - y[1]).map(x => x[0]);
+      const p2 = p1.map((w, i) => [w, i]).sort((x, y) => key(x[0], 0) - key(y[0], 0) || key(x[0], 1) - key(y[0], 1) || x[1] - y[1]).map(x => x[0]);
+      if (p2.join() === ws.slice().sort().join() || p2.join() === p1.join()) return null;
+      return Q({ kind: 'text', answer: [p2.join(' '), p2.join(','), p2.join(', ')],
+        prompt: P('MSD radix sort on ' + ws.join(' ') + ': level 1 does a stable counting sort on character 0; level 2 then sorts EACH level-1 group (same first character) by character 1, stably. A string that has no character at that position (it ended) counts as smaller than every letter. Give the array after levels 1 and 2 (strings separated by spaces).'),
+        hint: 'After two levels the strings are ordered by their first two characters only; strings agreeing on both keep their original relative order.',
+        solution: P('Level 1 (by character 0): ' + p1.join(' ')) + P('Level 2 (inside each group, by character 1; ended strings first): ' + p2.join(' ')) + P('Answer: <b>' + p2.join(' ') + '</b>'),
+        _chk: { ws } });
+    });
+  } }));
+  const SORT_DESIGN2 = [
+    { ans: 'LSD radix sort', why: 'with W digits of radix R it runs in Θ(W(N + R)), linear in N when the keys have a small fixed width; it is stable.',
+      ss: ['Sort N = 10⁸ 32-bit integers (viewed as 4 bytes) in time linear in N; no comparisons required.', 'Sort millions of fixed-length 7-character license plates in Θ(N) time for fixed length.'] },
+    { ans: 'Counting sort', why: 'with keys in a small range R it is Θ(N + R) and stable — one pass of key-indexed counting.',
+      ss: ['Sort N exam scores that are integers from 0 to 100, stably, in Θ(N) time.', 'Sort a huge list of people by birth month (12 possible keys), keeping equal months in their original order.'] },
+    { ans: 'MSD radix sort', why: 'it examines only the characters needed to distinguish the strings, so for long strings with short distinguishing prefixes it can be sublinear in the total input size.',
+      ss: ['Sort N very long strings (thousands of characters each) that typically differ within their first few characters, looking at as few characters as possible.', 'Sort variable-length strings whose distinguishing prefixes are short, without reading every character.'] },
+    { ans: 'Quicksort', why: 'randomized quicksort is Θ(N log N) expected, in place, and fastest in practice for general comparable keys; it is not stable, which was not required.',
+      ss: ['Sort a large array of doubles (no useful digit structure) as fast as possible on average, in place; stability is irrelevant.', 'General-purpose in-memory sort of primitive values, typical case speed matters most, extra memory should be Θ(log N).'] },
+    { ans: 'Mergesort', why: 'it is the stable Θ(N log N) worst-case comparison sort (Java uses a mergesort variant for objects).',
+      ss: ['Sort Student objects by GPA (a double), keeping students with equal GPA in their previous (by-name) order, Θ(N log N) worst case.', 'Comparison-based, stable, Θ(N log N) guaranteed; extra Θ(N) memory is fine.'] },
+    { ans: 'Heapsort', why: 'Θ(N log N) worst case with Θ(1) extra memory; neither stable nor especially fast, but guaranteed and in place.',
+      ss: ['Comparison sort of arbitrary doubles with a guaranteed Θ(N log N) worst case and only Θ(1) extra memory.', 'An adversary picks the input order, you may only use O(1) extra memory, and keys are arbitrary comparables.'] },
+  ];
+  B14.push(HD({ id: 'B-14-hard-sort-choice', type: B14T[4], make(r) {
+    const k = r.int(0, SORT_DESIGN2.length - 1), D = SORT_DESIGN2[k];
+    const m = mcq(r, D.ans, SORT_DESIGN2.filter((_, i) => i !== k).map(d => d.ans).concat(['Insertion sort']), null, 5);
+    return Q({ kind: 'mc', choices: m.choices, answer: m.answer,
+      prompt: P('Which sorting algorithm is the best fit?') + P(r.pick(D.ss)),
+      hint: 'Small key range → counting sort; fixed-width digits → LSD; long strings with short distinguishing prefixes → MSD; general fast in-place → quicksort; stable comparison → mergesort; in-place guaranteed → heapsort.',
+      solution: P('<b>' + D.ans + '</b>: ' + D.why),
+      _chk: { k } });
+  } }));
+
+  // ---------- B-15 hard ----------
+  // deterministic Huffman: at every step the two lightest weights must be strictly below the third (no ties); lighter tree = left = bit 0
+  function hHuff(freqs, syms) {
+    let nodes = syms.map((s, i) => ({ w: freqs[i], s })); const merges = [];
+    while (nodes.length > 1) {
+      nodes.sort((a, b) => a.w - b.w);
+      if (nodes[0].w === nodes[1].w || (nodes.length > 2 && nodes[1].w === nodes[2].w)) return null;
+      const a = nodes.shift(), b = nodes.shift(); const p = { w: a.w + b.w, l: a, r: b }; merges.push(a.w + ' (left, 0) + ' + b.w + ' (right, 1) → ' + p.w); nodes.push(p);
+    }
+    const codes = {}; const walk = (x, c) => { if (x.s !== undefined) { codes[x.s] = c; return; } walk(x.l, c + '0'); walk(x.r, c + '1'); }; walk(nodes[0], '');
+    return { codes, merges };
+  }
+  const HUFF_RULE = 'Build the Huffman tree by repeatedly merging the two lightest trees; the LIGHTER of the two becomes the left child (bit 0), the heavier the right child (bit 1). (The weights are chosen so no ties ever occur.)';
+  function huffSetup(r) {
+    const k = r.int(5, 6); const syms = 'ABCDEFG'.split('').slice(0, k); const freqs = syms.map(() => r.int(1, 30));
+    const h = hHuff(freqs, syms); if (!h) return null; if (new Set(syms.map(s => h.codes[s].length)).size < 3) return null;
+    return { k, syms, freqs, h };
+  }
+  B15.push(HD({ id: 'B-15-hard-huffman-encode', type: B15T[0], make(r) {
+    return retry(r, () => {
+      const S = huffSetup(r); if (!S) return null;
+      const word = range(0, r.int(4, 6)).map(() => r.pick(S.syms)).join('');
+      const bits = word.split('').map(c => S.h.codes[c]).join('');
+      return Q({ kind: 'text', answer: [bits],
+        prompt: P('Symbol frequencies: ' + S.syms.map((s, i) => s + ' ' + S.freqs[i]).join(', ') + '. ' + HUFF_RULE) + P('Encode the message <b>' + word + '</b> (give the bit string).'),
+        hint: 'Write the merges in order, then read each code from the root: left = 0, right = 1.',
+        solution: P('Merges: ' + S.h.merges.join('; ') + '.') + P('Codes: ' + S.syms.map(s => s + ' = ' + S.h.codes[s]).join(', ') + '.') + P(word.split('').map(c => c + '→' + S.h.codes[c]).join(' ') + ' = <b>' + bits + '</b>'),
+        _chk: { freqs: S.freqs, syms: S.syms, word, mode: 'enc' } });
+    });
+  } }));
+  B15.push(HD({ id: 'B-15-hard-huffman-decode', type: B15T[1], make(r) {
+    return retry(r, () => {
+      const S = huffSetup(r); if (!S) return null;
+      const word = range(0, r.int(5, 7)).map(() => r.pick(S.syms)).join('');
+      const bits = word.split('').map(c => S.h.codes[c]).join('');
+      return Q({ kind: 'text', answer: [word], caseSensitive: false,
+        prompt: P('Symbol frequencies: ' + S.syms.map((s, i) => s + ' ' + S.freqs[i]).join(', ') + '. ' + HUFF_RULE) + P('Decode the bit string <b>' + bits + '</b>.'),
+        hint: 'Build the codes first; because the code is prefix-free, read bits until they match a codeword, output it, and start over.',
+        solution: P('Merges: ' + S.h.merges.join('; ') + '.') + P('Codes: ' + S.syms.map(s => s + ' = ' + S.h.codes[s]).join(', ') + '.') + P('Split: ' + word.split('').map(c => S.h.codes[c]).join(' | ') + ' → <b>' + word + '</b>'),
+        _chk: { freqs: S.freqs, syms: S.syms, word, mode: 'dec' } });
+    });
+  } }));
+  const gcdH = (a, b) => (b ? gcdH(b, a % b) : a);
+  B15.push(HD({ id: 'B-15-hard-huffman-vs-fixed', type: B15T[0], make(r) {
+    return retry(r, () => {
+      const S = huffSetup(r); if (!S) return null;
+      const N = sum(S.freqs); const tot = sum(S.syms.map((s, i) => S.freqs[i] * S.h.codes[s].length)); const fixedL = Math.ceil(Math.log2(S.k)); const fixed = N * fixedL;
+      const g = gcdH(tot, N); const avg = (tot / g) + '/' + (N / g);
+      return Q({ kind: 'list', answer: [tot, fixed, avg],
+        prompt: P('A message has symbol counts ' + S.syms.map((s, i) => s + ' ' + S.freqs[i]).join(', ') + '. ' + HUFF_RULE) +
+          P('Give: the total number of bits of the Huffman-encoded message, the number of bits with the shortest fixed-length code (same number of bits for every symbol), and the average Huffman bits per symbol as an exact fraction.'),
+        hint: 'Total = Σ count × code length. A fixed-length code for ' + S.k + ' symbols needs ⌈log₂ ' + S.k + '⌉ bits each.',
+        solution: P('Merges: ' + S.h.merges.join('; ') + '.') + P('Code lengths: ' + S.syms.map(s => s + ' ' + S.h.codes[s].length).join(', ') + '. Total = ' + S.syms.map((s, i) => S.freqs[i] + '·' + S.h.codes[s].length).join(' + ') + ' = ' + tot + '.') +
+          P('Fixed length: ' + N + ' symbols × ' + fixedL + ' bits = ' + fixed + '. Average = ' + tot + '/' + N + ' = ' + avg + ' bits per symbol.') + P('Answer: <b>' + tot + ', ' + fixed + ', ' + avg + '</b>'),
+        _chk: { freqs: S.freqs, syms: S.syms } });
+    });
+  } }));
 })();
