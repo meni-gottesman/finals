@@ -296,7 +296,8 @@ const TY = {
 "Find the ODE given its solutions",
 "Undetermined coefficients: trial forms incl. products like t·eᵗcos t, and the ×tˢ resonance rule",
 "‘Write the form only, do not solve’ questions",
-"Superposition for sums of forcing terms; Wronskian/independence; damping regimes"
+"Superposition for sums of forcing terms; Wronskian/independence; damping regimes",
+"Reduction of order: find y₂ = v·y₁"
 ],
 "54-13": [
 "Convert a higher-order ODE or a coupled system to x′ = Ax",
@@ -2350,4 +2351,165 @@ mk('54-14-numeric-series-2','54-14',4,r=>{
     solution:`<p>${steps}. Multiplying by ${k}: ${target} = ${dn(exact.toFixed(5))}.</p>`, _d:{termF, start:1, fam, k} };
 }),
 );
+// ================================================================ gap fill: reduction of order, IC thresholds, concept True/False
+const tPow = m => m===0 ? '1' : m===1 ? 't' : 't'+(m<0?'⁻'+sup(-m):sup(m));
+const eS = r => r===0 ? '1' : `e<sup>${r===1?'':r===-1?'−':dn(String(r))}t</sup>`;
+G['54-12'].push(
+mk('54-12-reduction-euler','54-12',6,r=>{
+  const [m1,m2] = r.sample([-3,-2,-1,1,2,3,4],2); const be = 1-m1-m2, ga = m1*m2;
+  const p = 2*m1+be; // v″ + (p/t)v′ = 0
+  return { prompt:`<p>For t > 0, y₁ = ${tPow(m1)} solves ${lin([1,be,ga],['t²y″','ty′','y'])} = 0. Use reduction of order (y₂ = v·y₁) to find a second, independent solution of the form y₂ = tᵏ. What is k?</p>`, kind:'num', answer: m2,
+    hint:'Substitute y = v·y₁: the v-terms cancel (y₁ is a solution), leaving a first-order equation for w = v′.',
+    solution:`<p>Put y = v·${tPow(m1)}: y′ = v′${tPow(m1)} + ${dn(String(m1))}v${tPow(m1-1)}, y″ = v″${tPow(m1)} + ${dn(String(2*m1))}v′${tPow(m1-1)} + ${dn(String(m1*(m1-1)))}v${tPow(m1-2)}. Substituting, the terms in v cancel because y₁ is a solution (${m1}(${m1}−1) + (${dn(String(be))})(${m1}) + (${dn(String(ga))}) = 0), leaving ${tPow(m1+1)}·[t v″ + (${dn(String(p))})v′] = 0, where ${dn(String(p))} = 2(${m1}) + (${dn(String(be))}). With w = v′: w′/w = −(${dn(String(p))})/t ⇒ w = ${tPow(-p)}, so v = ∫w dt ∝ ${tPow(1-p)} = ${tPow(m2-m1)} (since 1 − ${dn(String(p))} = ${m2-m1}). Hence y₂ = v·y₁ = ${tPow(m2-m1)}·${tPow(m1)} = ${tPow(m2)}. Check: k(k−1) + (${dn(String(be))})k + (${dn(String(ga))}) = ${m2*(m2-1)+be*m2+ga} at k = ${m2}. So k = ${m2}.</p>`,
+    _d:{be, ga, m1} };
+}),
+mk('54-12-reduction-mc','54-12',6,r=>{
+  const fam = r.pick(['const','euler','lin']);
+  let prompt, correct, distract, y1f, y2f, Lf, sol;
+  if(fam==='const'){ const k = rnz(r,-3,3);
+    prompt = `y₁ = ${eS(k)} solves ${lin([1,-2*k,k*k],['y″','y′','y'])} = 0`;
+    correct = `y₂ = t${eS(k)}`; distract = [`y₂ = ${eS(-k)}`, `y₂ = t²${eS(k)}`, `y₂ = ${eS(2*k)}`, `y₂ = ${eS(k)}·ln t`];
+    y1f = t=>Math.exp(k*t); y2f = t=>t*Math.exp(k*t); Lf = {P:t=>1, Q:t=>-2*k, R:t=>k*k};
+    sol = `y = v${eS(k)} gives y′ = (v′ + ${dn(String(k))}v)${eS(k)}, y″ = (v″ + ${dn(String(2*k))}v′ + ${dn(String(k*k))}v)${eS(k)}. Substituting: ${eS(k)}[v″ + ${dn(String(2*k))}v′ + ${dn(String(k*k))}v − ${dn(String(2*k))}(v′ + ${dn(String(k))}v) + ${dn(String(k*k))}v] = ${eS(k)}v″ = 0 ⇒ v″ = 0 ⇒ v = c₁ + c₂t. Taking v = t: y₂ = t${eS(k)}.`; }
+  else if(fam==='euler'){ const m = rnz(r,-2,3);
+    prompt = `y₁ = ${tPow(m)} solves ${lin([1,1-2*m,m*m],['t²y″','ty′','y'])} = 0 for t > 0`;
+    correct = `y₂ = ${tPow(m)}·ln t`; distract = [`y₂ = t·${tPow(m)}`, `y₂ = ${tPow(-m)}`, `y₂ = ${tPow(m)}·e<sup>t</sup>`, `y₂ = ${tPow(2*m)}`];
+    y1f = t=>Math.pow(t,m); y2f = t=>Math.pow(t,m)*Math.log(t); Lf = {P:t=>t*t, Q:t=>(1-2*m)*t, R:t=>m*m};
+    sol = `y = v${tPow(m)}: after substituting, the v-terms cancel and t${sup(m+2)}v″ + t${sup(m+1)}v′ = 0 (since 2m + (1 − 2m) = 1), i.e. t v″ + v′ = 0. With w = v′: w′/w = −1/t ⇒ w = 1/t ⇒ v = ln t. So y₂ = ${tPow(m)}·ln t (the indicial equation (k − ${m})² = 0 has a double root).`; }
+  else { const c = r.pick([-3,-2,2,3,4]); const sS = `t ${c<0?'−':'+'} ${Math.abs(c)}`, s1S = `t ${c-1<0?'−':'+'} ${Math.abs(c-1)}`;
+    prompt = `y₁ = ${sS} solves (${s1S})y″ − (${sS})y′ + y = 0 (on an interval where ${s1S} ≠ 0)`;
+    correct = `y₂ = e<sup>t</sup>`; distract = [`y₂ = e<sup>−t</sup>`, `y₂ = t·(${sS})`, `y₂ = (${sS})·ln t`, `y₂ = t²`];
+    y1f = t=>t+c; y2f = t=>Math.exp(t); Lf = {P:t=>t+c-1, Q:t=>-(t+c), R:t=>1};
+    sol = `Write s = ${sS} (so s − 1 = ${s1S}). y = v·s: y′ = v′s + v, y″ = v″s + 2v′. Substituting, the v-terms cancel (y₁ is a solution) and (s − 1)s v″ + [2(s − 1) − s²]v′ = 0. With w = v′: w′/w = (s² − 2s + 2)/(s(s − 1)) = 1 − 2/s + 1/(s − 1) (partial fractions). Integrating: ln w = t − 2 ln s + ln(s − 1), so w = e<sup>t</sup>(s − 1)/s², and v = e<sup>t</sup>/s (check: (e<sup>t</sup>/s)′ = e<sup>t</sup>(s − 1)/s²). So y₂ = v·y₁ = e<sup>t</sup>.`; }
+  const o = mc(r, correct, distract);
+  return { prompt:`<p>Given that ${prompt}, use reduction of order to find a second solution independent of y₁.</p>`, kind:'mc', ...o,
+    hint:'Set y₂ = v·y₁, substitute, and solve the first-order equation for w = v′ (the terms with v alone cancel).',
+    solution:`<p>${sol} Check: y₂ satisfies the equation and y₂/y₁ is not constant, so {y₁, y₂} is a fundamental set.</p>`, _d:{y1f, y2f, Lf, fam, label:correct} };
+}, {classes:['const','const','euler','euler','lin'], of:q=>q._d.fam}),
+mk('54-12-ic-threshold','54-12',1,r=>{
+  const kind = r.pick(['real','rep']); const y0 = rnz(r,-3,3); let L, thr, desc, sol;
+  if(kind==='real'){ const r1 = r.int(1,3), r2 = r.pick([-3,-2,-1]); L = {a:1,b:-(r1+r2),c:r1*r2}; thr = r2*y0;
+    desc = 'y(t) → 0 as t → ∞';
+    sol = `Roots r = ${r1}, ${r2}: y = c₁e<sup>${r1===1?'':r1}t</sup> + c₂e<sup>${dn(String(r2))}t</sup>. From y(0) = ${fs(y0)}, y′(0) = α: c₁ + c₂ = ${fs(y0)}, ${r1}c₁ ${r2<0?'−':'+'} ${Math.abs(r2)}c₂ = α ⇒ c₁ = (α − (${dn(String(r2))})(${fs(y0)}))/${r1-r2} = (α ${-r2*y0<0?'−':'+'} ${Math.abs(r2*y0)})/${r1-r2}. The growing term e<sup>${r1===1?'':r1}t</sup> disappears iff c₁ = 0 ⇔ α = ${fs(thr)}; then y = ${fs(y0)}e<sup>${dn(String(r2))}t</sup> → 0. (α > ${fs(thr)}: y → +∞; α < ${fs(thr)}: y → −∞.)`; }
+  else { const k = r.int(1,3); L = {a:1,b:-2*k,c:k*k}; thr = k*y0;
+    desc = `the long-run sign of y changes (y → +∞ for α above it, y → −∞ below it); this is the threshold value`;
+    sol = `Double root r = ${k}: y = (c₁ + c₂t)e<sup>${k===1?'':k}t</sup>. y(0) = c₁ = ${fs(y0)}; y′(0) = ${k}c₁ + c₂ = α ⇒ c₂ = α − ${fs(k*y0)}. For large t the term c₂t dominates, so y → +∞ if α > ${fs(thr)} and y → −∞ if α < ${fs(thr)}. At α = ${fs(thr)}, y = ${fs(y0)}e<sup>${k===1?'':k}t</sup> → ${y0>0?'+':'−'}∞.`; }
+  return { prompt:`<p>Consider ${odeS(L)} = 0, y(0) = ${fs(y0)}, y′(0) = α. Find the value of α at which ${desc}.</p>`, kind:'num', answer: ans(thr),
+    hint:'Solve with general α, then look at the coefficient of the dominant (fastest-growing) term as t → ∞.',
+    solution:`<p>${sol} Threshold: α = ${fs(thr)}.</p>`, _d:{L, y0, kind, thr} };
+}),
+mk('54-12-tf-concept','54-12',5,r=>{
+  const idea = r.pick(['comb','comb','uc']); let st, truth, why, d;
+  if(idea==='comb'){ const r1 = rnz(r,-2,2), c = rnz(r,-4,4); const L = {a:1,b:-r1,c:0}; // y″ − r1 y′ = c ⇒ y_p = −(c/r1)t
+    const a = r.int(-2,3), b = r.int(-2,3); need(a!==0||b!==0);
+    const yp = `${fs(fr(-c,r1))}t`;
+    st = `y₁ = ${yp} + 1 and y₂ = ${yp} + ${eS(r1)} both solve ${odeS(L)} = ${fs(c)}. Then ${lin([a,b],['y₁','y₂'])} is also a solution.`;
+    truth = a+b===1; why = `L[${lin([a,b],['y₁','y₂'])}] = ${a}L[y₁] + ${b}L[y₂] = (${a} + ${b})·${fs(c)} = ${fs(c*(a+b))}, which equals ${fs(c)} only if the weights add to 1 (here ${a+b}). Solutions of a NONhomogeneous equation are not a subspace.`;
+    d = {idea, L, c, a, b, r1}; }
+  else { const w = r.int(1,3), k = rnz(r,-3,3); const g = r.pick(['sin2','cos2','tan','inv']);
+    const gS = {sin2:`${fs(k)}sin²(${w===1?'':w}t)`, cos2:`${fs(k)}cos²(${w===1?'':w}t)`, tan:`${fs(k)}tan(${w===1?'':w}t)`, inv:`${fs(k)}/t`}[g];
+    st = `Undetermined coefficients can produce a particular solution of y″ + 4y′ + 5y = ${gS}.`;
+    truth = g==='sin2'||g==='cos2';
+    why = truth ? `${g==='sin2'?'sin²':'cos²'}(${w}t) = (1 ${g==='sin2'?'−':'+'} cos(${2*w}t))/2 is a sum of a constant and a cosine, both in the undetermined-coefficients family: try A + B cos(${2*w}t) + C sin(${2*w}t).` : `${g==='tan'?'tan':'1/t'} is not a combination of polynomials, exponentials, sines and cosines (its derivatives never close up); use variation of parameters instead.`;
+    d = {idea, g}; }
+  return { prompt:`<p>True or false: ${st}</p>`, kind:'tf', answer: truth, hint: idea==='comb' ? 'L is linear: L[ay₁ + by₂] = aL[y₁] + bL[y₂].' : 'Undetermined coefficients works only for forcing built from polynomials, eᵏᵗ, cos ωt, sin ωt (rewrite powers of sin/cos with double-angle formulas).',
+    solution:`<p>${truth?'TRUE':'FALSE'}. ${why}</p>`, _d:d };
+}),
+);
+G['54-13'].push(
+mk('54-13-tf-concept','54-13',5,r=>{
+  const idea = r.pick(['nondiag','wronsk','real3']); let st, truth, why, d;
+  if(idea==='nondiag'){ const l = rnz(r,-3,3); const jordan = r.bool(); const {A} = diagMat(r,2,{D:[l,l],jordan,amax:10}); const claim = r.bool();
+    st = claim ? `x′ = ${mat(A)}x has two linearly independent solutions on ℝ.` : `every solution of x′ = ${mat(A)}x has the form e<sup>${dn(String(l))}t</sup>(c₁v₁ + c₂v₂) with v₁, v₂ eigenvectors of A.`;
+    truth = claim ? true : !jordan;
+    why = claim ? `Existence–uniqueness gives a 2-dimensional solution space for ANY constant A (diagonalizable or not)${jordan?'; here A is defective, so the second solution is e^{λt}(tv + u)':''}.` : (jordan ? `A − ${fsp(l)}I has rank 1: only one independent eigenvector, so a solution e^{λt}(tv + u) with a t term is needed.` : `A = ${fs(l)}I: every vector is an eigenvector, so x = e^{λt}x(0) always has that form.`);
+    d = {idea, A, l, claim, jordan}; }
+  else if(idea==='wronsk'){ const a = rnz(r,-2,2); const same = r.bool(); const b = same ? a : a + rnz(r,-2,2); const c = rnz(r,-3,3);
+    st = `x₁(t) = (e<sup>${dn(String(a))}t</sup>, 0) and x₂(t) = (${fs(c)}e<sup>${dn(String(b))}t</sup>, 0) have Wronskian det[x₁ x₂] = 0 for all t, so they are linearly dependent on ℝ.`;
+    truth = same; why = same ? `x₂ = ${fs(c)}x₁ for all t: dependent.` : `x₂/x₁ = ${fs(c)}e<sup>${dn(String(b-a))}t</sup> is not constant, so no fixed c gives x₂ = c·x₁: independent although W ≡ 0. (The zero-Wronskian test only applies to solutions of one system x′ = A(t)x.)`;
+    d = {idea, a, b, c}; }
+  else { const n = r.pick([2,3,3]); let A; if(n===3){ A = Array.from({length:3},()=>rvec(r,3,-3,3)); } else { const al = r.int(-2,2), be = r.int(0,2); const P2 = randUnimod(r,2,2); A = imul(imul(P2,[[al,-be],[be,al]]), inv(P2).map(x=>x.map(y=>y.n))); need(maxAbs(A)<=12); }
+    const tr = n===2 ? A[0][0]+A[1][1] : 0, dt = n===2 ? A[0][0]*A[1][1]-A[0][1]*A[1][0] : 0;
+    truth = n===3 ? true : tr*tr-4*dt >= 0;
+    st = `x′ = ${mat(A)}x has a nonzero solution of the form e<sup>λt</sup>v with λ real and v a real vector.`;
+    why = n===3 ? `The characteristic polynomial is a real cubic, so it has a real root λ; a real eigenvector v for it gives the real solution e<sup>λt</sup>v.` : `trace = ${tr}, det = ${dt}, discriminant ${tr*tr-4*dt} ${tr*tr-4*dt>=0?'≥ 0: a real eigenvalue with a real eigenvector exists':'< 0: both eigenvalues are non-real, so no real eigenvector exists'}.`;
+    d = {idea, A}; }
+  return { prompt:`<p>True or false: ${st}</p>`, kind:'tf', answer: truth, hint:'Solution spaces of x′ = Ax always have dimension n; eigen-solutions need real eigenvalues; W ≡ 0 implies dependence only for solutions of one system.',
+    solution:`<p>${truth?'TRUE':'FALSE'}. ${why}</p>`, _d:d };
+}),
+);
+G['54-11'].push(
+mk('54-11-tf-concept','54-11',4,r=>{
+  const idea = r.pick(['sv','sigma','unique','orth','psd','inv']); let st, truth, why, d;
+  if(idea==='sv'){ const symm = r.bool(); let A;
+    if(symm){ const a = r.int(1,4), b = r.int(-2,2); A = [[a+2, b],[b, a]]; need(A[0][0]*A[1][1]-b*b>=0); }
+    else { A = [[r.int(1,4), rnz(r,-3,3)],[0, r.int(1,4)]]; }
+    st = `the singular values of A = ${mat(A)} are exactly its eigenvalues.`;
+    const sv = (()=>{ const M = imul(T_(A),A); const t = M[0][0]+M[1][1], dd = M[0][0]*M[1][1]-M[0][1]*M[1][0]; const s = Math.sqrt(t*t-4*dd); return [Math.sqrt((t+s)/2), Math.sqrt(Math.max(0,(t-s)/2))]; })();
+    const t2 = A[0][0]+A[1][1], d2 = A[0][0]*A[1][1]-A[0][1]*A[1][0]; const s2 = Math.sqrt(t2*t2-4*d2); const ev = [(t2+s2)/2,(t2-s2)/2];
+    truth = Math.abs(sv[0]-ev[0])<1e-9 && Math.abs(sv[1]-ev[1])<1e-9;
+    why = `Singular values are √(eigenvalues of AᵀA) ≈ ${sv.map(x=>x.toFixed(4)).join(', ')}; eigenvalues of A are ${ev.map(x=>dn(x.toFixed(4))).join(', ')}. They agree only for symmetric A with nonnegative eigenvalues${symm?' (as here)':''}.`;
+    d = {idea, A}; }
+  else if(idea==='sigma'){ const m = r.int(2,5), n = r.int(2,5); need(m!==n);
+    st = `for every ${m}×${n} matrix A with SVD A = UΣVᵀ, the matrix Σ has at least one row of zeros.`;
+    truth = m>n; why = `Σ is ${m}×${n} with at most min(${m}, ${n}) = ${Math.min(m,n)} nonzero diagonal entries; ${m>n?'the last '+(m-n)+' row(s) are zero':'every row has a diagonal position, and for full rank no row is zero (only extra columns are zero)'}.`;
+    d = {idea, m, n}; }
+  else if(idea==='unique'){ const A = [rvec(r,2,-3,3), rvec(r,2,-3,3)]; need(Math.abs(A[0][0]*A[1][1]-A[0][1]*A[1][0])>0);
+    st = `the matrices U and V in an SVD A = UΣVᵀ of A = ${mat(A)} are uniquely determined by A.`;
+    truth = false; why = `If A = UΣVᵀ then also A = (−U)Σ(−V)ᵀ, so U and V are never unique (Σ is unique).`; d = {idea}; }
+  else if(idea==='orth'){ const kind = r.pick(['rot','rot','refl']); let U, txt;
+    if(kind==='rot'){ const ang = r.pick([90,180,270]); const c = Math.round(Math.cos(ang*Math.PI/180)), s = Math.round(Math.sin(ang*Math.PI/180)); U = [[c,-s],[s,c]]; txt = `the rotation by ${ang}°`; }
+    else { U = [[0,1],[1,0]]; txt = 'the reflection across y = x'; }
+    st = `every eigenvalue of the orthogonal matrix of ${txt} is real (and equal to 1 or −1).`;
+    const tr = U[0][0]+U[1][1], dd = U[0][0]*U[1][1]-U[0][1]*U[1][0]; truth = tr*tr-4*dd >= -1e-12;
+    why = `trace = ${dn(String(tr))}, det = ${dn(String(dd))}: discriminant ${dn(String(tr*tr-4*dd))} ${truth?'≥ 0, eigenvalues real (±1)':'< 0, so the eigenvalues are non-real e^{±iθ} with |λ| = 1'}. Orthogonal matrices have |λ| = 1 but need not have real eigenvalues.`;
+    d = {idea, U}; }
+  else if(idea==='psd'){ const B = [rvec(r,2,-3,3), rvec(r,2,-3,3)]; const gram = r.bool(); let A;
+    if(gram) A = imul(T_(B),B); else { const a = r.int(1,4); A = [[a, a+r.int(1,3)],[a+r.int(1,3), a]]; A[1][0] = A[0][1]; }
+    const t = A[0][0]+A[1][1], dd = A[0][0]*A[1][1]-A[0][1]*A[1][0];
+    st = `the symmetric matrix A = ${mat(A)} satisfies xᵀAx ≥ 0 for every x in ℝ².`;
+    truth = t>=0 && dd>=0; why = `xᵀAx ≥ 0 for all x ⇔ every eigenvalue ≥ 0 (expand x in an orthonormal eigenbasis: xᵀAx = Σλᵢcᵢ²). Here trace = ${t}, det = ${dd}: ${truth?'both ≥ 0, so both eigenvalues are ≥ 0':'det < 0 (or trace < 0), so some eigenvalue is negative'}.${gram?' (A = BᵀB, so xᵀAx = ‖Bx‖² ≥ 0.)':''}`;
+    d = {idea, A}; }
+  else { const symm = r.bool(); let A; if(symm){ A = symMat(r,false).A; } else { A = [[r.int(1,3), rnz(r,-2,2), r.int(-2,2)],[0, r.int(1,3), r.int(-2,2)],[0, r.int(-2,2), r.int(1,3)]]; }
+    // W = span of an eigenvector v; test whether W⊥ is invariant
+    const ev = symm ? null : [1,0,0];
+    st = symm ? `A = ${mat(A)} and W is spanned by an eigenvector of A. Then A maps W⊥ into W⊥.` : `A = ${mat(A)}, W = Span{e₁} (note Ae₁ ∈ W). Then A maps W⊥ = Span{e₂, e₃} into W⊥.`;
+    truth = symm ? true : (A[0][1]===0 && A[0][2]===0);
+    why = symm ? `A is symmetric: if Av = λv and w ⟂ v then (Aw)·v = w·(Av) = λ(w·v) = 0, so Aw ∈ W⊥.` : `Ae₂ = ${tup(A.map(x=>x[1]))} and Ae₃ = ${tup(A.map(x=>x[2]))}; their first entries are ${A[0][1]}, ${A[0][2]}. ${truth?'Both 0, so W⊥ is invariant.':'A nonzero first entry means A moves W⊥ out of itself: the statement needs A symmetric.'}`;
+    d = {idea, A, symm}; }
+  return { prompt:`<p>True or false: ${st}</p>`, kind:'tf', answer: truth, hint:'σᵢ = √(eigenvalues of AᵀA); Σ has the shape of A; (−U)Σ(−V)ᵀ = UΣVᵀ; orthogonal ⇒ |λ| = 1; xᵀAx = Σλᵢcᵢ²; symmetric A preserves orthogonal complements of eigenspaces.',
+    solution:`<p>${truth?'TRUE':'FALSE'}. ${why}</p>`, _d:d };
+}),
+);
+G['54-9'].push(
+mk('54-9-tf-concept','54-9',5,r=>{
+  const u = rvec(r,3,-3,3), v = rvec(r,3,-4,4); need(u.some(x=>x)); const c = r.pick([2,3,-2,-1]); const claimK = r.pick([c, c, c*c, 1]);
+  const uu = u.reduce((s,x)=>s+x*x,0), vu = u.reduce((s,x,i)=>s+x*v[i],0); need(vu!==0);
+  const w = u.map(x=>fr(vu*x,uu));
+  const truth = claimK===c;
+  return { prompt:`<p>Let W = Span{${tup(u)}} and v = ${tup(v)}. The point of W closest to v is w = ${tup(w)}. True or false: the point of W closest to ${fs(c)}v is ${claimK===1?'':fs(claimK)}w.</p>`, kind:'tf', answer: truth,
+    hint:'Projection is linear: proj_W(cv) = c·proj_W(v).',
+    solution:`<p>${truth?'TRUE':'FALSE'}. The closest point is the orthogonal projection, and proj_W(${fs(c)}v) = ((${fs(c)}v)·u/u·u)u = ${fs(c)}·proj_W(v) = ${fs(c)}w = ${tup(w.map(x=>x.mul(c)))}${truth?'':', not '+tup(w.map(x=>x.mul(claimK)))}.</p>`, _d:{u, v, c, claimK} };
+}),
+);
+G['54-7'].push(
+mk('54-7-tf-concept','54-7',5,r=>{
+  const A = [[r.int(-2,3), rnz(r,-3,3), r.int(-2,2)],[0, r.int(-2,3), r.int(-2,2)],[0, 0, r.int(-2,3)]];
+  const idea = r.pick(['eig','vec']); let st, truth, why;
+  if(idea==='eig'){ st = `A = ${mat(A)} and Aᵀ have the same eigenvalues.`; truth = true; why = `det(Aᵀ − λI) = det((A − λI)ᵀ) = det(A − λI): same characteristic polynomial. (Here both have ${A[0][0]}, ${A[1][1]}, ${A[2][2]}.)`; }
+  else { st = `e₁ is an eigenvector of A = ${mat(A)}, so e₁ is also an eigenvector of Aᵀ.`; truth = A[0][1]===0 && A[0][2]===0; why = `Aᵀe₁ = first row of A = ${tup(A[0])}, ${truth?'a multiple of e₁':'not a multiple of e₁'}. A and Aᵀ share eigenvalues, not eigenvectors.`; }
+  return { prompt:`<p>True or false: ${st}</p>`, kind:'tf', answer: truth, hint:'det Aᵀ = det A gives the same characteristic polynomial; eigenvectors can differ.', solution:`<p>${truth?'TRUE':'FALSE'}. ${why}</p>`, _d:{A, idea} };
+}),
+);
+G['54-1'].push(
+mk('54-1-tf-concept','54-1',5,r=>{
+  const n = r.pick([2,3]); const A = Array.from({length:n},()=>rvec(r,n,-3,3)); const i = r.int(0,n-1), j = r.int(0,n-1);
+  const B = A.map(x=>x.slice()); B[i][j] += rnz(r,-3,3);
+  const ra = rank(A), rb = rank(B); const same = JSON.stringify(rref(A).R.map(x=>x.map(String))) === JSON.stringify(rref(B).R.map(x=>x.map(String)));
+  return { prompt:`<p>A = ${mat(A)} and B = ${mat(B)} differ only in entry (${i+1}, ${j+1}). True or false: A and B are row equivalent.</p>`, kind:'tf', answer: same,
+    hint:'Row equivalent ⇔ same reduced echelon form. Changing one entry can keep it (e.g. both invertible: both reduce to I) or change it.',
+    solution:`<p>${same?'TRUE':'FALSE'}. RREF(A) = ${mat(rref(A).R)} (rank ${ra}), RREF(B) = ${mat(rref(B).R)} (rank ${rb}). Row equivalent ⇔ the reduced echelon forms agree${same?'':'; they do not'}.</p>`, _d:{A, B} };
+}),
+);
+
 })();

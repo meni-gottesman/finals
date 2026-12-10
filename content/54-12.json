@@ -237,6 +237,18 @@
       "(b) r = −1 ± i: y = e⁻ᵗ(c₁cos t + c₂sin t). y(0) = c₁ = 1; y′(0) = −c₁ + c₂ = 0 ⇒ c₂ = 1."
      ],
      "answer": "(a) b = 8 (b) y = e⁻ᵗ(cos t + sin t)"
+    },
+    {
+     "type": "example",
+     "title": "Initial slope as a parameter: long-run behaviour (exam-hard)",
+     "prompt": "(a) y″ + y′ − 2y = 0, y(0) = 2, y′(0) = α: for which α does y → 0, → +∞, → −∞? (b) Same for y″ − 6y′ + 9y = 0, y(0) = 2, y′(0) = α.",
+     "steps": [
+      "(a) Roots 1, −2: y = c₁eᵗ + c₂e⁻²ᵗ with c₁ + c₂ = 2, c₁ − 2c₂ = α ⇒ c₁ = (α + 4)/3.",
+      "The eᵗ term dominates unless c₁ = 0: α = −4 gives y = 2e⁻²ᵗ → 0; α &gt; −4 gives y → +∞; α &lt; −4 gives y → −∞.",
+      "(b) Double root 3: y = (c₁ + c₂t)e³ᵗ, c₁ = 2, c₂ = α − 6: y = (2 + (α − 6)t)e³ᵗ.",
+      "The t-term dominates: α &gt; 6 ⇒ +∞, α &lt; 6 ⇒ −∞; at α = 6, y = 2e³ᵗ → +∞. No α makes y → 0."
+     ],
+     "answer": "(a) α = −4: → 0; α &gt; −4: +∞; α &lt; −4: −∞. (b) α ≥ 6: +∞; α &lt; 6: −∞."
     }
    ]
   },
@@ -273,6 +285,56 @@
       "y = c₁e²ᵗ + c₂e⁻ᵗ: c₁ + c₂ = 0, 2c₁ − c₂ = 3 ⇒ c₁ = 1, c₂ = −1."
      ],
      "answer": "y″ − y′ − 2y = 0; y = e²ᵗ − e⁻ᵗ"
+    }
+   ]
+  },
+  {
+   "title": "Reduction of order",
+   "blocks": [
+    {
+     "type": "p",
+     "text": "If one solution y₁ of a second-order linear homogeneous equation is known, a second, independent one can always be found by trying y₂ = v(t)·y₁(t). This works for non-constant coefficients too, which is where it matters most."
+    },
+    {
+     "type": "thm",
+     "name": "Reduction of order",
+     "text": "For y″ + p(t)y′ + q(t)y = 0 with a known solution y₁ ≠ 0, the substitution y = v·y₁ gives y₁v″ + (2y₁′ + p y₁)v′ = 0, a first-order equation for w = v′. Its solution is w = e^(−∫p dt)/y₁², so y₂ = y₁∫e^(−∫p dt)/y₁² dt.",
+     "proof": [
+      {
+       "type": "p",
+       "text": "y′ = v′y₁ + vy₁′ and y″ = v″y₁ + 2v′y₁′ + vy₁″. Substituting: v(y₁″ + py₁′ + qy₁) + y₁v″ + (2y₁′ + py₁)v′ = 0. The first group is 0 because y₁ is a solution: only v′ and v″ remain."
+      },
+      {
+       "type": "p",
+       "text": "Separate: w′/w = −2y₁′/y₁ − p ⇒ ln w = −2 ln|y₁| − ∫p ⇒ w = e^(−∫p)/y₁². Any nonconstant v gives an independent y₂ (y₂/y₁ = v is not constant)."
+      }
+     ]
+    },
+    {
+     "type": "warn",
+     "text": "Divide by the leading coefficient first: p(t) is the coefficient of y′ AFTER writing the equation as y″ + p y′ + q y = 0 (for t²y″ − 3ty′ + 4y = 0, p = −3/t)."
+    },
+    {
+     "type": "example",
+     "title": "Constant coefficients: recover te^(rt)",
+     "prompt": "y₁ = e²ᵗ solves y″ − 4y′ + 4y = 0. Find y₂ by reduction of order.",
+     "steps": [
+      "y = ve²ᵗ: y′ = (v′ + 2v)e²ᵗ, y″ = (v″ + 4v′ + 4v)e²ᵗ.",
+      "Substitute: e²ᵗ[v″ + 4v′ + 4v − 4v′ − 8v + 4v] = e²ᵗv″ = 0.",
+      "So v″ = 0, v = c₁ + c₂t; take v = t."
+     ],
+     "answer": "y₂ = te²ᵗ (this is WHY a double root gives teʳᵗ)"
+    },
+    {
+     "type": "example",
+     "title": "Variable coefficients (exam-hard)",
+     "prompt": "y₁ = t² solves t²y″ − 3ty′ + 4y = 0 for t &gt; 0. Find y₂ and the general solution.",
+     "steps": [
+      "Standard form: y″ − (3/t)y′ + (4/t²)y = 0, so p = −3/t and e^(−∫p) = e^(3 ln t) = t³.",
+      "w = v′ = t³/(t²)² = 1/t ⇒ v = ln t.",
+      "y₂ = t² ln t. Check: y₂′ = 2t ln t + t, y₂″ = 2 ln t + 3; t²(2 ln t + 3) − 3t(2t ln t + t) + 4t² ln t = 0. ✓"
+     ],
+     "answer": "y = c₁t² + c₂t² ln t"
     }
    ]
   },
@@ -527,6 +589,26 @@
        "Initial conditions may be applied to y_h before adding y_p.",
        "<b>False</b>",
        "Apply them to the full y = y_h + y_p."
+      ],
+      [
+       "If y₁, y₂ solve y″ + y = 1, then 3y₁ − 2y₂ solves it too.",
+       "<b>True</b>",
+       "The weights add to 1: L[3y₁ − 2y₂] = (3 − 2)·1 = 1."
+      ],
+      [
+       "If y₁, y₂ solve y″ + y = 1, then y₁ + y₂ solves it too.",
+       "<b>False</b>",
+       "L[y₁ + y₂] = 2 ≠ 1: nonhomogeneous solutions are not closed under combinations."
+      ],
+      [
+       "Undetermined coefficients cannot handle the forcing sin²t.",
+       "<b>False</b>",
+       "sin²t = (1 − cos 2t)/2: try A + B cos 2t + C sin 2t."
+      ],
+      [
+       "Reduction of order needs constant coefficients.",
+       "<b>False</b>",
+       "It works for any y″ + p(t)y′ + q(t)y = 0 once y₁ is known."
       ]
      ]
     }
@@ -1082,6 +1164,32 @@
      "text": "0 is a root (no y term), so try At: A = 3, yₚ = 3t."
     }
    ]
+  },
+  {
+   "front": "Reduction of order: what do you substitute and what happens?",
+   "back": [
+    {
+     "type": "p",
+     "text": "Try y₂ = v·y₁. The terms with v alone cancel (y₁ is a solution), leaving y₁v″ + (2y₁′ + py₁)v′ = 0, a first-order equation for w = v′."
+    },
+    {
+     "type": "formula",
+     "text": "v′ = e^(−∫p dt)/y₁²"
+    }
+   ]
+  },
+  {
+   "front": "y₁ = t² solves t²y″ − 3ty′ + 4y = 0. Second solution?",
+   "back": [
+    {
+     "type": "p",
+     "text": "p = −3/t ⇒ v′ = t³/t⁴ = 1/t ⇒ v = ln t ⇒ y₂ = t² ln t."
+    },
+    {
+     "type": "warn",
+     "text": "Use p from the standard form y″ + py′ + qy = 0."
+    }
+   ]
   }
  ],
  "hard": [
@@ -1385,6 +1493,47 @@
     {
      "type": "warn",
      "text": "What it tests: Apply initial conditions to the <i>full</i> solution (<i>y</i>ₕ + <i>y</i>ₚ), never to <i>y</i>ₕ alone. Double root ⇒ <i>t</i>² multiplier."
+    }
+   ]
+  },
+  {
+   "title": "Reduction of order with non-constant coefficients",
+   "level": "hard",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "y₁ = t solves (t − 1)y″ − ty′ + y = 0 for t &gt; 1. (a) Use reduction of order to find a second solution. (b) Solve the IVP y(2) = 0, y′(2) = 1."
+    }
+   ],
+   "answer": "(a) y₂ = eᵗ (b) y = −t + 2e^(t−2)",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) Standard form: y″ − (t/(t − 1))y′ + (1/(t − 1))y = 0, so p = −t/(t − 1) = −1 − 1/(t − 1)."
+    },
+    {
+     "type": "p",
+     "text": "−∫p dt = t + ln(t − 1), so e^(−∫p) = (t − 1)eᵗ, and w = v′ = (t − 1)eᵗ/t²."
+    },
+    {
+     "type": "p",
+     "text": "Notice (eᵗ/t)′ = eᵗ/t − eᵗ/t² = (t − 1)eᵗ/t², so v = eᵗ/t and y₂ = v·y₁ = eᵗ."
+    },
+    {
+     "type": "p",
+     "text": "Check: (t − 1)eᵗ − teᵗ + eᵗ = 0. ✓"
+    },
+    {
+     "type": "p",
+     "text": "(b) y = c₁t + c₂eᵗ. y(2) = 2c₁ + c₂e² = 0 and y′(2) = c₁ + c₂e² = 1. Subtracting: c₁ = −1, then c₂ = 2/e²."
+    },
+    {
+     "type": "p",
+     "text": "y = −t + 2e^(t−2). Check: y(2) = −2 + 2 = 0, y′(2) = −1 + 2 = 1. ✓"
+    },
+    {
+     "type": "warn",
+     "text": "The independent solution is eᵗ, not t·eᵗ: reduction of order only produces t·(something) for constant-coefficient double roots."
     }
    ]
   }
