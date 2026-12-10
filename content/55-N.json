@@ -261,6 +261,18 @@
     {
      "type": "warn",
      "text": "Using products instead of lcms (24, 40, 60, 240 above) is the most common error in divisibility counts."
+    },
+    {
+     "type": "example",
+     "title": "Strings that must contain two given letters",
+     "prompt": "How many strings of length 7 over the 26 lowercase letters contain at least one a and at least one e?",
+     "steps": [
+      "Count the complement. Let A = strings with no a, E = strings with no e. We want all strings minus |A ∪ E|.",
+      "|A| = |E| = 25⁷ (each position avoids one letter); |A ∩ E| = 24⁷ (avoid both).",
+      "|A ∪ E| = 2·25⁷ − 24⁷.",
+      "Answer = 26⁷ − 2·25⁷ + 24⁷ = 8031810176 − 2·6103515625 + 4586471424 = 411250350."
+     ],
+     "answer": "26⁷ − 2·25⁷ + 24⁷ = 411250350"
     }
    ]
   },
@@ -337,6 +349,19 @@
       "36 − 9."
      ],
      "answer": "27"
+    },
+    {
+     "type": "example",
+     "title": "An inequality with upper bounds (slack variable)",
+     "prompt": "How many integer solutions have x₁ + x₂ + x₃ ≤ 10 with 0 ≤ xᵢ ≤ 4?",
+     "steps": [
+      "Turn ≤ into =: add a slack variable s = 10 − (x₁ + x₂ + x₃) ≥ 0, with no upper bound on s. Now count x₁ + x₂ + x₃ + s = 10.",
+      "Without the bounds: stars and bars, C(10 + 3, 3) = C(13, 3) = 286.",
+      "Bad set Aᵢ: xᵢ ≥ 5. Substitute xᵢ′ = xᵢ − 5: total 5, so |Aᵢ| = C(8, 3) = 56; three such sets.",
+      "|Aᵢ ∩ Aⱼ|: subtract 10, total 0, so C(3, 3) = 1; three pairs. Three at once would need 15 > 10: 0.",
+      "286 − 3·56 + 3·1 = 121."
+     ],
+     "answer": "121"
     }
    ]
   },
@@ -1297,6 +1322,39 @@
     {
      "type": "tip",
      "text": "<b>Tests:</b> inclusion–exclusion when the forbidden events are grouped in blocks. <b>Common mistake:</b> using C(16,k) for the k-cell choices. Two forbidden cells in the same row (one giver to two people) can’t both happen."
+    }
+   ]
+  },
+  {
+   "title": "Three required letters and a four-variable inequality",
+   "level": "hard",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "(a) How many strings of length 8 over the 26 lowercase letters contain each of a, e and i at least once? (b) How many integer solutions have x₁ + x₂ + x₃ + x₄ ≤ 15 with 0 ≤ xᵢ ≤ 5?"
+    }
+   ],
+   "answer": "(a) 26⁸ − 3·25⁸ + 3·24⁸ − 23⁸ = 2978349948 (b) C(19,4) − 4C(13,4) + 6C(7,4) = 1226",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) Let Aₓ be the strings missing letter x, for x ∈ {a, e, i}. |Aₓ| = 25⁸, |Aₓ ∩ A_y| = 24⁸, |A_a ∩ A_e ∩ A_i| = 23⁸. By inclusion–exclusion the strings missing at least one are 3·25⁸ − 3·24⁸ + 23⁸, so the answer is 26⁸ − 3·25⁸ + 3·24⁸ − 23⁸ = 2978349948."
+    },
+    {
+     "type": "p",
+     "text": "(b) Add slack s ≥ 0 with x₁ + x₂ + x₃ + x₄ + s = 15 (five variables, only x₁…x₄ bounded). Unrestricted: C(15 + 4, 4) = C(19, 4) = 3876."
+    },
+    {
+     "type": "p",
+     "text": "Bad event xᵢ ≥ 6: subtract 6, total 9, C(13, 4) = 715, four choices of i. Two bad: total 3, C(7, 4) = 35, six pairs. Three bad would need 18 > 15: 0."
+    },
+    {
+     "type": "p",
+     "text": "3876 − 4·715 + 6·35 = 3876 − 2860 + 210 = 1226. (Brute-force enumeration of all 6⁴ tuples confirms 1226.)"
+    },
+    {
+     "type": "tip",
+     "text": "Tests: complement + inclusion–exclusion, and the slack variable that turns ≤ into =. Common mistake: putting an upper bound on the slack variable too."
     }
    ]
   }

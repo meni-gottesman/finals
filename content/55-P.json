@@ -241,6 +241,19 @@
     {
      "type": "p",
      "text": "The <b>underlying undirected graph</b> forgets the directions."
+    },
+    {
+     "type": "example",
+     "title": "A divisibility condition from handshaking",
+     "prompt": "A simple graph has n vertices and every vertex has degree (n − 1)/4. Show n ≡ 1 (mod 8), and give an example with n = 9.",
+     "steps": [
+      "The degree (n − 1)/4 is an integer, so n ≡ 1 (mod 4); in particular n is odd.",
+      "Handshaking: 2|E| = Σ deg(v) = n(n − 1)/4, so |E| = n(n − 1)/8 must be an integer.",
+      "n is odd, so gcd(n, 8) = 1 and 8 must divide n − 1: n ≡ 1 (mod 8).",
+      "n = 9: degree 2, and the cycle C₉ works (9 edges = 9·8/8).",
+      "n = 5 is impossible: degree 1 on 5 vertices would need 5/2 edges."
+     ],
+     "answer": "n ≡ 1 (mod 8); C₉ for n = 9"
     }
    ]
   },
@@ -2239,6 +2252,35 @@
     {
      "type": "tip",
      "text": "Tests: double counting edges between A and N(A). Common mistake: using “at least k” on both sides, which gives no inequality."
+    }
+   ]
+  },
+  {
+   "title": "Regular graphs with degree (n − 1)/4",
+   "level": "hard",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "(a) Prove that if a simple graph on n vertices has every degree equal to (n − 1)/4, then n ≡ 1 (mod 8). (b) Construct such graphs for n = 17 and n = 25, and give their edge counts."
+    }
+   ],
+   "answer": "(a) n(n − 1)/8 = |E| must be an integer and n is odd ⇒ 8 | n − 1 (b) circulants: n = 17 jumps ±1, ±2 (34 edges); n = 25 jumps ±1, ±2, ±3 (75 edges)",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) Since the degree is an integer, n − 1 ≡ 0 (mod 4), so n is odd. By handshaking 2|E| = n(n − 1)/4, so |E| = n(n − 1)/8 ∈ ℤ. As n is odd, 8 shares no factor with n, so 8 | n − 1."
+    },
+    {
+     "type": "p",
+     "text": "(b) Place the vertices 0, …, n − 1 on a circle and join i to i ± 1, …, i ± k (mod n) where k = (n − 1)/8 jumps. Each vertex gets 2k = (n − 1)/4 neighbours, all distinct since 2k &lt; n."
+    },
+    {
+     "type": "p",
+     "text": "n = 17: jumps 1, 2, degree 4, |E| = 17·4/2 = 34. n = 25: jumps 1, 2, 3, degree 6, |E| = 25·6/2 = 75. Both checked by computing every degree."
+    },
+    {
+     "type": "tip",
+     "text": "Tests: handshaking as a divisibility constraint, then a construction to show the condition is achievable."
     }
    ]
   }

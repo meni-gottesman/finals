@@ -251,6 +251,19 @@
     {
      "type": "warn",
      "text": "E(XY) = E(X)E(Y) does not prove independence. Sum and difference of two dice satisfy it but are dependent."
+    },
+    {
+     "type": "example",
+     "title": "Adjacent equal pairs: indicators, then dependence",
+     "prompt": "Roll a fair die 8 times. X = number of positions i (1 ≤ i ≤ 7) where roll i equals roll i + 1; Y = number of 1s rolled. Find E(X), and show X and Y are not independent.",
+     "steps": [
+      "Write X = I₁ + ⋯ + I₇ where Iᵢ = 1 if roll i = roll i + 1. Whatever roll i is, roll i + 1 matches it with probability 1/6, so E(Iᵢ) = 1/6.",
+      "By linearity (no independence needed): E(X) = 7 · 1/6 = 7/6.",
+      "Independence would require p(X = r₁ and Y = r₂) = p(X = r₁)p(Y = r₂) for every pair. Try r₁ = 7, r₂ = 8.",
+      "Y = 8 means all eight rolls are 1, which forces X = 7: p(X = 7 and Y = 8) = p(Y = 8) = 1/6⁸.",
+      "p(X = 7) = 6/6⁸ (all rolls equal, 6 choices of value), so p(X = 7)p(Y = 8) = 6/6¹⁶ = 1/6¹⁵ ≠ 1/6⁸."
+     ],
+     "answer": "E(X) = 7/6; X and Y are dependent (the events X = 7, Y = 8 fail the product rule)"
     }
    ]
   },
@@ -1542,6 +1555,47 @@
     {
      "type": "warn",
      "text": "Using 12 positions instead of 10 in (b). Believing E(X + Y) = E(X) + E(Y) requires independence; it’s V(X + Y) = V(X) + V(Y) that does."
+    }
+   ]
+  },
+  {
+   "title": "Variance of the number of adjacent repeats",
+   "level": "very hard",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Roll a fair die 10 times; X = number of i ∈ {1, …, 9} with roll i = roll i + 1."
+    },
+    {
+     "type": "list",
+     "items": [
+      "(a) Find E(X).",
+      "(b) Show that the indicators Iᵢ are pairwise independent, and find V(X).",
+      "(c) Use Chebyshev’s inequality to bound p(|X − E(X)| ≥ 3)."
+     ]
+    }
+   ],
+   "answer": "(a) 3/2 (b) V(X) = 9·(1/6)(5/6) = 5/4 (c) ≤ (5/4)/9 = 5/36",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) X = I₁ + ⋯ + I₉, E(Iᵢ) = 1/6, so E(X) = 9/6 = 3/2 by linearity."
+    },
+    {
+     "type": "p",
+     "text": "(b) For |i − j| ≥ 2 the indicators use disjoint rolls, so they are independent. For neighbours, p(Iᵢ = 1 and Iᵢ₊₁ = 1) = p(three equal rolls) = 6/6³ = 1/36 = (1/6)(1/6), and the other three combinations follow, so Iᵢ and Iᵢ₊₁ are independent too."
+    },
+    {
+     "type": "p",
+     "text": "Bienaymé needs only pairwise independence (the cross terms E(IᵢIⱼ) − E(Iᵢ)E(Iⱼ) vanish), so V(X) = Σ V(Iᵢ) = 9 · (1/6)(5/6) = 45/36 = 5/4. A brute-force check over all 6⁶ outcomes for 6 rolls gives V = 5·(5/36), matching the formula."
+    },
+    {
+     "type": "p",
+     "text": "(c) Chebyshev: p(|X − 3/2| ≥ 3) ≤ V(X)/3² = (5/4)/9 = 5/36."
+    },
+    {
+     "type": "tip",
+     "text": "Tests: indicators for E(X), and checking independence before adding variances. Common mistake: assuming overlapping indicators must be dependent; here they are pairwise independent, though the whole family is not mutually independent."
     }
    ]
   }
