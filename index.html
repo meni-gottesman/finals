@@ -353,6 +353,11 @@ function go(v){ VIEW=v; render(); window.scrollTo(0,0); }
 $('brand').onclick=()=>go('home');
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{ const v=b.dataset.v; if(/^c(54|55|B)$/.test(v)){ S.course=v.slice(1); save(); go('course'); } else go(v); });
 function chrome(ctx,clockOn){ $('sub').hidden=true; $('ctx').innerHTML=ctx||''; $('clock').hidden=true; const cur=VIEW==='course'?'c'+S.course:(VIEW==='task'||VIEW==='review')?'c'+(S.course||''):VIEW; document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===cur)); }
+function sideFor(t){ const D=CONTENT[t.u]; if(t.t!=='L'||!D) return ''; const cur=S.check[t.key]&&S.check[t.key].sub!=null?S.check[t.key].sub:Math.min(S.sec[t.key]||0,D.lesson.length-1), H=byKey['H:'+t.u];
+  return `<aside class="toc"><div class="kicker">${esc(uname(t.u))}</div>${D.lesson.map((x,k)=>`<button class="trow sidejump" data-s="${k}"><span class="ic">${(S.subok||{})[t.key+'|'+k]?'✓':(k===cur?'▶':'○')}</span><span>${k+1}. ${x.title}</span></button>`).join('')}${H?`<button class="trow sidep"><span class="ic">P</span><span>Practice set</span></button>`:''}<button class="ghostlink sidec">← All of ${CN[t.c]}</button></aside>`; }
+function wireSide(t){ document.querySelectorAll('.sidejump').forEach(b=>b.onclick=()=>{ leaveCheck(t.key); S.stage[t.key]='lesson'; S.sec[t.key]=+b.dataset.s; save(); render(); window.scrollTo(0,0); });
+  document.querySelectorAll('.sidep').forEach(b=>b.onclick=()=>{ const H=byKey['H:'+t.u]; if(isDone(H)){ S.review=H.key; save(); go('review'); } else { S.open=H.key; save(); go('task'); } });
+  document.querySelectorAll('.sidec').forEach(b=>b.onclick=()=>go('course')); }
 function codeEditor(el){ if(!el) return; el.classList.add('code'); el.setAttribute('spellcheck','false');
   el.addEventListener('keydown',e=>{ const a=el.selectionStart, b=el.selectionEnd, v=el.value;
     if(e.key==='Tab'){ e.preventDefault(); el.value=v.slice(0,a)+'    '+v.slice(b); el.selectionStart=el.selectionEnd=a+4; el.dispatchEvent(new Event('input')); }
@@ -508,23 +513,23 @@ async function learnView(t,nx){ const D=await loadOr(t,t.u); if(!D||VIEW!=='task
   if(ss==='cards'){ const K=key+'|'+i; const cs=S.sc[K]=S.sc[K]||{q:cards.slice(),known:0,shown:false};
     if(!cs.q.length){ S.ss[K]='check'; save(); if(hasCheck) return startCheck(); return finishSub(); }
     const c=D.cards[cs.q[0]];
-    $('main').innerHTML=`<div class="card">${head(t,nx)}${toc}${subHead}<div class="prog"><i class="ok" style="flex:${cs.known||0.001}"></i><i style="flex:${cs.q.length}"></i></div>
+    $('main').innerHTML=`<div class="tasklayout">${sideFor(t)}<div class="card">${head(t,nx)}<div class="narrowonly">${toc}</div>${subHead}<div class="prog"><i class="ok" style="flex:${cs.known||0.001}"></i><i style="flex:${cs.q.length}"></i></div>
       <p class="small muted">${cs.known} of ${cards.length} known · answer before you flip; misses come back</p>
       <div class="fc"><div class="front">${c.front}</div>${cs.shown?`<div class="lesson" style="margin-top:12px">${blocks(c.back)}</div>`:''}</div>
-      ${cs.shown?`<div class="row"><button class="btn ghost" id="ag">Again <span class="small">(1)</span></button><button class="btn go" id="gt">Knew it <span class="small">(2)</span></button></div>`:`<button class="btn" id="sh">Show answer <span class="small">(space)</span></button>`}
-      <button class="ghostlink" id="rb">← Back to reading</button></div>`;
-    const nx2=k=>{ if(k){ cs.q.shift(); cs.known++; } else cs.q.splice(Math.min(3,cs.q.length),0,cs.q.shift()); cs.shown=false; save(); render(); };
-    if($('sh')) $('sh').onclick=()=>{ cs.shown=true; save(); render(); };
+      ${cs.shown?`${cs.typed?`<div class="note info small"><b>You wrote:</b> ${esc(cs.typed)}</div>`:''}<div class="row"><button class="btn ghost" id="ag">Again <span class="small">(1)</span></button><button class="btn go" id="gt">Knew it <span class="small">(2)</span></button></div>`:`<textarea class="in" id="ty" placeholder="Type your answer first (optional), then show the answer" style="min-height:70px"></textarea><button class="btn" id="sh">Show answer</button>`}
+      <button class="ghostlink" id="rb">← Back to reading</button></div></div>`;
+    wireSide(t);
+    const nx2=k=>{ if(k){ cs.q.shift(); cs.known++; } else cs.q.splice(Math.min(3,cs.q.length),0,cs.q.shift()); cs.shown=false; cs.typed=''; save(); render(); };
+    if($('sh')) $('sh').onclick=()=>{ cs.typed=$('ty')?$('ty').value.trim():''; cs.shown=true; save(); render(); };
     if($('ag')) $('ag').onclick=()=>nx2(false); if($('gt')) $('gt').onclick=()=>nx2(true);
     $('rb').onclick=()=>{ S.ss[K]='read'; save(); render(); };
-    document.onkeydown=e=>{ if(VIEW!=='task'||/INPUT|TEXTAREA/.test(e.target.tagName)) return; if(e.key===' '&&$('sh')){ e.preventDefault(); $('sh').click(); } else if(e.key==='1'&&$('ag')) $('ag').click(); else if(e.key==='2'&&$('gt')) $('gt').click(); };
+    document.onkeydown=e=>{ if(VIEW!=='task') return; if(/INPUT|TEXTAREA/.test(e.target.tagName)){ if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&$('sh')){ e.preventDefault(); $('sh').click(); } return; } if(e.key===' '&&$('sh')){ e.preventDefault(); $('sh').click(); } else if(e.key==='1'&&$('ag')) $('ag').click(); else if(e.key==='2'&&$('gt')) $('gt').click(); };
     document.querySelectorAll('button.sub').forEach(b=>b.onclick=()=>{ leaveCheck(key); S.stage[key]='lesson'; S.sec[key]=+b.dataset.s; save(); render(); window.scrollTo(0,0); });
     return; }
   // read
   S.seen[key+'|'+i]=1; save();
   const nextLabel=subOK(i)?(i<n-1?'Next sub-chapter →':'On to the chapter check →'):(cards.length?`Flashcards for this sub-chapter (${cards.length}) →`:(hasCheck?'Check this sub-chapter →':(i<n-1?'Next sub-chapter →':'On to the chapter check →')));
-  const H=byKey['H:'+t.u];
-  const side=`<aside class="toc"><div class="kicker">${esc(uname(t.u))}</div>${D.lesson.map((x,k)=>`<button class="trow sub" data-s="${k}"><span class="ic">${subOK(k)?'✓':(k===i?'▶':'○')}</span><span>${k+1}. ${x.title}</span></button>`).join('')}${H?`<button class="trow" id="gop"><span class="ic">P</span><span>Practice set</span></button>`:''}<button class="ghostlink" id="goc">← All of ${CN[t.c]}</button></aside>`;
+  const H=byKey['H:'+t.u]; const side=sideFor(t);
   $('main').innerHTML=`<div class="tasklayout">${side}<div class="card">${head(t,nx)}<div class="narrowonly">${toc}</div>
     ${i===0?`<div class="note info">${D.summary}</div>`:''}
     ${subHead}
@@ -532,8 +537,7 @@ async function learnView(t,nx){ const D=await loadOr(t,t.u); if(!D||VIEW!=='task
     <div class="lesson">${blocks(s.blocks)}</div>
     <details class="fold"><summary><b>Workspace</b> <span class="small muted">· try every worked example here before reading its steps</span></summary><textarea class="in" id="ws" style="min-height:140px">${esc((S.ws||{})[key+'|'+i]||'')}</textarea></details>
     <div class="row stickybar"><button class="btn ghost" id="pv" ${i===0?'disabled':''}>← Previous</button><button class="btn" id="nx">${nextLabel}</button></div></div></div>`;
-  if($('gop')) $('gop').onclick=()=>{ S.open=H.key; save(); go(isDone(H)?'review':'task'); if(isDone(H)) S.review=H.key; };
-  $('goc').onclick=()=>go('course');
+  wireSide(t);
   $('ws').oninput=()=>{ S.ws=S.ws||{}; S.ws[key+'|'+i]=$('ws').value; save(); }; if(t.c==='B') codeEditor($('ws'));
   document.querySelectorAll('button.sub').forEach(b=>b.onclick=()=>{ leaveCheck(key); S.stage[key]='lesson'; S.sec[key]=+b.dataset.s; save(); render(); window.scrollTo(0,0); });
   $('pv').onclick=()=>{ S.sec[key]=i-1; save(); render(); window.scrollTo(0,0); };
@@ -671,12 +675,12 @@ function checkView(t,nx){ const C=S.check[t.key], reqs=C.reqs||[];
     S.q={task:t.key,req:rk(r),sp,answered:false}; save(); }
   const Q=qFrom(S.q.sp); if(!Q){ S.q=null; save(); return render(); }
   const passed=reqs.filter(r=>(C.streak[rk(r)]||0)>=r.need).length;
-  $('main').innerHTML=`<div class="card">${head(t,nx)}<div class="kicker">${C.testout?'Sub-chapter '+((C.sub||0)+1)+' test-out (no misses allowed)':(C.sub!=null?'Sub-chapter '+(C.sub+1)+' check':'Check')}${C.round>1?' · round '+C.round:''} · ${passed} of ${reqs.length} passed</div>
+  $('main').innerHTML=`<div class="tasklayout">${sideFor(t)}<div class="card">${head(t,nx)}<div class="kicker">${C.testout?'Sub-chapter '+((C.sub||0)+1)+' test-out (no misses allowed)':(C.sub!=null?'Sub-chapter '+(C.sub+1)+' check':'Check')}${C.round>1?' · round '+C.round:''} · ${passed} of ${reqs.length} passed</div>
     <div class="chips">${(()=>{ const g=new Map(); reqs.forEach(r=>{ const lab=(r.err?'Redo: ':'')+(r.gid&&/hard/.test(r.gid)?'★ ':'')+(r.type||''); const e=g.get(lab)||{n:0,ok:0,cur:false}; e.n++; if((C.streak[rk(r)]||0)>=r.need) e.ok++; if(rk(r)===S.q.req) e.cur=true; g.set(lab,e); });
       return [...g].map(([lab,e])=>`<span class="${e.ok===e.n?'ok':''} ${e.cur?'cur':''}" title="${esc(lab)}">${esc(lab.length>44?lab.slice(0,42)+'…':lab)}${e.n>1?` ${e.ok}/${e.n}`:(e.ok?' ✓':'')}</span>`).join(''); })()}</div>
     <form id="qf"><div class="q"><div class="small muted">${esc(uname(Q.unit))}</div>${Q.prompt}</div>${inputHTML(Q,'qa',S.q.answered?S.q.v:S.q.draft)}
     <button class="btn" id="sub" type="submit">Submit</button></form><div id="fb" role="status" aria-live="polite"></div>
-    ${t.t==='L'?`<button class="ghostlink" id="lv2">← Back to the lesson (this check is set aside; nothing is credited)</button>`:''}</div>`;
+    ${t.t==='L'?`<button class="ghostlink" id="lv2">← Back to the lesson (this check is set aside; nothing is credited)</button>`:''}</div></div>`; wireSide(t);
   if($('lv2')) $('lv2').onclick=()=>{ const k=C.sub!=null?C.sub:(S.sec[t.key]||0); leaveCheck(t.key); S.stage[t.key]='lesson'; S.sec[t.key]=Math.max(0,k); save(); render(); window.scrollTo(0,0); };
   const showFb=()=>{ const ok=S.q.ok, wait=0;
     $('fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Correct ✓':'Not quite ✗'}</b>${ok?'':' This type starts over, and comes back in 2 and 7 days.'}${!ok&&Q.hint?'<p><b>Hint:</b> '+Q.hint+'</p>':''}<div style="margin-top:8px"><b>Solution:</b> ${Q.solution||''}</div></div>
