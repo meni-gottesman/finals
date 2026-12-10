@@ -110,7 +110,7 @@ details.day summary .r{margin-left:auto;font-weight:400;font-size:.82rem;color:v
 <body>
 <div class="bar"><div class="in">
   <button class="brand" id="brand">Finals Prep</button>
-  <nav id="nav"><button data-v="home">Home</button><button data-v="plan">Plan</button><button data-v="mist">Mistakes</button></nav>
+  <nav id="nav"><button data-v="home">Courses</button><button data-v="plan">Outlines</button><button data-v="mist">Mistakes</button></nav>
   <div class="sub" id="sub" hidden><span class="ctx" id="ctx"></span><span class="clock" id="clock" hidden></span></div>
 </div></div>
 <main id="main" tabindex="-1"></main>
@@ -169,13 +169,12 @@ const UNAVAIL={};
 const isDone=t=>!!S.done[t.key];
 function markDone(t){ S.done[t.key]=Date.now(); S.doneDay[t.key]=today(); save(); }
 const doneToday=t=>S.doneDay[t.key]===today();
-function todayList(){ const td=today(); return TASKS.filter(t=>real(t)&&t.d<=td&&(!isDone(t)||doneToday(t))); }
-function nextTask(){ const td=today(); const l=todayList().find(t=>!isDone(t)&&!UNAVAIL[t.key]); if(l) return {t:l,ahead:false};
-  const a=TASKS.find(t=>real(t)&&t.d>td&&!isDone(t)&&!UNAVAIL[t.key]&&(t.t==='L'||t.t==='H'||t.t==='M')); return a?{t:a,ahead:true}:{t:null}; }
-const DAILY=10*60; // daily study budget used for the "today's session" view and catch-up projection
-function projection(){ const td=today(); let left=TASKS.filter(t=>real(t)&&!isDone(t)&&t.d<=td).reduce((s,t)=>s+t.min,0); let d=td, n=0;
-  while(left>DAILY&&n<30){ d=addDays(d,1); n++; left=left-DAILY+TASKS.filter(t=>real(t)&&!isDone(t)&&t.d===d).reduce((s,t)=>s+t.min,0); }
-  return n===0?null:d; }
+// Three independent courses: each runs its own tasks in order, at your own pace.
+const COURSES=['54','55','B'];
+const courseTasks=c=>TASKS.filter(t=>real(t)&&t.c===c);
+function todayList(){ return courseTasks(S.course||'54'); }
+function nextTask(c){ c=c||S.course||'54'; const t=courseTasks(c).find(t=>!isDone(t)&&!UNAVAIL[t.key]); return {t:t||null,ahead:false}; }
+function cstats(c){ const ts=courseTasks(c), m=ts.reduce((s,t)=>s+t.min,0), md=ts.filter(isDone).reduce((s,t)=>s+t.min,0); return {n:ts.length,k:ts.filter(isDone).length,pct:m?Math.round(100*md/m):0}; }
 
 // ---------- content: one uniform format, rendered natively ----------
 const CONTENT={};
@@ -298,33 +297,25 @@ function where(t){ if(!t) return ''; const C=S.check[t.key];
   if(t.t==='L'&&S.start[t.key]) return st==='cards'?' · at the flashcards':(st==='check'?' · ready for the check':` · section ${(S.sec[t.key]||0)+1}`);
   if(t.t==='H'&&S.start[t.key]) return st==='check'?' · ready for the check':(st==='proofs'?' · building proofs':` · problem ${(S.hp[t.key]||0)+1}`);
   return ''; }
-function home(){ chrome('',false);
-  const td=today(), list=todayList(), nx=nextTask(), st=stats(), t=nx.t;
-  const open=list.filter(x=>!isDone(x)), left=open.reduce((s,x)=>s+x.min,0), behind=open.filter(x=>x.d<td);
-  const col={'54':'var(--c54)','55':'var(--c55)','B':'var(--cB)'};
-  let acc=0; const sess=[]; for(const x of open){ if(acc>=DAILY&&sess.length) break; sess.push(x); acc+=x.min; }
-  const proj=projection();
-  $('main').innerHTML=`<div class="card"><div class="kicker">${fmt(td)}</div><h1>${Math.round(100*st.md/st.m)}% of finals prep done</h1>
-    ${['54','55','B'].map(c=>`<div class="crow"><span>${CN[c]}</span><span class="meter" role="img" aria-label="${Math.round(100*st.o[c].md/st.o[c].m)} percent"><i style="width:${100*st.o[c].md/st.o[c].m}%;background:${col[c]}"></i></span><span class="small muted">${st.o[c].k}/${st.o[c].n}</span></div>`).join('')}
-    ${t?`<button class="hero" id="cont"><b>${S.start[t.key]?'▶ Continue':'▶ Start'}: ${esc(t.title)}</b><span>${CN[t.c]} · about ${fm(t.min)}${where(t)}${nx.ahead?' · working ahead':''}</span></button>`:`<div class="note ok">Everything due is done.</div>`}
-    ${open.length?`<p class="small muted">Today’s session: ${sess.length} task${sess.length>1?'s':''}, about ${fm(acc)}. ${list.filter(isDone).length} done today.</p>`:''}
-    ${behind.length?`<div class="note warn small">You’re ${fm(behind.reduce((s,x)=>s+x.min,0))} behind (${behind.length} tasks from earlier days come first). At about ${fm(DAILY)} a day you’re back on track ${proj?'by '+fmt(proj):'today'}.</div>`:''}</div>
-    <div class="card"><div class="kicker">Finals</div>${exams.map(k=>`<div class="crow"><span>${CN[k.c]}</span><span class="small">${fmt(k.d)} · ${esc(k.title.replace(/^.*FINAL · /,''))}</span><span class="small muted">${daysBetween(td,k.d)} d</span></div>`).join('')}</div>
-    <div class="card"><div class="kicker">Move your progress to another device</div><p class="small muted">Progress lives in this browser. To continue on another device, copy your progress code here and paste it there.</p><div class="row"><button class="btn ghost" id="ex">Copy progress code</button><button class="btn ghost" id="im">Paste a code</button></div></div>`;
-  if($('cont')) $('cont').onclick=()=>{ $('cont').disabled=true; go('task'); };
+function home(){ chrome('',false); const td=today();
+  const col={'54':'var(--c54)','55':'var(--c55)','B':'var(--cB)'}, fin={}; exams.forEach(k=>fin[k.c]=k);
+  $('main').innerHTML=`<div class="card"><div class="kicker">Finals Prep</div><h1>Your three courses</h1><p class="small muted">Each course is separate. Work through it in order; your progress and everything you type are saved automatically.</p></div>
+    ${COURSES.map(c=>{ const st=cstats(c), nx=nextTask(c), t=nx.t, k=fin[c];
+      return `<div class="card"><div class="kicker">${k?esc(k.title.replace(/^.*FINAL · /,''))+' · '+fmt(k.d)+' · '+Math.max(0,daysBetween(td,k.d))+' days':''}</div><h2>${CN[c]}</h2>
+        <div class="crow" style="grid-template-columns:1fr auto"><span class="meter" role="img" aria-label="${st.pct} percent"><i style="width:${st.pct}%;background:${col[c]}"></i></span><span class="small"><b>${st.pct}%</b> · ${st.k}/${st.n}</span></div>
+        ${t?`<button class="hero" data-c="${c}"><b>${S.start[t.key]?'▶ Continue':'▶ Start'}: ${esc(t.title)}</b><span>about ${fm(t.min)}${where(t)}</span></button>`:`<div class="note ok"><b>Course complete ✓</b></div>`}</div>`; }).join('')}
+    <div class="card"><div class="kicker">Move your progress to another device</div><p class="small muted">Progress is saved in this browser. To continue on another device, copy your progress code here and paste it there.</p><div class="row"><button class="btn ghost" id="ex">Copy progress code</button><button class="btn ghost" id="im">Paste a code</button></div></div>`;
+  document.querySelectorAll('.hero[data-c]').forEach(b=>b.onclick=()=>{ S.course=b.dataset.c; save(); go('task'); });
   $('ex').onclick=async()=>{ const code=btoa(unescape(encodeURIComponent(JSON.stringify(S)))); try{ await navigator.clipboard.writeText(code); alert('Copied. Open the app on the other device, tap “Paste a code”, and paste.'); }catch(e){ prompt('Copy this code:',code); } };
   $('im').onclick=()=>{ const c=prompt('Paste your progress code:'); if(!c) return; try{ const o=JSON.parse(decodeURIComponent(escape(atob(c.trim())))); if(!o||!o.done) throw 0; if(!confirm('Replace the progress on this device with the pasted progress?')) return; S=o; save(); location.reload(); }catch(e){ alert('That code didn’t work.'); } };
   focusMain(); }
 
 // ----- plan & mistakes -----
-function plan(){ chrome('',false); const td=today(), nx=nextTask(), cur=nx.t, map={};
-  TASKS.filter(real).forEach(t=>{ const d=(!isDone(t)&&t.d<td)?td:(isDone(t)&&S.doneDay[t.key]?S.doneDay[t.key]:t.d); (map[d]=map[d]||[]).push(t); });
-  const days=Object.keys(map).sort();
-  $('main').innerHTML=`<div class="card"><h1>The plan</h1><p class="small muted">Every task in order. Unfinished tasks move to today, ahead of today’s own; finished ones show the day you did them.</p>
-    ${days.map(d=>{ const ts=map[d], k=ts.filter(isDone).length;
-      return `<details class="day" ${d===td?'open':''}><summary><span>${k===ts.length?'✓':(d===td?'▶':(d<td?'✓':'○'))}</span>${d===td?'Today · ':''}${fmt(d)}<span class="r">${k}/${ts.length} · ${fm(ts.reduce((s,t)=>s+t.min,0))}</span></summary>
-      ${ts.map(t=>`<div class="trow ${isDone(t)?'done':''} ${cur&&cur.key===t.key?'cur':''}"><span class="ic">${isDone(t)?'✓':(cur&&cur.key===t.key?'▶':'○')}</span>${tag(t.c)}<span>${esc(t.title)}${UNAVAIL[t.key]?' <span class="muted small">(material not ready yet)</span>':''}</span></div>`).join('')}</details>`; }).join('')}</div>
-    <div class="card"><div class="kicker">Finals</div>${exams.map(k=>`<p class="small">🎯 ${fmt(k.d)} · ${esc(k.title)}</p>`).join('')}</div>`;
+function plan(){ chrome('',false);
+  $('main').innerHTML=`<div class="card"><h1>Course outlines</h1><p class="small muted">Every task in each course, in order.</p>
+    ${COURSES.map(c=>{ const ts=courseTasks(c), cur=nextTask(c).t, st=cstats(c);
+      return `<details class="day" ${c===(S.course||'54')?'open':''}><summary>${tag(c)} ${CN[c]}<span class="r">${st.pct}% · ${st.k}/${st.n}</span></summary>
+      ${ts.map(t=>`<div class="trow ${isDone(t)?'done':''} ${cur&&cur.key===t.key?'cur':''}"><span class="ic">${isDone(t)?'✓':(cur&&cur.key===t.key?'▶':'○')}</span><span>${esc(t.title)}</span></div>`).join('')}</details>`; }).join('')}</div>`;
   focusMain(); }
 function mistakes(){ chrome('',false); const open=S.err.filter(e=>!e.cleared&&e.id[0]==='e'), by={};
   open.forEach(e=>{ (by[e.unit]=by[e.unit]||[]).push(e); });
@@ -346,8 +337,8 @@ async function task(){ const nx=nextTask(), t=nx.t; if(!t) return go('home');
   if(t.t==='L') return learnView(t,nx);
   if(t.t==='H') return hardView(t,nx);
   return reviewView(t,nx); }
-function head(t,nx,stages,on){ const td=today();
-  return `<div class="kicker">${nx.ahead?'Working ahead · ':''}${t.d<td?'Catch-up from '+fmt(t.d)+' · ':''}${CN[t.c]}</div><h1>${esc(t.title)}</h1>
+function head(t,nx,stages,on){ const st=cstats(t.c);
+  return `<div class="kicker">${CN[t.c]} · ${st.pct}% of the course done</div><h1>${esc(t.title)}</h1>
     ${stages?`<div class="rail">${stages.map((s,i)=>`<span class="${i===on?'on':(i<on?'ok':'')}">${i<on?'✓ ':''}${s}</span>`).join('')}</div>`:''}`; }
 async function loadOr(t,u){ try{ return await content(u); }catch(e){
   if(e&&e.missing){ UNAVAIL[t.key]=1; $('main').innerHTML=`<div class="card"><h1>${esc(t.title)}</h1><div class="note warn">The material for ${esc(uname(u))} isn’t ready yet. This task stays in your list; moving on to the next one.</div><button class="btn" id="nt">Next task →</button></div>`; $('nt').onclick=()=>{ render(); }; }
@@ -526,11 +517,11 @@ function checkView(t,nx){ const C=S.check[t.key], reqs=C.reqs||[];
     else { C.streak[key]=0; C.wrong++; C.rw++; logMiss(Q); C.missedTypes=[...new Set([...(C.missedTypes||[]),Q.type])]; }
     save(); showFb(); }; }
 function finish(t,nx){ markDone(t); delete S.check[t.key]; S.q=null; save();
-  const nn=nextTask(), list=todayList(), left=list.filter(x=>!isDone(x)).reduce((s,x)=>s+x.min,0);
+  const nn=nextTask(t.c), st=cstats(t.c);
   chrome(`${tag(t.c)} ${esc(t.title)}`,false);
   $('main').innerHTML=`<div class="card"><div class="note ok"><b>Passed ✓</b> ${esc(t.title)}</div>
-    <p class="small muted">${list.filter(isDone).length} of ${list.length} done today${left?' · about '+fm(left)+' left':''}.</p>
-    ${!left&&!nn.ahead?'':''}${nn.t?`<button class="hero" id="cont"><b>▶ Next: ${esc(nn.t.title)}</b><span>${CN[nn.t.c]} · about ${fm(nn.t.min)}${nn.ahead?' · today’s work is done; this is working ahead':''}</span></button>`:'<div class="note ok">Everything due is done.</div>'}
+    <div class="crow" style="grid-template-columns:1fr auto"><span class="meter"><i style="width:${st.pct}%;background:var(--ok)"></i></span><span class="small"><b>${CN[t.c]} ${st.pct}%</b> · ${st.k}/${st.n}</span></div>
+    ${nn.t?`<button class="hero" id="cont"><b>▶ Next: ${esc(nn.t.title)}</b><span>${CN[nn.t.c]} · about ${fm(nn.t.min)}</span></button>`:'<div class="note ok"><b>Course complete ✓</b></div>'}
     <button class="btn ghost" id="hm">Back to home</button></div>`;
   if($('cont')) $('cont').onclick=()=>{ render(); window.scrollTo(0,0); }; $('hm').onclick=()=>go('home'); focusMain(); }
 
