@@ -302,7 +302,7 @@ function courseUnits(c){ const pre=c==='B'?'B-':c+'-'; return Object.keys(CO.U).
 function reqsFor(t){ const R=[], r=makeRng(hashStr(t.key));
   const add=(u,need,max)=>{ let ts=typesOf(u); if(max) ts=r.sample(ts,Math.min(max,ts.length)); ts.forEach(ty=>R.push({unit:u,type:ty,need})); };
   const errs=c=>S.err.filter(e=>!e.cleared&&e.gen&&e.due<=today()&&inCourse(c,e.unit)).sort((a,b)=>a.due<b.due?-1:1).slice(0,14).forEach(e=>R.push({unit:e.unit,type:e.type,need:1,gid:e.gen,err:e.id}));
-  if(t.t==='L') add(t.u,2);
+  if(t.t==='L'){ add(t.u,2); (G[t.u]||[]).filter(g=>g.level==='hard').forEach(g=>R.push({unit:t.u,type:g.type,need:1,gid:g.id})); }
   else if(t.t==='H'){ const C=S.check[t.key]; if(C&&C.chapter){ (C.missedSpecs||[]).forEach(sp=>R.push({unit:sp.u,type:'',need:2,gid:sp.g})); typesOf(t.u).forEach(ty=>R.push({unit:t.u,type:ty,need:1})); } else add(t.u,3); }
   else if(t.t==='R'){ reviewUnits(t).forEach(u=>add(u,2,3)); errs('A'); }
   else if(t.t==='T'){ errs(t.c); weakUnits(t,/Note sheet/.test(t.title)?6:3).forEach(u=>add(u,2,3)); }
@@ -376,7 +376,8 @@ async function courseView(){ const c=S.course||'54'; VIEW='course'; chrome('',fa
       ${cur?`<button class="cta" id="cc" style="margin-top:14px">${S.start[cur.key]?'Continue':'Start'} →<small>${esc(cur.title)}${where(cur)}</small></button>`:'<div class="note ok"><b>Course complete ✓</b></div>'}</div>
     <div class="card"><div class="kicker">Chapters and sub-chapters · tap anything to jump; only what you pass counts</div>
       ${us.map((u,i)=>{ const L=byKey['L:'+u], H=byKey['H:'+u], both=L&&H&&isDone(L)&&isDone(H);
-        return `<div class="chap"><span class="num ${both?'done':''}">${both?'✓':i+1}</span><div class="name">${esc(uname(u))}<small>${esc((CO.U[u]||{}).s||'')}</small><div class="sublist">${((CONTENT[u]||{}).lesson||[]).map((x,k)=>{ const ok=(L&&isDone(L))||(S.subok||{})['L:'+u+'|'+k]; return `<button class="trow sub2" data-u="${u}" data-k="${k}"><span class="ic">${ok?'✓':'○'}</span><span>${i+1}.${k+1} ${x.title}</span></button>`; }).join('')}</div></div><div class="steps2">${step(L,'Learn')}${step(H,'Practice')}</div></div>`; }).join('')}</div>
+        const dem=(S.demoted||{})[u]&&!isDone(H);
+        return `<div class="chap"><span class="num ${both?'done':''}">${both?'✓':i+1}</span><div class="name">${esc(uname(u))}${dem?' <span class="tag" style="background:var(--bad-bg);color:var(--bad)">⚠ re-prove</span>':''}<small>${esc((CO.U[u]||{}).s||'')}</small><div class="sublist">${((CONTENT[u]||{}).lesson||[]).map((x,k)=>{ const ok=(L&&isDone(L))||(S.subok||{})['L:'+u+'|'+k]; return `<button class="trow sub2" data-u="${u}" data-k="${k}"><span class="ic">${ok?'✓':'○'}</span><span>${i+1}.${k+1} ${x.title}</span></button>`; }).join('')}</div></div><div class="steps2">${step(L,'Learn')}${step(H,'Practice')}</div></div>`; }).join('')}</div>
     <div class="card"><div class="kicker">Exams & review</div>
       ${other.map(t=>`<div class="chap"><span class="num ${isDone(t)?'done':''}">${isDone(t)?'✓':(t.t==='M'?'E':(t.t==='W'?'S':'R'))}</span><div class="name">${esc(t.title.replace(/ · (Math 54|Math 55|CS 61B)/,''))}<small>${t.t==='M'?'App-graded exam · pass at 90%':(t.t==='W'?'Every question type in the course':'Recall + check on your weakest chapters')}</small></div><div class="steps2">${step(t,isDone(t)?'Passed':'Open')}</div></div>`).join('')}</div></div>`;
   document.querySelectorAll('.step2[data-k]').forEach(b=>b.onclick=()=>{ const t=byKey[b.dataset.k]; S.course=t.c; if(isDone(t)){ S.review=t.key; save(); go('review'); } else { S.open=t.key; save(); go('task'); } });
@@ -445,7 +446,7 @@ async function learnView(t,nx){ const D=await loadOr(t,t.u); if(!D||VIEW!=='task
   const subHead=`<div class="kicker">Sub-chapter ${i+1} of ${n}${subOK(i)?' · passed ✓':''}</div><h2>${s.title}</h2><div class="rail">${steps.map((x,j)=>{ const cur=(ss==='read'&&x==='Read')||(ss==='cards'&&x==='Flashcards'); const done=subOK(i)||(x==='Read'&&ss!=='read')||(x==='Flashcards'&&ss==='check'); return `<span class="${cur?'on':(done?'ok':'')}">${done&&!cur?'✓ ':''}${x}</span>`; }).join('')}</div>`;
   const finishSub=()=>{ S.subok[key+'|'+i]=1; save(); nextSub(); };
   const nextSub=()=>{ if(i<n-1){ S.sec[key]=i+1; } else { S.sec[key]=n; S.stage[key]='chapter'; } save(); render(); window.scrollTo(0,0); };
-  const startCheck=()=>{ S.check[key]={phase:'check',streak:{},asked:0,wrong:0,round:1,ra:0,rw:0,reqs:types.map(ty=>({unit:t.u,type:ty,need:2})),sub:i}; S.q=null; save(); render(); window.scrollTo(0,0); };
+  const startCheck=()=>{ S.check[key]={phase:'check',streak:{},asked:0,wrong:0,round:1,ra:0,rw:0,reqs:types.map(ty=>({unit:t.u,type:ty,need:2})).concat((G[t.u]||[]).filter(g=>g.level==='hard'&&types.includes(g.type)).map(g=>({unit:t.u,type:g.type,need:1,gid:g.id}))),sub:i}; S.q=null; save(); render(); window.scrollTo(0,0); };
   if(ss==='cards'){ const K=key+'|'+i; const cs=S.sc[K]=S.sc[K]||{q:cards.slice(),known:0,shown:false};
     if(!cs.q.length){ S.ss[K]='check'; save(); if(types.length) return startCheck(); return finishSub(); }
     const c=D.cards[cs.q[0]];
@@ -675,6 +676,7 @@ async function exam(t,nx){ let C=S.check[t.key];
   if(C.phase==='result'){ const n=C.qs.length, pass=C.score/n>=(CH?1:.9); $('clock').textContent='';
     $('main').innerHTML=`<div class="card">${head(t,nx)}${C.expired?'<div class="note warn">Time ran out, so it was graded with your saved answers.</div>':''}<h2>${C.score} / ${n} · ${Math.round(100*C.score/n)}%</h2>
       <div class="note ${pass?'ok':'warn'}">${pass?'Passed. Study every miss below; each returns in 2 and 7 days with new numbers.':(CH?'Not 100%. Next: a repair check on exactly what you missed, then a brand-new chapter test. Solutions stay hidden until you pass.':'Below 90%. Next: a repair check on exactly what you missed, then a retake with new questions. Solutions stay hidden until you pass.')}</div>
+      ${(C.demoted||[]).length?`<div class="note bad"><b>Un-passed:</b> you missed questions from ${C.demoted.map(u=>esc(uname(u))).join(', ')}, so ${C.demoted.length>1?'those chapters’':'that chapter’s'} Practice no longer counts. Re-prove ${C.demoted.length>1?'them':'it'}: practice check (3 in a row) and the 100% chapter test.</div>`:''}
       ${C.qs.map((sp,j)=>{ const Q=qFrom(sp)||{prompt:'',unit:sp.u}; return `<details class="fold" ${C.res[j]?'':(pass?'open':'')}><summary><b>${C.res[j]?'✓':'✗'} Question ${j+1}</b> <span class="muted small">· ${esc(uname(Q.unit))}</span></summary>${pass?`<div class="q">${Q.prompt}</div><div class="fb ${C.res[j]?'ok':'bad'}"><b>Solution:</b> ${Q.solution||''}</div>`:''}</details>`; }).join('')}
       <button class="btn" id="nx">${pass?'Finish':'Start the repair check'}</button></div>`;
     $('nx').onclick=()=>{ if(pass) return finish(t,nx); const m=C.missed, ms=C.qs.filter((sp,j)=>!C.res[j]&&!sp.pz); S.check[t.key]={phase:'check',missed:m,missedSpecs:ms,chapter:CH,streak:{},asked:0,wrong:0,round:1,ra:0,rw:0}; S.check[t.key].reqs=reqsFor(t); S.q=null; save(); render(); };
@@ -700,6 +702,8 @@ function gradeExam(t){ const C=S.check[t.key]; let ok=0; const miss=new Set();
     if(Q&&Q.kind==='pz') g=Array.isArray(v)&&v.length===Q.lines.length&&v.every((k,i)=>k===i);
     else if(Q) g=v!=null&&grade(Q,v);
     if(g) ok++; else { miss.add(sp.u); if(Q&&Q.kind!=='pz') logMiss(Q); } return g; });
+  // a miss on an earlier chapter un-passes that chapter's Practice: it must be re-proved
+  C.demoted=[]; miss.forEach(u=>{ if(u!==t.u&&S.done['H:'+u]){ delete S.done['H:'+u]; delete (S.doneDay||{})['H:'+u]; S.stage['H:'+u]='check'; delete S.check['H:'+u]; S.demoted=S.demoted||{}; S.demoted[u]=today(); C.demoted.push(u); } });
   C.score=ok; C.missed=[...miss]; C.phase='result'; S.notes.push({d:today(),key:t.key,title:t.title,pts:ok,tot:C.qs.length}); save(); }
 
 if(location.hash&&location.hash!=='#/'){ ROUTING=true; applyHash(); render(); ROUTING=false; } else render();

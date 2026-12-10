@@ -1977,6 +1977,558 @@ SX('55-P-state','55-P',XP,[
   ['If G = (V, E) is a simple graph with finitely many edges, then 2|E| = Σ<sub>v∈V</sub> deg(v) − |V|.','no − |V| term']]]]);
 
 // ---------- answer balancing table (class chosen uniformly first; see balanced()) ----------
+// =========================================================
+// EXAM-HARD tier: every generator below carries level:'hard'. Multi-step, final-exam difficulty,
+// one checkable answer. Brute-force checked in verify/test_gen55.js.
+// =========================================================
+const HARDBAL={};
+{
+const genH=(id,type,f)=>{const g=gen(id,type,f);g.level='hard';return g;};
+const pc=x=>{let c=0;while(x){c+=x&1;x>>>=1;}return c;};
+const PERMS={};const permsArr=n=>{if(PERMS[n])return PERMS[n];const o=[];const rec=(a,used)=>{if(a.length===n){o.push(a.slice());return;}for(let i=0;i<n;i++)if(!used[i]){used[i]=1;a.push(i);rec(a,used);a.pop();used[i]=0;}};rec([],[]);return PERMS[n]=o;};
+const fsN=(f,nm,top=true)=>{if(f[0]==='v')return nm[f[1]];if(f[0]==='not')return '¬'+fsN(f[1],nm,false);const s=fsN(f[1],nm,false)+' '+OPS[f[0]]+' '+fsN(f[2],nm,false);return top?s:'('+s+')';};
+const pm=(c)=>c<0?` − ${-c}`:c>0?` + ${c}`:'';          // " + 3" / " − 3" / ""
+const frs=x=>fr(x).h();
+const ceilDiv=(a,b)=>-Math.floor(-a/b);
+const H={};   // unit → generators
+const BH=HARDBAL;
+
+// ---------------- 55-A ----------------
+H['55-A']=[
+ genH('55-A-hard-between',TA[0],r=>{const F=randF(r,3,3),Hh=randF(r,3,3);if(fvars(F).size<3||fvars(Hh).size<3)return null;
+   const mF=tt(F,3),mH=tt(Hh,3);if(mF===255||mH===0)return null;const conflict=mH&~mF&255,free=mF&~mH&255;
+   if(!conflict&&pc(free)===0)return null;const ans=conflict?0:Math.pow(2,pc(free));if(ans>32)return null;
+   const rows=[];for(let i=7;i>=0;i--){const a=asg(i,3);rows.push(a.map(TF).concat([TF(fev(Hh,a)),TF(fev(F,a)),(conflict>>i&1)?'<b>conflict</b>':(mH>>i&1)?'φ must be T':!(mF>>i&1)?'φ must be F':'free']));}
+   return Q(`<p>Let H = <b>${fs(Hh)}</b> and F = <b>${fs(F)}</b>.</p><p>A compound proposition φ in p, q, r is determined (up to logical equivalence) by its truth table, so there are 2<sup>8</sup> = 256 of them. For how many of these 256 truth tables are <b>both</b> H → φ <b>and</b> φ → F tautologies?</p>`,'num',ans,{
+     hint:'H → φ is a tautology iff φ is T wherever H is T; φ → F is a tautology iff φ is F wherever F is F. Count the rows left free.',
+     solution:`<p>H → φ is a tautology ⟺ φ is T in every row where H is T. φ → F is a tautology ⟺ φ is F in every row where F is F. A row where H is T but F is F would need φ both T and F (a conflict).</p>${tbl(['p','q','r','H','F','φ'],rows)}<p>${conflict?`There is a conflict row (H true, F false), so <b>no</b> φ works: answer <b>0</b>.`:`No conflicts. φ is forced in every row except the ${pc(free)} row(s) where F is T and H is F; each free row can be T or F independently: 2<sup>${pc(free)}</sup> = <b>${ans}</b>.`}</p>`,meta:{F:fs(F),H:fs(Hh)}});}),
+ genH('55-A-hard-quant3',TA[4],r=>{
+   const zc=(v,c)=>v+pm(c);
+   const PT=[[c=>`x·y ≤ ${zc('z',c)}`,'x*y<=z+c'],[c=>`x + y·z = ${sn(c)}`,'x+y*z===c'],[c=>`x·z ≥ ${zc('y',c)}`,'x*z>=y+c'],[c=>`(x − y)² ≤ ${zc('z',c)}`,'(x-y)*(x-y)<=z+c'],
+     [c=>`x·y·z ≡ ${md3(c)} (mod 3)`,'(((x*y*z)%3)+3)%3===(((c%3)+3)%3)'],[c=>`y² + x·z = ${sn(c)}`,'y*y+x*z===c'],[c=>`x + y + z = ${c===1?'':c===-1?'−':sn(c)}x`,'x+y+z===c*x'],[c=>`|x − y| < ${zc('z',c)}`,'Math.abs(x-y)<z+c']];
+   function md3(c){return ((c%3)+3)%3;}
+   const D=r.pick([[-2,-1,0,1,2],[0,1,2,3,4],[1,2,3,4,5],[-1,0,1,2,3]]);const [dsf,js]=r.pick(PT);const c=r.int(-3,3);if(js.includes('c*x')&&c===0)return null;
+   const fn=new Function('x','y','z','c','return '+js);const ord=r.pick(['AyEz','EzAy','EyAz','AzEy']);
+   const ev=(o,x)=>{const v1=o[1];const call=(a,b)=>v1==='y'?fn(x,a,b,c):fn(x,b,a,c);return o[0]==='A'?D.every(a=>D.some(b=>call(a,b))):D.some(a=>D.every(b=>call(a,b)));};
+   const S=D.filter(x=>ev(ord,x));if(!S.length||S.length===D.length)return null;
+   const sw={AyEz:'EzAy',EzAy:'AyEz',EyAz:'AzEy',AzEy:'EyAz'}[ord];const S2=D.filter(x=>ev(sw,x));if(S2.join()===S.join()&&r.float()<0.75)return null;
+   const v1=ord[1],v2=v1==='y'?'z':'y';const qs=`${ord[0]==='A'?'∀':'∃'}${v1} ${ord[2]==='A'?'∀':'∃'}${v2}`;const phi=dsf(c);
+   const lines=D.map(x=>{const call=(a,b)=>v1==='y'?fn(x,a,b,c):fn(x,b,a,c);
+     if(ord[0]==='A'){const parts=[];let bad=null;for(const a of D){const k=D.findIndex(b=>call(a,b));if(k<0){bad=a;break;}parts.push(`${v1}=${sn(a)}→${v2}=${sn(D[k])}`);}
+       return bad===null?`x = ${sn(x)}: TRUE (witnesses ${parts.join(', ')})`:`x = ${sn(x)}: FALSE (for ${v1} = ${sn(bad)} no ${v2} ∈ D works)`;}
+     const good=D.find(a=>D.every(b=>call(a,b)));if(good!==undefined)return `x = ${sn(x)}: TRUE (${v1} = ${sn(good)} works for every ${v2})`;
+     return `x = ${sn(x)}: FALSE (every ${v1} fails: ${D.map(a=>`${v1}=${sn(a)} fails at ${v2}=${sn(D[D.findIndex(b=>!call(a,b))])}`).join('; ')})`;});
+   return Q(`<p>All variables range over D = {${D.map(sn).join(', ')}}. List <b>every</b> x ∈ D for which</p><p style="text-align:center"><b>${qs} (${phi})</b></p><p>is true.</p>`,'list',S,{unordered:true,
+     hint:`Fix x. For ∀∃ a witness may depend on the outer variable; for ∃∀ one single value must work for all. Check every x.`,
+     solution:`<p>Order matters: in ${qs} the ${ord[0]==='A'?`witness ${v2} may depend on ${v1}`:`single ${v1} must work against every ${v2}`}.</p>${ul(lines)}<p>Answer: x ∈ {<b>${S.map(sn).join(', ')}</b>}.${S2.join()!==S.join()?` (Swapping the quantifiers would give {${S2.map(sn).join(', ')}}: a classic trap.)`:''}</p>`,meta:{D,js,c,ord}});}),
+ genH('55-A-hard-badstep',TA[5],r=>{const nm=r.shuffle(['p','q','r','s','t']);const [a,b,c,d,e]=[0,1,2,3,4].map(i=>V(i));const bad=r.int(0,4);
+   const L=[[[I_(a,b),O_(NN(a),b),I_(NN(b),NN(a))],[I_(b,a),I_(NN(a),NN(b)),O_(a,NN(b))]],
+            [[NN(A_(b,c)),O_(NN(b),NN(c)),I_(b,NN(c)),I_(c,NN(b))],[NN(A_(NN(b),c)),I_(NN(b),NN(c)),I_(NN(c),NN(b)),O_(NN(b),c)]],
+            [[O_(c,d),I_(NN(c),d),I_(NN(d),c)],[I_(c,d),I_(d,c),O_(NN(c),d)]],
+            [[I_(d,e),I_(NN(e),NN(d)),O_(NN(d),e)],[I_(e,d),I_(NN(d),NN(e)),O_(d,e)]]];
+   const prem=L.map(([v,f],i)=>i===bad?r.pick(f):r.pick(v));
+   const der=[[b,[0,4]],[NN(c),[1,5]],[d,[2,6]],[e,[3,7]]];const lines=prem.concat([a]).concat(der.map(x=>x[0]));
+   const P=f=>fsN(f,nm);
+   const expl=der.map(([f,cs],i)=>{const k=i+6;const ok=!(()=>{for(let m=0;m<32;m++){const as=[0,1,2,3,4].map(j=>!!(m>>j&1));if(cs.every(ci=>fev(lines[ci],as))&&!fev(f,as))return true;}return false;})();
+     if(ok)return `Line ${k} (${P(f)}) from lines ${cs[0]+1}, ${cs[1]+1}: valid. ${['Line 1 is equivalent to '+P(I_(a,b))+'; with '+P(a)+' this is modus ponens.','Line 2 is equivalent to '+P(NN(A_(b,c)))+' (De Morgan: '+P(O_(NN(b),NN(c)))+'); with '+P(b)+' disjunctive syllogism gives '+P(NN(c))+'.','Line 3 is equivalent to '+P(O_(c,d))+'; with '+P(NN(c))+' disjunctive syllogism gives '+P(d)+'.','Line 4 is equivalent to '+P(I_(d,e))+'; with '+P(d)+' this is modus ponens.'][i]}`;
+     let ce=null;for(let m=0;m<32&&!ce;m++){const as=[0,1,2,3,4].map(j=>!!(m>>j&1));if(cs.every(ci=>fev(lines[ci],as))&&!fev(f,as))ce=as;}
+     return `Line ${k} (${P(f)}) from lines ${cs[0]+1}, ${cs[1]+1}: <b>invalid</b>. Line ${cs[0]+1} is ${P(lines[cs[0]])}, not an equivalent of the needed premise; counterexample: ${[0,1,2,3,4].map(j=>`${nm[j]}=${TF(ce[j])}`).join(', ')} makes lines ${cs[0]+1} and ${cs[1]+1} true but ${P(f)} false.`;});
+   const CH=['Line 6','Line 7','Line 8','Line 9','No line'];const o=mc(r,CH[bad],CH.filter((_,i)=>i!==bad));
+   const rows=lines.map((f,i)=>`<tr><td>${i+1}.</td><td>${P(f)}</td><td>${i<5?'premise':`from ${der[i-5][1].map(x=>x+1).join(', ')}`}</td></tr>`).join('');
+   return Q(`<p>A student writes this derivation:</p><table class="mat">${rows}</table><p>Which derived line (6–9) does <b>not</b> follow logically from the two lines it cites? (Each line is judged on its own, even if an earlier line was wrong.) Choose “No line” if all four inferences are valid.</p>`,'mc',o.answer,{choices:o.choices,
+     hint:'For each derived line, rewrite the cited premise in a standard form (A → B, ¬(A ∧ B), A ∨ B) and see whether a rule of inference really applies. Watch for converse/inverse forms.',
+     solution:`${ul(expl)}<p>Answer: <b>${CH[bad]}</b>.</p>`,meta:{lines:lines.map(P),cites:der.map(x=>x[1]),bad}});}),
+];
+BH['55-B-hard-univdiv']={key:kAns,classes:['24','6','240','504','12','60','30','120','252','66','42','132','2730','480','264']};
+BH['55-C-hard-image']={key:kAns,classes:['2','3','4','5','6','7','8','9','10','11','12','14','15','21']};
+BH['55-D-hard-powersum']={key:kAns,classes:['0','1','2','3','4','5','6','7','8','9','10','11','12']};
+BH['55-K-hard-permcond']={key:kAns,classes:['"1/4"','"3/4"','"3/8"','"1/2"','"5/8"','"1/6"','"5/6"','"1/8"','"1/3"','"2/3"']};
+BH['55-P-hard-graphicx']={key:kAns,classes:['[1,3,5]','[0,2,4,6]','[0,2,4]','[1,3,5,7]','[1,3]','[2,4,6]','[2,4]','[0,2]','[3,5]','[3]','[2]','[1]']};
+BH['55-P-hard-matching']={key:kAns,classes:['0','1','2','3','4','5','6','7','8']};
+BH['55-I-hard-arrange']={key:kAns,classes:(()=>{const f=fact,o=new Set();for(let n=5;n<=9;n++){o.add(2*f(n-1)-4*f(n-2));o.add(f(n)-4*f(n-1)+4*f(n-2));o.add((f(n)-f(n-1))/6);o.add(2*f(n-2)-4*f(n-3));}const df=k=>{let s=1;for(let i=k;i>1;i-=2)s*=i;return s;};for(let n=4;n<=5;n++)o.add(df(2*n-1)-2*df(2*n-3)+df(2*n-5));return [...o].map(String);})()};
+BH['55-A-hard-between']={key:kAns,classes:['0','2','4','8','16','32']};
+BH['55-A-hard-badstep']={key:kMC,classes:['Line 6','Line 7','Line 8','Line 9','No line']};
+
+// ---------------- 55-B ----------------
+H['55-B']=[
+ genH('55-B-hard-sqdiv',TB[5],r=>{const k=r.int(12,400);const f=factorize(k);const sf=f.every(([p,e])=>e===1);if(sf&&r.float()<0.8)return null;if(f.length<2&&r.float()<0.6)return null;
+   const x0=f.reduce((s,[p,e])=>s*Math.pow(p,Math.ceil(e/2)),1);const ans=sf?0:x0;
+   return Q(`<p><b>Claim.</b> For every integer x, if ${k} | x² then ${k} | x.</p><p><b>“Proof.”</b> (1) Let p be any prime dividing ${k}. (2) Since ${k} | x², p | x². (3) By Euclid’s lemma p | x. (4) So every prime factor of ${k} divides x, hence ${k} | x. ∎</p><p>Enter the <b>smallest positive integer x</b> with ${k} | x² but ${k} ∤ x, or enter <b>0</b> if the claim is actually true for ${k}.</p>`,'num',ans,{
+     hint:'Factor k. k | x² ⟺ for each prime p, 2·v_p(x) ≥ v_p(k). Step (4) is only valid if no prime appears squared in k.',
+     solution:`<p>${k} = ${fmtFact(f)}. For each prime power p<sup>e</sup> ‖ ${k}: p<sup>e</sup> | x² ⟺ 2·v<sub>p</sub>(x) ≥ e ⟺ v<sub>p</sub>(x) ≥ ⌈e/2⌉. So ${k} | x² ⟺ x is a multiple of x₀ = ${f.map(([p,e])=>`${p}${Math.ceil(e/2)>1?sup(Math.ceil(e/2)):''}`).join('·')} = ${x0}.</p><p>${sf?`${k} is squarefree, so x₀ = ${k}: every x with ${k} | x² is a multiple of ${k}. The claim is true (step (4) is valid because distinct primes dividing x multiply to a divisor of x). Answer <b>0</b>.`:`Since some exponent is ≥ 2, x₀ = ${x0} < ${k} and ${k} ∤ ${x0}, while ${k} | ${x0}² = ${x0*x0}. Step (4) is the flaw: “every prime factor divides x” does not give the repeated factors. Every x with ${k} | x² is a multiple of ${x0}, so the smallest counterexample is <b>${x0}</b>.`}</p>`,meta:{k}});}),
+ genH('55-B-hard-noresidue',TB[3],r=>{const E=[['x² + y²',[2,2],[1,1]],['x² + 2y²',[2,2],[1,2]],['x² + 3y²',[2,2],[1,3]],['x² − 2y²',[2,2],[1,-2]],['x² + y² + z²',[2,2,2],[1,1,1]],['x³ + y³',[3,3],[1,1]],['x³ + y³ + z³',[3,3,3],[1,1,1]],['x⁴ + y⁴',[4,4],[1,1]],['x² + y⁴',[2,4],[1,1]],['x³ + 2y³',[3,3],[1,2]]];
+   const [ds,ex,co]=r.pick(E);const m=r.pick([4,5,7,8,9,12,13,16]);
+   const R=ex.map((e,i)=>{const s=new Set();for(let v=0;v<m;v++)s.add(mod(co[i]*Number(BigInt(v)**BigInt(e)),m));return [...s].sort((a,b)=>a-b);});
+   let S=new Set([0]);for(const Ri of R){const T=new Set();for(const s of S)for(const t of Ri)T.add((s+t)%m);S=T;}
+   const imp=range(0,m-1).filter(c=>!S.has(c));if(!imp.length||imp.length>m-2)return null;
+   const pw=[...new Set(ex)].map(e=>`v${sup(e)} mod ${m} for v = 0, …, ${m-1}: ${range(0,m-1).map(v=>mod(Number(BigInt(v)**BigInt(e)),m)).join(', ')} → values {${[...new Set(range(0,m-1).map(v=>mod(Number(BigInt(v)**BigInt(e)),m)))].sort((a,b)=>a-b).join(', ')}}`);
+   return Q(`<p>Proof by cases on residues. Find <b>every</b> residue c ∈ {0, 1, …, ${m-1}} such that <b>${ds} ≡ c (mod ${m})</b> has <b>no</b> integer solution (so ${ds} = ${m}n + c is impossible in integers). List them all.</p>`,'list',imp,{unordered:true,
+     hint:`Only residues mod ${m} matter: tabulate each power mod ${m}, then form all possible sums.`,
+     solution:`<p>Cases: ${ul(pw)}</p><p>Possible values of each term (with its coefficient) mod ${m}: ${R.map((Ri,i)=>`term ${i+1}: {${Ri.join(', ')}}`).join('; ')}. All sums mod ${m}: {${[...S].sort((a,b)=>a-b).join(', ')}}.</p><p>Residues never reached: <b>${imp.join(', ')}</b>. Hence, e.g., ${ds} = ${m}n + ${imp[0]} has no integer solutions.</p>`,meta:{ex,co,m}});}),
+ genH('55-B-hard-univdiv',TB[3],r=>{const a=r.int(3,13),b=r.int(1,a-2);const f=n=>BigInt(n)**BigInt(a)-BigInt(n)**BigInt(b);let g=0n;for(let n=0;n<=a+1;n++)g=bgcd(g,f(n));const G=Number(g);if(G<6)return null;
+   const fs2=[];let gg=0n;for(let n=2;n<=a+1;n++){gg=bgcd(gg,f(n));fs2.push(`f(${n}) = ${f(n)}`);if(gg===g&&n>=3)break;}
+   const pp=factorize(G).map(([p,e])=>{const q=Math.pow(p,e),q1=q*p;let w=null;for(let n=0;n<q1&&w===null;n++)if(Number(((f(n)%BigInt(q1))+BigInt(q1))%BigInt(q1))!==0)w=n;
+     return `${p}${e>1?sup(e):''}: f(n) mod ${q} for n = 0, …, ${q-1}: ${range(0,q-1).map(n=>Number(f(n)%BigInt(q))).join(', ')} (all 0, so ${q} | f(n) for every n by cases), but f(${w}) = ${f(w)} is not divisible by ${q1}.`;});
+   return Q(`<p>Let f(n) = n${sup(a)} − n${sup(b===1?'':b)}${b===1?'':''}. What is the <b>largest</b> integer k such that k | f(n) for <b>every</b> integer n?</p>`.replace('n<sup></sup>','n'),'num',G,{
+     hint:'Any such k divides f(2), f(3), …. Then check each prime power of the gcd by cases on n mod p^e (Fermat helps).',
+     solution:`<p>Any such k divides ${fs2.join(', ')}, so k | gcd = ${G} = ${fmtFact(factorize(G))}.</p><p>Each prime power really works (and the next power does not):</p>${ul(pp)}<p>Combining the prime powers (they are coprime), ${G} | f(n) for all n. Largest k = <b>${G}</b>.</p>`,meta:{a,b}});}),
+];
+
+// ---------------- 55-C ----------------
+H['55-C']=[
+ genH('55-C-hard-funcs',TC[2],r=>{const t=r.int(0,4);let n,m,k=0,ans,desc,sol;
+   if(t===0){n=r.int(4,6);m=n;const terms=range(1,n).map(j=>C(n,j)*Math.pow(j,n-j));ans=sum(terms);desc=`functions f : A → A with f ∘ f = f, where A = {1, …, ${n}}`;
+     sol=`f ∘ f = f ⟺ f(y) = y for every y in the image. Choose the image I (|I| = j, C(${n}, j) ways); each of the other ${n} − j elements maps anywhere in I (j<sup>${n}−j</sup> ways). Σ<sub>j</sub> C(${n},j)·j<sup>${n}−j</sup> = ${range(1,n).map(j=>`${C(n,j)}·${Math.pow(j,n-j)}`).join(' + ')} = <b>${ans}</b>.`;}
+   else if(t===1||t===3){const L=t===1?2:3;n=r.int(4,7);m=n;const terms=range(0,Math.floor(n/L)).map(j=>fact(n)/(fact(j)*Math.pow(L,j)*fact(n-L*j)));ans=sum(terms);
+     desc=`functions f : A → A with ${L===2?'f ∘ f':'f ∘ f ∘ f'} = id<sub>A</sub>, where A = {1, …, ${n}}`;
+     sol=`Such an f is a bijection whose cycles all have length 1 or ${L} (cycle length must divide ${L}). With j cycles of length ${L} (cycle type formula): n!/(j!·${L}<sup>j</sup>·(n−${L}j)!) permutations${L===3?' (e.g. one 3-cycle: C(n,3)·2 = n!/(3·(n−3)!), since a 3-element set carries 2 different 3-cycles)':''}. Terms j = 0, 1, …: ${terms.join(' + ')} = <b>${ans}</b>.`;}
+   else if(t===2){m=r.int(4,7);n=r.int(3,6);k=r.int(2,Math.min(m,n)-(m===n?1:0));if(k<2)return null;ans=C(n,k)*fact(k)*stirling2(m,k);desc=`functions f : {1, …, ${m}} → {1, …, ${n}} whose image has <b>exactly ${k}</b> elements`;
+     sol=`Choose the image (C(${n}, ${k}) = ${C(n,k)}), then count functions onto it: ${k}!·S(${m}, ${k}) = ${fact(k)}·${stirling2(m,k)} = ${fact(k)*stirling2(m,k)} (equivalently by inclusion–exclusion Σ(−1)<sup>i</sup>C(${k},i)(${k}−i)<sup>${m}</sup>). Total ${C(n,k)}·${fact(k)*stirling2(m,k)} = <b>${ans}</b>.`;}
+   else{m=r.int(3,5);n=r.int(m,7);const terms=range(0,m).map(j=>(j%2?-1:1)*C(m,j)*P(n-j,m-j));ans=sum(terms);desc=`<b>injective</b> functions f : {1, …, ${m}} → {1, …, ${n}} with f(i) ≠ i for every i`;
+     sol=`Inclusion–exclusion over the set of i with f(i) = i: Σ<sub>j</sub> (−1)<sup>j</sup> C(${m}, j)·P(${n} − j, ${m} − j) = ${terms.map(sn).join(' + ')} = <b>${ans}</b>.`;}
+   if(ans<10)return null;
+   return Q(`<p>How many ${desc}?</p>`,'num',ans,{hint:'Translate the condition into structure (image, cycle type, or a forbidden-value set) before counting.',solution:`<p>${sol}</p>`,meta:{t,n,m,k}});}),
+ genH('55-C-hard-setpairs',TC[1],r=>{const t=r.int(0,4);const n=t===1||t===2||t===4?r.int(4,6):r.int(4,7);let k,ans,desc,sol;
+   if(t===0){k=r.int(1,n-1);ans=C(n,k)*Math.pow(2,n-k);desc=`ordered pairs (A, B) of subsets of U with A ∪ B = U and |A ∩ B| = ${k}`;sol=`Each element is in A only, B only, or both (A ∪ B = U). Choose the ${k} elements in both: C(${n}, ${k}) = ${C(n,k)}; each of the other ${n-k} is in exactly one of A, B: 2<sup>${n-k}</sup>. Total ${C(n,k)}·${Math.pow(2,n-k)} = <b>${ans}</b>.`;}
+   else if(t===1){k=r.int(2,n);ans=C(n,k)*Math.pow(3,k);desc=`ordered triples (A, B, C) of subsets of U with A ⊆ B ⊆ C and |C| = ${k}`;sol=`Choose C: C(${n}, ${k}) = ${C(n,k)}. Each element of C lies in A (hence B), in B∖A, or in C∖B: 3 choices: 3<sup>${k}</sup>. Elements outside C are in none. Total ${C(n,k)}·${Math.pow(3,k)} = <b>${ans}</b>.`;}
+   else if(t===2){k=r.int(1,n-1);ans=C(n,k)*Math.pow(3,n-k);desc=`ordered triples (A, B, C) of subsets of U with A ∩ B = ∅, B ∩ C = ∅, A ∪ B ∪ C = U and |B| = ${k}`;sol=`Membership patterns (a, b, c) allowed: b = 1 forces a = c = 0 (one pattern); b = 0 allows (a, c) ∈ {(1,0), (0,1), (1,1)} (3 patterns, not (0,0) since the union is U). Choose B: C(${n}, ${k}); the rest: 3<sup>${n-k}</sup>. Total ${C(n,k)}·${Math.pow(3,n-k)} = <b>${ans}</b>.`;}
+   else if(t===3){k=r.int(2,n);ans=C(n,k)*k*Math.pow(2,k-1);desc=`ordered pairs (A, B) of subsets of U with |A ∩ B| = 1 and |A ∪ B| = ${k}`;sol=`Choose A ∪ B: C(${n}, ${k}); choose its one element in A ∩ B: ${k}; each of the other ${k-1} elements of the union is in A only or B only: 2<sup>${k-1}</sup>. Total ${C(n,k)}·${k}·${Math.pow(2,k-1)} = <b>${ans}</b>.`;}
+   else{k=r.int(1,n-1);ans=C(n,k)*Math.pow(3,n);desc=`ordered triples (A, B, C) of subsets of U with A ∩ B ∩ C = ∅, A ∪ B ∪ C = U and |A| = ${k}`;sol=`Choose A: C(${n}, ${k}). An element of A has (b, c) ≠ (1, 1): 3 options; an element not in A has (b, c) ≠ (0, 0): 3 options. Total C(${n}, ${k})·3<sup>${k}</sup>·3<sup>${n-k}</sup> = ${C(n,k)}·${Math.pow(3,n)} = <b>${ans}</b>.`;}
+   return Q(`<p>Let U = {1, 2, …, ${n}}. How many ${desc}?</p>`,'num',ans,{hint:'Use a membership table: decide, element by element, which sets it belongs to.',solution:`<p>${sol}</p>`,meta:{t,n,k}});}),
+ genH('55-C-hard-floor',TC[3],r=>{const t=r.int(0,3);let N,ans,desc,sol;
+   if(t===0){N=r.int(40,300);const s=Math.floor(Math.sqrt(N));ans=0;const parts=[];for(let j=1;j<s;j++){ans+=j*(2*j+1);parts.push(`${j}·${2*j+1}`);}const last=s*(N-s*s+1);ans+=last;
+     desc=`Σ<sub>k=1</sub><sup>${N}</sup> ⌊√k⌋`;sol=`⌊√k⌋ = j for j² ≤ k ≤ (j+1)² − 1: a block of 2j + 1 values. Full blocks j = 1..${s-1}: ${parts.join(' + ')} = ${ans-last}. Last block j = ${s}: k = ${s*s}..${N}, ${N-s*s+1} terms, contributing ${last}. Total <b>${ans}</b>.`;}
+   else if(t===1){N=r.int(20,80);const s=Math.floor(Math.sqrt(N));const v=range(1,s).map(k=>Math.floor(N/k));ans=2*sum(v)-s*s;
+     desc=`Σ<sub>k=1</sub><sup>${N}</sup> ⌊${N}/k⌋`;sol=`⌊${N}/k⌋ counts multiples of k up to ${N}, so the sum counts pairs (k, m) with k·m ≤ ${N}. By symmetry (hyperbola method) with s = ⌊√${N}⌋ = ${s}: sum = 2·Σ<sub>k≤${s}</sub>⌊${N}/k⌋ − s² = 2·(${v.join(' + ')}) − ${s*s} = <b>${ans}</b>.`;}
+   else if(t===2){N=r.int(50,1000);let s=0;while(Math.pow(2,s+1)<=N)s++;ans=0;const parts=[];for(let j=1;j<s;j++){ans+=j*Math.pow(2,j);parts.push(`${j}·${Math.pow(2,j)}`);}const last=s*(N-Math.pow(2,s)+1);ans+=last;
+     desc=`Σ<sub>k=1</sub><sup>${N}</sup> ⌊log₂ k⌋`;sol=`⌊log₂ k⌋ = j for 2<sup>j</sup> ≤ k ≤ 2<sup>j+1</sup> − 1 (2<sup>j</sup> values). Full blocks j = 1..${s-1}: ${parts.join(' + ')} = ${ans-last}; last block j = ${s}: k = ${Math.pow(2,s)}..${N}, ${N-Math.pow(2,s)+1} terms → ${last}. Total <b>${ans}</b>.`;}
+   else{N=r.int(50,2000);const s=Math.floor(Math.sqrt(N));let full=3*(s-1);const lastList=[s*s,s*s+s,s*s+2*s].filter(x=>x<=N);ans=full+lastList.length;
+     desc=`the number of integers n with 1 ≤ n ≤ ${N} such that ⌊√n⌋ divides n`;sol=`If ⌊√n⌋ = j then j² ≤ n ≤ j² + 2j, and the multiples of j there are exactly j², j² + j, j² + 2j: 3 per block. Blocks j = 1..${s-1} are complete: 3·${s-1} = ${full}. Block j = ${s}: ${lastList.join(', ')} ≤ ${N} → ${lastList.length} more. Total <b>${ans}</b>.`;}
+   return Q(`<p>Compute ${desc}.</p>`,'num',ans,{hint:'Group the k by the value of the floor (blocks), count each block, and handle the last partial block separately.',solution:`<p>${sol}</p>`,meta:{t,N}});}),
+ genH('55-C-hard-image',TC[2],r=>{const m=r.int(10,30),a=r.int(2,m-1),b=r.int(0,m-1),e=r.int(2,3);const d=gcd(a,m);
+   const If=[...new Set(range(0,m-1).map(x=>(a*x+b)%m))].sort((x,y)=>x-y);const Ig=[...new Set(If.map(y=>powmod(y,e,m)))].sort((x,y)=>x-y);const ans=Ig.length;if(ans<2||ans>=m-1)return null;
+   return Q(`<p>On ℤ<sub>${m}</sub> = {0, 1, …, ${m-1}} let f(x) = (${a}x + ${b}) mod ${m} and g(x) = x${sup(e)} mod ${m}. How many elements does the image (g ∘ f)(ℤ<sub>${m}</sub>) have?</p>`,'num',ans,{
+     hint:'First find the image of f (it depends on gcd(a, m)), then apply g to that set only and count distinct values.',
+     solution:`<p>gcd(${a}, ${m}) = ${d}, so f ${d===1?'is a bijection (image = all of ℤ<sub>'+m+'</sub>)':`hits exactly the ${m/d} residues ≡ ${b%d} (mod ${d})`}: f(ℤ<sub>${m}</sub>) = {${If.join(', ')}}.</p><p>Apply g(y) = y${sup(e)} mod ${m}: ${If.map(y=>`${y}→${powmod(y,e,m)}`).join(', ')}.</p><p>Distinct values {${Ig.join(', ')}}: <b>${ans}</b> elements.</p>`,meta:{m,a,b,e}});}),
+];
+
+// ---------------- 55-D ----------------
+H['55-D']=[
+ genH('55-D-hard-tower',TD[1],r=>{const a=r.int(3,99);if(gcd(a,10)!==1)return null;const b=r.int(2,19),c=r.int(3,30);const E=powmod(b,c,40);const ans=powmod(a,E,100);
+   return Q(`<p>Find the last two digits of ${a}<sup>${b}<sup>${c}</sup></sup> (i.e. ${a}<sup>(${b}<sup>${c}</sup>)</sup> mod 100). Enter them as a number from 0 to 99.</p>`,'num',ans,{
+     hint:'gcd(a, 100) = 1, so a^40 ≡ 1 (mod 100) by Euler (φ(100) = 40): reduce the exponent b^c mod 40 first.',
+     solution:`<p>φ(100) = 40 and gcd(${a}, 100) = 1, so ${a}<sup>40</sup> ≡ 1 (mod 100) and only the exponent mod 40 matters.</p><p>Exponent: ${powSteps(b,c,40)}</p><p>So ${a}<sup>${b}<sup>${c}</sup></sup> ≡ ${a}<sup>${E}</sup> (mod 100). ${E===0?`${a}<sup>0</sup> = 1.`:powSteps(a,E,100)}</p><p>Last two digits: <b>${String(ans).padStart(2,'0')}</b>.</p>`,meta:{a,b,c}});}),
+ genH('55-D-hard-powersum',TD[2],r=>{const m=r.int(5,13),e=r.int(10,200),N=r.int(1000,5000);const vals=range(0,m-1).map(x=>powmod(x,e,m));const S=sum(vals)%m;const q=Math.floor(N/m),s=N%m;const part=sum(range(1,s).map(x=>vals[x]));const ans=(q*S+part)%m;
+   return Q(`<p>Find (1${sup(e)} + 2${sup(e)} + 3${sup(e)} + ⋯ + ${N}${sup(e)}) mod ${m}.</p>`,'num',ans,{
+     hint:`k^${e} mod ${m} depends only on k mod ${m}: sum one full period, multiply by the number of periods, add the leftover terms.`,
+     solution:`<p>${isPrime(m)?`${m} is prime, so by Fermat x<sup>${e}</sup> ≡ x<sup>${e%(m-1)||m-1}</sup> for x ≢ 0 (exponent reduced mod ${m-1}).`:`Compute each residue's power by successive squaring.`} Residues r = 0..${m-1}: r<sup>${e}</sup> mod ${m} = ${vals.join(', ')}; one period sums to ${sum(vals)} ≡ ${S}.</p><p>${N} = ${q}·${m} + ${s}: ${q} full periods plus r = 1..${s} (${s?range(1,s).map(x=>vals[x]).join(' + ')+' = '+part:'nothing'}).</p><p>Total ≡ ${q}·${S} + ${part} = ${q*S+part} ≡ <b>${ans}</b> (mod ${m}).</p>`,meta:{m,e,N}});}),
+ genH('55-D-hard-trailing',TD[3],r=>{const b=r.pick([6,10,12,14,15,18,20,21,22,24,26,28,30,36,40,45,48,50,54,56,60,63,72,75,80,96,98,100]),n=r.int(20,120);const f=factorize(b);
+   const leg=p=>{let v=0,q=p;while(q<=n){v+=Math.floor(n/q);q*=p;}return v;};const per=f.map(([p,e])=>[p,e,leg(p),Math.floor(leg(p)/e)]);const ans=Math.min(...per.map(x=>x[3]));
+   return Q(`<p>When ${n}! is written in base ${b}, how many zeros does it end with?</p>`,'num',ans,{
+     hint:`Trailing zeros in base b = largest t with b^t | n!. Factor b = ∏p^e and use Legendre: v_p(n!) = Σ⌊n/p^i⌋; t = min ⌊v_p/e⌋.`,
+     solution:`<p>${b} = ${fmtFact(f)}. Trailing zeros = max t with ${b}<sup>t</sup> | ${n}!.</p>${ul(per.map(([p,e,v,t])=>{const terms=[];let q=p;while(q<=n){terms.push(`⌊${n}/${q}⌋`);q*=p;}return `v<sub>${p}</sub>(${n}!) = ${terms.join(' + ')} = ${v}; ⌊${v}/${e}⌋ = ${t}`;}))}<p>t = min = <b>${ans}</b>.</p>`,meta:{b,n}});}),
+ genH('55-D-hard-kk',TD[1],r=>{const N=r.int(50,400),d=r.int(0,9);const tab=range(1,20).map(k=>powmod(k,k,10));const per=tab.filter(x=>x===d).length;const q=Math.floor(N/20),s=N%20;const extra=tab.slice(0,s).filter(x=>x===d).length;const ans=q*per+extra;if(ans===0&&r.float()<0.85)return null;
+   return Q(`<p>For how many integers k with 1 ≤ k ≤ ${N} does k<sup>k</sup> end in the digit ${d}?</p>`,'num',ans,{
+     hint:'The last digit of k^k depends on k mod 10 (the base) and k mod 4 (the exponent cycle), so on k mod 20.',
+     solution:`<p>Last digits of powers repeat with period dividing 4, so the last digit of k<sup>k</sup> depends on k mod 10 and k mod 4, i.e. on k mod 20. For k = 1..20 the last digits are: ${tab.join(', ')}. Digit ${d} occurs ${per} time(s) per block of 20.</p><p>${N} = ${q}·20 + ${s}: ${q}·${per} = ${q*per}, plus ${extra} among k ≡ 1..${s} (mod 20). Total <b>${ans}</b>.</p>`,meta:{N,d}});}),
+];
+
+// ---------------- 55-E ----------------
+H['55-E']=[
+ genH('55-E-hard-diophcount',TE[1],r=>{const a=r.int(3,40),b=r.int(3,40);if(a===b)return null;const g=gcd(a,b);const pos=r.bool();const lo=pos?1:0;let n=r.int(200,2000);if(g>1&&r.float()<0.85)n=g*Math.floor(n/g);
+   let ans=0;const {html,s,t}=xgcdT(a,b);let sol;
+   if(n%g){ans=0;sol=`<p>gcd(${a}, ${b}) = ${g} does not divide ${n}, so there are no integer solutions at all: <b>0</b>.</p>`;}
+   else{const x0=s*n/g,y0=t*n/g,B=b/g,A=a/g;const kmin=ceilDiv(lo-x0,B),kmax=Math.floor((y0-lo)/A);ans=Math.max(0,kmax-kmin+1);
+     sol=`${html}<p>Multiply by ${n}/${g} = ${n/g}: particular solution x₀ = ${x0}, y₀ = ${y0}. General solution x = ${x0} + ${B}k, y = ${y0} − ${A}k.</p><p>x ≥ ${lo} ⟺ k ≥ ⌈(${lo} − ${x0})/${B}⌉ = ${kmin}; y ≥ ${lo} ⟺ k ≤ ⌊(${y0} − ${lo})/${A}⌋ = ${kmax}. Number of k: <b>${ans}</b>.</p>`;}
+   if(ans===0&&r.float()<0.6)return null;
+   return Q(`<p>How many pairs of <b>${pos?'positive':'nonnegative'}</b> integers (x, y) satisfy ${a}x + ${b}y = ${n}?</p>`,'num',ans,{hint:'gcd test, extended Euclid for a particular solution, general solution with a parameter k, then bound k from both sides.',solution:sol,meta:{a,b,n,lo}});}),
+ genH('55-E-hard-gcdpoly',TE[4],r=>{const t=r.int(0,2);let ans,desc,sol,meta;const G=(x,y)=>gcd(x,y);
+   if(t===0){const a=r.int(1,20),b=r.int(1,9);const D=b*b+a;if(D<3)return null;let n=1;while(G(n*n+a,n+b)!==D)n++;ans=[D,n];desc=`gcd(n² + ${a}, n + ${b})`;
+     sol=`n ≡ −${b} (mod d) for any common divisor d, so n² + ${a} ≡ ${b*b} + ${a} = ${D}: gcd(n² + ${a}, n + ${b}) = gcd(${D}, n + ${b}). Max ${D}, attained iff ${D} | n + ${b}; least positive n = ${n}.`;meta={t,a,b};}
+   else if(t===1){const a=r.int(1,30);const D=4*a+1;ans=[D,2*a];desc=`gcd(n² + ${a}, (n + 1)² + ${a})`;
+     sol=`A common divisor d divides the difference 2n + 1, and 4(n² + ${a}) = (2n + 1)(2n − 1) + ${D}, so d | ${D}. In fact gcd = gcd(${D}, 2n + 1) (2n+1 is odd so the factor 4 is harmless). Max ${D} when ${D} | 2n + 1, i.e. n ≡ ${2*a} (mod ${D}); least positive n = ${2*a}.`;meta={t,a};}
+   else{const a=r.int(1,9),b=r.int(-9,9),c=r.int(1,9),d=r.int(-9,9);const D=Math.abs(a*d-b*c);if(D<4||D>150||G(a,c)>1)return null;
+     let best=0,bn=0;for(let n=1;n<=2*D+2;n++){const v=G(a*n+b,c*n+d);if(v>best){best=v;bn=n;}}if(best<2)return null;ans=[best,bn];desc=`gcd(${lin([[a,'n'],[b,'']])}, ${lin([[c,'n'],[d,'']])})`;
+     const pp=factorize(D).map(([p,e])=>{const q=Math.pow(p,e);let j=0,w=0;for(let n=0;n<q;n++){let x=G(G(a*n+b,c*n+d),q);let v=0;while(x%p===0){x/=p;v++;}if(v>j){j=v;w=n;}}return `${p}${e>1?sup(e):''}: best ${j===0?'1':p+(j>1?sup(j):'')} (at n ≡ ${w} mod ${q})`;});
+     sol=`${c}(${lin([[a,'n'],[b,'']])}) − ${a}(${lin([[c,'n'],[d,'']])}) = ${c*b-a*d}, so every common divisor divides ${D} = ${fmtFact(factorize(D))}. Per prime power: ${pp.join('; ')}. By CRT these can be achieved simultaneously, so the maximum is ${best}; the least positive n attaining it is ${bn} (check: ${a*bn+b} and ${c*bn+d} have gcd ${best}).`;meta={t,a,b,c,d};}
+   return Q(`<p>As n ranges over the positive integers, let g(n) = ${desc}. Enter <b>[the largest possible value of g(n), the least positive n attaining it]</b>.</p>`,'list',ans,{hint:'Eliminate n with an integer combination (Euclid’s algorithm on the expressions) to find a constant that every common divisor must divide.',solution:`<p>${sol}</p><p>Answer: <b>${ans.join(', ')}</b>.</p>`,meta});}),
+ genH('55-E-hard-bezoutmin',TE[1],r=>{const g0=r.pick([1,1,2,3,4,5,6]);const a=g0*r.int(7,60),b=g0*r.int(7,60);if(a===b)return null;const g=gcd(a,b);const k=r.int(-25,25);if(!k)return null;const c=g*k;
+   const {html,s,t}=xgcdT(a,b);const x0=s*k,y0=t*k,B=b/g,A=a/g;const j=ceilDiv(1-x0,B);const x=x0+B*j,y=y0-A*j;
+   return Q(`<p>Among all integer solutions of ${a}x + ${b}y = ${sn(c)}, find the one whose x is the <b>smallest positive</b> integer. Enter [x, y].</p>`,'list',[x,y],{hint:'Extended Euclid → one solution; general solution x = x₀ + (b/g)k, y = y₀ − (a/g)k; choose k.',
+     solution:`${html}<p>gcd = ${g}; multiply by ${sn(c)}/${g} = ${sn(k)}: x₀ = ${x0}, y₀ = ${y0}. General: x = ${x0} + ${B}k, y = ${y0} − ${A}k. Smallest positive x: k = ⌈(1 − ${x0})/${B}⌉ = ${j} → x = ${x}, y = ${y}. Check: ${a}·${x} + ${b}·(${sn(y)}) = ${a*x+b*y}.</p><p>Answer <b>[${x}, ${y}]</b>.</p>`,meta:{a,b,c}});}),
+ genH('55-E-hard-lcmcount',TE[0],r=>{const t=r.int(0,2);const ps=r.sample([2,3,5,7,11],r.int(2,3)).sort((x,y)=>x-y);const es=ps.map(()=>r.int(1,3));const N=ps.reduce((s,p,i)=>s*Math.pow(p,es[i]),1);if(N>5000)return null;const fN=ps.map((p,i)=>[p,es[i]]);
+   let ans,desc,sol,meta;
+   if(t===0){ans=es.reduce((s,e)=>s*(2*e+1),1);desc=`ordered pairs (a, b) of positive integers with lcm(a, b) = ${N}`;sol=`${N} = ${fmtFact(fN)}. For each p<sup>e</sup>: (v<sub>p</sub>(a), v<sub>p</sub>(b)) must have max exactly e: (e+1)² − e² = 2e + 1 choices. Product ${es.map(e=>2*e+1).join('·')} = <b>${ans}</b>.`;meta={t,N};}
+   else if(t===1){const gs=es.map(e=>r.int(0,e));const g=ps.reduce((s,p,i)=>s*Math.pow(p,gs[i]),1);const diff=es.filter((e,i)=>gs[i]<e).length;ans=Math.pow(2,diff);if(g===N)return null;
+     desc=`ordered pairs (a, b) of positive integers with gcd(a, b) = ${g} and lcm(a, b) = ${N}`;sol=`${g} = ${g===1?'1':fmtFact(factorize(g))}, ${N} = ${fmtFact(fN)}. For each prime, {v<sub>p</sub>(a), v<sub>p</sub>(b)} = {v<sub>p</sub>(gcd), v<sub>p</sub>(lcm)}: 2 orders when they differ, 1 when equal. Primes with different exponents: ${ps.filter((p,i)=>gs[i]<es[i]).join(', ')} → 2<sup>${diff}</sup> = <b>${ans}</b>.`;meta={t,N,g};}
+   else{ans=es.reduce((s,e)=>s*(Math.pow(e+1,3)-Math.pow(e,3)),1);desc=`ordered triples (a, b, c) of positive integers with lcm(a, b, c) = ${N}`;sol=`${N} = ${fmtFact(fN)}. For each p<sup>e</sup>, the triple of exponents lies in {0..e}³ but not in {0..e−1}³: (e+1)³ − e³ choices. Product ${es.map(e=>Math.pow(e+1,3)-Math.pow(e,3)).join('·')} = <b>${ans}</b>.`;meta={t,N};}
+   return Q(`<p>How many ${desc}?</p>`,'num',ans,{hint:'Work prime by prime with exponents: lcm takes the max exponent, gcd the min.',solution:`<p>${sol}</p>`,meta});}),
+];
+
+// ---------------- 55-F ----------------
+function crtCombine(a1,m1,a2,m2){const g=gcd(m1,m2);if(mod(a2-a1,g)!==0)return null;const M=m2/g;const A=(m1/g)%M;let inv=0;for(let i=0;i<M;i++)if((A*i)%M===1%M){inv=i;break;}const tt0=mod(((a2-a1)/g)*inv,M);const L=lcm(m1,m2);return {x:mod(a1+m1*tt0,L),L,g,t0:tt0,M};}
+H['55-F']=[
+ genH('55-F-hard-crt3',TFt[0],r=>{const ms=[];for(let i=0;i<3;i++)ms.push(r.int(6,48));if(new Set(ms).size<3)return null;const L=ms.reduce((s,m)=>lcm(s,m),1);if(L>3000||L<60)return null;
+   const pairs=[[0,1],[0,2],[1,2]];if(pairs.every(([i,j])=>gcd(ms[i],ms[j])===1))return null;if(ms.some(m=>L%m===0&&m===L))return null;
+   const x0=r.int(0,L-1);const as=ms.map(m=>x0%m);if(r.float()<0.3){const nc=pairs.filter(([i,j])=>gcd(ms[i],ms[j])>1);const [i,j]=r.pick(nc);as[j]=(as[j]+r.int(1,ms[j]-1))%ms[j];}
+   const chk=pairs.map(([i,j])=>{const g=gcd(ms[i],ms[j]);return `gcd(${ms[i]}, ${ms[j]}) = ${g}: ${as[i]} ${mod(as[i]-as[j],g)===0?'≡':'≢'} ${as[j]} (mod ${g})`;});
+   const ok=pairs.every(([i,j])=>mod(as[i]-as[j],gcd(ms[i],ms[j]))===0);let ans=-1,steps='';
+   if(ok){const c1=crtCombine(as[0],ms[0],as[1],ms[1]);const c2=crtCombine(c1.x,c1.L,as[2],ms[2]);ans=c2.x;
+     steps=`<p>Combine the first two: x = ${as[0]} + ${ms[0]}t, ${ms[0]}t ≡ ${as[1]-as[0]} (mod ${ms[1]}); divide by ${c1.g}: ${ms[0]/c1.g}t ≡ ${(as[1]-as[0])/c1.g} (mod ${c1.M}) → t ≡ ${c1.t0}, so x ≡ ${c1.x} (mod ${c1.L}).</p><p>With the third: x = ${c1.x} + ${c1.L}t, ${c1.L}t ≡ ${as[2]-c1.x} (mod ${ms[2]}); divide by ${c2.g}: t ≡ ${c2.t0} (mod ${c2.M}) → x ≡ ${c2.x} (mod ${c2.L}).</p>`;}
+   return Q(`<p>Solve the system</p><p style="text-align:center">x ≡ ${as[0]} (mod ${ms[0]}), x ≡ ${as[1]} (mod ${ms[1]}), x ≡ ${as[2]} (mod ${ms[2]}).</p><p>Enter the <b>smallest nonnegative solution</b>, or <b>−1</b> if the system has no solution.</p>`,'num',ans,{
+     hint:'Moduli are not coprime: a solution exists iff each pair agrees modulo the gcd of its moduli. Then combine two at a time (solution is unique mod the lcm).',
+     solution:`<p>Compatibility (generalized CRT): ${ul(chk)}</p>${ok?steps+`<p>Smallest nonnegative solution: <b>${ans}</b> (unique mod lcm = ${L}).</p>`:`<p>A pair disagrees mod its gcd, so there is no solution: <b>−1</b>.</p>`}`,meta:{ms,as}});}),
+ genH('55-F-hard-fermatcrt',TFt[1],r=>{const ps=primesUpTo(47).filter(x=>x>=5);const p=r.pick(ps);let q=r.pick(ps);if(p===q)return null;const n=p*q;const a=r.int(2,n-1);if(gcd(a,n)!==1)return null;const b=r.int(2,30),c=r.int(10,60);
+   const ep=powmod(b,c,p-1),eq=powmod(b,c,q-1);const rp=powmod(a,ep,p),rq=powmod(a,eq,q);const cc=crtCombine(rp,p,rq,q);const ans=cc.x;
+   return Q(`<p>Compute ${a}<sup>${b}<sup>${c}</sup></sup> mod ${n}. (Note ${n} = ${Math.min(p,q)}·${Math.max(p,q)}.)</p>`,'num',ans,{hint:'Work mod each prime: reduce the exponent mod p − 1 (Fermat), compute the two residues, then combine with CRT.',
+     solution:`<p>Mod ${p}: ${a} ≡ ${a%p}, and by Fermat the exponent matters mod ${p-1}: ${b}<sup>${c}</sup> mod ${p-1} = ${ep}. ${a%p}<sup>${ep}</sup> ≡ ${rp} (mod ${p}).</p><p>Mod ${q}: ${a} ≡ ${a%q}; ${b}<sup>${c}</sup> mod ${q-1} = ${eq}. ${a%q}<sup>${eq}</sup> ≡ ${rq} (mod ${q}).</p><p>CRT: x ≡ ${rp} (mod ${p}), x ≡ ${rq} (mod ${q}): x = ${rp} + ${p}t, ${p}t ≡ ${rq-rp} (mod ${q}) → t ≡ ${cc.t0} → x = <b>${ans}</b>.</p>`,meta:{a,b,c,n}});}),
+ genH('55-F-hard-rsaphi',TFt[2],r=>{const ps=primesUpTo(61).filter(x=>x>=11);const p=r.pick(ps);let q=r.pick(ps);if(p>=q)return null;const n=p*q,ph=(p-1)*(q-1);const e=r.pick([3,5,7,11,13,17,19,23]);if(gcd(e,ph)!==1)return null;
+   let d=0;for(let i=1;i<ph;i++)if((e*i)%ph===1){d=i;break;}const m=r.int(2,n-2);const c=powmod(m,e,n);if(c===m)return null;const S=n-ph+1,disc=S*S-4*n;
+   const xg=xgcdT(ph,e);
+   return Q(`<p>An RSA public key is (n, e) = (${n}, ${e}). You learn that φ(n) = ${ph}. Decrypt the ciphertext c = ${c}: find the plaintext M (0 ≤ M &lt; n).</p>`,'num',m,{
+     hint:'p + q = n − φ(n) + 1 and pq = n give p, q. Then d = e⁻¹ mod φ(n), and M = c^d mod n (CRT mod p and q is fastest).',
+     solution:`<p>p + q = n − φ(n) + 1 = ${S}, pq = ${n}: p, q are roots of z² − ${S}z + ${n}; discriminant ${disc} = ${Math.round(Math.sqrt(disc))}², so p, q = (${S} ∓ ${Math.round(Math.sqrt(disc))})/2 = ${p}, ${q}.</p>${xg.html}<p>So d ≡ ${sn(xg.t)} ≡ ${d} (mod ${ph}) (check ${e}·${d} = ${e*d} ≡ 1).</p><p>M = c<sup>d</sup> mod n via CRT: mod ${p}: ${c%p}<sup>${d%(p-1)}</sup> ≡ ${m%p}; mod ${q}: ${c%q}<sup>${d%(q-1)}</sup> ≡ ${m%q}; combining gives M = <b>${m}</b>. (Check: ${m}<sup>${e}</sup> mod ${n} = ${c}.)</p>`,meta:{n,e,c}});}),
+ genH('55-F-hard-liars',TFt[3],r=>{let n=r.int(15,1999);if(n%2===0||isPrime(n))return null;const f=factorize(n);if(f.length<2&&r.float()<0.85)return null;
+   const parts=f.map(([p,e])=>{const ph=(p-1)*Math.pow(p,e-1);return [p,e,ph,gcd(n-1,ph)];});const ans=parts.reduce((s,x)=>s*x[3],1);if(ans<=2&&r.float()<0.7)return null;
+   return Q(`<p>How many bases b with 1 ≤ b ≤ ${n-1} satisfy b<sup>${n-1}</sup> ≡ 1 (mod ${n})? (These are the bases for which the composite ${n} passes the Fermat test.)</p>`,'num',ans,{
+     hint:'By CRT, count solutions mod each prime power: in the cyclic group (ℤ/p^e)* of order φ(p^e), x^k = 1 has exactly gcd(k, φ(p^e)) solutions.',
+     solution:`<p>${n} = ${fmtFact(f)}. Such b must be units, and b<sup>${n-1}</sup> ≡ 1 (mod ${n}) ⟺ it holds mod each prime power (CRT). (ℤ/p<sup>e</sup>)* is cyclic of order φ(p<sup>e</sup>), so the equation has gcd(${n-1}, φ(p<sup>e</sup>)) solutions there:</p>${ul(parts.map(([p,e,ph,g])=>`p${e>1?sup(e):''} = ${p}${e>1?sup(e):''}: φ = ${ph}, gcd(${n-1}, ${ph}) = ${g}`))}<p>Total ${parts.map(x=>x[3]).join('·')} = <b>${ans}</b>.</p>`,meta:{n}});}),
+];
+BH['55-F-hard-liars']={key:q=>[4,8,16,36].includes(q.answer)?String(q.answer):'other',classes:['4','8','16','36','other']};
+BH['55-F-hard-crt3']={key:q=>q.answer<0?'none':String(q.answer%3),classes:['none','0','1','2']};
+
+// ---------------- 55-G ----------------
+H['55-G']=[
+ genH('55-G-hard-strongih',TG[3],r=>{const LAGS=[[1,3],[2,3],[1,4],[2,4],[3,4],[1,2,4],[2,5],[1,5],[3,5],[1,3,5]];const lags=r.pick(LAGS);const D=Math.max(...lags);const n0=r.int(0,2);
+   const cs=lags.map(()=>r.int(1,4));const rec=lags.map((l,i)=>`${cs[i]>1?cs[i]:''}a<sub>n−${l}</sub>`).join(' + ');
+   const stmt=r.pick([`a<sub>n</sub> is odd`,`a<sub>n</sub> ≤ ${r.int(3,6)}<sup>n</sup>`,`gcd(a<sub>n</sub>, 3) = 1`,`a<sub>n</sub> ≥ n`]);
+   const ihS='assume P(j) for all j with '+n0+' ≤ j ≤ k',ihW='assume P(k)',ih2='assume P(k) and P(k − 1)';
+   const ch=(y,K,ih)=>`Base cases n = ${range(n0,y).join(', ')}; for each k ≥ ${K}, ${ih}, and prove P(k + 1).`;
+   const opts=[[n0+D-1,n0+D-1,'S'],[n0+D-2,n0+D-2,'S'],[n0+D-1,n0+D-2,'S'],[n0+D-1,n0+D-1,'2'],[n0+D-1,n0+D-1,'W'],[n0+D-2,n0+D-1,'S']];
+   const txt=o=>ch(o[0],o[1],o[2]==='S'?ihS:o[2]==='W'?ihW:ih2);const wr=r.shuffle(opts.slice(1)).slice(0,4);
+   const o=mc(r,txt(opts[0]),wr.map(txt));if(!o)return null;const order=[opts[0]].concat(wr);
+   return Q(`<p>A sequence is defined by giving a<sub>${n0}</sub>, …, a<sub>${n0+D-1}</sub> and a<sub>n</sub> = ${rec} for n ≥ ${n0+D}. To prove P(n): “${stmt}” for all n ≥ ${n0} by (strong) induction, which plan is a <b>complete, correct</b> proof structure using the <b>fewest</b> base cases?</p>`,'mc',o.answer,{choices:o.choices,
+     hint:`Proving P(k + 1) uses P(k + 1 − ℓ) for each lag ℓ ∈ {${lags.join(', ')}}: those indices must be ≥ ${n0} (so k is large enough) and be covered by the hypothesis; every n not reached by the step must be a base case.`,
+     solution:`<p>The step for P(k + 1) uses a<sub>k+1−${lags.join('</sub>, a<sub>k+1−')}</sub>. The largest lag is ${D}, so we need k + 1 − ${D} ≥ ${n0}, i.e. k ≥ ${n0+D-1}; the hypothesis must include P(k + 1 − ${D}), so “P(k)” or “P(k) and P(k − 1)” is not enough (${D} ≥ 3). The step then proves n ≥ ${n0+D}, so n = ${range(n0,n0+D-1).join(', ')} (${D} values) must all be base cases.</p><p>Correct: <b>${txt(opts[0])}</b></p><p>Why the others fail: fewer base cases or starting the step at k = ${n0+D-2} would use a<sub>${n0-1}</sub> (not defined) or leave n = ${n0+D-1} unproved; a 1- or 2-term hypothesis misses P(k + 1 − ${D}).</p>`,meta:{n0,lags,choices:o.order.map(i=>order[i]).map(([y,K,ih])=>({y,K,ih}))}});}),
+ genH('55-G-hard-game',TG[1],r=>{const S=r.sample(range(1,8),r.int(2,3)).sort((a,b)=>a-b);const N=r.int(30,90);const L=[true];for(let n=1;n<=N;n++)L[n]=!S.some(s=>s<=n&&L[n-s]);const ans=range(1,N).filter(n=>L[n]).length;if(ans<3)return null;
+   const rows=[];for(let s=0;s<=N;s+=10)rows.push(`${s}–${Math.min(s+9,N)}: ${range(s,Math.min(s+9,N)).map(n=>L[n]?'<b>L</b>':'W').join(' ')}`);
+   return Q(`<p>Two players alternately remove ${S.slice(0,-1).join(', ')} or ${S[S.length-1]} stones from a pile; a player who cannot move loses. Call a pile size n <b>losing</b> if the player about to move loses with best play. How many n with 1 ≤ n ≤ ${N} are losing?</p>`,'num',ans,{
+     hint:'Strong induction: n is losing ⟺ every legal move (n − s, s ∈ S, s ≤ n) leads to a winning position. Build the table from 0 up.',
+     solution:`<p>0 is losing (no move). By strong induction, n is losing ⟺ no move n → n − s (s ∈ {${S.join(', ')}}) reaches a losing position. Table (L = losing):</p>${ul(rows)}<p>Losing positions in 1..${N}: ${range(1,N).filter(n=>L[n]).join(', ')}. Count <b>${ans}</b>.</p>`,meta:{S,N}});}),
+ genH('55-G-hard-gcddiv',TG[0],r=>{const p=r.pick([2,3,5,7]),q=r.pick([2,3,5,7,11]);if(p===q)return null;const al=r.int(1,3),be=r.int(0,3),ga=r.int(1,2),de=r.int(0,3),sg=r.pick([1,1,-1]);
+   const A=Math.pow(p,be),a=Math.pow(p,al),B=sg*Math.pow(q,de),b=Math.pow(q,ga);if(a===b||a>130||b>130)return null;const f=n=>BigInt(A)*BigInt(a)**BigInt(n)+BigInt(B)*BigInt(b)**BigInt(n);const M=Number(bgcd(f(0),f(1)));if(M<3)return null;if(M<=4&&r.float()<0.45)return null;
+   const term=(base,x,y)=>`${base}<sup>${(x>1?x:'')+'n'+(y?' + '+y:'')}</sup>`;
+   const fsS=`${term(p,al,be)} ${sg>0?'+':'−'} ${term(q,ga,de)}`;
+   return Q(`<p>Find the <b>largest</b> integer m such that m divides f(n) = ${fsS} for <b>every</b> integer n ≥ 0.</p>`,'num',M,{
+     hint:'m must divide f(0) and f(1). Conversely f(n) = A·aⁿ + B·bⁿ satisfies f(n+2) = (a+b)f(n+1) − ab·f(n), so strong induction with two base cases spreads divisibility.',
+     solution:`<p>Write f(n) = ${A}·${a}<sup>n</sup> ${B<0?'−':'+'} ${Math.abs(B)}·${b}<sup>n</sup>. Any such m divides f(0) = ${f(0)} and f(1) = ${f(1)}, so m | gcd = ${M}.</p><p>Conversely f(n + 2) = ${a+b}·f(n + 1) − ${a*b}·f(n) (both ${a}<sup>n</sup> and ${b}<sup>n</sup> satisfy x² = ${a+b}x − ${a*b}). Strong induction with base cases n = 0, 1: if ${M} | f(n) and ${M} | f(n + 1) then ${M} | f(n + 2). So ${M} divides every f(n). Largest m = <b>${M}</b>.</p>`,meta:{A,a,B,b}});}),
+];
+
+// ---------------- 55-H ----------------
+const RS=[{name:'Dyck',base:[''],un:[['0','1']],bin:true,alpha:'01',lens:[8,10,12,14],desc:'λ ∈ S; if x ∈ S then 0x1 ∈ S; if x, y ∈ S then xy ∈ S',
+  ch:n=>`S is the set of balanced strings (0 = “(”, 1 = “)”). By the first-return decomposition w = 0x1y, the counts are Catalan numbers: C<sub>k</sub> = Σ C<sub>i</sub>C<sub>k−1−i</sub> = 1, 1, 2, 5, 14, 42, 132, 429 (k = 0..7). Length ${n} = 2·${n/2}: C<sub>${n/2}</sub>.`},
+ {name:'eq',base:[''],un:[['0','1'],['1','0']],bin:true,alpha:'01',lens:[6,8,10,12],desc:'λ ∈ S; if x ∈ S then 0x1 ∈ S and 1x0 ∈ S; if x, y ∈ S then xy ∈ S',
+  ch:n=>`S is exactly the strings with equally many 0s and 1s (every such string splits at its first return to balance as 0x1y or 1x0y). Length ${n}: C(${n}, ${n/2}).`},
+ {name:'no11',base:['','1'],un:[['0',''],['10','']],bin:false,alpha:'01',lens:[7,8,9,10,11,12,13],desc:'λ ∈ S and 1 ∈ S; if x ∈ S then 0x ∈ S and 10x ∈ S',
+  ch:n=>`S is the bit strings with no two consecutive 1s (look at how the string starts). a<sub>n</sub> = a<sub>n−1</sub> + a<sub>n−2</sub>, a<sub>0</sub> = 1, a<sub>1</sub> = 2: 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 610 (Fibonacci).`},
+ {name:'pal',base:['','0','1'],un:[['0','0'],['1','1']],bin:false,alpha:'01',lens:[7,8,9,10,11,12,13],desc:'λ, 0, 1 ∈ S; if x ∈ S then 0x0 ∈ S and 1x1 ∈ S',
+  ch:n=>`S is the set of palindromes; a palindrome of length ${n} is fixed by its first ⌈${n}/2⌉ = ${Math.ceil(n/2)} bits: 2<sup>${Math.ceil(n/2)}</sup>.`},
+ {name:'motz',base:[''],un:[['2','']],bin:'motz',alpha:'012',lens:[5,6,7,8,9],desc:'λ ∈ S; if x ∈ S then 2x ∈ S; if x, y ∈ S then 0x1y ∈ S',
+  ch:n=>`Decompose by the first symbol: w = 2x or w = 0x1y. So M<sub>n</sub> = M<sub>n−1</sub> + Σ<sub>i</sub> M<sub>i</sub>M<sub>n−2−i</sub> with M<sub>0</sub> = 1: 1, 1, 2, 4, 9, 21, 51, 127, 323, 835 (Motzkin numbers).`},
+ {name:'dyck3',base:[''],un:[['0','11']],bin:true,alpha:'01',lens:[9,12,15,18],desc:'λ ∈ S; if x ∈ S then 0x11 ∈ S; if x, y ∈ S then xy ∈ S',
+  ch:n=>`Replacing each “11” by a single “)” and 0 by “(” gives balanced parentheses, so the count for length ${n} = 3·${n/3} is the Catalan number C<sub>${n/3}</sub> (1, 1, 2, 5, 14, 42, 132).`}];
+const RSMEMO={};
+function closureCount(R,n){let S=new Set(R.base.filter(s=>s.length<=n));let changed=true;while(changed){changed=false;const arr=[...S];const add=s=>{if(s.length<=n&&!S.has(s)){S.add(s);changed=true;}};
+  for(const x of arr){for(const [a,b] of R.un)add(a+x+b);}if(R.bin===true){for(const x of arr)for(const y of arr)if(x.length+y.length<=n)add(x+y);}else if(R.bin==='motz'){for(const x of arr)for(const y of arr)if(x.length+y.length+2<=n)add('0'+x+'1'+y);}}
+  return [...S].filter(s=>s.length===n).length;}
+H['55-H']=[
+ genH('55-H-hard-recset',TH[0],r=>{const ri=r.int(0,RS.length-1);const R=RS[ri];const n=r.pick(R.lens);const ck=ri+':'+n;if(!(ck in RSMEMO))RSMEMO[ck]=closureCount(R,n);const ans=RSMEMO[ck];if(ans<5)return null;
+   return Q(`<p>S ⊆ {${R.alpha.split('').join(', ')}}* is defined recursively: ${R.desc}. (Nothing else is in S.) How many strings of length <b>${n}</b> are in S?</p>`,'num',ans,{hint:'Describe S without recursion (what property do its strings have?), then count by a decomposition/recurrence.',
+     solution:`<p>${R.ch(n)}</p><p>Answer: <b>${ans}</b>.</p>`,meta:{ri,n}});}),
+ genH('55-H-hard-calls',TH[3],r=>{const t=r.int(0,1);let N,code,Cv,meta,tab,rel;
+   if(t===0){const b=r.int(2,3),k=r.int(1,2),c=r.int(1,2);N=r.int(8,16);const Cm={};const Cf=n=>{if(n<=c)return 1;if(Cm[n])return Cm[n];return Cm[n]=1+Cf(n-1)+k*Cf(n-b);};Cv=Cf(N);
+     code=`procedure f(n):\n  if n ≤ ${c}: return\n  f(n − 1)\n${'  f(n − '+b+')\n'.repeat(k)}`;meta={t,b,k,c,N};
+     tab=range(c-b+1,N).map(n=>`C(${sn(n)}) = ${Cf(n)}`);rel=`C(n) = 1 for n ≤ ${c}; C(n) = 1 + C(n − 1) + ${k>1?k+'·':''}C(n − ${b}) for n > ${c}.`;}
+   else{const k=r.int(1,2),j=r.int(2,3);N=r.int(30,300);const Cm={};const Cf=n=>{if(n<=1)return 1;if(Cm[n])return Cm[n];return Cm[n]=1+k*Cf(Math.floor(n/2))+Cf(Math.floor(n/j));};Cv=Cf(N);
+     code=`procedure f(n):\n  if n ≤ 1: return\n${'  f(⌊n/2⌋)\n'.repeat(k)}  f(⌊n/${j}⌋)\n`;meta={t,k,j,N};const need=new Set();const walk=n=>{if(need.has(n))return;need.add(n);if(n>1){walk(Math.floor(n/2));walk(Math.floor(n/j));}};walk(N);
+     tab=[...need].sort((x,y)=>x-y).map(n=>`C(${n}) = ${Cf(n)}`);rel=`C(n) = 1 for n ≤ 1; C(n) = 1 + ${k>1?k+'·':''}C(⌊n/2⌋) + C(⌊n/${j}⌋).`;}
+   if(Cv>20000||Cv<20)return null;
+   return Q(`<p>How many calls to f (counting the initial call) are made when computing f(${N})?</p><pre class="code">${code}</pre>`,'num',Cv,{hint:'Let C(n) be the number of calls made by f(n), including itself. Write its recurrence and evaluate bottom-up.',
+     solution:`<p>${rel}</p><p>${tab.join(', ')}.</p><p>Answer: <b>${Cv}</b>.</p>`,meta});}),
+ genH('55-H-hard-treefn',TH[1],r=>{const t=r.int(0,1);const giv=r.int(0,1);const L=r.int(4,10);const V=2*L-1;let ans,def,sol,a,b;
+   if(t===0){a=r.int(-3,5);b=r.int(-4,5);if(!a||!b)return null;ans=a*L+b*(L-1);def=`f(•) = ${sn(a)} for a single vertex, and f(T) = f(T₁) + f(T₂) ${b<0?'−':'+'} ${Math.abs(b)} when T has root with subtrees T₁, T₂`;
+     sol=`Claim: f(T) = ${sn(a)}·ℓ(T) ${b<0?'−':'+'} ${Math.abs(b)}·(ℓ(T) − 1), ℓ = number of leaves. Basis: ℓ = 1 gives ${sn(a)} ✓. Step: f(T) = [${sn(a)}ℓ₁ ${pm(b).trim()}(ℓ₁ − 1)] + [${sn(a)}ℓ₂ ${pm(b).trim()}(ℓ₂ − 1)] ${pm(b).trim()} = ${sn(a)}(ℓ₁+ℓ₂) ${pm(b).trim()}(ℓ₁+ℓ₂ − 1) ✓ since ℓ = ℓ₁ + ℓ₂.`;}
+   else{a=r.int(2,3);b=r.int(1,3);ans=Math.pow(a,L)*Math.pow(b,L-1);if(ans>5e6)return null;def=`g(•) = ${a} for a single vertex, and g(T) = ${b>1?b+'·':''}g(T₁)·g(T₂) when T has root with subtrees T₁, T₂`;
+     sol=`Claim: g(T) = ${a}<sup>ℓ</sup>·${b}<sup>ℓ−1</sup>. Basis ℓ = 1: ${a} ✓. Step: ${b>1?b+'·':''}${a}<sup>ℓ₁</sup>${b}<sup>ℓ₁−1</sup>·${a}<sup>ℓ₂</sup>${b}<sup>ℓ₂−1</sup> = ${a}<sup>ℓ₁+ℓ₂</sup>${b}<sup>ℓ₁+ℓ₂−1</sup> ✓.`;}
+   const fn=t===0?'f':'g';const what=giv===0?`${V} vertices`:`${L-1} internal vertices`;
+   return Q(`<p>For full binary trees define ${def}. Every full binary tree with ${what} gives the same value ${fn}(T). Find it.</p>`,'num',ans,{hint:'Guess a formula in terms of the number of leaves ℓ, prove it by structural induction, then use the vertex count of a full binary tree (n = 2ℓ − 1, i = ℓ − 1).',
+     solution:`<p>${sol}</p><p>A full binary tree with ${giv===0?`n = ${V} vertices has ℓ = (n + 1)/2`:`i = ${L-1} internal vertices has ℓ = i + 1`} = ${L} leaves, so ${fn}(T) = <b>${ans}</b>.</p>`,meta:{t,L,a,b}});}),
+ genH('55-H-hard-algval',TH[2],r=>{const a=r.int(2,3),b=r.int(-3,4),c=r.int(1,4),d=r.int(-2,3);if(!d)return null;const N=r.int(20,200);
+   const chain=[];const F=n=>{let v;if(n===0)v=c;else if(n%2===0)v=a*F(n/2)+b;else v=F(n-1)+d;chain.push([n,v]);return v;};const ans=F(N);if(Math.abs(ans)>1e12)return null;
+   return Q(`<pre class="code">procedure mystery(n):   // n ≥ 0\n  if n = 0: return ${c}\n  if n is even: return ${a}·mystery(n/2)${pm(b)}\n  return mystery(n − 1)${pm(d)}</pre><p>What is mystery(${N})?</p>`,'num',ans,{hint:'Follow the chain of calls down to 0 (halve when even, subtract 1 when odd), then evaluate back up.',
+     solution:`<p>Calls: ${chain.map(x=>x[0]).reverse().join(' → ')}. Evaluating from the bottom: ${chain.map(([n,v])=>`mystery(${n}) = ${sn(v)}`).join(', ')}.</p><p>Answer: <b>${ans}</b>.</p>`,meta:{a,b,c,d,N}});}),
+];
+
+// ---------------- 55-I ----------------
+H['55-I']=[
+ genH('55-I-hard-arrange',TI[2],r=>{const t=r.int(0,4);let n,ans,desc,sol;const f=fact;
+   if(t===0){n=r.int(5,9);ans=2*f(n-1)-4*f(n-2);desc=`${n} people stand in a line. How many orders have A and B next to each other and C not at either end?`;sol=`Glue A, B into a block (2 internal orders): 2·${n-1}! = ${2*f(n-1)} lines. Subtract those with C at an end: C at the left or right end (2 ways), block + others arranged in ${n-2}! ways, times 2: 4·${n-2}! = ${4*f(n-2)}. Answer ${2*f(n-1)} − ${4*f(n-2)} = <b>${ans}</b>.`;}
+   else if(t===1){n=r.int(5,9);ans=f(n)-4*f(n-1)+4*f(n-2);desc=`${n} people stand in a line. How many orders have A not next to B <b>and</b> C not next to D?`;sol=`Inclusion–exclusion on E₁ = {A, B adjacent}, E₂ = {C, D adjacent}: |E₁| = |E₂| = 2·${n-1}! = ${2*f(n-1)}, |E₁ ∩ E₂| = 2·2·${n-2}! = ${4*f(n-2)}. Answer ${n}! − 2·${2*f(n-1)} + ${4*f(n-2)} = <b>${ans}</b>.`;}
+   else if(t===2){n=r.int(5,9);ans=(f(n)-f(n-1))/6;desc=`${n} people stand in a line. How many orders have A somewhere before B, B somewhere before C, and D not first?`;sol=`Of the ${n}! orders, by symmetry 1/3! have A, B, C in the order A…B…C: ${f(n)/6}. Those with D first: the other ${n-1} people with A…B…C: ${f(n-1)}/6 = ${f(n-1)/6}. Answer ${f(n)/6} − ${f(n-1)/6} = <b>${ans}</b>.`;}
+   else if(t===3){n=r.int(5,9);ans=2*f(n-2)-4*f(n-3);desc=`${n} people sit at a round table (rotations are the same seating). How many seatings have C and D next to each other but A and B <b>not</b> next to each other?`;sol=`C, D as a block (2 orders): circle of ${n-1} units: 2·${n-2}! = ${2*f(n-2)}. Among those, A, B also a block: circle of ${n-2} units, 2·2·${n-3}! = ${4*f(n-3)}. Answer <b>${ans}</b>.`;}
+   else{n=r.int(4,5);const df=k=>{let s=1;for(let i=k;i>1;i-=2)s*=i;return s;};ans=df(2*n-1)-2*df(2*n-3)+df(2*n-5);desc=`${2*n} people (including A, B, C, D) are split into ${n} unordered pairs. How many pairings have A not paired with B <b>and</b> C not paired with D?`;sol=`Number of pairings of 2m people: (2m − 1)!! . Total ${df(2*n-1)}; with A–B paired: ${df(2*n-3)} (same for C–D); both: ${df(2*n-5)}. Inclusion–exclusion: ${df(2*n-1)} − 2·${df(2*n-3)} + ${df(2*n-5)} = <b>${ans}</b>.`;}
+   return Q(`<p>${desc}</p>`,'num',ans,{hint:'Glue adjacent people into blocks, use symmetry for relative orders, and subtract the bad cases (inclusion–exclusion).',solution:`<p>${sol}</p>`,meta:{t,n}});}),
+ genH('55-I-hard-pigeon',TI[1],r=>{const t=r.int(0,2);const N=r.int(10,40);let mx,desc,sol,meta;
+   if(t===0){const S=r.int(Math.floor(N/2)+3,2*N-3);const pairs=[];for(let x=1;x<S-x;x++)if(S-x<=N)pairs.push([x,S-x]);if(!pairs.length)return null;const inP=new Set(pairs.flat());const single=range(1,N).filter(x=>!inP.has(x));mx=pairs.length+single.length;
+     desc=`two of them whose sum is ${S}`;sol=`Pigeonholes: the ${pairs.length} pairs {${pairs[0].join(', ')}}, …, {${pairs[pairs.length-1].join(', ')}} summing to ${S}, plus the ${single.length} numbers in no such pair (${single.length?single.join(', '):'none'}). A set with no two summing to ${S} takes ≤ 1 from each pair: at most ${pairs.length} + ${single.length} = ${mx} (achieved).`;meta={t,N,S};}
+   else if(t===1){const d=r.int(2,5);const chains=range(1,d).map(s=>{const c=[];for(let x=s;x<=N;x+=d)c.push(x);return c;});mx=sum(chains.map(c=>Math.ceil(c.length/2)));
+     desc=`two of them that differ by exactly ${d}`;sol=`Split 1..${N} into chains x, x + ${d}, x + ${2*d}, … : ${chains.map(c=>`(${c.length} long)`).join(', ')}. Along a chain of length L no two consecutive may both be chosen: at most ⌈L/2⌉. Max without a difference of ${d}: ${chains.map(c=>Math.ceil(c.length/2)).join(' + ')} = ${mx}.`;meta={t,N,d};}
+   else{const m=r.int(4,9);const cnt=range(0,m-1).map(rr=>range(1,N).filter(x=>x%m===rr).length);let s=Math.min(cnt[0],1);const parts=[`class 0: ≤ ${Math.min(cnt[0],1)}`];for(let a=1;a<m-a;a++){s+=Math.max(cnt[a],cnt[m-a]);parts.push(`classes ${a}, ${m-a}: ${cnt[a]} vs ${cnt[m-a]} → take ${Math.max(cnt[a],cnt[m-a])}`);}if(m%2===0){s+=Math.min(cnt[m/2],1);parts.push(`class ${m/2}: ≤ 1`);}mx=s;
+     desc=`two of them whose sum is divisible by ${m}`;sol=`Sort by residue mod ${m}. A sum of two is ≡ 0 iff residues are a and ${m} − a (or both 0${m%2===0?`, or both ${m/2}`:''}). Largest safe set: ${parts.join('; ')}. Total ${mx}.`;meta={t,N,m};}
+   const ans=mx+1;return Q(`<p>What is the smallest k such that <b>any</b> k distinct integers chosen from {1, 2, …, ${N}} must include ${desc}?</p>`,'num',ans,{hint:'Find the largest set that avoids the property (build the pigeonholes), then add one.',solution:`<p>${sol} So k = ${mx} + 1 = <b>${ans}</b>.</p>`,meta});}),
+ genH('55-I-hard-strings',TI[0],r=>{const t=r.int(0,3);let n,k,j,ans,desc,sol;
+   if(t===0){k=r.int(3,5);n=r.int(6,8);j=r.int(2,Math.floor((n+1)/2));if(Math.pow(k,n)>200000)return null;ans=C(n-j+1,j)*Math.pow(k-1,n-j);desc=`strings of length ${n} over a ${k}-letter alphabet {a, …} contain <b>exactly ${j}</b> a’s, no two of them adjacent`;sol=`Write the ${n-j} non-a letters first (${k-1}<sup>${n-j}</sup> = ${Math.pow(k-1,n-j)} ways); they create ${n-j+1} gaps, choose ${j} of them for the a’s: C(${n-j+1}, ${j}) = ${C(n-j+1,j)}. Total <b>${ans}</b>.`;}
+   else if(t===1){n=r.int(8,14);j=r.int(3,Math.floor((n+1)/2));k=2;ans=C(n,j)-C(n-j+1,j);desc=`bit strings of length ${n} have exactly ${j} ones <b>and</b> contain two adjacent ones somewhere`;sol=`Complement: exactly ${j} ones with none adjacent = C(${n-j+1}, ${j}) = ${C(n-j+1,j)} (place ones in the gaps between the ${n-j} zeros). Answer C(${n}, ${j}) − ${C(n-j+1,j)} = ${C(n,j)} − ${C(n-j+1,j)} = <b>${ans}</b>.`;}
+   else if(t===2){k=r.int(4,6);n=r.int(5,7);j=0;if(Math.pow(k,n)>200000)return null;ans=Math.pow(k,n)-3*Math.pow(k-1,n)+3*Math.pow(k-2,n)-Math.pow(k-3,n);desc=`strings of length ${n} over a ${k}-letter alphabet contain each of a, b and c at least once`;sol=`Inclusion–exclusion on “misses a/b/c”: ${k}<sup>${n}</sup> − 3·${k-1}<sup>${n}</sup> + 3·${k-2}<sup>${n}</sup> − ${k-3}<sup>${n}</sup> = ${Math.pow(k,n)} − ${3*Math.pow(k-1,n)} + ${3*Math.pow(k-2,n)} − ${Math.pow(k-3,n)} = <b>${ans}</b>.`;}
+   else{k=r.int(3,5);n=r.int(5,7);j=0;if(Math.pow(k,n)>200000)return null;ans=Math.pow(k,n-1)+Math.pow(k,n-2)-Math.pow(k,n-3);desc=`strings of length ${n} over a ${k}-letter alphabet {a, b, …} start with a <b>or</b> end with bb`;sol=`|start a| = ${k}<sup>${n-1}</sup> = ${Math.pow(k,n-1)}, |end bb| = ${k}<sup>${n-2}</sup> = ${Math.pow(k,n-2)}, both: ${k}<sup>${n-3}</sup> = ${Math.pow(k,n-3)}. Union: <b>${ans}</b>.`;}
+   return Q(`<p>How many ${desc}?</p>`,'num',ans,{hint:'Gaps method for non-adjacency, complements, and inclusion–exclusion for “at least one”/“or”.',solution:`<p>${sol}</p>`,meta:{t,n,k,j}});}),
+ genH('55-I-hard-committee',TI[2],r=>{const w=r.int(4,7),m=r.int(4,7),k=r.int(4,6),j=r.int(2,3);if(k>w+m-2)return null;
+   let tot=0,ab=0;const tr=[],ar=[];for(let i=j;i<=Math.min(w,k);i++){const x=C(w,i)*C(m,k-i);if(x){tot+=x;tr.push(`C(${w},${i})C(${m},${k-i})`);}const y=(i>=1&&k-i>=1)?C(w-1,i-1)*C(m-1,k-i-1):0;if(y){ab+=y;ar.push(`C(${w-1},${i-1})C(${m-1},${k-i-1})`);}}
+   const sets=tot-ab;const ans=sets*k*(k-1);if(sets<=0)return null;
+   return Q(`<p>A club has ${w} women (including Ann) and ${m} men (including Bob). A committee of ${k} is formed with at least ${j} women, and then a chair and a (different) secretary are chosen from the committee. Ann and Bob refuse to serve on the committee together. How many outcomes (committee + chair + secretary) are possible?</p>`,'num',ans,{hint:'Count valid committees (sum over the number of women), subtract those containing both Ann and Bob, then multiply by the ordered choice of chair and secretary.',
+     solution:`<p>Committees with ≥ ${j} women: ${tr.join(' + ')} = ${tot}. Those containing Ann and Bob (choose the other ${k-2}, still ≥ ${j} women in all): ${ar.join(' + ')||'0'} = ${ab}. Valid committees: ${sets}.</p><p>Chair and secretary: ${k}·${k-1} = ${k*(k-1)}. Total ${sets}·${k*(k-1)} = <b>${ans}</b>.</p>`,meta:{w,m,k,j}});}),
+];
+
+// ---------------- 55-J ----------------
+H['55-J']=[
+ genH('55-J-hard-coef',TJ[0],r=>{const t=r.int(0,2);let ans,desc,sol,meta;
+   if(t===0){const A=r.int(5,12),B=r.int(2,5),k=r.int(3,Math.min(A+2*B-2,12));const terms=[];let s=0;for(let j=0;2*j<=k&&j<=B;j++){const v=(j%2?-1:1)*C(B,j)*C(A,k-2*j);if(C(A,k-2*j)){terms.push(`${j%2?'−':'+'} C(${B},${j})C(${A},${k-2*j})`);s+=v;}}ans=s;desc=`(1 + x)<sup>${A}</sup>(1 − x²)<sup>${B}</sup>`;meta={t,A,B,k};
+     sol=`(1 − x²)<sup>${B}</sup> = Σ (−1)<sup>j</sup>C(${B}, j)x<sup>2j</sup>; pair it with x<sup>${k}−2j</sup> from (1 + x)<sup>${A}</sup>: ${terms.join(' ').replace(/^\+ /,'')} = <b>${ans}</b>.`;}
+   else if(t===1){const n=r.int(4,8),k=r.int(3,2*n-2);const terms=[];let s=0;for(let j=0;2*j<=k;j++){const i=k-2*j;if(i+j>n)continue;terms.push(`C(${n},${j})C(${n-j},${i})`);s+=C(n,j)*C(n-j,i);}ans=s;desc=`(1 + x + x²)<sup>${n}</sup>`;meta={t,n,k};
+     sol=`Choose j factors contributing x² and i = ${k} − 2j contributing x (the rest contribute 1): C(${n}, j)·C(${n} − j, i). Sum: ${terms.join(' + ')} = <b>${ans}</b>.`;}
+   else{const n=r.int(3,7),m=r.int(3,8),c=r.pick([1,2,-1,-2]);const k=r.int(-1,n+m-2);const terms=[];let s=0;for(let i=0;i<=n;i++){const need=k-(n-2*i);if(need<0||need>m)continue;const v=C(n,i)*Math.pow(c,i)*C(m,need);terms.push(`C(${n},${i})·(${sn(c)})${sup(i)}·C(${m},${need})`);s+=v;}if(!terms.length)return null;ans=s;
+     desc=`(x ${c<0?'−':'+'} ${Math.abs(c)===1?'1':Math.abs(c)}/x)<sup>${n}</sup>(1 + x)<sup>${m}</sup>`;meta={t,n,m,c,k};
+     sol=`(x + ${sn(c)}/x)<sup>${n}</sup> has terms C(${n}, i)(${sn(c)})<sup>i</sup>x<sup>${n}−2i</sup>; it needs x<sup>${k}−(${n}−2i)</sup> from (1 + x)<sup>${m}</sup>. Sum over valid i: ${terms.join(' + ')} = <b>${ans}</b>.`;}
+   const k=meta.k;if(ans===0)return null;
+   return Q(`<p>Find the coefficient of x<sup>${k}</sup> in ${desc}.</p>`,'num',ans,{hint:'Expand each factor with the binomial theorem and add up all pairs of terms whose exponents sum to the target.',solution:`<p>${sol}</p>`,meta});}),
+ genH('55-J-hard-stars',TJ[2],r=>{const l1=r.int(1,3),u=r.int(2,6),l4=r.int(0,2),n=r.int(10,22);const terms=[];let ans=0;
+   const cnt=m=>m<0?0:C(m+2,2)-(m-u-1>=0?C(m-u-1+2,2):0);
+   for(let t=0;l1+2*t+l4<=n;t++){const m=n-l1-l4-2*t;const v=cnt(m);ans+=v;terms.push(`x₂ = ${2*t}: C(${m+2},2)${m-u-1>=0?` − C(${m-u+1},2)`:''} = ${v}`);}
+   return Q(`<p>How many integer solutions does x₁ + x₂ + x₃ + x₄ = ${n} have with x₁ ≥ ${l1}, x₂ ≥ 0 <b>even</b>, 0 ≤ x₃ ≤ ${u}, x₄ ≥ ${l4}?</p>`,'num',ans,{hint:'Fix the even variable x₂ = 2t; for each t count the remaining three-variable problem with stars and bars, subtracting the solutions with x₃ ≥ upper bound + 1.',
+     solution:`<p>Put y₁ = x₁ − ${l1}, y₄ = x₄ − ${l4}, and fix x₂ = 2t. Then y₁ + x₃ + y₄ = ${n-l1-l4} − 2t =: m with x₃ ≤ ${u}: C(m + 2, 2) − C(m − ${u+1} + 2, 2).</p>${ul(terms)}<p>Total <b>${ans}</b>.</p>`,meta:{l1,u,l4,n}});}),
+ genH('55-J-hard-letters',TJ[3],r=>{const W=['BANANAS','BALLOON','COMMITTEE','TENNESSEE','ADDRESSES','POSSESS','PEPPER','SUCCESS','REFERRED','PARALLEL','ASSASSIN','CHEESES','MISSISSIPPI','BOOKKEEPER','CANNONBALL'];const w=r.pick(W);
+   const cnt={};for(const ch of w)cnt[ch]=(cnt[ch]||0)+1;const reps=Object.keys(cnt).filter(ch=>cnt[ch]>=2);const n=w.length;const multi=(len,cn)=>fact(len)/Object.values(cn).reduce((s,x)=>s*fact(x),1);
+   const t=r.int(0,1);let ans,desc,sol,meta;const denom=cn=>Object.entries(cn).filter(([_,v])=>v>1).map(([c,v])=>`${v}!`).join('·')||'1';
+   if(t===0){const X=r.pick(reps);const k=cnt[X];const rest=Object.assign({},cnt);delete rest[X];const others=multi(n-k,rest);ans=others*C(n-k+1,k);if(!ans)return null;desc=`no two ${X}’s are adjacent`;
+     sol=`Arrange the ${n-k} letters other than ${X}: ${n-k}!/(${denom(rest)}) = ${others}. They leave ${n-k+1} gaps; put the ${k} ${X}’s in distinct gaps: C(${n-k+1}, ${k}) = ${C(n-k+1,k)}. Total <b>${ans}</b>.`;meta={w,t,X};}
+   else{if(reps.length<2)return null;const [X,Y]=r.sample(reps,2);const kx=cnt[X],ky=cnt[Y];const c1=Object.assign({},cnt);c1[X]=1;const c2=Object.assign({},c1);c2[Y]=1;
+     const a1=multi(n-kx+1,c1),a2=multi(n-kx-ky+2,c2);ans=a1-a2;desc=`all the ${X}’s are together but the ${Y}’s are <b>not</b> all together`;
+     sol=`${X}-block as one letter: ${n-kx+1} symbols, ${n-kx+1}!/(${denom(c1)}) = ${a1}. Also ${Y}-block: ${n-kx-ky+2} symbols, ${n-kx-ky+2}!/(${denom(c2)}) = ${a2}. Answer ${a1} − ${a2} = <b>${ans}</b>.`;meta={w,t,X,Y};}
+   return Q(`<p>How many distinct arrangements of the letters of <b>${w}</b> are there in which ${desc}?</p>`,'num',ans,{hint:'Glue a letter group into a block (and remember the repeated letters), or use the gaps method for “not adjacent”; subtract overlaps.',solution:`<p>${sol}</p>`,meta});}),
+ genH('55-J-hard-lattice',TJ[4],r=>{const a=r.int(5,9),b=r.int(4,8);const P1=[r.int(1,a-1),r.int(1,b-1)],P2=[r.int(1,a-1),r.int(1,b-1)];if(P1[0]===P2[0]&&P1[1]===P2[1])return null;
+   const N=(x0,y0,x1,y1)=>x1<x0||y1<y0?0:C(x1-x0+y1-y0,x1-x0);const [p,q]=P1[0]+P1[1]<=P2[0]+P2[1]?[P1,P2]:[P2,P1];
+   const tot=N(0,0,a,b),n1=N(0,0,p[0],p[1])*N(p[0],p[1],a,b),n2=N(0,0,q[0],q[1])*N(q[0],q[1],a,b),n12=N(0,0,p[0],p[1])*N(p[0],p[1],q[0],q[1])*N(q[0],q[1],a,b);const ans=tot-n1-n2+n12;
+   return Q(`<p>How many lattice paths from (0, 0) to (${a}, ${b}) using unit steps right (1, 0) and up (0, 1) avoid <b>both</b> points (${P1.join(', ')}) and (${P2.join(', ')})?</p>`,'num',ans,{hint:'Paths through a point = (paths to it)·(paths from it). Inclusion–exclusion: total − through P − through Q + through both (only possible if one point is weakly below-left of the other).',
+     solution:`<p>Total C(${a+b}, ${a}) = ${tot}. Through (${p.join(', ')}): ${N(0,0,p[0],p[1])}·${N(p[0],p[1],a,b)} = ${n1}. Through (${q.join(', ')}): ${N(0,0,q[0],q[1])}·${N(q[0],q[1],a,b)} = ${n2}. Through both: ${n12?`${N(0,0,p[0],p[1])}·${N(p[0],p[1],q[0],q[1])}·${N(q[0],q[1],a,b)} = ${n12}`:'0 (neither point is reachable from the other)'}.</p><p>Answer ${tot} − ${n1} − ${n2} + ${n12} = <b>${ans}</b>.</p>`,meta:{a,b,P1,P2}});}),
+];
+
+// ---------------- 55-K ----------------
+H['55-K']=[
+ genH('55-K-hard-bayes2',TK[4],r=>{const k=r.int(2,3);const w=range(1,k).map(()=>r.int(1,5));const W=sum(w);const urns=range(1,k).map(()=>[r.int(1,6),r.int(1,6)]);const ob=r.int(0,2);
+   const lik=urns.map(([R,B])=>{const n=R+B;return ob===0?fr(R*(R-1),n*(n-1)):ob===1?fr(R*B,n*(n-1)):fr(2*R*B,n*(n-1));});
+   const joint=lik.map((l,i)=>l.mul(fr(w[i],W)));const tot=joint.reduce((s,x)=>s.add(x),fr(0));if(tot.isZero())return null;const j=r.int(0,k-1);const ans=joint[j].div(tot);if(ans.isZero()||ans.eq(1))return null;
+   const obs=['both balls are red','the first ball is red and the second is blue','exactly one of the two balls is red'][ob];
+   return Q(`<p>There are ${k} urns. Urn i is chosen with probability ${w.map(x=>frs(fr(x,W))).join(', ')} (for i = 1..${k}). ${urns.map(([R,B],i)=>`Urn ${i+1} has ${R} red and ${B} blue balls`).join('; ')}. An urn is chosen and two balls are drawn from it <b>without replacement</b>; ${obs}. What is the probability that urn ${j+1} was chosen?</p>`,'num',ans.ans(),{hint:'Bayes: P(Uⱼ | obs) = P(obs | Uⱼ)P(Uⱼ) / Σᵢ P(obs | Uᵢ)P(Uᵢ). Compute each likelihood for two draws without replacement.',
+     solution:`<p>Likelihoods (${obs}): ${urns.map(([R,B],i)=>{const n=R+B;return `urn ${i+1}: ${ob===0?`(${R}/${n})(${R-1}/${n-1})`:ob===1?`(${R}/${n})(${B}/${n-1})`:`2·(${R}/${n})(${B}/${n-1})`} = ${lik[i].h()}`;}).join('; ')}.</p><p>Joint with priors: ${joint.map((x,i)=>`${lik[i].h()}·${frs(fr(w[i],W))} = ${x.h()}`).join('; ')}. Total P(obs) = ${tot.h()}.</p><p>P(urn ${j+1} | obs) = ${joint[j].h()} / ${tot.h()} = <b>${ans.h()}</b>.</p>`,meta:{w,urns,ob,j}});}),
+ genH('55-K-hard-permcond',TK[2],r=>{const n=r.int(5,7);const lab=r.sample(range(1,n),4);const REL=[[0,1],[1,0],[0,2],[2,0],[0,3],[3,0],[1,2],[2,1],[1,3],[3,1],[2,3],[3,2]];
+   const cond=r.sample(REL,2);if(cond[0][0]===cond[1][1]&&cond[0][1]===cond[1][0])return null;const evn=r.sample(REL,r.int(1,2));if(evn.length===2&&evn[0][0]===evn[1][1]&&evn[0][1]===evn[1][0])return null;
+   const ords=permsArr(4);const pos=o=>{const p=[];o.forEach((x,i)=>p[x]=i);return p;};const sat=(o,rs)=>{const p=pos(o);return rs.every(([a,b])=>p[a]<p[b]);};
+   const Cs=ords.filter(o=>sat(o,cond)),Es=Cs.filter(o=>sat(o,evn));const ans=fr(Es.length,Cs.length);if(ans.isZero()||ans.eq(1))return null;if(ans.eq(fr(1,2))&&r.float()<0.7)return null;
+   const rs=rs=>rs.map(([a,b])=>`${lab[a]} appears before ${lab[b]}`).join(' and ');const os=o=>o.map(i=>lab[i]).join('');
+   return Q(`<p>A permutation of {1, 2, …, ${n}} is chosen uniformly at random. Given that ${rs(cond)}, what is the probability that ${rs(evn)}?</p>`,'num',ans.ans(),{hint:`Only the relative order of ${lab.join(', ')} matters, and all 4! = 24 relative orders are equally likely. Count orders satisfying the condition, then those also satisfying the event.`,
+     solution:`<p>The relative order of ${lab.join(', ')} is uniform over the 24 orders (the other numbers don’t matter). Orders with ${rs(cond)}: ${Cs.map(os).join(', ')} (${Cs.length}). Of these, ${rs(evn)}: ${Es.map(os).join(', ')} (${Es.length}).</p><p>Probability ${Es.length}/${Cs.length} = <b>${ans.h()}</b>.</p>`,meta:{n,lab,cond,evn}});}),
+ genH('55-K-hard-bernoulli',TK[3],r=>{const t=r.int(0,2);const [a,b]=r.pick([[1,2],[1,3],[2,3],[1,4],[3,4],[2,5],[1,5]]);const p=fr(a,b),q=fr(b-a,b);let ans,desc,sol,meta;
+   const pw=(x,k)=>{let o=fr(1);for(let i=0;i<k;i++)o=o.mul(x);return o;};
+   if(t===0){const n=r.int(6,10),m=r.int(2,n-2),T=r.int(2,n-2),s=r.int(Math.max(0,T-(n-m)),Math.min(m,T));ans=fr(C(m,s)*C(n-m,T-s),C(n,T));desc=`Given that there are exactly ${T} successes in all ${n} trials, what is the probability that exactly ${s} of them are among the first ${m} trials?`;
+     sol=`P(both) = C(${m},${s})p<sup>${s}</sup>q<sup>${m-s}</sup>·C(${n-m},${T-s})p<sup>${T-s}</sup>q<sup>${n-m-T+s}</sup> and P(${T} in ${n}) = C(${n},${T})p<sup>${T}</sup>q<sup>${n-T}</sup>; the powers of p and q cancel (p doesn’t matter!): C(${m},${s})C(${n-m},${T-s})/C(${n},${T}) = ${C(m,s)}·${C(n-m,T-s)}/${C(n,T)} = <b>${ans.h()}</b>.`;meta={t,n,m,T,s};}
+   else if(t===1){const m=r.int(3,6),k=r.int(1,m);const num=pw(q,k-1).mul(p),den=fr(1).sub(pw(q,m));ans=num.div(den);desc=`Given that at least one of the first ${m} trials is a success, what is the probability that the first success occurs on trial ${k}?`;
+     sol=`P(first success at ${k}) = q<sup>${k-1}</sup>p = ${num.h()} (this event lies inside “some success in the first ${m}”). P(at least one in ${m}) = 1 − q<sup>${m}</sup> = ${den.h()}. Ratio <b>${ans.h()}</b>.`;meta={t,m,k};}
+   else{const n=r.int(3,8);const p0=pw(q,n),p1=fr(n).mul(p).mul(pw(q,n-1));const num=fr(1).sub(p0).sub(p1),den=fr(1).sub(p0);ans=num.div(den);desc=`In ${n} trials, given that there is at least one success, what is the probability of at least two successes?`;
+     sol=`P(0) = q<sup>${n}</sup> = ${p0.h()}, P(1) = ${n}pq<sup>${n-1}</sup> = ${p1.h()}. P(≥2 | ≥1) = (1 − P(0) − P(1))/(1 − P(0)) = ${num.h()}/${den.h()} = <b>${ans.h()}</b>.`;meta={t,n};}
+   return Q(`<p>Independent Bernoulli trials each succeed with probability p = ${a}/${b}. ${desc}</p>`,'num',ans.ans(),{hint:'Write P(A | B) = P(A ∩ B)/P(B) with binomial probabilities; simplify (sometimes p cancels completely).',solution:`<p>q = 1 − p = ${q.h()}. ${sol}</p>`,meta:Object.assign(meta,{a,b})});}),
+ genH('55-K-hard-coverage',TK[1],r=>{const t=r.int(0,2);const s=r.int(3,6);const k=r.int(s===6?6:s,s===3?8:s===4?8:s===5?7:6);if(Math.pow(s,k)>200000)return null;let num,desc,sol,j=0;
+   if(t===0){const terms=range(0,s).map(i=>(i%2?-1:1)*C(s,i)*Math.pow(s-i,k));num=sum(terms);desc=`every face 1, …, ${s} appears at least once`;sol=`Inclusion–exclusion over missing faces: Σ<sub>j</sub>(−1)<sup>j</sup>C(${s},j)(${s}−j)<sup>${k}</sup> = ${terms.map(sn).join(' + ')} = ${num} favorable outcomes`;}
+   else if(t===1){num=Math.pow(s,k)-2*Math.pow(s-1,k)+Math.pow(s-2,k);desc=`both faces 1 and 2 appear`;sol=`Complement + inclusion–exclusion: ${s}<sup>${k}</sup> − 2·${s-1}<sup>${k}</sup> + ${s-2}<sup>${k}</sup> = ${num} favorable outcomes`;}
+   else{j=r.int(2,s-1);const on=sum(range(0,j).map(i=>(i%2?-1:1)*C(j,i)*Math.pow(j-i,k)));num=C(s,j)*on;desc=`exactly ${j} different faces appear`;sol=`Choose the ${j} faces (C(${s},${j}) = ${C(s,j)}), then onto functions from the ${k} rolls onto them: Σ(−1)<sup>i</sup>C(${j},i)(${j}−i)<sup>${k}</sup> = ${on}. Favorable ${C(s,j)}·${on} = ${num}`;}
+   const ans=fr(num,Math.pow(s,k));if(ans.isZero())return null;
+   return Q(`<p>A fair ${s}-sided die (faces 1..${s}) is rolled ${k} times. What is the probability that ${desc}?</p>`,'num',ans.ans(),{hint:'Count outcomes in the complement with inclusion–exclusion (“face i is missing”), over all s^k equally likely outcomes.',solution:`<p>${sol}, out of ${s}<sup>${k}</sup> = ${Math.pow(s,k)}. Probability <b>${ans.h()}</b>.</p>`,meta:{t,s,k,j}});}),
+];
+
+// ---------------- 55-L ----------------
+H['55-L']=[
+ genH('55-L-hard-indicators',TL[1],r=>{const t=r.int(0,4);let ans,desc,sol,meta;
+   if(t===0){const R=r.int(2,5),B=r.int(2,5),n=R+B;ans=fr((n-1)*(R*(R-1)+B*(B-1)),n*(n-1));desc=`${R} red and ${B} blue balls are placed in a random row. What is the expected number of adjacent pairs (positions i, i+1) with the same color?`;
+     sol=`Indicator Iᵢ for positions i, i+1 (i = 1..${n-1}). P(same) = [${R}·${R-1} + ${B}·${B-1}]/(${n}·${n-1}) = ${fr(R*(R-1)+B*(B-1),n*(n-1)).h()}. These indicators are dependent, but linearity doesn’t care: E = ${n-1}·${fr(R*(R-1)+B*(B-1),n*(n-1)).h()} = <b>${ans.h()}</b>.`;meta={t,R,B};}
+   else if(t===1){const s=r.int(3,6),k=r.int(3,7);if(Math.pow(s,k)>100000)return null;ans=fr(s).mul(fr(Math.pow(s-1,k),Math.pow(s,k)));desc=`${k} balls are thrown independently and uniformly into ${s} boxes. What is the expected number of empty boxes?`;
+     sol=`Iⱼ = 1 if box j is empty: P = (${s-1}/${s})<sup>${k}</sup>. E = ${s}·(${s-1}/${s})<sup>${k}</sup> = <b>${ans.h()}</b>.`;meta={t,s,k};}
+   else if(t===2){const n=r.int(4,7);ans=fr(1).add(fr(n-2,3));desc=`A permutation a₁a₂…a<sub>${n}</sub> of {1, …, ${n}} is chosen uniformly. A position is a <b>peak</b> if its entry is larger than each of its neighbours (a₁ and a<sub>${n}</sub> have one neighbour). Expected number of peaks?`;
+     sol=`End positions: larger than its one neighbour with probability 1/2 each → 1. Interior positions: the largest of 3 → 1/3 each, ${n-2} of them. E = 1 + ${n-2}/3 = <b>${ans.h()}</b>.`;meta={t,n};}
+   else if(t===3){const n=r.int(4,7);let h=fr(0);for(let i=1;i<=n;i++)h=h.add(fr(1,i));ans=h;desc=`A permutation of {1, …, ${n}} is chosen uniformly. Position i is a <b>record</b> if aᵢ is larger than all of a₁, …, a<sub>i−1</sub> (position 1 is always a record). Expected number of records?`;
+     sol=`Position i is a record iff the maximum of the first i entries is in position i: probability 1/i. E = 1 + 1/2 + ⋯ + 1/${n} = <b>${ans.h()}</b>.`;meta={t,n};}
+   else{const s=r.int(3,6),k=r.int(3,7);if(Math.pow(s,k)>100000)return null;ans=fr(s).mul(fr(1).sub(fr(Math.pow(s-1,k),Math.pow(s,k))));desc=`A fair ${s}-sided die is rolled ${k} times. What is the expected number of <b>distinct</b> faces that appear?`;
+     sol=`Iⱼ = 1 if face j appears: P = 1 − (${s-1}/${s})<sup>${k}</sup>. E = ${s}·(1 − ${fr(Math.pow(s-1,k),Math.pow(s,k)).h()}) = <b>${ans.h()}</b>.`;meta={t,s,k};}
+   return Q(`<p>${desc}</p>`,'num',ans.ans(),{hint:'Write the count as a sum of indicator variables; E is the sum of their probabilities even though they are dependent.',solution:`<p>${sol}</p>`,meta});}),
+ genH('55-L-hard-variance',TL[3],r=>{const t=r.int(0,2);let ans,desc,sol,meta;
+   if(t===0){const s=r.int(3,5),k=r.int(3,6);if(Math.pow(s,k)>50000)return null;const p1=fr(Math.pow(s-1,k),Math.pow(s,k)),p2=fr(Math.pow(s-2,k),Math.pow(s,k));const E=fr(s).mul(p1),E2=E.add(fr(s*(s-1)).mul(p2));ans=E2.sub(E.mul(E));
+     desc=`${k} balls are thrown independently and uniformly into ${s} boxes; X = number of empty boxes. Find Var(X).`;sol=`X = ΣIⱼ, P(Iⱼ=1) = (${s-1}/${s})<sup>${k}</sup> = ${p1.h()}, P(Iᵢ=Iⱼ=1) = (${s-2}/${s})<sup>${k}</sup> = ${p2.h()} for i ≠ j. E(X) = ${E.h()}; E(X²) = E(X) + ${s}·${s-1}·${p2.h()} = ${E2.h()}. Var = ${E2.h()} − (${E.h()})² = <b>${ans.h()}</b>.`;meta={t,s,k};}
+   else if(t===1){const n=r.int(4,9);const [a,b]=r.pick([[1,2],[1,3],[2,3]]);const p=fr(a,b);const p2=p.mul(p),p3=p2.mul(p),p4=p3.mul(p);const E=fr(n-1).mul(p2);const V=fr(n-1).mul(p2.sub(p4)).add(fr(2*(n-2)).mul(p3.sub(p4)));ans=V;
+     desc=`A coin with P(heads) = ${a}/${b} is tossed ${n} times; X = number of i (1 ≤ i ≤ ${n-1}) such that tosses i and i + 1 are both heads. Find Var(X).`;sol=`X = ΣIᵢ, Iᵢ = [tosses i, i+1 both H], P = p² = ${p2.h()}, so E(X) = ${E.h()} and Var(Iᵢ) = p² − p⁴. Overlapping neighbours Iᵢ, Iᵢ₊₁ share a toss: Cov = p³ − p⁴ = ${p3.sub(p4).h()}; non-adjacent ones are independent. Var(X) = ${n-1}(p² − p⁴) + 2·${n-2}·(p³ − p⁴) = ${fr(n-1).mul(p2.sub(p4)).h()} + ${fr(2*(n-2)).mul(p3.sub(p4)).h()} = <b>${ans.h()}</b>.`;meta={t,n,a,b};}
+   else{const n=r.int(4,7),k=r.int(2,n-1);const E=fr(k,n),E2=E.add(fr(k*(k-1),n*(n-1)));ans=E2.sub(E.mul(E));desc=`A permutation π of {1, …, ${n}} is chosen uniformly; X = number of i ∈ {1, …, ${k}} with π(i) = i. Find Var(X).`;
+     sol=`X = Σ<sub>i≤${k}</sub>Iᵢ, P(Iᵢ=1) = 1/${n}, P(Iᵢ=Iⱼ=1) = 1/(${n}·${n-1}). E(X) = ${E.h()}; E(X²) = E(X) + ${k}·${k-1}/(${n}·${n-1}) = ${E2.h()}. Var = <b>${ans.h()}</b>.`;meta={t,n,k};}
+   return Q(`<p>${desc}</p>`,'num',ans.ans(),{hint:'Write X as a sum of indicators; Var(X) = E(X²) − E(X)², where E(X²) = Σ P(Iᵢ = 1) + Σ_{i≠j} P(Iᵢ = Iⱼ = 1). The indicators are dependent.',solution:`<p>${sol}</p>`,meta});}),
+ genH('55-L-hard-overlap',TL[2],r=>{const n=r.int(5,10),m=r.int(2,n-2),j=r.int(2,m);const o=m-j+1,Ly=n-j+1;const [a,b]=r.pick([[1,2],[1,3],[2,3],[1,4],[3,4]]);const p=fr(a,b),pq=p.mul(fr(b-a,b));const t=r.int(0,1);
+   const EXY=fr(m*Ly).mul(p).mul(p).add(fr(o).mul(pq));const V=fr(m+Ly).mul(pq).add(fr(2*o).mul(pq));const ans=t===0?EXY:V;
+   return Q(`<p>A coin with P(heads) = ${a}/${b} is tossed ${n} times. X = number of heads among tosses 1..${m}; Y = number of heads among tosses ${j}..${n}. Find ${t===0?'E(XY)':'Var(X + Y)'}.</p>`,'num',ans.ans(),{hint:'The windows overlap in tosses j..m. Cov(X, Y) = Var(number of heads in the overlap). Use E(XY) = E(X)E(Y) + Cov(X, Y).',
+     solution:`<p>p = ${p.h()}, pq = ${pq.h()}. Overlap = tosses ${j}..${m} (${o} tosses). Writing X = A + Z, Y = Z + B with Z the overlap heads and A, Z, B independent: Cov(X, Y) = Var(Z) = ${o}pq = ${fr(o).mul(pq).h()}.</p><p>${t===0?`E(X) = ${m}p, E(Y) = ${Ly}p, so E(XY) = ${m}·${Ly}·p² + ${o}pq = ${fr(m*Ly).mul(p).mul(p).h()} + ${fr(o).mul(pq).h()} = <b>${ans.h()}</b>.`:`Var(X) = ${m}pq, Var(Y) = ${Ly}pq, Var(X+Y) = Var X + Var Y + 2Cov = (${m} + ${Ly} + 2·${o})pq = <b>${ans.h()}</b>.`}</p>`,meta:{n,m,j,a,b,t}});}),
+ genH('55-L-hard-cheb',TL[4],r=>{const s=r.pick([4,6]),n=r.int(2,s===4?5:4);const mu=fr(n*(s+1),2),V=fr(n*(s*s-1),12);const t=r.int(2,Math.floor(n*(s-1)/2));const bound=V.div(fr(t*t));if(bound.cmp(1)>=0)return null;
+   let cur={0:1};for(let i=0;i<n;i++){const nx={};for(const x in cur)for(let f=1;f<=s;f++){nx[+x+f]=(nx[+x+f]||0)+cur[x];}cur=nx;}let fav=0;const far=[];for(const x in cur){if(fr(+x).sub(mu).val()>=t-1e-9||mu.sub(fr(+x)).val()>=t-1e-9){fav+=cur[x];far.push(+x);}}
+   const exact=fr(fav,Math.pow(s,n));
+   return Q(`<p>X is the sum of ${n} fair ${s}-sided dice. Give <b>[Chebyshev’s upper bound on P(|X − E(X)| ≥ ${t}), the exact value of P(|X − E(X)| ≥ ${t})]</b>.</p>`,'list',[bound.ans(),exact.ans()],{hint:'Var of one die = (s² − 1)/12; Bienaymé adds variances. Exact: count outcomes with sum far from the mean (distribution by convolution).',
+     solution:`<p>One die: mean ${fr(s+1,2).h()}, variance (${s}² − 1)/12 = ${fr(s*s-1,12).h()}. X: E = ${mu.h()}, V = ${V.h()} (independent, Bienaymé). Chebyshev: V/${t}² = <b>${bound.h()}</b>.</p><p>Exact: sums with |x − ${mu.h()}| ≥ ${t}: ${far.sort((x,y)=>x-y).map(x=>`${x} (${cur[x]} ways)`).join(', ')}; total ${fav} of ${Math.pow(s,n)} → <b>${exact.h()}</b>.</p>`,meta:{s,n,t}});}),
+];
+
+// ---------------- 55-M ----------------
+const ROOTCD=[[1,2],[1,6],[1,12],[1,20],[1,30],[2,3],[2,8],[2,15],[2,24],[3,4],[3,10],[3,18],[3,28],[4,5],[4,12],[4,21],[5,6],[5,14],[5,24],[6,7],[6,16],[7,8],[7,18]];
+BH['55-M-hard-closed']={key:kAns,classes:[...new Set(ROOTCD.map(([c,d])=>{const D=Math.round(Math.sqrt(c*c+4*d));const r1=(c+D)/2,r2=(c-D)/2;const al=fr(c-r2,r1-r2);return JSON.stringify([al.ans(),fr(1).sub(al).ans()]);}))]};
+const recStory=(c,d,n)=>r=>r.pick([`A 1 × ${n} board is tiled with 1 × 1 squares (each painted one of ${c} color${c>1?'s':''}) and 1 × 2 dominoes (each painted one of ${d} colors). Let aₙ be the number of tilings of a 1 × n board`,
+  `You climb a staircase taking either 1 step at a time (in one of ${c} style${c>1?'s':''}) or 2 steps at a time (in one of ${d} styles). Let aₙ be the number of ways to climb n stairs (a₀ = 1)`]);
+H['55-M']=[
+ genH('55-M-hard-model',TM[0],r=>{const t=r.int(0,3);let k=0,v=0,c=0,d=0,N,a=[],desc,rel;
+   if(t===0){k=r.int(3,5);N=r.int(7,k===3?11:k===4?9:7);a=[1,k];for(let n=2;n<=N;n++)a[n]=(k-1)*a[n-1]+(k-1)*a[n-2];desc=`strings of length n over the ${k}-letter alphabet {a, b, …} that never contain two consecutive a’s`;
+     rel=`Split by the last letter: if it is not a (${k-1} ways), the rest is any valid string of length n − 1; if it is a, the letter before is not a (${k-1} ways) and the rest has length n − 2. aₙ = ${k-1}aₙ₋₁ + ${k-1}aₙ₋₂, a₀ = 1, a₁ = ${k}.`;}
+   else if(t===1){N=r.int(8,16);a=[1,2,4];for(let n=3;n<=N;n++)a[n]=a[n-1]+a[n-2]+a[n-3];desc=`bit strings of length n with no three consecutive 0s`;
+     rel=`A valid string ends in 1, 10 or 100 after a valid string: aₙ = aₙ₋₁ + aₙ₋₂ + aₙ₋₃, a₀ = 1, a₁ = 2, a₂ = 4.`;}
+   else if(t===2){k=r.int(4,6);v=r.int(1,k-2);N=r.int(6,k===4?8:7);a=[1,k];for(let n=2;n<=N;n++)a[n]=(k-v)*a[n-1]+v*(k-v)*a[n-2];desc=`strings of length n over a ${k}-letter alphabet with ${v} vowel${v>1?'s':''} in which no two vowels are adjacent`;
+     rel=`Last letter a consonant (${k-v} ways) after any valid string, or a vowel (${v}) preceded by a consonant (${k-v}) after a valid string of length n − 2: aₙ = ${k-v}aₙ₋₁ + ${v*(k-v)}aₙ₋₂, a₀ = 1, a₁ = ${k}.`;}
+   else{c=r.int(1,3);d=r.int(1,4);N=r.int(7,12);a=[1,c];for(let n=2;n<=N;n++)a[n]=c*a[n-1]+d*a[n-2];desc=`tilings of a 1 × n board by 1 × 1 squares in ${c} color${c>1?'s':''} and 1 × 2 dominoes in ${d} color${d>1?'s':''}`;
+     rel=`The last tile is a square (${c} colors, rest a tiling of length n − 1) or a domino (${d} colors, rest of length n − 2): aₙ = ${c}aₙ₋₁ + ${d}aₙ₋₂, a₀ = 1, a₁ = ${c}.`;}
+   const ans=a[N];if(ans>2e9)return null;
+   return Q(`<p>Let aₙ be the number of ${desc}. Find a<sub>${N}</sub>.</p>`,'num',ans,{hint:'Condition on how the object ends to get a recurrence with initial values, then iterate.',solution:`<p>${rel}</p><p>${a.map((x,i)=>`a<sub>${i}</sub> = ${x}`).join(', ')}.</p><p>Answer <b>${ans}</b>.</p>`,meta:{t,k,v,c,d,N}});}),
+ genH('55-M-hard-closed',TM[3],r=>{const [c,d]=r.pick(ROOTCD);const D=Math.round(Math.sqrt(c*c+4*d));const r1=(c+D)/2,r2=(c-D)/2;const al=fr(c-r2,r1-r2),be=fr(1).sub(al);const story=recStory(c,d,'n')(r);
+   return Q(`<p>${story}. Then aₙ = ${c>1?c:''}aₙ₋₁ + ${d}aₙ₋₂ for n ≥ 2 with a₀ = 1, a₁ = ${c}. Solve it: write aₙ = α·r₁ⁿ + β·r₂ⁿ with r₁ > r₂ and enter <b>[α, β]</b>.</p>`,'list',[al.ans(),be.ans()],{hint:'Characteristic equation x² − c x − d = 0; then use a₀ and a₁ to solve for α, β.',
+     solution:`<p>Characteristic equation x² − ${c}x − ${d} = 0 = (x − ${r1})(x ${r2<0?'+':'−'} ${Math.abs(r2)}), roots r₁ = ${r1}, r₂ = ${r2}.</p><p>a₀: α + β = 1; a₁: ${r1}α ${r2<0?'−':'+'} ${Math.abs(r2)}β = ${c}. So α = (${c} − (${r2}))/(${r1} − (${r2})) = ${al.h()}, β = ${be.h()}.</p><p>Check a₂ = ${c*c+d}: ${al.h()}·${r1*r1} + ${be.h()}·${r2*r2} = ${al.mul(r1*r1).add(be.mul(r2*r2)).h()} ✓. Answer <b>[${al.h()}, ${be.h()}]</b>.</p>`,meta:{c,d}});}),
+ genH('55-M-hard-resonance',TM[2],r=>{const s=r.int(-3,4),t=r.int(-3,4);if(!s||!t||s===t)return null;const K=r.int(-3,3);if(!K)return null;const a0=r.int(-3,5),a1=r.int(-3,6);const c1=s+t,c2=-s*t;
+   const Cc=fr(K*s,s-t);const A=fr(a1).sub(Cc.mul(s)).sub(fr(a0*t)).div(fr(s-t)),Dd=fr(a0).sub(A);
+   return Q(`<p>Solve aₙ = ${lin([[c1,'aₙ₋₁'],[c2,'aₙ₋₂']])} ${K<0?'−':'+'} ${Math.abs(K)===1?'':Math.abs(K)+'·'}(${sn(s)})ⁿ for n ≥ 2, with a₀ = ${sn(a0)}, a₁ = ${sn(a1)}. The solution has the form aₙ = (A + B·n)(${sn(s)})ⁿ + D·(${sn(t)})ⁿ. Enter <b>[A, B, D]</b>.</p>`,'list',[A.ans(),Cc.ans(),Dd.ans()],{hint:'The forcing base is a characteristic root (resonance), so try a particular solution C·n·sⁿ; then fit A and D to a₀, a₁.',
+     solution:`<p>Characteristic equation ${lin([[1,'x²'],[-c1,'x'],[-c2,'']])} = (x ${s<0?'+':'−'} ${Math.abs(s)})(x ${t<0?'+':'−'} ${Math.abs(t)}) = 0: roots ${sn(s)} and ${sn(t)}. Since ${sn(s)} is a root, try pₙ = C·n·(${sn(s)})ⁿ. Substituting and dividing by (${sn(s)})<sup>n−2</sup>: C·n·${s*s} = ${sn(c1)}·C(n − 1)·(${sn(s)}) + ${sn(c2)}·C(n − 2) + ${sn(K)}·${s*s}; the n-terms cancel (s² = c₁s + c₂), leaving C·(${sn(c1)}·(${sn(s)}) + 2·(${sn(c2)})) = ${sn(K)}·${s*s} ⟹ C = ${Cc.h()} (= K s/(s − t)). So B = ${Cc.h()}.</p><p>aₙ = (A + (${Cc.h()})n)(${sn(s)})ⁿ + D·(${sn(t)})ⁿ. n = 0: A + D = ${sn(a0)}. n = 1: (A + ${Cc.h()})·(${sn(s)}) + (${sn(t)})·D = ${sn(a1)}. Solving: A = ${A.h()}, D = ${Dd.h()}.</p><p>Answer <b>[${A.h()}, ${Cc.h()}, ${Dd.h()}]</b>.</p>`,meta:{c1,c2,K,s,a0,a1}});}),
+ genH('55-M-hard-deg3',TM[1],r=>{const rr=r.int(-3,3),t=r.int(-3,4);if(!rr||!t||rr===t)return null;const A=r.int(-4,4),B=r.int(-3,3),D=r.int(-4,4);if(!B||!D)return null;
+   const f=n=>(A+B*n)*Math.pow(rr,n)+D*Math.pow(t,n);const p1=2*rr+t,p2=-(rr*rr+2*rr*t),p3=rr*rr*t;const a=[f(0),f(1),f(2)];
+   return Q(`<p>Solve aₙ = ${lin([[p1,'aₙ₋₁'],[p2,'aₙ₋₂'],[p3,'aₙ₋₃']])} for n ≥ 3 with a₀ = ${sn(a[0])}, a₁ = ${sn(a[1])}, a₂ = ${sn(a[2])}. The characteristic polynomial has a double root r and a simple root t; write aₙ = (A + B·n)rⁿ + D·tⁿ and enter <b>[A, B, D]</b>.</p>`,'list',[A,B,D],{hint:'Factor x³ − c₁x² − c₂x − c₃ (try divisors of c₃), then solve the 3×3 linear system from a₀, a₁, a₂.',
+     solution:`<p>${lin([[1,'x³'],[-p1,'x²'],[-p2,'x'],[-p3,'']])} = (x − ${sn(rr)})²(x − ${sn(t)}) (check the root ${rr} twice by synthetic division). So r = ${rr}, t = ${t}.</p><p>n = 0: A + D = ${a[0]}; n = 1: (A + B)·${sn(rr)} + ${sn(t)}D = ${a[1]}; n = 2: (A + 2B)·${rr*rr} + ${t*t}D = ${a[2]}. Solving: A = ${A}, B = ${B}, D = ${D}.</p><p>Answer <b>[${A}, ${B}, ${D}]</b>.</p>`,meta:{p1,p2,p3,a,rr,t}});}),
+];
+
+// ---------------- 55-N ----------------
+const ontoN=(m,n)=>sum(range(0,n).map(j=>(j%2?-1:1)*C(n,j)*Math.pow(n-j,m)));
+const derN=n=>{let d=[1,0];for(let i=2;i<=n;i++)d[i]=(i-1)*(d[i-1]+d[i-2]);return d[n];};
+H['55-N']=[
+ genH('55-N-hard-onto',TN[3],r=>{const t=r.int(0,2);const m=r.int(5,7),n=r.int(3,Math.min(5,m-1));if(Math.pow(n,m)>80000)return null;let ans,desc,sol;const O=ontoN(m,n);
+   const ie=(mm,nn)=>`Σ<sub>j</sub>(−1)<sup>j</sup>C(${nn},j)(${nn}−j)<sup>${mm}</sup> = ${ontoN(mm,nn)}`;
+   if(t===0){ans=O*(n-1)/n;desc=`every worker gets at least one job and job 1 is <b>not</b> given to worker 1`;sol=`Onto assignments: ${ie(m,n)}. By symmetry job 1 goes to each worker in 1/${n} of them, so ${O}·${n-1}/${n} = <b>${ans}</b>.`;}
+   else if(t===1){ans=C(m,2)*ontoN(m-2,n-1);desc=`every worker gets at least one job and worker 1 gets <b>exactly two</b> jobs`;sol=`Choose worker 1’s two jobs: C(${m}, 2) = ${C(m,2)}; the other ${m-2} jobs go onto the other ${n-1} workers: ${ie(m-2,n-1)}. Total <b>${ans}</b>.`;}
+   else{ans=O-ontoN(m-1,n);desc=`every worker gets at least one job and jobs 1 and 2 go to <b>different</b> workers`;sol=`All onto assignments: ${ie(m,n)}. Those with jobs 1, 2 together: glue them into one job → onto from ${m-1} jobs: ${ie(m-1,n)}. Answer ${O} − ${ontoN(m-1,n)} = <b>${ans}</b>.`;}
+   return Q(`<p>${m} different jobs are assigned to ${n} workers (each job to exactly one worker). How many assignments are there in which ${desc}?</p>`,'num',ans,{hint:'Onto functions by inclusion–exclusion; then handle the extra condition by symmetry, by fixing the special part first, or by gluing.',solution:`<p>${sol}</p>`,meta:{t,m,n}});}),
+ genH('55-N-hard-derange',TN[3],r=>{const t=r.int(0,2);const n=r.int(5,8);let ans,desc,sol,k=0,rr=0;
+   if(t===0){k=r.int(2,n-1);const terms=range(0,k).map(j=>(j%2?-1:1)*C(k,j)*fact(n-j));ans=sum(terms);desc=`π(i) ≠ i for every i ≤ ${k} (positions ${k+1}..${n} unrestricted)`;sol=`Inclusion–exclusion over the forbidden fixed points 1..${k}: Σ<sub>j=0</sub><sup>${k}</sup>(−1)<sup>j</sup>C(${k},j)(${n}−j)! = ${terms.map(sn).join(' + ')} = <b>${ans}</b>.`;}
+   else if(t===1){const Dn=derN(n);ans=Dn*(n-2)/(n-1);desc=`π has no fixed points and π(1) ≠ 2`;sol=`D<sub>${n}</sub> = ${n}!Σ(−1)<sup>j</sup>/j! = ${Dn}. In a derangement π(1) is one of 2..${n}, equally often by symmetry (relabel), so π(1) = 2 in D<sub>${n}</sub>/${n-1} = ${Dn/(n-1)} of them. Answer ${Dn} − ${Dn/(n-1)} = <b>${ans}</b>.`;}
+   else{rr=r.int(1,n-3);ans=C(n-2,rr)*derN(n-rr);desc=`π has <b>exactly ${rr}</b> fixed point${rr>1?'s':''}, and neither 1 nor 2 is fixed`;sol=`Choose the ${rr} fixed point${rr>1?'s':''} from {3, …, ${n}}: C(${n-2}, ${rr}) = ${C(n-2,rr)}. The remaining ${n-rr} elements (including 1, 2) form a derangement: D<sub>${n-rr}</sub> = ${derN(n-rr)}. Total <b>${ans}</b>.`;}
+   return Q(`<p>How many permutations π of {1, 2, …, ${n}} satisfy: ${desc}?</p>`,'num',ans,{hint:'Inclusion–exclusion over forbidden fixed points; use symmetry or choose the fixed points first.',solution:`<p>${sol}</p>`,meta:{t,n,k,rr}});}),
+ genH('55-N-hard-bounded',TN[2],r=>{const l=range(1,4).map(()=>r.int(0,2)),u=l.map(x=>x+r.int(3,7));const caps=u.map((x,i)=>x-l[i]);const L=sum(l),U=sum(u);const n=r.int(L+Math.max(...caps)+2,U-3);if(n<=L)return null;const m=n-L;
+   const terms=[];let ans=0;let pairsUsed=false;for(let S=0;S<16;S++){const idx=[0,1,2,3].filter(i=>S>>i&1);const ex=sum(idx.map(i=>caps[i]+1));if(m-ex<0)continue;const v=C(m-ex+3,3);const sg=idx.length%2?-1:1;ans+=sg*v;if(idx.length>=2)pairsUsed=true;
+     terms.push(`${idx.length?(sg<0?'− ':'+ '):''}${idx.length?`[x${idx.map(i=>'₁₂₃₄'[i]).join(',x')} over]`:''}C(${m-ex+3},3)`);}
+   if(!pairsUsed)return null;
+   return Q(`<p>How many integer solutions does x₁ + x₂ + x₃ + x₄ = ${n} have with ${l.map((x,i)=>`${x} ≤ x${'₁₂₃₄'[i]} ≤ ${u[i]}`).join(', ')}?</p>`,'num',ans,{hint:'Shift to yᵢ = xᵢ − lowerᵢ ≥ 0 with caps; count with stars and bars and subtract the solutions where some yᵢ exceeds its cap (inclusion–exclusion, including pairs).',
+     solution:`<p>yᵢ = xᵢ − lᵢ: y₁ + y₂ + y₃ + y₄ = ${m}, 0 ≤ yᵢ ≤ ${caps.join(', ')} respectively. “yᵢ over” means yᵢ ≥ capᵢ + 1 (substitute and subtract). Inclusion–exclusion:</p><p>${terms.join(' ')}</p><p>= <b>${ans}</b>.</p>`,meta:{l,u,n}});}),
+ genH('55-N-hard-divisible',TN[1],r=>{const t=r.int(0,1);const N=r.int(500,5000);const k=t===0?4:3;const ds=r.sample(range(2,20),k).sort((a,b)=>a-b);if(ds.every((a,i)=>ds.every((b,j)=>i===j||gcd(a,b)===1)))return null;if(ds.some((a,i)=>ds.some((b,j)=>i!==j&&b%a===0)))return null;
+   const S=[];for(let j=0;j<=k;j++)S[j]=0;const lines=[];for(let mk=1;mk<(1<<k);mk++){const idx=range(0,k-1).filter(i=>mk>>i&1);const L=idx.reduce((s,i)=>lcm(s,ds[i]),1);const v=Math.floor(N/L);S[idx.length]+=v;lines.push(`⌊${N}/lcm(${idx.map(i=>ds[i]).join(',')})⌋ = ⌊${N}/${L}⌋ = ${v}`);}
+   let ans,desc,fin;if(t===0){ans=N-S[1]+S[2]-S[3]+S[4];desc=`divisible by <b>none</b> of ${ds.join(', ')}`;fin=`N − S₁ + S₂ − S₃ + S₄ = ${N} − ${S[1]} + ${S[2]} − ${S[3]} + ${S[4]} = <b>${ans}</b>`;}
+   else{ans=S[1]-2*S[2]+3*S[3];desc=`divisible by <b>exactly one</b> of ${ds.join(', ')}`;fin=`exactly one = S₁ − 2S₂ + 3S₃ = ${S[1]} − ${2*S[2]} + ${3*S[3]} = <b>${ans}</b>`;}
+   return Q(`<p>How many integers n with 1 ≤ n ≤ ${N} are ${desc}?</p>`,'num',ans,{hint:'Inclusion–exclusion with lcm (not product!) for the intersections. For “exactly one” use S₁ − 2S₂ + 3S₃.',solution:`<p>Sⱼ = sum over j-element subsets of ⌊N/lcm⌋:</p>${ul(lines)}<p>S = ${S.slice(1).join(', ')}. ${fin}.</p>`,meta:{t,N,ds}});}),
+];
+
+// ---------------- 55-O ----------------
+H['55-O']=[
+ genH('55-O-hard-closure',TO[3],r=>{const n=r.int(7,10),e=r.int(5,9);const E=[];while(E.length<e){const a=r.int(0,n-1),b=r.int(0,n-1);if(!E.some(([x,y])=>x===a&&y===b))E.push([a,b]);}const t=r.int(0,2);
+   const reach=sym=>{const M=Array.from({length:n},()=>Array(n).fill(false));for(const [a,b] of E){M[a][b]=true;if(sym)M[b][a]=true;}const out=[];for(let s=0;s<n;s++){const seen=new Set();const st=[...range(0,n-1).filter(y=>M[s][y])];st.forEach(y=>seen.add(y));while(st.length){const x=st.pop();for(let y=0;y<n;y++)if(M[x][y]&&!seen.has(y)){seen.add(y);st.push(y);}}out.push([...seen].sort((a,b)=>a-b));}return out;};
+   const Rs=`{${E.map(([a,b])=>`(${a+1}, ${b+1})`).join(', ')}}`;let ans,desc,sol;
+   if(t===1){const R=reach(false);ans=sum(R.map(x=>x.length));desc=`the transitive closure R* of R. How many ordered pairs does R* contain?`;sol=`(a, b) ∈ R* ⟺ there is a path of length ≥ 1 from a to b. Reachable sets: ${R.map((x,i)=>`${i+1}→{${x.map(y=>y+1).join(',')}}`).join('; ')}. Total <b>${ans}</b>.`;}
+   else{const R=reach(true);const cls=[];const seen=new Set();for(let i=0;i<n;i++){if(seen.has(i))continue;const c=[i].concat(R[i]).filter((v,j,a)=>a.indexOf(v)===j).sort((a,b)=>a-b);c.forEach(v=>seen.add(v));cls.push(c);}
+     if(t===0){ans=[cls.length,sum(cls.map(c=>c.length*c.length))];desc=`the smallest equivalence relation containing R. Enter <b>[number of equivalence classes, number of ordered pairs]</b>.`;sol=`Take reflexive, symmetric, then transitive closure: classes are the connected components of the undirected graph of R: ${cls.map(c=>`{${c.map(v=>v+1).join(',')}}`).join(', ')}. ${cls.length} classes; pairs = Σ|class|² = ${cls.map(c=>c.length+'²').join(' + ')} = ${ans[1]}.`;}
+     else{const sizes=R.map(x=>x.length);ans=sum(sizes);desc=`the transitive closure of the <b>symmetric</b> closure of R (no reflexive closure). How many ordered pairs does it contain?`;sol=`In the symmetric closure, a reaches b (path length ≥ 1) iff they are in the same component and the component has an edge — then a also reaches itself (a→x→a). Components: ${cls.map(c=>`{${c.map(v=>v+1).join(',')}}`).join(', ')}. A component of size k with an edge gives k² pairs; an isolated vertex without a loop gives 0 (with a loop, 1). Count: ${R.map((x,i)=>`${i+1}: ${x.length}`).join(', ')} → <b>${ans}</b>.`;}}
+   return Q(`<p>Let R = ${Rs} on A = {1, …, ${n}}. Consider ${desc}</p>`,Array.isArray(ans)?'list':'num',ans,{hint:'Closures as graph reachability: transitive closure = pairs joined by a nonempty path; equivalence closure = connected components.',solution:`<p>${sol}</p>`,meta:{n,E,t}});}),
+ genH('55-O-hard-linext',TO[5],r=>{const k=r.int(6,7);const S=r.sample(range(2,48),k).sort((a,b)=>a-b);const lt=(i,j)=>i!==j&&S[j]%S[i]===0;let comp=0;for(let i=0;i<k;i++)for(let j=0;j<k;j++)if(lt(i,j))comp++;if(comp<4)return null;
+   const memo=new Map();const L=mask=>{if(mask===(1<<k)-1)return 1;if(memo.has(mask))return memo.get(mask);let s=0;for(let i=0;i<k;i++)if(!(mask>>i&1)&&range(0,k-1).every(j=>!lt(j,i)||(mask>>j&1)))s+=L(mask|1<<i);memo.set(mask,s);return s;};const ans=L(0);if(ans<10||ans>3000)return null;
+   const covers=[];for(let i=0;i<k;i++)for(let j=0;j<k;j++)if(lt(i,j)&&!range(0,k-1).some(m=>lt(i,m)&&lt(m,j)))covers.push(`${S[i]} ⋖ ${S[j]}`);
+   const mins=range(0,k-1).filter(i=>range(0,k-1).every(j=>!lt(j,i)));
+   return Q(`<p>Consider the poset ({${S.join(', ')}}, |) (divisibility). How many <b>linear extensions</b> (topological sorts: orderings of all ${k} elements in which a comes before b whenever a | b, a ≠ b) does it have?</p>`,'num',ans,{hint:'Draw the Hasse diagram. Any linear extension starts with a minimal element: L(P) = Σ over minimal m of L(P − m); recurse (or use independence of disconnected pieces).',
+     solution:`<p>Cover relations: ${covers.join(', ')||'none'}. Minimal elements: ${mins.map(i=>S[i]).join(', ')}.</p><p>L(P) = Σ<sub>m minimal</sub> L(P − m) = ${mins.map(i=>`L(P − ${S[i]}) = ${L(1<<i)}`).join(' + ')}, computed the same way recursively.</p><p>Total <b>${ans}</b>.</p>`,meta:{S}});}),
+ genH('55-O-hard-lubpairs',TO[5],r=>{const k=r.int(6,8);const S=r.sample(range(1,40),k).sort((a,b)=>a-b);const le=(a,b)=>b%a===0;
+   let nl=0,ng=0;const notes=[];for(let i=0;i<k;i++)for(let j=i+1;j<k;j++){const a=S[i],b=S[j];if(le(a,b)||le(b,a)){nl++;ng++;continue;}
+     const ub=S.filter(x=>le(a,x)&&le(b,x)),lb=S.filter(x=>le(x,a)&&le(x,b));const lub=ub.find(x=>ub.every(y=>le(x,y))),glb=lb.find(x=>lb.every(y=>le(y,x)));if(lub!==undefined)nl++;if(glb!==undefined)ng++;
+     notes.push(`{${a}, ${b}}: upper bounds {${ub.join(',')}} → lub ${lub===undefined?'none':lub}; lower bounds {${lb.join(',')}} → glb ${glb===undefined?'none':glb}`);}
+   const tot=k*(k-1)/2;if(nl===tot&&ng===tot)return null;if(notes.length<3)return null;
+   return Q(`<p>In the poset ({${S.join(', ')}}, |), how many of the ${tot} unordered pairs {a, b} of distinct elements have a <b>least upper bound</b>, and how many have a <b>greatest lower bound</b>? Enter <b>[# with lub, # with glb]</b>.</p>`,'list',[nl,ng],{hint:'Comparable pairs always have both (the larger/smaller element). For each incomparable pair list its upper (lower) bounds inside the set and check for a least (greatest) one.',
+     solution:`<p>Comparable pairs: ${tot-notes.length} (each has lub and glb). Incomparable pairs:</p>${ul(notes)}<p>Answer <b>[${nl}, ${ng}]</b>.</p>`,meta:{S}});}),
+ genH('55-O-hard-counteq',TO[4],r=>{const t=r.int(0,3);const n=r.int(5,8);let k=0,ans,desc,sol;const bell=m=>sum(range(0,m).map(j=>stirling2(m,j)));
+   if(t===0){k=r.int(2,n-2);ans=stirling2(n-1,k);desc=`in which 1 ~ 2 and there are exactly ${k} classes`;sol=`Glue 1 and 2 into one element: partitions of ${n-1} elements into ${k} blocks: S(${n-1}, ${k}) = <b>${ans}</b>.`;}
+   else if(t===1){k=r.int(2,n-2);ans=stirling2(n-1,k)-stirling2(n-2,k);desc=`in which 1 ~ 2, 3 ≁ 1, and there are exactly ${k} classes`;sol=`Glue 1, 2: S(${n-1}, ${k}) = ${stirling2(n-1,k)}. Subtract those where 3 is also in that block (glue 1, 2, 3): S(${n-2}, ${k}) = ${stirling2(n-2,k)}. Answer <b>${ans}</b>.`;}
+   else if(t===2){k=r.int(2,Math.floor(n/2));const terms=range(0,k).map(j=>(j%2?-1:1)*C(n,j)*stirling2(n-j,k-j));ans=sum(terms);desc=`with exactly ${k} classes, none of which is a singleton`;sol=`Inclusion–exclusion over the set of elements that are singletons: Σ<sub>j</sub>(−1)<sup>j</sup>C(${n},j)S(${n}−j, ${k}−j) = ${terms.map(sn).join(' + ')} = <b>${ans}</b>.`;}
+   else{const terms=range(0,n).map(j=>(j%2?-1:1)*C(n,j)*bell(n-j));ans=sum(terms);desc=`with no singleton class (any number of classes)`;sol=`Inclusion–exclusion with Bell numbers: Σ<sub>j</sub>(−1)<sup>j</sup>C(${n},j)B<sub>${n}−j</sub> = ${terms.map(sn).join(' + ')} = <b>${ans}</b>.`;}
+   if(ans<2)return null;
+   return Q(`<p>How many equivalence relations on {1, 2, …, ${n}} are there ${desc}?</p>`,'num',ans,{hint:'Equivalence relations ↔ partitions (Stirling numbers S(n, k), Bell numbers). Glue forced-equal elements; subtract or use inclusion–exclusion for forbidden ones.',solution:`<p>${sol}</p>`,meta:{t,n,k}});}),
+];
+
+// ---------------- 55-P ----------------
+function kuhn(n1,n2,E){const adj=Array.from({length:n1},()=>[]);for(const [i,j] of E)adj[i].push(j);const mt=Array(n2).fill(-1);const tryK=(v,vis)=>{for(const u of adj[v]){if(vis[u])continue;vis[u]=1;if(mt[u]<0||tryK(mt[u],vis)){mt[u]=v;return true;}}return false;};let c=0;for(let v=0;v<n1;v++)if(tryK(v,[]))c++;return {c,mt};}
+const isoCanon=(n,E)=>{const dg=degSeq(n,E);let best=null;for(const p of permsArr(n)){if(!p.every((x,i)=>p.every((y,j)=>dg[i]<dg[j]?x<y:true)))continue;const k=E.map(([a,b])=>{const x=p[a],y=p[b];return x<y?x*n+y:y*n+x;}).sort((a,b)=>a-b).join(',');if(best===null||k<best)best=k;}return best;};
+const tri=(n,E)=>{const A=Array.from({length:n},()=>Array(n).fill(0));for(const [a,b] of E){A[a][b]=A[b][a]=1;}let t=0;for(let a=0;a<n;a++)for(let b=a+1;b<n;b++)for(let c=b+1;c<n;c++)if(A[a][b]&&A[b][c]&&A[a][c])t++;return t;};
+H['55-P']=[
+ genH('55-P-hard-matching',TPM,r=>{const n1=r.int(6,8),n2=r.int(6,8);const E=bipRand(r,n1,n2,r.pick([0.18,0.22,0.27]));if(range(0,n1-1).some(i=>!E.some(e=>e[0]===i)))return null;const {c,mt}=kuhn(n1,n2,E);const t=r.int(0,1);
+   let best=-99,bestA=null;for(let m=1;m<(1<<n1);m++){const A=range(0,n1-1).filter(i=>m>>i&1);const N=new Set(E.filter(e=>A.includes(e[0])).map(e=>e[1]));const d=A.length-N.size;if(d>best||(d===best&&bestA&&A.length<bestA.length)){best=d;bestA=A;}}
+   const def=Math.max(0,best);if(def!==n1-c)throw new Error('deficiency mismatch');const ans=t===0?c:def;
+   const lists=range(0,n1-1).map(i=>`x${i+1}: ${E.filter(e=>e[0]===i).map(e=>'y'+(e[1]+1)).join(', ')}`);const M=mt.map((v,u)=>v>=0?`x${v+1}–y${u+1}`:null).filter(Boolean);
+   const NA=[...new Set(E.filter(e=>bestA.includes(e[0])).map(e=>'y'+(e[1]+1)))];
+   return Q(`<p>Bipartite graph with parts X = {x1, …, x${n1}} and Y = {y1, …, y${n2}}; neighbours of each xᵢ:</p>${ul(lists)}<p>${t===0?'What is the size of a <b>maximum matching</b>?':'What is the <b>smallest number of vertices of X</b> that must be deleted so that the remaining part of X has a complete matching into Y (the Hall deficiency)?'}</p>`,'num',ans,{
+     hint:'Grow a matching with augmenting paths; certify optimality with a set A ⊆ X whose neighbourhood is small: max matching = |X| − max_A(|A| − |N(A)|).',
+     solution:`<p>A matching of size ${c} (found with augmenting paths): ${M.join(', ')}.</p><p>${def>0?`It cannot be larger: A = {${bestA.map(i=>'x'+(i+1)).join(', ')}} has N(A) = {${NA.join(', ')}}, so |A| − |N(A)| = ${def} and at most |X| − ${def} = ${n1-def} vertices of X can be matched (Hall’s theorem / deficiency version).`:`It matches all of X, so it is a complete matching (Hall’s condition holds).`}</p><p>Maximum matching ${c}; deficiency ${n1} − ${c} = ${def}. Answer <b>${ans}</b>.</p>`,meta:{n1,n2,E,t}});}),
+ genH('55-P-hard-isomc',TP[4],r=>{const n=6;const E=randGraph(r,n,0.5);if(E.length<6||E.length>10)return null;const key=es=>es.map(([a,b])=>a<b?a*n+b:b*n+a);
+   const swap=es=>{const S=new Set(key(es));for(let t=0;t<40;t++){const i=r.int(0,es.length-1),j=r.int(0,es.length-1);if(i===j)continue;let [a,b]=es[i],[c,d]=es[j];if(r.bool())[c,d]=[d,c];if(new Set([a,b,c,d]).size<4)continue;const k1=a<d?a*n+d:d*n+a,k2=c<b?c*n+b:b*n+c;if(S.has(k1)||S.has(k2))continue;const o=es.slice();o[i]=[a,d];o[j]=[c,b];return o;}return null;};
+   const c0=isoCanon(n,E);const wr=[];const seen=new Set([c0]);for(let t=0;t<30&&wr.length<3;t++){let F=E;for(let s=0;s<r.int(1,3);s++){F=swap(F)||F;}const cf=isoCanon(n,F);if(!seen.has(cf)){seen.add(cf);wr.push(F);}}if(wr.length<3)return null;
+   const p=r.shuffle(range(0,n-1));const Ec=E.map(([a,b])=>[p[a],p[b]]);const L='abcdef';const es=F=>F.map(([a,b])=>a<b?[a,b]:[b,a]).sort((x,y)=>x[0]-y[0]||x[1]-y[1]).map(([a,b])=>L[a]+L[b]).join(' ');
+   const inv=(F)=>{const d=degSeq(n,F);const nb=v=>F.filter(e=>e.includes(v)).map(e=>d[e[0]===v?e[1]:e[0]]).sort((x,y)=>x-y).join('');const sig=range(0,n-1).map(v=>d[v]+':'+nb(v)).sort().join(' ');
+     const bip=(()=>{for(let m=0;m<(1<<n);m++)if(F.every(([a,b])=>((m>>a)&1)!==((m>>b)&1)))return true;return false;})();return {t:tri(n,F),c:comps(n,F,-1),bip,sig};};
+   const I0=inv(E);const why=F=>{const I=inv(F);if(I.t!==I0.t)return `${I.t} triangle${I.t===1?'':'s'} (G has ${I0.t})`;if(I.c!==I0.c)return `${I.c} component(s) (G has ${I0.c})`;if(I.bip!==I0.bip)return I.bip?'bipartite (G is not)':'not bipartite (G is)';if(I.sig!==I0.sig)return `different degrees of neighbours (vertex “degree:neighbour degrees” lists ${I.sig} vs ${I0.sig})`;return null;};
+   const reasons=wr.map(why);if(reasons.some(x=>x===null))return null;
+   const o=mc(r,es(Ec),wr.map(es));if(!o)return null;const all=[Ec].concat(wr);
+   return Q(`<p>G has vertices 1–6 and edges ${E.map(([a,b])=>`${a+1}${b+1}`).join(' ')}. Each choice is a graph on vertices a–f (listed by edges). All have the same degree sequence. Which one is <b>isomorphic</b> to G?</p>`,'mc',o.answer,{choices:o.choices,
+     hint:'Degree sequences agree, so compare finer invariants: triangles, connectivity, bipartiteness, and which degrees are adjacent to which. Then confirm with an explicit bijection.',
+     solution:`<p>Isomorphic: <b>${es(Ec)}</b> via ${range(0,n-1).map(v=>`${v+1}→${L[p[v]]}`).join(', ')} (every edge maps to an edge).</p>${ul(wr.map((F,i)=>`${es(F)}: not isomorphic, it has ${reasons[i]}.`))}`,meta:{n,E,choices:o.order.map(i=>all[i])}});}),
+ genH('55-P-hard-graphicx',TP[0],r=>{const n=r.int(6,8);const E=randGraph(r,n,r.pick([0.35,0.5,0.6]));const d=degSeq(n,E).sort((a,b)=>b-a);const pos=r.int(0,n-1);const others=d.filter((_,i)=>i!==pos);
+   const hh=seq=>{let s=seq.slice().sort((a,b)=>b-a);const st=[`(${s.join(', ')})`];while(s.length&&s[0]>0){const k=s.shift();if(k>s.length)return {ok:false,st:st.concat(['fails'])};for(let i=0;i<k;i++)s[i]--;if(s.some(x=>x<0))return {ok:false,st:st.concat(['negative entry: fails'])};s.sort((a,b)=>b-a);st.push(`(${s.join(', ')})`);}return {ok:true,st};};
+   const X=[];const lines=[];const par=sum(others)%2;for(let x=0;x<n;x++){if((x+par)%2){continue;}const h=hh(others.concat([x]));if(h.ok)X.push(x);lines.push(`x = ${x}: ${h.st.join(' → ')} ${h.ok?'✓ graphic':'✗'}`);}
+   if(!X.length||X.length===n||X.length===lines.length&&r.float()<0.5)return null;
+   return Q(`<p>For which values of x ∈ {0, 1, …, ${n-1}} is (${others.slice(0,pos).concat(['x']).concat(others.slice(pos)).join(', ')}) the degree sequence of a simple graph on ${n} vertices? List all such x.</p>`,'list',X,{unordered:true,hint:'Handshake: the sum must be even. For each remaining x run Havel–Hakimi (remove the largest degree k, subtract 1 from the next k).',
+     solution:`<p>The other degrees sum to ${sum(others)}, so x must be ${par?'odd':'even'}. Havel–Hakimi for each candidate:</p>${ul(lines)}<p>Answer x ∈ {<b>${X.join(', ')}</b>}.</p>`,meta:{others,n}});}),
+ genH('55-P-hard-walks',TP[5],r=>{const n=r.int(5,6);const dir=r.bool();const A=Array.from({length:n},()=>Array(n).fill(0));for(let i=0;i<n;i++)for(let j=0;j<n;j++){if(i===j)continue;if(dir){if(r.float()<0.35)A[i][j]=1;}else if(j>i&&r.float()<0.45){A[i][j]=A[j][i]=1;}}
+   const R=r.int(4,6);const mm=(X,Y)=>X.map((row,i)=>Y[0].map((_,j)=>row.reduce((s,x,k)=>s+x*Y[k][j],0)));const pw=k=>{let M=A;for(let i=1;i<k;i++)M=mm(M,A);return M;};
+   const a=Math.floor(R/2),b=R-a;const Pa=pw(a),Pb=pw(b);const u=r.int(0,n-1),v=r.int(0,n-1);const ans=Pa[u].reduce((s,x,k)=>s+x*Pb[k][v],0);if(ans<3)return null;
+   const edges=[];for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(A[i][j]&&(dir||i<j))edges.push(dir?`${i+1}→${j+1}`:`${i+1}–${j+1}`);
+   return Q(`<p>${dir?'Directed':'Undirected simple'} graph on vertices 1..${n} with edges ${edges.join(', ')}. How many walks of length ${R} go from vertex ${u+1} to vertex ${v+1}? (Vertices and edges may repeat.)</p>`,'num',ans,{hint:'The number of walks of length r from i to j is the (i, j) entry of Aʳ. Compute A^a and A^b with a + b = r and take one row times one column.',
+     solution:`<p>A =</p>${mat(A)}<p>A<sup>${a}</sup> =</p>${mat(Pa)}${a!==b?`<p>A<sup>${b}</sup> =</p>${mat(Pb)}`:''}<p>(A<sup>${R}</sup>)<sub>${u+1},${v+1}</sub> = (row ${u+1} of A<sup>${a}</sup>)·(column ${v+1} of A<sup>${b}</sup>) = ${Pa[u].map((x,k)=>`${x}·${Pb[k][v]}`).join(' + ')} = <b>${ans}</b>.</p>`,meta:{A,R,u,v}});}),
+];
+
+for(const u of Object.keys(H))G[u].push(...H[u]);
+}
+
 const BAL={
   "55-P-hall-complete":{key:kAns,classes:["true","false"]},
   "55-P-hall-deficiency":{key:kAns,classes:["0","1","2"]},
@@ -2026,6 +2578,7 @@ const BAL={
   "55-O-props-formula":{key:kMulti,classes:["reflexive | symmetric | transitive", "symmetric", "reflexive", "antisymmetric | reflexive | transitive", "reflexive | symmetric", "antisymmetric | irreflexive | transitive", "antisymmetric | reflexive"]},
 };
 Object.assign(BAL,STATEBAL);
+Object.assign(BAL,HARDBAL);
 for(const u of Object.keys(G))if(u.startsWith('55-'))G[u]=G[u].map(g=>BAL[g.id]?Object.assign({},g,{make:balanced(g._f,BAL[g.id])}):g);
 
 })();
