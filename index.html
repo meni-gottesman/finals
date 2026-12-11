@@ -761,7 +761,7 @@ async function runView(c){ VIEW='run'; chrome('',false); const g=runState(c), fl
     if(Q.kind==='wr'){ const code=$('gcode').value; const bad=code.match(/System\s*\.\s*(setOut|setErr|setIn|exit)|Runtime\b|\bstatic\s*\{|java\s*\.\s*lang\s*\.\s*reflect|getDeclared|setAccessible|ProcessBuilder|\bThread\b|class\s+Main\b|PrintStream|FileDescriptor/);
       if(bad){ $('gwo').innerHTML=`<div class="fb bad">Not allowed here: <code>${esc(bad[0])}</code>. Write only the method.</div>`; return; }
       const sb=document.querySelector('#gf button[type=submit]'); g.q.running=true; sb.disabled=true; sb.textContent='Compiling and running… (first run takes ~10 s)';
-      let r; try{ r=await runJava(Q.harness.replace('//@@STUDENT@@',guardLoops(code))+GUARD); if(/__TIMEOUT__/.test(r.out)) r.status='TIMEOUT'; }catch(x){ r={status:'ERROR',out:String(x&&x.message||x)}; }
+      let r; try{ r=await runJava(guardLoops(Q.harness.replace('//@@STUDENT@@',code))+GUARD); if(/__TIMEOUT__/.test(r.out)) r.status='TIMEOUT'; }catch(x){ r={status:'ERROR',out:String(x&&x.message||x)}; }
       g.q.running=false; sb.disabled=false; sb.textContent='Run the hidden tests';
       if(r.status==='ERROR'){ $('gwo').innerHTML=`<div class="fb bad">Java couldn’t start in this browser (${esc(r.out)}). Reload and try again; nothing was counted.</div>`; return; }
       const ok=r.status==='OUTPUT'&&normOut(r.out)===normOut(Q.expected);
@@ -1000,7 +1000,7 @@ function writeIt(t,nx,PZ,stages,on,done,P,p){ const K=t.key+'|w'+P.i; S.ws=S.ws|
   $('run').onclick=async()=>{ const b=$('run'); b.disabled=true; b.textContent=CJREADY?'Compiling and running…':'Loading Java (first time can take ~30 s)…';
     const bad=$('code').value.match(/System\s*\.\s*(setOut|setErr|setIn|exit)|Runtime\b|\bstatic\s*\{|java\s*\.\s*lang\s*\.\s*reflect|getDeclared|setAccessible|ProcessBuilder|\bThread\b|class\s+Main\b|PrintStream|FileDescriptor/);
     if(bad){ b.disabled=false; b.textContent='Run the tests'; $('ro').innerHTML=`<div class="fb bad"><b>Not allowed here:</b> <code>${esc(bad[0])}</code>. Write only the method; the tests must see your real output.</div>`; return; }
-    let r; try{ r=await runJava(unent(p.test.harness).replace('//@@STUDENT@@',guardLoops($('code').value))+GUARD); if(/__TIMEOUT__/.test(r.out)) r.status='TIMEOUT'; }catch(e){ $('ro').innerHTML=`<div class="fb bad">Couldn’t start Java in this browser (${esc(e.message||e)}). Use “Build from lines” for now.</div>`; b.disabled=false; b.textContent='Run the tests'; return; }
+    let r; try{ r=await runJava(guardLoops(unent(p.test.harness).replace('//@@STUDENT@@',$('code').value))+GUARD); if(/__TIMEOUT__/.test(r.out)) r.status='TIMEOUT'; }catch(e){ $('ro').innerHTML=`<div class="fb bad">Couldn’t start Java in this browser (${esc(e.message||e)}). Use “Build from lines” for now.</div>`; b.disabled=false; b.textContent='Run the tests'; return; }
     b.disabled=false; b.textContent='Run the tests';
     const pass=r.status==='OUTPUT'&&normOut(r.out)===normOut(p.test.expected);
     logAns({ctx:'code:'+t.key,u:t.u,ty:'write code',q:plain(p.title),a:$('code').value.slice(0,4000),ok:pass,status:r.status});
