@@ -23,6 +23,15 @@
      "text": "public void connect(int p, int q) {          // Quick Find\n    int pid = id[p], qid = id[q];\n    for (int i = 0; i < id.length; i++)\n        if (id[i] == pid) id[i] = qid;\n}\npublic boolean isConnected(int p, int q) { return id[p] == id[q]; }"
     },
     {
+     "type": "steps",
+     "title": "Tracing Quick Find",
+     "items": [
+      "Read BOTH labels first: a = id[p], b = id[q].",
+      "Replace every a in the array with b (not just id[p]).",
+      "Shortcut: entries with the same label form a group; a connect merges p’s whole group into q’s label. Only the label of the LAST merge into each group survives."
+     ]
+    },
+    {
      "type": "example",
      "title": "Quick Find trace",
      "prompt": "N = 6, id = [0 1 2 3 4 5]. connect(0,1), connect(2,3), connect(1,3), connect(4,5), connect(5,0).",
@@ -34,12 +43,37 @@
       "connect(5,0): label of 5 is 5; relabel 5s to 3 → [3 3 3 3 3 3]."
      ],
      "answer": "[3 3 3 3 3 3] (verified)"
+    },
+    {
+     "type": "example",
+     "title": "Quick Find with a group merged twice",
+     "prompt": "N = 7, id = [0 1 2 3 4 5 6]. connect(2,5), connect(0,2), connect(6,1), connect(5,1), connect(3,4). Give id after each step.",
+     "steps": [
+      "connect(2,5): a = 2, b = 5 → [0 1 5 3 4 5 6].",
+      "connect(0,2): a = 0, b = id[2] = 5 (not 2!) → [5 1 5 3 4 5 6].",
+      "connect(6,1): → [5 1 5 3 4 5 1].",
+      "connect(5,1): a = 5, b = 1: every 5 becomes 1 → [1 1 1 3 4 1 1].",
+      "connect(3,4): → [1 1 1 4 4 1 1]."
+     ],
+     "answer": "[1 1 1 4 4 1 1] (verified by simulation)"
+    },
+    {
+     "type": "warn",
+     "text": "Save id[p] in a variable before the loop. Writing <code>if (id[i] == id[p]) id[i] = id[q];</code> breaks as soon as the loop overwrites id[p] itself: entries after p with the old label are no longer relabeled."
+    },
+    {
+     "type": "tip",
+     "text": "Quick Find is “fast find, slow union”: isConnected is one comparison, but each connect scans all N entries, so building one big set costs Θ(N²)."
     }
    ]
   },
   {
    "title": "Quick Union",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Quick Find makes connect slow because it relabels everyone. Quick Union instead stores a forest: each item points to a parent, and two items are connected exactly when they reach the same root. Connecting just links one root under another, which is cheap, but nothing controls how tall the trees get."
+    },
     {
      "type": "def",
      "term": "Quick Union",
@@ -48,6 +82,15 @@
     {
      "type": "p",
      "text": "Both operations cost Θ(height). Nothing prevents the trees from becoming long chains, so the worst case is Θ(N) per operation."
+    },
+    {
+     "type": "steps",
+     "title": "Tracing Quick Union",
+     "items": [
+      "For connect(p, q): walk p up to its root a and q up to its root b.",
+      "If a ≠ b, set parent[a] = b. Only a ROOT ever changes its parent.",
+      "Height of a tree = longest number of parent steps from any item to its root (a lone root has height 0)."
+     ]
     },
     {
      "type": "example",
@@ -61,8 +104,26 @@
      "answer": "parent [1 2 3 4 5 5], height N − 1 (verified)"
     },
     {
+     "type": "example",
+     "title": "Quick Union trace with heights",
+     "prompt": "N = 8, parent[i] = i. connect(0,1), connect(2,3), connect(1,3), connect(4,0), connect(5,6), connect(6,4). Give parent and the tallest height.",
+     "steps": [
+      "connect(0,1): parent[0] = 1 → [1 1 2 3 4 5 6 7].",
+      "connect(2,3): [1 1 3 3 4 5 6 7].",
+      "connect(1,3): roots 1 and 3 → parent[1] = 3: [1 3 3 3 4 5 6 7].",
+      "connect(4,0): root(4) = 4, root(0) = 3 (0 → 1 → 3) → parent[4] = 3: [1 3 3 3 3 5 6 7].",
+      "connect(5,6): [1 3 3 3 3 6 6 7]. connect(6,4): roots 6 and 3 → parent[6] = 3: [1 3 3 3 3 6 3 7].",
+      "Depths: 0 → 1 → 3 is 2; 5 → 6 → 3 is 2. Tallest height 2."
+     ],
+     "answer": "[1 3 3 3 3 6 3 7], height 2 (verified by simulation)"
+    },
+    {
      "type": "warn",
      "text": "Always link roots: <code>parent[find(p)] = find(q)</code>. Writing <code>parent[p] = q</code> tears p away from the rest of its group."
+    },
+    {
+     "type": "tip",
+     "text": "Quick Union’s cost is all in the walk to the root, so its worst case is the height, which can reach N − 1 when every connect puts a big tree under a single node."
     }
    ]
   },
@@ -82,6 +143,16 @@
      "type": "code",
      "lang": "java",
      "text": "public int find(int p) {\n    while (parent[p] >= 0) p = parent[p];\n    return p;\n}\npublic void connect(int p, int q) {\n    int a = find(p), b = find(q);\n    if (a == b) return;\n    if (-parent[a] <= -parent[b]) {          // a's tree is smaller or tied\n        parent[b] += parent[a];              // sizes are negative: add them\n        parent[a] = b;\n    } else {\n        parent[a] += parent[b];\n        parent[b] = a;\n    }\n}"
+    },
+    {
+     "type": "steps",
+     "title": "WQU traces and the height bound",
+     "items": [
+      "connect(p, q): find both roots; compare sizes (−parent[root]).",
+      "Smaller tree’s root goes under the larger root; on a tie follow the stated rule (here: p’s root under q’s). The new root’s entry becomes −(sum of sizes).",
+      "Maximum possible height for N items = ⌊log₂ N⌋ (achieved only by repeatedly merging equal-size trees).",
+      "For “tallest tree after these ops”: an item’s depth grows by 1 exactly when its root is hung under another root."
+     ]
     },
     {
      "type": "example",
@@ -110,6 +181,31 @@
      "answer": "[1 3 3 −6 5 3], height 2 (verified)"
     },
     {
+     "type": "example",
+     "title": "Maximum WQU height",
+     "prompt": "With union by size (no path compression), what is the maximum possible height for N = 1000? N = 1023? N = 1024?",
+     "steps": [
+      "The height bound is ⌊log₂ N⌋ because each depth increase at least doubles the size of the item’s tree.",
+      "2⁹ = 512 ≤ 1000 &lt; 1024 = 2¹⁰ → 9.",
+      "1023 &lt; 1024 → 9.",
+      "1024 = 2¹⁰ → 10 (merge equal pairs: 1+1, 2+2, 4+4, …, 512+512)."
+     ],
+     "answer": "9, 9, 10"
+    },
+    {
+     "type": "example",
+     "title": "Variant: tallest tree after a sequence",
+     "prompt": "N = 10, all −1, tie: p’s root under q’s. connect(0,1), connect(2,3), connect(4,5), connect(6,7), connect(1,3), connect(5,7), connect(8,9), connect(9,0), connect(3,7). Final array and height?",
+     "steps": [
+      "Four pair merges: [1 −2 3 −2 5 −2 7 −2 −1 −1].",
+      "connect(1,3): roots 1, 3 tie (2, 2) → 1 under 3: size 4. connect(5,7): 5 under 7: size 4.",
+      "connect(8,9): 8 under 9. connect(9,0): roots 9 (size 2) and 3 (size 4) → 9 under 3: size 6.",
+      "connect(3,7): roots 3 (size 6) and 7 (size 4) → smaller 7 under 3: [1 3 3 −10 5 7 7 3 9 3].",
+      "Deepest path: 4 → 5 → 7 → 3 (depth 3); 0 → 1 → 3 and 8 → 9 → 3 have depth 2. Height 3 ≤ ⌊log₂ 10⌋ = 3 ✓."
+     ],
+     "answer": "[1 3 3 −10 5 7 7 3 9 3], height 3 (verified by simulation)"
+    },
+    {
      "type": "thm",
      "name": "Height of WQU is at most log₂ N",
      "text": "An item’s depth increases (by exactly 1) only when its tree is hung under another root, which only happens if its tree is the smaller (or tied) one, so the merged tree is at least twice as big. After d increases its tree has ≥ 2ᵈ items, and 2ᵈ ≤ N gives d ≤ log₂ N.",
@@ -123,6 +219,10 @@
     {
      "type": "warn",
      "text": "Weight by size (number of items), not by height, unless a problem explicitly says “union by height/rank”. The two rules can produce different trees."
+    },
+    {
+     "type": "tip",
+     "text": "Height check: after any WQU sequence on N items, no tree may be taller than ⌊log₂ N⌋, and a tree of height h has at least 2ʰ items. If your trace violates that, you hung the larger tree under the smaller."
     }
    ]
   },
@@ -137,6 +237,15 @@
      "type": "code",
      "lang": "java",
      "text": "public int find(int p) {                 // WQU with path compression\n    int r = p;\n    while (parent[r] >= 0) r = parent[r];          // find the root\n    while (parent[p] >= 0) {                        // re-point the path\n        int next = parent[p];\n        parent[p] = r;\n        p = next;\n    }\n    return r;\n}"
+    },
+    {
+     "type": "steps",
+     "title": "Tracing WQU with path compression",
+     "items": [
+      "Every find (including the two inside connect, and isConnected) first walks to the root.",
+      "Then every node on that path (except the root) gets parent = root. Nodes NOT on the path are untouched.",
+      "Do the finds of connect(p, q) in order, compressing each path, THEN compare sizes and link. Sizes at roots never change from compression."
+     ]
     },
     {
      "type": "example",
@@ -163,15 +272,47 @@
      "answer": "(a) [6 6 6 2 6 4 −10 6 6 8] (b) [2 0 6 2 6 4 −10 6 6 6] (verified)"
     },
     {
+     "type": "example",
+     "title": "Compression inside connect",
+     "prompt": "N = 8, WQU (tie: p’s root under q’s) with path compression. connect(1,0), connect(3,2), connect(5,4), connect(1,3), connect(7,6), connect(5,7), connect(3,5), find(1), connect(6,0). Give the final array.",
+     "steps": [
+      "First three: [−2 0 −2 2 −2 4 −1 −1]. connect(1,3): roots 0, 2 tie → 0 under 2: [2 0 −4 2 −2 4 −1 −1].",
+      "connect(7,6): [2 0 −4 2 −2 4 −2 6]. connect(5,7): roots 4, 6 tie → 4 under 6: [2 0 −4 2 6 4 −4 6].",
+      "connect(3,5): find(3) = 2 (one step). find(5): 5 → 4 → 6, compress 5 → 6. Tie 4 vs 4 → 2 under 6: [2 0 6 2 6 6 −8 6].",
+      "find(1): path 1 → 0 → 2 → 6; re-point 1 and 0 (2 already points at 6): [6 6 6 2 6 6 −8 6].",
+      "connect(6,0): both roots are 6 → nothing changes. (Node 3 still points at 2: it was never on a find path.)"
+     ],
+     "answer": "[6 6 6 2 6 6 −8 6] (verified by simulation)"
+    },
+    {
+     "type": "example",
+     "title": "Variant: compress a given array",
+     "prompt": "Parent array for items 0…8 (root 6, size 9): [3 0 0 6 6 4 −9 6 7]. Run find(1), then find(5).",
+     "steps": [
+      "find(1): path 1 → 0 → 3 → 6. Re-point 1 and 0 to 6: [6 6 0 6 6 4 −9 6 7].",
+      "Note 2 still points at 0 (now a child of the root), so 2’s depth dropped from 3 to 2 without being touched.",
+      "find(5): path 5 → 4 → 6. Re-point 5: [6 6 0 6 6 6 −9 6 7]."
+     ],
+     "answer": "[6 6 0 6 6 6 −9 6 7] (verified by simulation)"
+    },
+    {
      "type": "thm",
      "name": "Runtime with both optimizations",
      "text": "M operations on N items cost O(N + M α(N)) where α is the inverse Ackermann function (≤ 4 for any practical N); the course also quotes the slightly weaker O(N + M log* N). Effectively constant amortized time per operation."
+    },
+    {
+     "type": "warn",
+     "text": "Compression re-points only the nodes ON the find path. Children hanging off those nodes keep their parent; they just end up closer to the root."
     }
    ]
   },
   {
    "title": "Runtimes and using disjoint sets",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Disjoint sets answer one question extremely fast: are these two things in the same group, after a stream of merges? Exam questions either ask for the cost of a sequence of operations under one implementation, or ask you to model a problem (grids, networks, friendships, Kruskal’s algorithm) as connect/isConnected calls."
+    },
     {
      "type": "table",
      "head": [
@@ -240,8 +381,36 @@
      "answer": "3 islands"
     },
     {
+     "type": "example",
+     "title": "Components, largest component, redundant connections",
+     "prompt": "Items 0…9. Process connections in order: 1–2, 3–4, 2–4, 5–6, 1–3, 7–8, 6–5, 0–9, 4–1. How many components at the end, how large is the largest, and how many connections were redundant (already connected)?",
+     "steps": [
+      "1–2, 3–4: two pairs. 2–4 merges them: {1, 2, 3, 4}.",
+      "5–6: {5, 6}. 1–3: already connected → redundant #1.",
+      "7–8: {7, 8}. 6–5: redundant #2. 0–9: {0, 9}. 4–1: redundant #3.",
+      "Components: {1,2,3,4}, {5,6}, {7,8}, {0,9} → 4. Check: 10 items − 6 useful connects = 4 ✓."
+     ],
+     "answer": "4 components, largest 4, 3 redundant (verified by simulation)"
+    },
+    {
+     "type": "example",
+     "title": "Variant: total cost of many operations",
+     "prompt": "Worst-case total cost of N items’ initialization plus M operations: (a) Quick Find, (b) WQU, (c) WQU with path compression?",
+     "steps": [
+      "Initialization is Θ(N) for all of them.",
+      "(a) Each connect is Θ(N): total O(N + MN).",
+      "(b) Each operation is O(log N): total O(N + M log N).",
+      "(c) Amortized almost constant: O(N + M α(N)) (≤ N + M log* N); for practical purposes linear in N + M."
+     ],
+     "answer": "O(MN), O(N + M log N), O(N + M α(N))"
+    },
+    {
      "type": "tip",
      "text": "Percolation: add a virtual top node connected to all open top-row cells and a virtual bottom node connected to all open bottom-row cells; the system percolates iff isConnected(top, bottom). One query instead of N²."
+    },
+    {
+     "type": "warn",
+     "text": "Path compression gives an AMORTIZED bound. A single find can still be slow (up to O(log N) with weighting); the bound is about the total over a sequence."
     }
    ]
   }

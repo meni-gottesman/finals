@@ -41,8 +41,45 @@
      "text": "interface Lst {\n    int size(); int get(int i);\n    default void print() {\n        for (int i = 0; i < size(); i++) System.out.print(get(i) + \" \");\n        System.out.println();\n    }\n}\nclass Arr implements Lst {\n    public int size() { return 3; }\n    public int get(int i) { return i * i; }\n}\nnew Arr().print();     // 0 1 4  (default method calls Arr's size/get)"
     },
     {
+     "type": "steps",
+     "title": "Tracing default methods and super calls",
+     "items": [
+      "Start at the object’s dynamic class and walk up to the first class (or interface default) that defines the called method.",
+      "<code>super.m()</code> runs the parent class’s version; <code>I.super.m()</code> runs interface I’s default. Each such call runs exactly one level up and then returns.",
+      "Every other call inside these bodies (<code>name()</code>, <code>size()</code>) is <code>this.name()</code>: it dispatches on the ORIGINAL object.",
+      "Write the output as a prefix chain (one prefix per level visited) followed by the dynamically dispatched part."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "A default method reached through super calls",
+     "prompt": "<code>interface Speaker { String name(); default String greet() { return \"hi-\" + name(); } }</code><br><code>class Cup implements Speaker { public String name() { return \"cup\"; } public String greet() { return \"U:\" + Speaker.super.greet(); } }</code><br><code>class Mug extends Cup { public String name() { return \"mug\"; } }</code><br><code>class Jar extends Mug { public String name() { return \"jar\"; } public String greet() { return \"J:\" + super.greet(); } }</code><br>Print <code>s1.greet() + \" / \" + s2.greet() + \" / \" + s3.greet()</code> for <code>Speaker s1 = new Cup(), s2 = new Mug(), s3 = new Jar();</code>",
+     "steps": [
+      "s1 (Cup): Cup.greet → \"U:\" + Speaker’s default → \"hi-\" + name(); name() on a Cup is \"cup\" → U:hi-cup.",
+      "s2 (Mug): Mug has no greet, inherit Cup’s → \"U:\" + default; name() on the Mug object → \"mug\" → U:hi-mug.",
+      "s3 (Jar): Jar.greet → \"J:\" + super.greet() = Mug’s inherited Cup.greet → \"U:\" + default → name() on the Jar → \"jar\".",
+      "Prefix chain for s3: J: then U: then hi-, then the original object’s name."
+     ],
+     "answer": "U:hi-cup / U:hi-mug / J:U:hi-jar (verified by running)"
+    },
+    {
+     "type": "example",
+     "title": "Variant: two interfaces with the same default",
+     "prompt": "<code>interface L { default String f() { return \"L\"; } } interface R { default String f() { return \"R\"; } }</code> Does <code>class Both implements L, R { }</code> compile? How do you fix it so <code>new Both().f()</code> returns \"LR\"?",
+     "steps": [
+      "Two inherited defaults with the same signature conflict: Java refuses to pick one → compile error (“types L and R are incompatible”).",
+      "Fix: override f in Both and choose explicitly with the <code>Interface.super.m()</code> syntax.",
+      "<code>public String f() { return L.super.f() + R.super.f(); }</code>"
+     ],
+     "answer": "Compile error as written; with the override it prints LR (both verified)"
+    },
+    {
      "type": "tip",
      "text": "Inside a default method, calls like <code>size()</code> or <code>describe()</code> are calls on <code>this</code>, so they dispatch dynamically to the object’s class."
+    },
+    {
+     "type": "warn",
+     "text": "<code>super.greet()</code> does NOT make later calls inside greet use the parent’s methods. Only that one call goes up; <code>name()</code> inside still runs the most specific version for the actual object."
     }
    ]
   },
@@ -62,6 +99,15 @@
      "type": "thm",
      "name": "super.m()",
      "text": "Calls the parent’s version of m, chosen statically. But inside that parent body, calls to other methods on <code>this</code> still dispatch dynamically."
+    },
+    {
+     "type": "steps",
+     "title": "Order of events in new Sub(…)",
+     "items": [
+      "Call the Sub constructor; its first line is <code>this(…)</code>, <code>super(…)</code>, or an inserted <code>super()</code>: follow it all the way up to Object.",
+      "Coming back down, at each class: run that class’s field initializers (<code>int b = 7;</code>), then the rest of its constructor body.",
+      "Any overridden method called from a superclass constructor dispatches to the subclass version, but the subclass’s fields still hold 0/null/false."
+     ]
     },
     {
      "type": "example",
@@ -87,6 +133,17 @@
      "answer": "B.x, A.x, B.y (verified)"
     },
     {
+     "type": "example",
+     "title": "Overridden method called from a super constructor",
+     "prompt": "<code>class P { int a = 5; P() { System.out.print(\"P \"); show(); } void show() { System.out.print(\"P.show:\" + a + \" \"); } }</code><br><code>class Q extends P { int b = 7; Q() { System.out.print(\"Q \"); show(); } void show() { System.out.print(\"Q.show:\" + b + \" \"); } }</code><br>What does <code>new Q()</code> print?",
+     "steps": [
+      "Q() begins with an implicit super(): P’s fields initialize (a = 5), then P’s body prints \"P \".",
+      "P’s body calls show(): the object is a Q, so Q.show runs. Q’s field initializer has NOT run yet, so b = 0 → \"Q.show:0 \".",
+      "Back in Q: field initializers run (b = 7), then the body prints \"Q \" and calls show() → \"Q.show:7 \"."
+     ],
+     "answer": "P Q.show:0 Q Q.show:7 (verified by running)"
+    },
+    {
      "type": "warn",
      "text": "A method in B with the same name but different parameter types does not override A’s method; it adds an overload. Without @Override this silently changes nothing about dispatch on A-typed calls."
     },
@@ -99,6 +156,10 @@
   {
    "title": "Static type vs dynamic type",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Every expression has two types. The <b>static</b> type is what the code says (declarations and casts); the compiler uses only that. The <b>dynamic</b> type is what the object really is (whatever <code>new</code> built); the JVM uses it for one thing only: choosing which overridden instance method runs. Almost every “what prints / does it compile” question is answered by deciding which of the two types each part of the expression uses."
+    },
     {
      "type": "def",
      "term": "Static type",
@@ -125,6 +186,16 @@
      "text": "Static methods and fields are chosen by static type (a same-named static method or field in the subclass hides, not overrides)."
     },
     {
+     "type": "steps",
+     "title": "Syntax binning",
+     "items": [
+      "<code>e.field</code> → use the STATIC type of e (fields hide, never override).",
+      "<code>e.staticMethod()</code> → STATIC type of e.",
+      "<code>e.instanceMethod()</code> → compiles if the static type has it; runs the DYNAMIC type’s version.",
+      "Inside an inherited method body, a bare field name means the field of the class where that code is written."
+     ]
+    },
+    {
      "type": "example",
      "title": "Static vs dynamic type table",
      "prompt": "Given the hierarchy Animal ← Dog ← Puppy, Animal ← Cat, and <code>Animal a = new Dog(); Dog d = new Puppy(); Animal c = new Cat(); Object o = d;</code>, give the static and dynamic type of a, d, c, o, <code>(Animal) d</code>, <code>(Dog) o</code>.",
@@ -149,12 +220,51 @@
       "a.kind(): static type Animal → Animal kind (even though a is a Dog)."
      ],
      "answer": "<code>animal dog Dog kind Animal kind</code> (verified)"
+    },
+    {
+     "type": "example",
+     "title": "Fields, static methods and an inherited getter",
+     "prompt": "<code>class Box { int x = 3; static String s() { return \"Box.s\"; } String i() { return \"Box.i\"; } int getX() { return x; } }</code><br><code>class Crate extends Box { int x = 11; static String s() { return \"Crate.s\"; } String i() { return \"Crate.i\"; } void pack() { … } }</code><br><code>class Tin extends Box { }</code><br><code>Box a = new Crate(); Crate b = new Crate();</code> Print <code>((Box) b).i(), b.getX(), b.x, a.x, a.s(), ((Crate) a).s(), ((Box) b).x</code>.",
+     "steps": [
+      "<code>((Box) b).i()</code>: instance method → dynamic Crate → Crate.i.",
+      "<code>b.getX()</code>: getX is written in Box and reads <code>x</code> there → Box’s x = 3 (Crate’s x hides, it does not override).",
+      "<code>b.x</code>: static Crate → 11. <code>a.x</code>: static Box → 3.",
+      "<code>a.s()</code>: static method, static Box → Box.s. <code>((Crate) a).s()</code>: static Crate → Crate.s.",
+      "<code>((Box) b).x</code>: static Box → 3."
+     ],
+     "answer": "Crate.i 3 11 3 Box.s Crate.s 3 (verified by running)"
+    },
+    {
+     "type": "example",
+     "title": "Variant: which lines compile?",
+     "prompt": "<code>class Box { int x = 3; static String s() { return \"Box.s\"; } String i() { return \"Box.i\"; } int getX() { return x; } }</code><br><code>class Crate extends Box { int x = 11; static String s() { return \"Crate.s\"; } String i() { return \"Crate.i\"; } void pack() { … } }</code><br><code>class Tin extends Box { }</code><br><code>Object o = new Box(); Box a = new Crate(); Crate b = new Crate();</code> Which compile? (1) <code>a.pack();</code> (2) <code>((Crate) a).pack();</code> (3) <code>o.i();</code> (4) <code>((Box) o).i();</code> (5) <code>Crate c = a;</code> (6) <code>Box d = b; d.i();</code> (7) <code>((Object) b).i();</code>",
+     "steps": [
+      "(1) static Box has no pack → CE.",
+      "(2) cast to Crate (related) → compiles (and runs: a is a Crate).",
+      "(3) static Object has no i → CE. (4) cast to Box → compiles (prints Box.i).",
+      "(5) Box into Crate without a cast → CE.",
+      "(6) upward assignment is fine → compiles; prints Crate.i at runtime.",
+      "(7) the cast makes the static type Object, which has no i → CE."
+     ],
+     "answer": "Compile: 2, 4, 6. Compile errors: 1, 3, 5, 7 (each verified with javac)"
+    },
+    {
+     "type": "warn",
+     "text": "Hiding is the trap: a field or static method with the same name in the subclass is a different member, picked by the static type. Only instance methods override."
+    },
+    {
+     "type": "tip",
+     "text": "Check: a field read through an expression whose static type is the superclass always shows the superclass’s field, no matter what object is behind it."
     }
    ]
   },
   {
    "title": "Overloading vs overriding: the two-step rule",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Java chooses a method in two separate moments. At compile time it picks the <b>signature</b> (name + parameter types) using only static types; that is overloading. At run time it picks the <b>class</b> whose version of that exact signature runs, using only the receiver’s dynamic type; that is overriding. Keep the two decisions apart and these questions become mechanical."
+    },
     {
      "type": "table",
      "head": [
@@ -234,8 +344,26 @@
      "answer": "Puppy hello, Greeter hello, Dog describe / Animal meets, Dog describe / Greeter hello, Cat describe"
     },
     {
+     "type": "example",
+     "title": "Overloads, overrides, and this inside a parent method",
+     "prompt": "<code>class A { void f(A x) {print 1} void f(B x) {print 2} void g() { f(this); } }</code><br><code>class B extends A { void f(A x) {print 3} void f(C x) {print 4} }</code><br><code>class C extends B { void f(B x) {print 5} }</code><br><code>A s = new C(); B t = new B(); C u = new C();</code> Predict <code>s.f(t); s.f(u); t.f(u); u.f(s); s.g(); ((A) u).f((B) s);</code>",
+     "steps": [
+      "s.f(t): static A sees f(A), f(B); arg static B → lock f(B). Dynamic C defines f(B) → 5.",
+      "s.f(u): static A still sees only f(A), f(B); arg C fits both, f(B) more specific → lock f(B) → C’s → 5. (B’s f(C) is invisible through A.)",
+      "t.f(u): static B sees f(A), f(B), f(C); arg C → f(C). Dynamic B → 4.",
+      "u.f(s): arg static A → only f(A) fits. Walk up from C: C has no f(A), B does → 3.",
+      "s.g(): inside A.g, <code>this</code> has static type A → f(A) locked. Dynamic C → nearest f(A) is B’s → 3.",
+      "((A) u).f((B) s): static A, arg static B → f(B) → C’s → 5."
+     ],
+     "answer": "5 5 4 3 3 5 (verified by running)"
+    },
+    {
      "type": "warn",
      "text": "The classic wrong answer lets the argument’s dynamic type choose the overload. Java only looks up the receiver (the thing before the dot) at runtime."
+    },
+    {
+     "type": "tip",
+     "text": "Two-column table: column 1 = signature chosen from STATIC types only; column 2 = lowest class on the dynamic type’s ancestor chain that defines exactly that signature. The answer must be a class on the dynamic type’s chain, with a parameter type the static receiver type knows."
     }
    ]
   },
@@ -273,8 +401,26 @@
      "answer": "CE, fetch, RE, CE, CE, RE, RE, CE, CE (each line verified by compiling/running)"
     },
     {
+     "type": "example",
+     "title": "Which lines throw ClassCastException?",
+     "prompt": "<code>class Box { int x = 3; static String s() { return \"Box.s\"; } String i() { return \"Box.i\"; } int getX() { return x; } }</code><br><code>class Crate extends Box { int x = 11; static String s() { return \"Crate.s\"; } String i() { return \"Crate.i\"; } void pack() { … } }</code><br><code>class Tin extends Box { }</code><br><code>Object o = new Box(); Box a = new Crate(); Crate b = new Crate();</code> For each: CE, CCE, or runs? (1) <code>((Crate) o).pack();</code> (2) <code>((Tin) a).i();</code> (3) <code>Tin q = (Tin) b;</code> (4) <code>Runnable r = (Runnable) a;</code> (5) <code>Runnable r = (Runnable) \"hi\";</code> (6) <code>((Crate) a).pack();</code>",
+     "steps": [
+      "(1) Object → Crate related: compiles. Object is a Box, not a Crate → CCE.",
+      "(2) Box → Tin related: compiles. Object is a Crate, not a Tin → CCE.",
+      "(3) Crate and Tin are siblings: no object can be both → CE.",
+      "(4) Cast of a non-final class to an interface compiles (some subclass might implement it); a Crate does not implement Runnable → CCE.",
+      "(5) String is final and does not implement Runnable → the compiler knows it can never succeed → CE.",
+      "(6) compiles and a is a Crate → runs pack."
+     ],
+     "answer": "CCE, CCE, CE, CCE, CE, runs (all verified)"
+    },
+    {
      "type": "warn",
      "text": "Casting does not change which override runs: <code>((Animal) d).describe()</code> still runs the Puppy/Dog version. A cast only affects compile-time checks and overload selection."
+    },
+    {
+     "type": "tip",
+     "text": "Upcasts never throw. Casts between siblings never compile. A downcast compiles and throws exactly when the real object is not that class or one of its subclasses."
     }
    ]
   },
@@ -294,6 +440,17 @@
      "type": "def",
      "term": "Functional interface",
      "text": "An interface with exactly one abstract method: Comparator, Function, Predicate, IntUnaryOperator, Runnable, or your own <code>interface Func&lt;A, B> { B apply(A a); }</code>."
+    },
+    {
+     "type": "steps",
+     "title": "Evaluating higher-order code",
+     "items": [
+      "Rewrite each lambda as a formula (f(x) = 3x − 1, adder(n): x + n).",
+      "<code>compose(f, g)(x) = f(g(x))</code>: the INNER (second) function runs first.",
+      "Stateful objects (a class with a field) change on every call: track the field in program order.",
+      "Captures: a captured local is frozen at creation; a captured array element is read when the lambda is CALLED.",
+      "Collapse affine maps: twice(ax + b) = a²x + ab + b."
+     ]
     },
     {
      "type": "example",
@@ -318,8 +475,36 @@
      "answer": "12 and 11 (verified)"
     },
     {
+     "type": "example",
+     "title": "A stateful function object",
+     "prompt": "<code>interface IntFn { int apply(int x); } static int twice(IntFn f, int x) { return f.apply(f.apply(x)); } static IntFn compose(IntFn f, IntFn g) { return x -&gt; f.apply(g.apply(x)); }</code><br><code>class Counter implements IntFn { int k; Counter(int k) { this.k = k; } public int apply(int x) { k += 2; return x * k; } }</code><br><code>IntFn f = x -&gt; 3 * x - 1; IntFn g = new Counter(1);</code> Print <code>compose(f, g).apply(2)</code>, <code>g.apply(1)</code>, <code>twice(g, 1)</code>, <code>twice(f, 2)</code>.",
+     "steps": [
+      "compose(f, g).apply(2) = f(g(2)): g makes k = 3 and returns 6; f(6) = 17.",
+      "g.apply(1): k = 5, returns 5.",
+      "twice(g, 1): g(1) with k = 7 → 7; g(7) with k = 9 → 63.",
+      "twice(f, 2): f(2) = 5, f(5) = 14 (f has no state)."
+     ],
+     "answer": "17, 5, 63, 14 (verified by running)"
+    },
+    {
+     "type": "example",
+     "title": "Variant: captured locals vs captured arrays",
+     "prompt": "<code>int[] box = {2}; IntFn[] ops = new IntFn[3]; for (int i = 0; i &lt; 3; i++) { int j = i + 1; ops[i] = x -&gt; x * j; } IntFn k = x -&gt; x + box[0]; IntFn h = compose(ops[2], k); box[0] = 10;</code> Print <code>h.apply(1)</code>, <code>ops[0].apply(5) + ops[1].apply(5)</code>, and <code>twice(x -&gt; 2 * x + 3)</code> applied to 5 (twice returning a function).",
+     "steps": [
+      "Each iteration has its own j: ops[0] = 1x, ops[1] = 2x, ops[2] = 3x.",
+      "k reads box[0] when called; by then box[0] = 10. h(1) = ops[2](k(1)) = 3·(1 + 10) = 33.",
+      "ops[0](5) + ops[1](5) = 5 + 10 = 15.",
+      "twice(2x + 3) = 2(2x + 3) + 3 = 4x + 9 → 4·5 + 9 = 29."
+     ],
+     "answer": "33, 15, 29 (verified by running)"
+    },
+    {
      "type": "warn",
      "text": "Lambdas can only capture local variables that are effectively final. Inside a loop, copy the loop variable first: <code>int j = i; fs.add(() -> j * j);</code>."
+    },
+    {
+     "type": "tip",
+     "text": "A lambda is just an object with one method. If a question confuses you, rewrite the lambda as an anonymous class implementing the interface; the behaviour (including what it captures) is identical."
     }
    ]
   }

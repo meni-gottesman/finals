@@ -9,6 +9,10 @@
    "title": "Priority queues and the heap shape",
    "blocks": [
     {
+     "type": "p",
+     "text": "A heap is the standard way to implement a priority queue: a nearly-perfect binary tree, packed into an array with no gaps, where every parent beats its children. That weak ordering is just enough to find the best item instantly and to repair the tree in Θ(log N) after a change."
+    },
+    {
      "type": "def",
      "term": "Min priority queue",
      "text": "Supports add(x), getSmallest(), removeSmallest(), size(). Only the minimum is ever requested, so a fully sorted structure is overkill."
@@ -29,6 +33,16 @@
     {
      "type": "p",
      "text": "With the root at index 0 instead: children 2k + 1 and 2k + 2, parent (k − 1) / 2."
+    },
+    {
+     "type": "steps",
+     "title": "Checking an array for the heap property",
+     "items": [
+      "Number the array from 1 (first entry = root). The parent of position k is position ⌊k/2⌋.",
+      "Min-heap: for every k ≥ 2, a[⌊k/2⌋] ≤ a[k]. Max-heap: a[⌊k/2⌋] ≥ a[k]. Equal keys are allowed.",
+      "Check row by row: position 1 vs 2, 3; position 2 vs 4, 5; position 3 vs 6, 7; … Stop at the first violation.",
+      "Siblings are never compared, and the array need not be sorted."
+     ]
     },
     {
      "type": "example",
@@ -59,6 +73,26 @@
       "A brute force over all 5040 orderings finds 80 valid heaps and confirms these position sets."
      ],
      "answer": "key 2: {2, 3}; key 3: {2,…,7}; key 7: {4,…,7} (verified)"
+    },
+    {
+     "type": "example",
+     "title": "Which are valid max-heaps?",
+     "prompt": "(a) [40, 31, 35, 12, 31, 20, 35] (b) [50, 22, 45, 30, 10, 40] (c) [9, 8, 7, 6, 5, 4, 3, 2] (d) [60, 41, 52, 41, 39, 52, 1, 42]",
+     "steps": [
+      "(a) 40 ≥ 31, 35; 31 ≥ 12, 31 (ties OK); 35 ≥ 20, 35 → valid.",
+      "(b) position 4 holds 30, its parent (position 2) holds 22 &lt; 30 → invalid.",
+      "(c) a reverse-sorted array is always a max-heap → valid.",
+      "(d) position 8 holds 42, its parent (position 4) holds 41 &lt; 42 → invalid. (Every other pair is fine: the violation is at the very last item.)"
+     ],
+     "answer": "(a) and (c) valid; (b) and (d) invalid (verified by computation)"
+    },
+    {
+     "type": "warn",
+     "text": "Don’t forget the last few positions: the parent of position 8 is position 4, of 9 is 4, of 10 is 5. Many invalid heaps hide their only violation at the bottom."
+    },
+    {
+     "type": "tip",
+     "text": "Quick sanity facts for a min-heap of distinct keys: the minimum is at position 1, the second smallest is at position 2 or 3, the maximum is always a leaf (second half of the array), and every root-to-leaf path is sorted."
     }
    ]
   },
@@ -66,9 +100,22 @@
    "title": "Insert (swim) and removeSmallest (sink)",
    "blocks": [
     {
+     "type": "p",
+     "text": "Both heap operations break the heap in exactly one place and then repair it along one path. add puts the new item at the end (keeping the shape) and swims it up while it beats its parent; removeSmallest moves the last item to the root (keeping the shape) and sinks it down while a child beats it. Each repair walks at most the height, Θ(log N)."
+    },
+    {
      "type": "code",
      "lang": "java",
      "text": "void add(int x) {                         // Θ(log N)\n    h[++n] = x;\n    swim(n);\n}\nvoid swim(int k) {\n    while (k > 1 && h[k / 2] > h[k]) { swap(k, k / 2); k = k / 2; }\n}\nint removeSmallest() {                    // Θ(log N)\n    int min = h[1];\n    h[1] = h[n--];                        // last item to the root\n    sink(1);\n    return min;\n}\nvoid sink(int k) {\n    while (2 * k <= n) {\n        int j = 2 * k;\n        if (j < n && h[j + 1] < h[j]) j++; // the SMALLER child\n        if (h[k] <= h[j]) break;\n        swap(k, j);\n        k = j;\n    }\n}"
+    },
+    {
+     "type": "steps",
+     "title": "Fast array traces",
+     "items": [
+      "add(x): append at position n + 1; while x is smaller than its parent (position ⌊k/2⌋), swap and move up.",
+      "removeMin: save the root, move the LAST item to position 1, shrink; then sink: compare with the SMALLER child (positions 2k, 2k + 1) and swap while it is larger.",
+      "Write only the changed positions after each op; count one swap per exchange if asked."
+     ]
     },
     {
      "type": "example",
@@ -96,8 +143,25 @@
      "answer": "Returns 0, 1, 2; final [3, 5, 9, 6, 8] (verified)"
     },
     {
+     "type": "example",
+     "title": "Mixed adds and removes with a swap count",
+     "prompt": "Empty min-heap (root at index 1). add 40, 12, 30, 7, removeMin, add 25, 3, 18, removeMin, add 9, 21. Give the final array and the total number of swaps.",
+     "steps": [
+      "add 40: [40]. add 12: swaps with 40 → [12, 40] (1). add 30: [12, 40, 30]. add 7: index 4, swap with 40, then 12 → [7, 12, 30, 40] (3).",
+      "removeMin → 7: last item 40 to the root [40, 12, 30]; smaller child 12 → swap → [12, 40, 30] (4).",
+      "add 25: index 4, parent 40 → swap → [12, 25, 30, 40] (5). add 3: index 5, swap with 25, then 12 → [3, 12, 30, 40, 25] (7). add 18: index 6, swap with 30 → [3, 12, 18, 40, 25, 30] (8).",
+      "removeMin → 3: 30 to the root; smaller child 12 → swap; at index 2 children 40, 25 → swap with 25 → [12, 25, 18, 40, 30] (10).",
+      "add 9: index 6, swap with 18, then 12 → [9, 25, 12, 40, 30, 18] (12). add 21: index 7, parent 12 &lt; 21 → stays."
+     ],
+     "answer": "[9, 25, 12, 40, 30, 18, 21], 12 swaps; removeMin returned 7 and 3 (verified by simulation)"
+    },
+    {
      "type": "warn",
      "text": "Sink swaps with the smaller child. Swapping with the left (or larger) child can put a larger key above a smaller one. And a heap is not sorted: the maximum is somewhere among the leaves (second half of the array), so finding it is Θ(N)."
+    },
+    {
+     "type": "tip",
+     "text": "After every operation check two things: the array has no gaps (shape) and position 1 holds the minimum of everything present. Both are quick and catch most slips."
     }
    ]
   },
@@ -120,6 +184,15 @@
      ]
     },
     {
+     "type": "steps",
+     "title": "Heapify and heapsort steps",
+     "items": [
+      "Bottom-up heapify: sink positions n/2, n/2 − 1, …, 1 (1-indexed) or n/2 − 1, …, 0 (0-indexed, children 2k + 1 and 2k + 2).",
+      "For a max-heap, sink swaps with the LARGER child.",
+      "Heapsort sort-down step: swap the root with the last heap item, shrink the heap by one (that item is now final), sink the new root within the smaller heap."
+     ]
+    },
+    {
      "type": "example",
      "title": "Heapify trace",
      "prompt": "Heapify [9, 4, 7, 1, 8, 2, 6, 3, 5] (index 1 first, N = 9). Show the array after each sink.",
@@ -131,6 +204,20 @@
       "sink(1): key 9, children 1 and 2 → swap with 1; at index 2 children 3, 8 → swap with 3; at index 4 children 4, 5 → swap with 4: [1, 3, 2, 4, 8, 7, 6, 9, 5]."
      ],
      "answer": "[1, 3, 2, 4, 8, 7, 6, 9, 5], 6 swaps (verified)"
+    },
+    {
+     "type": "example",
+     "title": "0-indexed max-heap: heapify, then two sort-down steps",
+     "prompt": "Heapsort uses a 0-indexed max-heap. Heapify [14, 3, 25, 8, 19, 30, 6, 11, 2] (sink k = 3 down to 0), then do 2 sort-down steps. Give the array after each step.",
+     "steps": [
+      "n = 9, last non-leaf k = 3. sink(3): 8 vs children 11, 2 → swap with 11: [14, 3, 25, 11, 19, 30, 6, 8, 2].",
+      "sink(2): 25 vs 30, 6 → swap with 30: [14, 3, 30, 11, 19, 25, 6, 8, 2].",
+      "sink(1): 3 vs 11, 19 → swap with 19; at index 4 no children (9, 10 ≥ n): [14, 19, 30, 11, 3, 25, 6, 8, 2].",
+      "sink(0): 14 vs 19, 30 → swap with 30; at index 2: 14 vs 25, 6 → swap with 25: [30, 19, 25, 11, 3, 14, 6, 8, 2].",
+      "Sort-down 1: swap 30 with 2 (index 8), heap size 8; sink 2: vs 19, 25 → 25; vs 14, 6 → 14 → [25, 19, 14, 11, 3, 2, 6, 8, 30].",
+      "Sort-down 2: swap 25 with 8 (index 7), size 7; sink 8: vs 19, 14 → 19; vs 11, 3 → 11 → [19, 11, 14, 8, 3, 2, 6, 25, 30]."
+     ],
+     "answer": "After heapify [30, 19, 25, 11, 3, 14, 6, 8, 2]; after 2 steps [19, 11, 14, 8, 3, 2, 6, 25, 30] (verified by simulation)"
     },
     {
      "type": "table",
@@ -160,12 +247,34 @@
        "Θ(N)"
       ]
      ]
+    },
+    {
+     "type": "warn",
+     "text": "Heapify sinks from the middle of the array BACKWARD to the root. Going forward (root first) does not produce a heap in general, because a sink assumes both child subtrees are already heaps."
+    },
+    {
+     "type": "tip",
+     "text": "In a 0-indexed heap of n items the leaves are positions ⌊n/2⌋ … n − 1; in a 1-indexed heap they are ⌊n/2⌋ + 1 … n. Leaves never need sinking."
     }
    ]
   },
   {
    "title": "Priority-queue applications",
    "blocks": [
+    {
+     "type": "p",
+     "text": "A priority queue is the right tool whenever you repeatedly need “the best item so far” while items keep arriving. The classic exam application is keeping the top k of a stream with only k items of memory: the trick is to use the OPPOSITE kind of heap, so the item you might throw away is always at the root."
+    },
+    {
+     "type": "steps",
+     "title": "Top-k of a stream",
+     "items": [
+      "k largest: keep a MIN-heap of size ≤ k; add each item, and if size &gt; k, removeMin. Its root is the k-th largest so far.",
+      "k smallest: keep a MAX-heap the same way; its root is the k-th smallest.",
+      "Trace the heap array with ordinary swim/sink after every add and remove.",
+      "Cost: Θ(N log k) time, Θ(k) memory."
+     ]
+    },
     {
      "type": "example",
      "title": "Top k largest of a stream",
@@ -190,14 +299,49 @@
      "answer": "Medians 5 5 5 3 5 5 7 7 (verified)"
     },
     {
+     "type": "example",
+     "title": "3 largest, with the heap array",
+     "prompt": "Min-heap (root at index 1), k = 3. Stream 21, 7, 33, 15, 40, 2, 28, 19. Give the heap array after each item and the 3rd largest at the end.",
+     "steps": [
+      "21 → [21]. 7 → [7, 21]. 33 → [7, 21, 33].",
+      "15 → add gives [7, 15, 33, 21]; removeMin drops 7 → [15, 21, 33].",
+      "40 → [15, 21, 33, 40] → remove 15 → [21, 40, 33].",
+      "2 → [2, 21, 33, 40] → remove 2 (it was never a candidate) → [21, 40, 33].",
+      "28 → [21, 28, 33, 40] → remove 21 → [28, 40, 33].",
+      "19 → enters and is removed immediately → [28, 40, 33]."
+     ],
+     "answer": "[28, 40, 33]; the 3rd largest is 28 (verified by simulation)"
+    },
+    {
+     "type": "example",
+     "title": "Variant: 3 smallest with a max-heap",
+     "prompt": "Same stream, k = 3, max-heap. Final array and root?",
+     "steps": [
+      "21 → [21]. 7 → [21, 7]. 33 → swims to the top: [33, 7, 21].",
+      "15 → add then removeMax drops 33 → [21, 15, 7].",
+      "40 → added and removed at once → [21, 15, 7].",
+      "2 → add then remove 21 → [15, 2, 7].",
+      "28 and 19 → both larger than the root 15: added and removed → [15, 2, 7]."
+     ],
+     "answer": "[15, 2, 7]; the 3rd smallest is 15 (verified by simulation)"
+    },
+    {
      "type": "tip",
      "text": "Other PQ uses: Dijkstra/Prim (next closest vertex), merging k sorted lists (heap of k list heads, Θ(N log k)), event simulation, heapsort."
+    },
+    {
+     "type": "warn",
+     "text": "Using a max-heap for the k LARGEST is the classic mistake: you would keep removing the very items you want. The heap’s root must be the weakest of the kept items."
     }
    ]
   },
   {
    "title": "Tree traversals",
    "blocks": [
+    {
+     "type": "p",
+     "text": "A traversal visits every node of a tree exactly once; the four standard orders differ only in WHEN a node is visited relative to its subtrees. Since each node is visited once, every traversal is Θ(N). Exam questions ask you to produce an order, to predict what a slightly modified traversal prints, or to rebuild a tree from two orders."
+    },
     {
      "type": "def",
      "term": "Preorder",
@@ -222,6 +366,16 @@
      "type": "code",
      "lang": "java",
      "text": "void preorder(Node t)  { if (t == null) return; visit(t); preorder(t.left); preorder(t.right); }\nvoid inorder(Node t)   { if (t == null) return; inorder(t.left); visit(t); inorder(t.right); }\nvoid postorder(Node t) { if (t == null) return; postorder(t.left); postorder(t.right); visit(t); }\nvoid levelOrder(Node t) {\n    Queue<Node> q = new ArrayDeque<>();\n    if (t != null) q.add(t);\n    while (!q.isEmpty()) {\n        Node x = q.remove();\n        visit(x);\n        if (x.left != null) q.add(x.left);\n        if (x.right != null) q.add(x.right);\n    }\n}"
+    },
+    {
+     "type": "steps",
+     "title": "Rebuilding a tree from inorder + pre/postorder",
+     "items": [
+      "The root is the FIRST preorder item (or the LAST postorder item).",
+      "Find it in the inorder: everything left of it is the left subtree, everything right is the right subtree.",
+      "Split the pre/postorder the same way by size (the left subtree’s items come first in both pre- and postorder) and recurse.",
+      "Finish by reading off whatever order the question asks for."
+     ]
     },
     {
      "type": "example",
@@ -261,6 +415,31 @@
       "Left part {3 2 5 4}: next (backward) is 2: left {3}, right {5 4}; 4 is root of {5 4} with 5 on its left."
      ],
      "answer": "1(2(3, 4(5, ·)), 6(·, 7(8, 9))) (verified)"
+    },
+    {
+     "type": "example",
+     "title": "Traversal code that visits node, right, left",
+     "prompt": "Tree P(D(A, Q(J, ·)), X(·, C(L, E))) (labels, not a BST). What do preorder, inorder and <code>static void mystery(Node t) { if (t == null) return; print(t.key); mystery(t.right); mystery(t.left); }</code> print?",
+     "steps": [
+      "Preorder (node, left, right): P D A Q J X C L E.",
+      "Inorder (left, node, right): A D J Q P X L C E.",
+      "Postorder (left, right, node): A J Q D L E C X P.",
+      "mystery is node, right, left: exactly the REVERSE of postorder: P X C E L D Q J A."
+     ],
+     "answer": "mystery prints P X C E L D Q J A (verified by computation)"
+    },
+    {
+     "type": "example",
+     "title": "Variant: rebuild from postorder + inorder, give level order",
+     "prompt": "Postorder A J Q D L E C X P, inorder A D J Q P X L C E. Give the level order.",
+     "steps": [
+      "Root = last postorder item P. Inorder: left {A D J Q}, right {X L C E}.",
+      "Postorder splits the same way: left part A J Q D (root D), right part L E C X (root X).",
+      "Left: inorder A D J Q → D has left {A}, right {J Q}; postorder of {J Q} is J Q → root Q with J on its left (inorder J Q).",
+      "Right: inorder X L C E → X has no left child; right {L C E} with postorder L E C → root C, left L, right E.",
+      "Tree P(D(A, Q(J, ·)), X(·, C(L, E))). Level order: P | D X | A Q C | J L E."
+     ],
+     "answer": "P D X A Q C J L E (verified by rebuilding programmatically)"
     },
     {
      "type": "warn",

@@ -1,1 +1,975 @@
-{"id": "B-4", "course": "B", "title": "Iterators, Iterable, equals, Comparable & Comparator", "source": "CS 61B Lec 10–11 · Ch 10–11", "summary": "The three protocols that let your own classes plug into Java: Iterable/Iterator for for-each loops, equals/hashCode for equality and hash sets, and Comparable/Comparator for sorting and ordered structures. Finals ask you to write lazy iterators (with filtering and skipping), correct equals/hashCode pairs, and compare methods.", "lesson": [{"title": "Iterator and Iterable", "blocks": [{"type": "def", "term": "Iterable&lt;T>", "text": "An interface with one method <code>Iterator&lt;T> iterator()</code>. Anything Iterable can be used in an enhanced for loop."}, {"type": "def", "term": "Iterator&lt;T>", "text": "An object that remembers a position: <code>boolean hasNext()</code> (is there another item?) and <code>T next()</code> (return the current item and advance)."}, {"type": "p", "text": "The enhanced for loop is shorthand:"}, {"type": "code", "lang": "java", "text": "for (T x : thing) { body }\n// means\nIterator<T> it = thing.iterator();\nwhile (it.hasNext()) {\n    T x = it.next();\n    body\n}"}, {"type": "code", "lang": "java", "text": "class EvenRange implements Iterable<Integer> {\n    private int n;\n    EvenRange(int n) { this.n = n; }\n    public Iterator<Integer> iterator() { return new It(); }\n    private class It implements Iterator<Integer> {   // inner: sees n\n        private int cur = 0;                           // position lives in the iterator\n        public boolean hasNext() { return cur < n; }\n        public Integer next() { int r = cur; cur += 2; return r; }\n    }\n}"}, {"type": "example", "title": "Trace an iterator by hand", "prompt": "With EvenRange above: what does <code>for (int x : new EvenRange(7))</code> print, and what does <code>it = new EvenRange(4).iterator(); print(it.next() + \" \" + it.hasNext() + \" \" + it.next() + \" \" + it.hasNext());</code> print?", "steps": ["Loop: cur = 0 &lt; 7 → 0, cur = 2 → 2, 4, 6, then cur = 8 is not &lt; 7: stop. Prints 0 2 4 6.", "Second: next() returns 0 (cur → 2); hasNext: 2 &lt; 4 true; next() returns 2 (cur → 4); hasNext: 4 &lt; 4 false."], "answer": "<code>0 2 4 6</code> and <code>0 true 2 false</code> (verified)"}, {"type": "list", "items": ["Each call to <code>iterator()</code> returns a fresh iterator, so nested or repeated loops don’t interfere.", "<code>hasNext()</code> must not change observable state; calling it twice in a row must give the same answer.", "<code>next()</code> with no items left should throw NoSuchElementException.", "An Iterator alone (not Iterable) cannot be used in a for-each loop."]}, {"type": "warn", "text": "Modifying a Java collection while a for-each loop iterates over it usually throws ConcurrentModificationException (e.g. removing 2 from [1, 2, 3, 4] inside the loop). Use <code>it.remove()</code> on an explicit iterator instead: removing evens that way gives [1, 3]."}]}, {"title": "Writing iterators that filter or skip", "blocks": [{"type": "p", "text": "The hard part of a filtering iterator is making <code>hasNext()</code> correct without consuming items. Standard trick: <b>keep the iterator positioned at the next valid item</b> at all times. Advance past invalid items in the constructor and at the end of every <code>next()</code>."}, {"type": "steps", "title": "Recipe: lazy filtering iterator", "items": ["Fields: the underlying position (pointer, index, or inner iterator) and any bound/predicate.", "A private <code>advance()</code> that moves forward until the position holds a valid item or the end is reached.", "Constructor: initialize, then call advance().", "hasNext(): just check whether the position is at the end.", "next(): save the current item, step past it, call advance(), return the saved item."]}, {"type": "code", "lang": "java", "text": "// Yields the items of an IntList that are <= the list's first item.\nclass LEQIterator implements Iterator<Integer> {\n    private IntList p;\n    private int bound;\n    LEQIterator(IntList L) {\n        p = L;\n        bound = (L == null) ? 0 : L.first;\n        advance();\n    }\n    private void advance() { while (p != null && p.first > bound) p = p.rest; }\n    public boolean hasNext() { return p != null; }\n    public Integer next() {\n        if (!hasNext()) throw new NoSuchElementException();\n        int r = p.first;\n        p = p.rest;\n        advance();\n        return r;\n    }\n}"}, {"type": "example", "title": "Filtering iterator trace", "prompt": "Run LEQIterator on [5 8 3 5 9 1 6], on [2 9 9], and on null.", "steps": ["Bound = 5. Constructor’s advance: p at 5 (valid).", "next → 5; step to 8, advance skips 8 → p at 3.", "next → 3; p at 5 (valid). next → 5; advance skips 9 → p at 1.", "next → 1; advance skips 6 → p = null; hasNext false.", "[2 9 9]: yields 2 then skips both 9s. null: hasNext is false immediately."], "answer": "5 3 5 1; 2; (nothing) (verified)"}, {"type": "example", "title": "Lookahead filter over any iterator", "prompt": "Write an iterator that wraps an <code>Iterator&lt;T> it</code> and a <code>Predicate&lt;T> p</code> and yields only items passing p. Trace on [4, 7, 10, 13, 16, 3] with “odd”.", "steps": ["You can’t peek at an Iterator, so store the next valid item in a field <code>nxt</code> and a flag <code>has</code>.", "<code>adv()</code>: set has = false; while it.hasNext(): x = it.next(); if p.test(x) { nxt = x; has = true; return; }", "Constructor calls adv(). hasNext returns has. next saves nxt, calls adv(), returns the saved value.", "Trace: constructor consumes 4, finds 7. next → 7, adv consumes 10, finds 13. next → 13, adv consumes 16, finds 3. next → 3, adv finds nothing."], "answer": "7 13 3 (verified)"}, {"type": "example", "title": "Skip every other item from any Iterable", "prompt": "Write an Iterable wrapper yielding items at positions 0, 2, 4, … of another Iterable; outputs for [10 11 12 13 14] and [10 11 12 13]?", "steps": ["iterator(): grab <code>Iterator&lt;T> it = src.iterator()</code> and return an anonymous Iterator.", "hasNext(): <code>return it.hasNext();</code>", "next(): <code>T r = it.next(); if (it.hasNext()) it.next(); return r;</code> — consume and discard the following item if it exists."], "answer": "10 12 14 and 10 12 (verified)"}]}, {"title": "A lazy BST in-order iterator", "blocks": [{"type": "p", "text": "Iterating a tree lazily (without first copying all keys into a list) uses an explicit stack that simulates the recursion. Invariant: the stack holds exactly the nodes whose key has not been returned but whose left subtree is finished or pending on the stack; the top is the next smallest key."}, {"type": "code", "lang": "java", "text": "class BSTIter implements Iterator<Integer> {\n    private Deque<Node> st = new ArrayDeque<>();\n    BSTIter(Node root) { pushLeft(root); }\n    private void pushLeft(Node n) { while (n != null) { st.push(n); n = n.left; } }\n    public boolean hasNext() { return !st.isEmpty(); }\n    public Integer next() {\n        Node n = st.pop();\n        pushLeft(n.right);      // the successor chain\n        return n.key;\n    }\n}"}, {"type": "example", "title": "Stack contents of the in-order iterator", "prompt": "BST built by inserting 50, 30, 70, 20, 40, 60, 80, 35. Show the stack (top first) initially and after two next() calls; list all keys produced.", "steps": ["Constructor pushLeft(50): push 50, 30, 20. Stack top→bottom: 20 30 50.", "next(): pop 20 (no right child) → returns 20. Stack: 30 50.", "next(): pop 30, pushLeft(40) pushes 40, 35. Returns 30. Stack: 35 40 50.", "Remaining nexts return 35, 40, 50, 60, 70, 80."], "answer": "Initial [20 30 50]; after two nexts [35 40 50]; order 20 30 35 40 50 60 70 80 (verified)"}, {"type": "tip", "text": "Each node is pushed and popped exactly once, so iterating all n keys costs Θ(n) total (amortized Θ(1) per next), using Θ(h) extra space where h is the height."}]}, {"title": "==, equals and the hashCode contract", "blocks": [{"type": "p", "text": "<code>==</code> compares the bits in two boxes: values for primitives, addresses for references. <code>equals</code> is a method asking whether two objects represent the same value. Object’s default equals is just ==."}, {"type": "example", "title": "== vs equals on Strings and Integers", "prompt": "Predict: <code>new String(\"cat\") == new String(\"cat\")</code>, <code>.equals</code> of them, <code>\"cat\" == \"cat\"</code>; and with <code>Integer i1 = 127, i2 = 127, i3 = 128, i4 = 128;</code> the values <code>i1 == i2</code>, <code>i3 == i4</code>, <code>i3.equals(i4)</code>.", "steps": ["Two <code>new</code> Strings are different objects: == false, equals true.", "String literals are interned (shared), so \"cat\" == \"cat\" is true — an accident you must not rely on.", "Autoboxing reuses cached Integer objects for −128…127: i1 == i2 true. 128 is not cached: two objects, i3 == i4 false, equals true."], "answer": "false true true / true false true (verified)"}, {"type": "code", "lang": "java", "text": "class Pt {\n    int x, y;\n    @Override\n    public boolean equals(Object o) {          // parameter MUST be Object\n        if (this == o) return true;\n        if (!(o instanceof Pt other)) return false;   // handles null too\n        return x == other.x && y == other.y;\n    }\n    @Override\n    public int hashCode() { return 31 * x + y; }     // uses the same fields\n}"}, {"type": "thm", "name": "equals rules", "text": "Reflexive, symmetric, transitive, consistent, and <code>x.equals(null)</code> is false (no exception)."}, {"type": "thm", "name": "hashCode contract", "text": "If <code>a.equals(b)</code> then <code>a.hashCode() == b.hashCode()</code>. Unequal objects may share a hash code. Hash sets/maps first pick the bucket by hashCode, then use equals within it."}, {"type": "example", "title": "Overriding equals without hashCode", "prompt": "<code>NoHash</code> overrides equals (by field x) but not hashCode. Add <code>new NoHash(1)</code> twice to a HashSet. What are size() and contains(new NoHash(1))?", "steps": ["The default hashCode is identity-based, so the two equal objects (almost surely) get different hash codes and land in different buckets.", "The set never compares them with equals, so both are stored.", "contains(new NoHash(1)) looks in yet another bucket: false."], "answer": "size 2, contains false — even though equals returns true (verified)"}, {"type": "example", "title": "Overloading equals by accident", "prompt": "<code>class Q { int v; public boolean equals(Q o) { return o != null && v == o.v; } }</code>. With <code>Q a = new Q(3), b = new Q(3); Object ob = b;</code> and a list containing a: predict <code>a.equals(b)</code>, <code>a.equals(ob)</code>, <code>list.contains(b)</code>.", "steps": ["a.equals(b): argument static type Q → the overload equals(Q) → true.", "a.equals(ob): static type Object → only equals(Object) applies → Object’s address check → false.", "list.contains calls equals(Object) internally → false."], "answer": "true false false (verified)"}, {"type": "example", "title": "Mutating a key inside a HashSet", "prompt": "<code>Pt m = new Pt(1, 1); set.add(m); m.x = 5;</code> Now predict <code>set.contains(m)</code>, <code>set.contains(new Pt(1, 1))</code>, <code>set.size()</code>.", "steps": ["m was stored in the bucket for hashCode 31·1 + 1 = 32.", "After mutation m.hashCode() = 156: contains(m) searches the wrong bucket → false.", "new Pt(1, 1) hashes to the right bucket, but the object there now equals (5, 1), not (1, 1) → false.", "The object is still in the set: size 1, and iterating finds it."], "answer": "false false 1 (verified) — never mutate the fields used by hashCode while an object is a key"}]}, {"title": "Comparable and Comparator", "blocks": [{"type": "table", "head": ["", "Comparable&lt;T>", "Comparator&lt;T>"], "rows": [["Method", "<code>int compareTo(T o)</code> on the object", "<code>int compare(T a, T b)</code> on a separate object"], ["How many orders", "one natural order per class", "any number"], ["Used by", "Collections.sort(list), TreeSet, TreeMap, Collections.max", "list.sort(c), new TreeSet&lt;>(c), new PriorityQueue&lt;>(c)"]]}, {"type": "thm", "name": "Sign convention", "text": "Negative: first comes before second; zero: tie; positive: first comes after. Only the sign matters. Use <code>Integer.compare(a, b)</code>, not <code>a - b</code> (overflow: −5 − Integer.MAX_VALUE is a large positive number)."}, {"type": "code", "lang": "java", "text": "class Dog implements Comparable<Dog> {\n    String name; int size;\n    public int compareTo(Dog o) { return Integer.compare(size, o.size); }\n}\n// dogs = [Rex30, Ada5, Bo30, Cy12]\nCollections.sort(dogs);                       // [Ada5, Cy12, Rex30, Bo30]\ndogs.sort(Comparator.comparing((Dog d) -> d.name));\n                                              // [Ada5, Bo30, Cy12, Rex30]\ndogs.sort(Comparator.comparingInt((Dog d) -> d.size)\n          .reversed().thenComparing(d -> d.name));\n                                              // [Bo30, Rex30, Cy12, Ada5]"}, {"type": "example", "title": "Sorting with natural order and comparators", "prompt": "Explain each line of output above.", "steps": ["Natural order by size; Rex30 and Bo30 tie and Java’s object sort is stable, so Rex stays before Bo (input order).", "By name: alphabetical Ada, Bo, Cy, Rex.", "Size descending, then name ascending among ties: Bo30, Rex30, then 12, then 5."], "answer": "Outputs as shown (verified)"}, {"type": "example", "title": "Write compareTo for dotted version strings", "prompt": "Order versions like \"1.10\", \"1.2\", \"1.2.0.1\" numerically part by part, with missing parts treated as 0. Sort [1.10, 1.2, 1.2.0.1, 1.9.9, 1.2.0, 0.99].", "steps": ["Parse into int arrays by splitting on \"\\\\.\" (a regex, so the dot must be escaped).", "Loop i from 0 to the longer length; a = parts[i] or 0, b likewise; if a ≠ b return Integer.compare(a, b).", "Return 0 if all parts tie, so 1.2 and 1.2.0 compare equal.", "Sorted: 0.99 &lt; 1.2 = 1.2.0 &lt; 1.2.0.1 &lt; 1.9.9 &lt; 1.10 (10 > 9 numerically, unlike string order). The stable sort keeps 1.2 before 1.2.0 as in the input."], "answer": "[0.99, 1.2, 1.2.0, 1.2.0.1, 1.9.9, 1.10] (verified)"}, {"type": "warn", "text": "A compareTo (or Comparator) that returns 0 for unequal objects makes TreeSet/TreeMap treat them as duplicates: a TreeSet of Rex30, Ada5, Bo30 ordered by size keeps only [Ada5, Rex30]."}, {"type": "tip", "text": "String compareTo is lexicographic by char code: \"apple\".compareTo(\"banana\") = −1, \"Zoo\".compareTo(\"apple\") = −7 (uppercase letters come first), \"cat\".compareTo(\"catalog\") = −4 (a proper prefix is smaller; the result is the length difference)."}]}], "cards": [{"front": "Method(s) of Iterable&lt;T> and Iterator&lt;T>?", "back": [{"type": "p", "text": "Iterable: <code>Iterator&lt;T> iterator()</code>. Iterator: <code>boolean hasNext()</code>, <code>T next()</code>."}]}, {"front": "What does <code>for (T x : c)</code> desugar to?", "back": [{"type": "p", "text": "<code>Iterator&lt;T> it = c.iterator(); while (it.hasNext()) { T x = it.next(); … }</code>"}]}, {"front": "Where should an iterator store its position?", "back": [{"type": "p", "text": "In the iterator object (a field of the inner class), never in the collection, so independent iterations don’t interfere."}]}, {"front": "Why is the iterator usually a non-static inner class?", "back": [{"type": "p", "text": "So it can access the outer collection’s fields (e.g. its array or sentinel)."}]}, {"front": "Rule for hasNext()?", "back": [{"type": "p", "text": "No side effects visible to the caller: calling it repeatedly gives the same answer and does not consume items."}]}, {"front": "Trick for a filtering iterator?", "back": [{"type": "p", "text": "Keep the position at the next valid item: advance past invalid items in the constructor and at the end of next(); hasNext just checks for the end."}]}, {"front": "Iterator for a circular-sentinel DLList?", "back": [{"type": "p", "text": "Pointer p = sentinel.next; hasNext: p != sentinel; next: save p.item, p = p.next, return it."}]}, {"front": "Lazy in-order BST iterator idea?", "back": [{"type": "p", "text": "Stack: constructor pushes the left spine; next pops n, pushes the left spine of n.right, returns n.key."}]}, {"front": "What happens if you remove from an ArrayList inside a for-each over it?", "back": [{"type": "p", "text": "Usually ConcurrentModificationException. Use Iterator.remove()."}]}, {"front": "Default Object.equals?", "back": [{"type": "p", "text": "Address comparison (same as ==)."}]}, {"front": "Why must equals take Object?", "back": [{"type": "p", "text": "Otherwise it overloads instead of overriding; library code (contains, HashSet) calls equals(Object) and gets address comparison."}]}, {"front": "Skeleton of a correct equals?", "back": [{"type": "p", "text": "<code>if (this == o) return true; if (!(o instanceof Pt other)) return false; return x == other.x &amp;&amp; y == other.y;</code>"}]}, {"front": "The hashCode contract?", "back": [{"type": "p", "text": "a.equals(b) ⇒ a.hashCode() == b.hashCode(). The converse need not hold."}]}, {"front": "Override equals but not hashCode — what breaks?", "back": [{"type": "p", "text": "Hash sets/maps: equal objects land in different buckets, so duplicates get stored and contains returns false."}]}, {"front": "<code>Integer a = 127, b = 127; a == b</code>? With 128?", "back": [{"type": "p", "text": "true (cached −128…127); false for 128. Use equals."}]}, {"front": "Mutating a field used by hashCode after inserting into a HashSet?", "back": [{"type": "p", "text": "The object is stranded in the old bucket: contains returns false for it and for its old value; it still counts in size."}]}, {"front": "Comparable vs Comparator?", "back": [{"type": "p", "text": "Comparable: natural order, compareTo(T o) inside the class. Comparator: external, compare(T a, T b), any number of orders."}]}, {"front": "Sign of compareTo?", "back": [{"type": "p", "text": "Negative = this before o; 0 = tie; positive = after."}]}, {"front": "Why use Integer.compare(a, b) instead of a − b?", "back": [{"type": "p", "text": "Subtraction can overflow and give the wrong sign."}]}, {"front": "Comparator for strings by length, then reverse alphabetical?", "back": [{"type": "p", "text": "<code>Comparator.comparingInt(String::length).thenComparing(Comparator.reverseOrder())</code>"}]}, {"front": "What does <code>c.reversed()</code> do?", "back": [{"type": "p", "text": "Returns a comparator with the opposite order."}]}, {"front": "Inconsistent compareTo and equals: effect on TreeSet?", "back": [{"type": "p", "text": "Items with compare = 0 are treated as duplicates and one is dropped."}]}, {"front": "<code>\"cat\".compareTo(\"catalog\")</code>?", "back": [{"type": "p", "text": "Negative (−4): a proper prefix comes first."}]}, {"front": "Is Collections.sort / List.sort on objects stable?", "back": [{"type": "p", "text": "Yes (TimSort, a merge sort variant): ties keep their input order."}]}], "hard": [{"title": "Iterator over a ragged 2D array", "level": "hard", "prompt": [{"type": "p", "text": "Write an <code>Iterator&lt;Integer></code> over an <code>int[][] g</code> that yields all elements row by row, where rows may be empty (length 0). hasNext must be Θ(1) and must not skip work in a way that breaks repeated hasNext calls. What does it yield for {{}, {1, 2}, {}, {}, {3}, {}}?"}], "answer": "1 2 3", "solution": [{"type": "code", "lang": "java", "text": "class Grid implements Iterator<Integer> {\n    private int[][] g; private int r = 0, c = 0;\n    Grid(int[][] g) { this.g = g; skip(); }\n    private void skip() {                     // move to a valid (r, c) or r == g.length\n        while (r < g.length && c >= g[r].length) { r++; c = 0; }\n    }\n    public boolean hasNext() { return r < g.length; }\n    public Integer next() {\n        int x = g[r][c];\n        c++;\n        skip();\n        return x;\n    }\n}"}, {"type": "p", "text": "Invariant: (r, c) always indexes the next element, or r == g.length. skip() runs in the constructor (to jump over the leading empty row) and after each next (to jump over trailing/interior empty rows). hasNext is a single comparison. Verified: 1 2 3."}]}, {"title": "Write a lazy in-order BST iterator", "level": "very hard", "prompt": [{"type": "p", "text": "Write an Iterator over a BST’s keys in increasing order that uses O(h) extra memory (no precomputed list). Prove next() is amortized Θ(1). For the BST from inserting 50, 30, 70, 20, 40, 60, 80, 35, what is on the stack (top first) after the third next() call?"}], "answer": "Stack [40 50] after three nexts (20, 30, 35 returned)", "solution": [{"type": "p", "text": "Code: stack-based BSTIter from the lesson (constructor pushLeft(root); next pops n, pushLeft(n.right), returns n.key)."}, {"type": "p", "text": "After 2 nexts the stack is [35 40 50] (verified). Third next pops 35 (no right child): stack [40 50], returns 35."}, {"type": "p", "text": "Amortized: every node is pushed exactly once (when it lies on a left spine) and popped exactly once, so n calls cost Θ(n) total. Memory: the stack holds at most one root-to-leaf path: O(h)."}]}, {"title": "A comparator that remembers", "level": "very hard", "prompt": [{"type": "p", "text": "Design a class <code>Judge&lt;T extends Comparable&lt;T>></code> that implements both <code>Comparator&lt;T></code> and <code>Iterable&lt;T></code>. compare(a, b) returns a.compareTo(b), and additionally records whichever argument was strictly larger (nothing on ties). Iterating a Judge yields every recorded item in the order recorded. Write it and say what iterating yields after sorting [3, 1, 2] with <code>list.sort(judge)</code> — and why you can’t predict the exact sequence without knowing the sort’s comparisons."}], "answer": "A list of the larger item from each non-tie comparison the sort made; depends on the algorithm", "solution": [{"type": "code", "lang": "java", "text": "class Judge<T extends Comparable<T>> implements Comparator<T>, Iterable<T> {\n    private List<T> winners = new ArrayList<>();\n    public int compare(T a, T b) {\n        int c = a.compareTo(b);\n        if (c > 0) winners.add(a);\n        else if (c < 0) winners.add(b);\n        return c;\n    }\n    public Iterator<T> iterator() { return winners.iterator(); }\n}"}, {"type": "p", "text": "Iteration delegates to the list’s iterator (fresh one per call). The sequence depends on exactly which comparisons the sort performs and in which argument order; Java’s TimSort on 3 items uses binary insertion, so the comparisons are an implementation detail. Exam lesson: a comparator is just an object; it can hold state, and an Iterable only needs to return an Iterator."}]}, {"title": "Equals and hashCode for a class with an array field", "level": "very hard", "prompt": [{"type": "p", "text": "class Poly { int[] coef; } represents polynomials, where trailing zeros don’t matter ([1, 2] and [1, 2, 0] are the same polynomial). Write equals and hashCode satisfying the contract. Why is <code>Arrays.hashCode(coef)</code> wrong here?"}], "answer": "Compare up to the last nonzero coefficient; hash only that prefix", "solution": [{"type": "code", "lang": "java", "text": "private int degreeLen() {                 // length without trailing zeros\n    int n = coef.length;\n    while (n > 0 && coef[n - 1] == 0) n--;\n    return n;\n}\n@Override public boolean equals(Object o) {\n    if (this == o) return true;\n    if (!(o instanceof Poly p)) return false;\n    int n = degreeLen();\n    if (n != p.degreeLen()) return false;\n    for (int i = 0; i < n; i++) if (coef[i] != p.coef[i]) return false;\n    return true;\n}\n@Override public int hashCode() {\n    int h = 0, n = degreeLen();\n    for (int i = 0; i < n; i++) h = 31 * h + coef[i];\n    return h;\n}"}, {"type": "p", "text": "Arrays.hashCode includes the trailing zeros, so [1, 2] and [1, 2, 0] would be equal but hash differently, violating the contract (a HashSet could store both). Hashing exactly the fields/prefix that equals compares fixes it."}]}, {"title": "Remove during iteration: when does it throw?", "level": "hard", "prompt": [{"type": "p", "text": "For <code>List&lt;Integer> L = new ArrayList&lt;>(List.of(1, 2, 3, 4))</code>, predict: (a) <code>for (int x : L) if (x == 2) L.remove(Integer.valueOf(x));</code> (b) the same with x == 3. (c) Using an explicit iterator, remove the even numbers. Explain (b)."}], "answer": "(a) ConcurrentModificationException (b) no exception, L = [1, 2, 4] (c) [1, 3]", "solution": [{"type": "p", "text": "(a) After removing 2, the next call to next() checks the modification count and throws ConcurrentModificationException."}, {"type": "p", "text": "(b) After removing 3 (index 2), size becomes 3 and the iterator’s cursor is 3, so hasNext() (cursor != size) returns false: the loop ends before next() can detect the change. The 4 is never visited. Result [1, 2, 4]."}, {"type": "p", "text": "(c) <code>Iterator&lt;Integer> it = L.iterator(); while (it.hasNext()) if (it.next() % 2 == 0) it.remove();</code> → [1, 3]. All three verified by running."}]}, {"title": "TreeSet with an inconsistent comparator", "level": "hard", "prompt": [{"type": "p", "text": "Dog compares by size only. What do <code>new TreeSet&lt;>(List.of(Rex30, Ada5, Bo30))</code> and its size print? How would you fix the class so both dogs are kept while still sorting primarily by size?"}], "answer": "[Ada5, Rex30], size 2; break ties by name", "solution": [{"type": "p", "text": "TreeSet uses compareTo, not equals, to detect duplicates. Bo30 compares 0 with Rex30 so it is considered already present and dropped (verified)."}, {"type": "p", "text": "Fix: <code>int c = Integer.compare(size, o.size); return c != 0 ? c : name.compareTo(o.name);</code> — now compareTo is consistent with equals (if equals compares name and size)."}]}, {"title": "Multi-key comparator", "level": "hard", "prompt": [{"type": "p", "text": "Sort [\"pear\", \"fig\", \"kiwi\", \"apple\", \"date\"] by length ascending and, among equal lengths, in reverse alphabetical order. Write the comparator two ways: with a lambda, and with Comparator combinators. Result?"}], "answer": "[fig, pear, kiwi, date, apple]", "solution": [{"type": "code", "lang": "java", "text": "Comparator<String> c1 = (a, b) -> {\n    int d = Integer.compare(a.length(), b.length());\n    return d != 0 ? d : b.compareTo(a);        // reversed: b vs a\n};\nComparator<String> c2 = Comparator.comparingInt(String::length)\n                                  .thenComparing(Comparator.reverseOrder());"}, {"type": "p", "text": "Length 3: fig. Length 4: pear, kiwi, date in reverse alphabetical order. Length 5: apple. Verified."}]}, {"title": "Peeking iterator", "level": "hard", "prompt": [{"type": "p", "text": "Write <code>PeekIterator&lt;T> implements Iterator&lt;T></code> wrapping any Iterator, adding <code>T peek()</code> that returns the next item without consuming it. peek and hasNext must be callable any number of times. Show a trace on [1, 2]: peek, peek, next, hasNext, next, hasNext."}], "answer": "1, 1, 1, true, 2, false", "solution": [{"type": "code", "lang": "java", "text": "class PeekIterator<T> implements Iterator<T> {\n    private Iterator<T> it; private T buf; private boolean full = false;\n    PeekIterator(Iterator<T> it) { this.it = it; }\n    public T peek() {\n        if (!full) { buf = it.next(); full = true; }   // NoSuchElement if empty\n        return buf;\n    }\n    public boolean hasNext() { return full || it.hasNext(); }\n    public T next() {\n        if (full) { full = false; return buf; }\n        return it.next();\n    }\n}"}, {"type": "p", "text": "The one-slot buffer makes peek idempotent: first peek pulls 1 into buf, second peek returns the buffer. next returns the buffered 1 and empties it. hasNext: buffer empty but inner has 2 → true. next → 2. hasNext → false."}]}], "keyFacts": ["Iterable gives iterator(); Iterator gives hasNext() (no side effects) and next() (return then advance). for-each needs Iterable.", "Filtering iterator: keep the position at the next valid item (advance in constructor and after each next).", "Lazy BST iterator: stack of the left spine; next pops n and pushes the left spine of n.right; Θ(h) space, amortized Θ(1).", "equals(Object o): this == o; instanceof check (handles null); compare fields. Never equals(MyType).", "Contract: a.equals(b) ⇒ equal hashCodes. Override both, using the same fields.", "Never mutate hashCode fields of a key stored in a HashSet/HashMap.", "compareTo/compare: negative = before, 0 = tie, positive = after. Use Integer.compare, not subtraction.", "TreeSet/TreeMap use compareTo for duplicates; Java object sorts are stable."], "parsons": [{"title": "A correct equals", "goal": "Override equals for class Pt with int fields x and y so that it works in HashSet and List.contains.", "lines": ["@Override", "public boolean equals(Object o) {", "    if (!(o instanceof Pt)) return false;", "    Pt other = (Pt) o;", "    return x == other.x && y == other.y;", "}"], "distractors": ["public boolean equals(Pt o) {", "    if (o == null) return true;", "    return this == o;"], "test": {"starter": "@Override\npublic boolean equals(Object o) {\n    // TODO\n}", "harness": "import java.util.*;\nclass Pt {\n    int x, y;\n    Pt(int x, int y) { this.x = x; this.y = y; }\n    @Override public int hashCode() { return 31 * x + y; }\n//@@STUDENT@@\n}\npublic class Main {\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    public static void main(String[] args) {\n        Pt a = new Pt(1, 2), b = new Pt(1, 2), c = new Pt(2, 1), d = new Pt(1, 3);\n        Object ob = new Pt(1, 2);\n        t(\"a.equals(b) same coords\", () -> a.equals(b));\n        t(\"a.equals(a)\", () -> a.equals(a));\n        t(\"a.equals(c) swapped coords\", () -> a.equals(c));\n        t(\"a.equals(d) differ in y\", () -> a.equals(d));\n        t(\"a.equals(null)\", () -> a.equals(null));\n        t(\"a.equals(\\\"(1,2)\\\")\", () -> a.equals(\"(1,2)\"));\n        t(\"a.equals((Object) copy)\", () -> a.equals(ob));\n        t(\"HashSet contains copy\", () -> { Set<Pt> s = new HashSet<>(); s.add(a); return s.contains(new Pt(1, 2)); });\n        t(\"HashSet size after adding 3 equal points\", () -> { Set<Pt> s = new HashSet<>(); s.add(a); s.add(b); s.add(new Pt(1, 2)); return s.size(); });\n        t(\"List.contains copy / non-member\", () -> { List<Pt> L = new ArrayList<>(Arrays.asList(c, a)); return L.contains(new Pt(1, 2)) + \" \" + L.contains(new Pt(5, 5)); });\n        t(\"List.indexOf copy\", () -> new ArrayList<>(Arrays.asList(d, c, b)).indexOf(new Pt(1, 2)));\n    }\n}\n", "expected": "a.equals(b) same coords: true\na.equals(a): true\na.equals(c) swapped coords: false\na.equals(d) differ in y: false\na.equals(null): false\na.equals(\"(1,2)\"): false\na.equals((Object) copy): true\nHashSet contains copy: true\nHashSet size after adding 3 equal points: 1\nList.contains copy / non-member: true false\nList.indexOf copy: 2\n"}}, {"title": "Comparator with a tie-breaker", "goal": "Order dogs by size descending, breaking ties by name ascending.", "lines": ["Comparator&lt;Dog> c = (d1, d2) -> {", "    int bySize = Integer.compare(d2.size, d1.size);", "    if (bySize != 0) return bySize;", "    return d1.name.compareTo(d2.name);", "};"], "distractors": ["    int bySize = d1.size - d2.size;", "    if (bySize == 0) return bySize;", "    return d2.name.compareTo(d1.name);"], "test": {"starter": "Comparator<Dog> c = (d1, d2) -> {\n    // TODO\n};", "harness": "import java.util.*;\nclass Dog {\n    String name; int size;\n    Dog(String n, int s) { name = n; size = s; }\n    public String toString() { return name + \"(\" + size + \")\"; }\n}\npublic class Main {\n    static Comparator<Dog> make() {\n//@@STUDENT@@\n        return c;\n    }\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    static String sorted(Dog... ds) { List<Dog> L = new ArrayList<>(Arrays.asList(ds)); L.sort(make()); return L.toString(); }\n    public static void main(String[] args) {\n        t(\"empty\", () -> sorted());\n        t(\"single\", () -> sorted(new Dog(\"rex\", 5)));\n        t(\"distinct sizes\", () -> sorted(new Dog(\"a\", 3), new Dog(\"b\", 10), new Dog(\"c\", 7)));\n        t(\"ties broken by name\", () -> sorted(new Dog(\"max\", 5), new Dog(\"bo\", 5), new Dog(\"zed\", 9), new Dog(\"al\", 5)));\n        t(\"same name, different sizes\", () -> sorted(new Dog(\"fido\", 1), new Dog(\"fido\", 2)));\n        t(\"negative and huge sizes\", () -> sorted(new Dog(\"p\", Integer.MIN_VALUE), new Dog(\"q\", Integer.MAX_VALUE), new Dog(\"r\", 0)));\n        t(\"sign of compare(equal dogs)\", () -> Integer.signum(make().compare(new Dog(\"x\", 4), new Dog(\"x\", 4))));\n        t(\"sign of compare(big, small)\", () -> Integer.signum(make().compare(new Dog(\"x\", 9), new Dog(\"y\", 4))));\n        t(\"sign of compare(ann, bob) same size\", () -> Integer.signum(make().compare(new Dog(\"ann\", 4), new Dog(\"bob\", 4))));\n    }\n}\n", "expected": "empty: []\nsingle: [rex(5)]\ndistinct sizes: [b(10), c(7), a(3)]\nties broken by name: [zed(9), al(5), bo(5), max(5)]\nsame name, different sizes: [fido(2), fido(1)]\nnegative and huge sizes: [q(2147483647), r(0), p(-2147483648)]\nsign of compare(equal dogs): 0\nsign of compare(big, small): -1\nsign of compare(ann, bob) same size: -1\n"}}, {"title": "Filtering iterator: next()", "goal": "In LEQIterator (fields IntList p, int bound; advance() skips nodes with first > bound so p always sits on a valid item), write next().", "lines": ["public Integer next() {", "    if (!hasNext()) throw new NoSuchElementException();", "    int r = p.first;", "    p = p.rest;", "    advance();", "    return r;", "}"], "distractors": ["    p = p.rest.rest;", "    return p.first;", "    if (hasNext()) throw new NoSuchElementException();"], "test": {"starter": "public Integer next() {\n    // TODO\n}", "harness": "import java.util.*;\nclass IntList {\n    int first; IntList rest;\n    IntList(int f, IntList r) { first = f; rest = r; }\n    static IntList of(int... a) { IntList L = null; for (int i = a.length - 1; i >= 0; i--) L = new IntList(a[i], L); return L; }\n    static String str(IntList L) {\n        StringBuilder sb = new StringBuilder(\"[\"); int c = 0;\n        for (IntList p = L; p != null; p = p.rest) { if (c > 0) sb.append(\" \"); if (++c > 30) { sb.append(\"...\"); break; } sb.append(p.first); }\n        return sb.append(\"]\").toString();\n    }\n}\nclass LEQIterator implements Iterator<Integer> {\n    IntList p; int bound;\n    LEQIterator(IntList L, int bound) { p = L; this.bound = bound; advance(); }\n    void advance() { while (p != null && p.first > bound) p = p.rest; }\n    public boolean hasNext() { return p != null; }\n//@@STUDENT@@\n}\npublic class Main {\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    static String all(IntList L, int b) {\n        LEQIterator it = new LEQIterator(L, b); List<Integer> out = new ArrayList<>();\n        while (it.hasNext() && out.size() < 30) out.add(it.next());\n        return out.toString();\n    }\n    public static void main(String[] args) {\n        t(\"null list, bound 5\", () -> all(null, 5));\n        t(\"[1 9 2 8 3] bound 5\", () -> all(IntList.of(1, 9, 2, 8, 3), 5));\n        t(\"[9 9 1] bound 5\", () -> all(IntList.of(9, 9, 1), 5));\n        t(\"[1 2 3] bound 10\", () -> all(IntList.of(1, 2, 3), 10));\n        t(\"[6 7] bound 5\", () -> all(IntList.of(6, 7), 5));\n        t(\"[5 6 5] bound 5 (equal to bound)\", () -> all(IntList.of(5, 6, 5), 5));\n        t(\"[4] bound 4\", () -> all(IntList.of(4), 4));\n        t(\"next() on exhausted iterator\", () -> { LEQIterator it = new LEQIterator(IntList.of(1, 9), 5); it.next(); return it.next(); });\n        t(\"next() on empty iterator\", () -> new LEQIterator(IntList.of(8), 5).next());\n        t(\"hasNext after one next on [3 9 9 4]\", () -> { LEQIterator it = new LEQIterator(IntList.of(3, 9, 9, 4), 5); int a = it.next(); return a + \" \" + it.hasNext() + \" \" + it.p.first; });\n    }\n}\n", "expected": "null list, bound 5: []\n[1 9 2 8 3] bound 5: [1, 2, 3]\n[9 9 1] bound 5: [1]\n[1 2 3] bound 10: [1, 2, 3]\n[6 7] bound 5: []\n[5 6 5] bound 5 (equal to bound): [5, 5]\n[4] bound 4: [4]\nnext() on exhausted iterator: EXC NoSuchElementException\nnext() on empty iterator: EXC NoSuchElementException\nhasNext after one next on [3 9 9 4]: 3 true 4\n"}}, {"title": "Lazy BST iterator: next()", "goal": "The iterator keeps a stack whose top is the next smallest node (the constructor pushed the left spine of the root). Write next().", "lines": ["public Integer next() {", "    Node n = stack.pop();", "    Node c = n.right;", "    while (c != null) { stack.push(c); c = c.left; }", "    return n.key;", "}"], "distractors": ["    Node c = n.left;", "    while (c != null) { stack.push(c); c = c.right; }", "    Node n = stack.peek();"], "test": {"starter": "public Integer next() {\n    // TODO\n}", "harness": "import java.util.*;\nclass Node {\n    int key; Node left, right;\n    Node(int k) { key = k; }\n    static Node insert(Node n, int k) { if (n == null) return new Node(k); if (k < n.key) n.left = insert(n.left, k); else if (k > n.key) n.right = insert(n.right, k); return n; }\n}\nclass BSTIterator implements Iterator<Integer> {\n    Stack<Node> stack = new Stack<>();\n    BSTIterator(Node root) { for (Node c = root; c != null; c = c.left) stack.push(c); }\n    public boolean hasNext() { return !stack.isEmpty(); }\n//@@STUDENT@@\n}\npublic class Main {\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    static String all(int... keys) {\n        Node r = null; for (int k : keys) r = Node.insert(r, k);\n        BSTIterator it = new BSTIterator(r); List<Integer> out = new ArrayList<>();\n        while (it.hasNext() && out.size() < 30) out.add(it.next());\n        return out + \" stackLeft=\" + it.stack.size();\n    }\n    public static void main(String[] args) {\n        t(\"empty tree\", () -> all());\n        t(\"single 5\", () -> all(5));\n        t(\"insert 5 3 8 1 4 7 9\", () -> all(5, 3, 8, 1, 4, 7, 9));\n        t(\"right spine 1 2 3 4\", () -> all(1, 2, 3, 4));\n        t(\"left spine 4 3 2 1\", () -> all(4, 3, 2, 1));\n        t(\"zigzag 10 2 8 4 6\", () -> all(10, 2, 8, 4, 6));\n        t(\"insert 50 30 70 20 40 60 80 35 45 65\", () -> all(50, 30, 70, 20, 40, 60, 80, 35, 45, 65));\n        t(\"first two of 5 3 8 4\", () -> { Node r = null; for (int k : new int[]{5, 3, 8, 4}) r = Node.insert(r, k); BSTIterator it = new BSTIterator(r); return it.next() + \" \" + it.next() + \" stack=\" + it.stack.size(); });\n    }\n}\n", "expected": "empty tree: [] stackLeft=0\nsingle 5: [5] stackLeft=0\ninsert 5 3 8 1 4 7 9: [1, 3, 4, 5, 7, 8, 9] stackLeft=0\nright spine 1 2 3 4: [1, 2, 3, 4] stackLeft=0\nleft spine 4 3 2 1: [1, 2, 3, 4] stackLeft=0\nzigzag 10 2 8 4 6: [2, 4, 6, 8, 10] stackLeft=0\ninsert 50 30 70 20 40 60 80 35 45 65: [20, 30, 35, 40, 45, 50, 60, 65, 70, 80] stackLeft=0\nfirst two of 5 3 8 4: 3 4 stack=1\n"}}]}
+{
+ "id": "B-4",
+ "course": "B",
+ "title": "Iterators, Iterable, equals, Comparable & Comparator",
+ "source": "CS 61B Lec 10–11 · Ch 10–11",
+ "summary": "The three protocols that let your own classes plug into Java: Iterable/Iterator for for-each loops, equals/hashCode for equality and hash sets, and Comparable/Comparator for sorting and ordered structures. Finals ask you to write lazy iterators (with filtering and skipping), correct equals/hashCode pairs, and compare methods.",
+ "lesson": [
+  {
+   "title": "Iterator and Iterable",
+   "blocks": [
+    {
+     "type": "p",
+     "text": "Iteration in Java is split into two roles. An <b>Iterable</b> is a collection you can loop over; an <b>Iterator</b> is a bookmark that walks through it one item at a time. The for-each loop is pure syntax sugar that asks the Iterable for a fresh bookmark and then calls hasNext/next until it runs out. Trace questions are solved by desugaring the loop and tracking the bookmark’s fields."
+    },
+    {
+     "type": "def",
+     "term": "Iterable&lt;T>",
+     "text": "An interface with one method <code>Iterator&lt;T> iterator()</code>. Anything Iterable can be used in an enhanced for loop."
+    },
+    {
+     "type": "def",
+     "term": "Iterator&lt;T>",
+     "text": "An object that remembers a position: <code>boolean hasNext()</code> (is there another item?) and <code>T next()</code> (return the current item and advance)."
+    },
+    {
+     "type": "p",
+     "text": "The enhanced for loop is shorthand:"
+    },
+    {
+     "type": "code",
+     "lang": "java",
+     "text": "for (T x : thing) { body }\n// means\nIterator<T> it = thing.iterator();\nwhile (it.hasNext()) {\n    T x = it.next();\n    body\n}"
+    },
+    {
+     "type": "code",
+     "lang": "java",
+     "text": "class EvenRange implements Iterable<Integer> {\n    private int n;\n    EvenRange(int n) { this.n = n; }\n    public Iterator<Integer> iterator() { return new It(); }\n    private class It implements Iterator<Integer> {   // inner: sees n\n        private int cur = 0;                           // position lives in the iterator\n        public boolean hasNext() { return cur < n; }\n        public Integer next() { int r = cur; cur += 2; return r; }\n    }\n}"
+    },
+    {
+     "type": "steps",
+     "title": "Tracing a for-each loop",
+     "items": [
+      "Desugar: <code>it = thing.iterator(); while (it.hasNext()) { x = it.next(); body }</code>.",
+      "Write down the iterator’s fields (index, pointer) and update them on every hasNext/next call, including side effects inside hasNext.",
+      "Nested loops call iterator() twice: if iterator() returns <code>this</code> (shared state), the inner loop resets and exhausts the outer loop’s position.",
+      "<code>break</code> stops calling next immediately; items after it are never produced."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "Trace an iterator by hand",
+     "prompt": "With EvenRange above: what does <code>for (int x : new EvenRange(7))</code> print, and what does <code>it = new EvenRange(4).iterator(); print(it.next() + \" \" + it.hasNext() + \" \" + it.next() + \" \" + it.hasNext());</code> print?",
+     "steps": [
+      "Loop: cur = 0 &lt; 7 → 0, cur = 2 → 2, 4, 6, then cur = 8 is not &lt; 7: stop. Prints 0 2 4 6.",
+      "Second: next() returns 0 (cur → 2); hasNext: 2 &lt; 4 true; next() returns 2 (cur → 4); hasNext: 4 &lt; 4 false."
+     ],
+     "answer": "<code>0 2 4 6</code> and <code>0 true 2 false</code> (verified)"
+    },
+    {
+     "type": "example",
+     "title": "An Iterable that returns itself as the iterator",
+     "prompt": "<code>class Range implements Iterable&lt;Integer&gt;, Iterator&lt;Integer&gt; { int lo, hi, step, cur; … public Iterator&lt;Integer&gt; iterator() { cur = lo; return this; } public boolean hasNext() { return cur &lt; hi; } public Integer next() { int v = cur; cur += step; return v; } }</code> With <code>Range rg = new Range(2, 11, 3)</code> (yields 2, 5, 8): <code>for (int x : rg) for (int y : rg) { count++; total += x * y; }</code> What are count and total?",
+     "steps": [
+      "Outer iterator(): cur = 2, returns rg itself. hasNext 2 &lt; 11; x = 2, cur = 5.",
+      "Inner iterator(): cur = 2 again (same object!). y = 2, 5, 8: count = 3, total = 2·2 + 2·5 + 2·8 = 30. Now cur = 11.",
+      "Back in the outer loop: hasNext checks the SAME cur = 11 → false. The outer loop ends after one x.",
+      "With a proper fresh iterator per call it would be 9 pairs and total (2 + 5 + 8)² = 225."
+     ],
+     "answer": "count = 3, total = 30 (verified by running)"
+    },
+    {
+     "type": "example",
+     "title": "Variant: an iterator that walks backward and skips nulls, with break",
+     "prompt": "A Bag stores items in an array; its iterator starts at index size − 1, skips null slots, and moves left. Add 5, 12, 30, 8, 2, 9 (indices 0–5), then clear(1) and clear(4) (set those slots to null). Run <code>for (int x : g) { if (x &gt; 20) break; s += x + \" \"; total += x; }</code> and print s + total.",
+     "steps": [
+      "Array: [5, null, 30, 8, null, 9].",
+      "Start at index 5 → 9: s = \"9 \", total 9.",
+      "Index 4 is null → skip to index 3 → 8: total 17.",
+      "Index 2 → 30 &gt; 20 → break. Index 0 (5) is never reached."
+     ],
+     "answer": "9 8 17 (verified by running)"
+    },
+    {
+     "type": "list",
+     "items": [
+      "Each call to <code>iterator()</code> returns a fresh iterator, so nested or repeated loops don’t interfere.",
+      "<code>hasNext()</code> must not change observable state; calling it twice in a row must give the same answer.",
+      "<code>next()</code> with no items left should throw NoSuchElementException.",
+      "An Iterator alone (not Iterable) cannot be used in a for-each loop."
+     ]
+    },
+    {
+     "type": "warn",
+     "text": "Modifying a Java collection while a for-each loop iterates over it usually throws ConcurrentModificationException (e.g. removing 2 from [1, 2, 3, 4] inside the loop). Use <code>it.remove()</code> on an explicit iterator instead: removing evens that way gives [1, 3]."
+    },
+    {
+     "type": "tip",
+     "text": "If an Iterable’s iterator() returns <code>this</code>, two loops over it share one position. That is a bug in real code and a favourite exam trap."
+    }
+   ]
+  },
+  {
+   "title": "Writing iterators that filter or skip",
+   "blocks": [
+    {
+     "type": "p",
+     "text": "The hard part of a filtering iterator is making <code>hasNext()</code> correct without consuming items. Standard trick: <b>keep the iterator positioned at the next valid item</b> at all times. Advance past invalid items in the constructor and at the end of every <code>next()</code>."
+    },
+    {
+     "type": "steps",
+     "title": "Recipe: lazy filtering iterator",
+     "items": [
+      "Fields: the underlying position (pointer, index, or inner iterator) and any bound/predicate.",
+      "A private <code>advance()</code> that moves forward until the position holds a valid item or the end is reached.",
+      "Constructor: initialize, then call advance().",
+      "hasNext(): just check whether the position is at the end.",
+      "next(): save the current item, step past it, call advance(), return the saved item."
+     ]
+    },
+    {
+     "type": "code",
+     "lang": "java",
+     "text": "// Yields the items of an IntList that are <= the list's first item.\nclass LEQIterator implements Iterator<Integer> {\n    private IntList p;\n    private int bound;\n    LEQIterator(IntList L) {\n        p = L;\n        bound = (L == null) ? 0 : L.first;\n        advance();\n    }\n    private void advance() { while (p != null && p.first > bound) p = p.rest; }\n    public boolean hasNext() { return p != null; }\n    public Integer next() {\n        if (!hasNext()) throw new NoSuchElementException();\n        int r = p.first;\n        p = p.rest;\n        advance();\n        return r;\n    }\n}"
+    },
+    {
+     "type": "example",
+     "title": "Filtering iterator trace",
+     "prompt": "Run LEQIterator on [5 8 3 5 9 1 6], on [2 9 9], and on null.",
+     "steps": [
+      "Bound = 5. Constructor’s advance: p at 5 (valid).",
+      "next → 5; step to 8, advance skips 8 → p at 3.",
+      "next → 3; p at 5 (valid). next → 5; advance skips 9 → p at 1.",
+      "next → 1; advance skips 6 → p = null; hasNext false.",
+      "[2 9 9]: yields 2 then skips both 9s. null: hasNext is false immediately."
+     ],
+     "answer": "5 3 5 1; 2; (nothing) (verified)"
+    },
+    {
+     "type": "example",
+     "title": "Lookahead filter over any iterator",
+     "prompt": "Write an iterator that wraps an <code>Iterator&lt;T> it</code> and a <code>Predicate&lt;T> p</code> and yields only items passing p. Trace on [4, 7, 10, 13, 16, 3] with “odd”.",
+     "steps": [
+      "You can’t peek at an Iterator, so store the next valid item in a field <code>nxt</code> and a flag <code>has</code>.",
+      "<code>adv()</code>: set has = false; while it.hasNext(): x = it.next(); if p.test(x) { nxt = x; has = true; return; }",
+      "Constructor calls adv(). hasNext returns has. next saves nxt, calls adv(), returns the saved value.",
+      "Trace: constructor consumes 4, finds 7. next → 7, adv consumes 10, finds 13. next → 13, adv consumes 16, finds 3. next → 3, adv finds nothing."
+     ],
+     "answer": "7 13 3 (verified)"
+    },
+    {
+     "type": "example",
+     "title": "Skip every other item from any Iterable",
+     "prompt": "Write an Iterable wrapper yielding items at positions 0, 2, 4, … of another Iterable; outputs for [10 11 12 13 14] and [10 11 12 13]?",
+     "steps": [
+      "iterator(): grab <code>Iterator&lt;T> it = src.iterator()</code> and return an anonymous Iterator.",
+      "hasNext(): <code>return it.hasNext();</code>",
+      "next(): <code>T r = it.next(); if (it.hasNext()) it.next(); return r;</code> — consume and discard the following item if it exists."
+     ],
+     "answer": "10 12 14 and 10 12 (verified)"
+    },
+    {
+     "type": "example",
+     "title": "A skipping iterator: keep only rising values",
+     "prompt": "<code>class SkipIter implements Iterator&lt;Integer&gt; { int[] a; int i = 0; … public boolean hasNext() { return i &lt; a.length; } public Integer next() { int v = a[i]; i++; while (i &lt; a.length &amp;&amp; a[i] &lt;= v) i++; return v; } }</code> What does iterating over {6, 2, 9, 9, 4, 12, 11, 15} print?",
+     "steps": [
+      "next: v = 6; skip 2 (≤ 6); stop at 9. → 6.",
+      "next: v = 9; skip 9 and 4; stop at 12. → 9.",
+      "next: v = 12; skip 11; stop at 15. → 12.",
+      "next: v = 15; i reaches the end. hasNext false.",
+      "Pattern: it yields each new running maximum (strictly bigger than the last one yielded)."
+     ],
+     "answer": "6 9 12 15 (verified by running)"
+    },
+    {
+     "type": "example",
+     "title": "Variant: hasNext with a side effect",
+     "prompt": "<code>class It implements Iterator&lt;Integer&gt; { int[] a; int i = -1; public boolean hasNext() { i += 1; return i &lt; a.length; } public Integer next() { return a[i]; } }</code> On {5, 6, 2, 9, 4}: <code>while (it.hasNext()) { int v = it.next(); if (v % 3 == 0 &amp;&amp; it.hasNext()) s += (v * 10 + it.next()) + \" \"; else s += v + \" \"; }</code>",
+     "steps": [
+      "Here hasNext ADVANCES i and next does not. Every hasNext call consumes a position.",
+      "hasNext: i = 0 → v = 5, not a multiple of 3 → \"5\".",
+      "hasNext: i = 1 → v = 6; multiple of 3, the inner hasNext moves i = 2 → next = 2 → 62.",
+      "hasNext: i = 3 → v = 9; inner hasNext i = 4 → 4 → 94.",
+      "hasNext: i = 5 → false."
+     ],
+     "answer": "5 62 94 (verified by running)"
+    },
+    {
+     "type": "warn",
+     "text": "hasNext() must be idempotent: calling it twice in a row must not skip anything. An iterator whose hasNext advances the position silently drops items whenever a caller checks hasNext twice (or not at all)."
+    },
+    {
+     "type": "tip",
+     "text": "For any iterator question, keep one line per call: <code>call → field values → returned value</code>. The bug or trick always shows up as a field changing where you didn’t expect it."
+    }
+   ]
+  },
+  {
+   "title": "A lazy BST in-order iterator",
+   "blocks": [
+    {
+     "type": "p",
+     "text": "Iterating a tree lazily (without first copying all keys into a list) uses an explicit stack that simulates the recursion. Invariant: the stack holds exactly the nodes whose key has not been returned but whose left subtree is finished or pending on the stack; the top is the next smallest key."
+    },
+    {
+     "type": "code",
+     "lang": "java",
+     "text": "class BSTIter implements Iterator<Integer> {\n    private Deque<Node> st = new ArrayDeque<>();\n    BSTIter(Node root) { pushLeft(root); }\n    private void pushLeft(Node n) { while (n != null) { st.push(n); n = n.left; } }\n    public boolean hasNext() { return !st.isEmpty(); }\n    public Integer next() {\n        Node n = st.pop();\n        pushLeft(n.right);      // the successor chain\n        return n.key;\n    }\n}"
+    },
+    {
+     "type": "steps",
+     "title": "Tracing the stack-based in-order iterator",
+     "items": [
+      "Constructor: push the root and its whole left spine (top = smallest key).",
+      "next(): pop the top node n (this is the answer); then push n.right and ITS whole left spine.",
+      "hasNext(): stack not empty.",
+      "Read the stack top-first after each call."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "Stack contents of the in-order iterator",
+     "prompt": "BST built by inserting 50, 30, 70, 20, 40, 60, 80, 35. Show the stack (top first) initially and after two next() calls; list all keys produced.",
+     "steps": [
+      "Constructor pushLeft(50): push 50, 30, 20. Stack top→bottom: 20 30 50.",
+      "next(): pop 20 (no right child) → returns 20. Stack: 30 50.",
+      "next(): pop 30, pushLeft(40) pushes 40, 35. Returns 30. Stack: 35 40 50.",
+      "Remaining nexts return 35, 40, 50, 60, 70, 80."
+     ],
+     "answer": "Initial [20 30 50]; after two nexts [35 40 50]; order 20 30 35 40 50 60 70 80 (verified)"
+    },
+    {
+     "type": "example",
+     "title": "A second trace with a deeper right subtree",
+     "prompt": "BST from inserting 8, 4, 12, 2, 6, 10, 14, 5, 7. Show the stack (top first) initially and after each of the first five next() calls.",
+     "steps": [
+      "Constructor: push 8, 4, 2 → [2 4 8].",
+      "next → 2 (no right child): [4 8].",
+      "next → 4; push right child 6 and its left spine 5: [5 6 8].",
+      "next → 5: [6 8]. next → 6; push 7: [7 8].",
+      "next → 7: [8]. (Then 8 pushes 12, 10 → [10 12]; later 10, 12 (push 14), 14.)"
+     ],
+     "answer": "[2 4 8] → [4 8] → [5 6 8] → [6 8] → [7 8] → [8] (verified by running)"
+    },
+    {
+     "type": "tip",
+     "text": "Each node is pushed and popped exactly once, so iterating all n keys costs Θ(n) total (amortized Θ(1) per next), using Θ(h) extra space where h is the height."
+    },
+    {
+     "type": "warn",
+     "text": "Space is Θ(h), not Θ(1): a tree built by inserting keys in decreasing order is a left spine, and the constructor pushes all n nodes at once."
+    }
+   ]
+  },
+  {
+   "title": "==, equals and the hashCode contract",
+   "blocks": [
+    {
+     "type": "p",
+     "text": "<code>==</code> compares the bits in two boxes: values for primitives, addresses for references. <code>equals</code> is a method asking whether two objects represent the same value. Object’s default equals is just ==."
+    },
+    {
+     "type": "steps",
+     "title": "Writing equals and hashCode",
+     "items": [
+      "Signature exactly <code>public boolean equals(Object o)</code> (Object, not your class).",
+      "<code>if (this == o) return true;</code> then <code>if (!(o instanceof Pt)) return false;</code> (also handles null).",
+      "Cast: <code>Pt p = (Pt) o;</code> and compare every field that defines equality (== for primitives, .equals for objects).",
+      "hashCode must combine ONLY fields used by equals: <code>31 * x + y</code> or <code>Objects.hash(x, y)</code>.",
+      "To predict HashSet/HashMap behaviour: bucket by hashCode first, then equals within the bucket."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "== vs equals on Strings and Integers",
+     "prompt": "Predict: <code>new String(\"cat\") == new String(\"cat\")</code>, <code>.equals</code> of them, <code>\"cat\" == \"cat\"</code>; and with <code>Integer i1 = 127, i2 = 127, i3 = 128, i4 = 128;</code> the values <code>i1 == i2</code>, <code>i3 == i4</code>, <code>i3.equals(i4)</code>.",
+     "steps": [
+      "Two <code>new</code> Strings are different objects: == false, equals true.",
+      "String literals are interned (shared), so \"cat\" == \"cat\" is true — an accident you must not rely on.",
+      "Autoboxing reuses cached Integer objects for −128…127: i1 == i2 true. 128 is not cached: two objects, i3 == i4 false, equals true."
+     ],
+     "answer": "false true true / true false true (verified)"
+    },
+    {
+     "type": "code",
+     "lang": "java",
+     "text": "class Pt {\n    int x, y;\n    @Override\n    public boolean equals(Object o) {          // parameter MUST be Object\n        if (this == o) return true;\n        if (!(o instanceof Pt other)) return false;   // handles null too\n        return x == other.x && y == other.y;\n    }\n    @Override\n    public int hashCode() { return 31 * x + y; }     // uses the same fields\n}"
+    },
+    {
+     "type": "thm",
+     "name": "equals rules",
+     "text": "Reflexive, symmetric, transitive, consistent, and <code>x.equals(null)</code> is false (no exception)."
+    },
+    {
+     "type": "thm",
+     "name": "hashCode contract",
+     "text": "If <code>a.equals(b)</code> then <code>a.hashCode() == b.hashCode()</code>. Unequal objects may share a hash code. Hash sets/maps first pick the bucket by hashCode, then use equals within it."
+    },
+    {
+     "type": "example",
+     "title": "Overriding equals without hashCode",
+     "prompt": "<code>NoHash</code> overrides equals (by field x) but not hashCode. Add <code>new NoHash(1)</code> twice to a HashSet. What are size() and contains(new NoHash(1))?",
+     "steps": [
+      "The default hashCode is identity-based, so the two equal objects (almost surely) get different hash codes and land in different buckets.",
+      "The set never compares them with equals, so both are stored.",
+      "contains(new NoHash(1)) looks in yet another bucket: false."
+     ],
+     "answer": "size 2, contains false — even though equals returns true (verified)"
+    },
+    {
+     "type": "example",
+     "title": "Overloading equals by accident",
+     "prompt": "<code>class Q { int v; public boolean equals(Q o) { return o != null && v == o.v; } }</code>. With <code>Q a = new Q(3), b = new Q(3); Object ob = b;</code> and a list containing a: predict <code>a.equals(b)</code>, <code>a.equals(ob)</code>, <code>list.contains(b)</code>.",
+     "steps": [
+      "a.equals(b): argument static type Q → the overload equals(Q) → true.",
+      "a.equals(ob): static type Object → only equals(Object) applies → Object’s address check → false.",
+      "list.contains calls equals(Object) internally → false."
+     ],
+     "answer": "true false false (verified)"
+    },
+    {
+     "type": "example",
+     "title": "Mutating a key inside a HashSet",
+     "prompt": "<code>Pt m = new Pt(1, 1); set.add(m); m.x = 5;</code> Now predict <code>set.contains(m)</code>, <code>set.contains(new Pt(1, 1))</code>, <code>set.size()</code>.",
+     "steps": [
+      "m was stored in the bucket for hashCode 31·1 + 1 = 32.",
+      "After mutation m.hashCode() = 156: contains(m) searches the wrong bucket → false.",
+      "new Pt(1, 1) hashes to the right bucket, but the object there now equals (5, 1), not (1, 1) → false.",
+      "The object is still in the set: size 1, and iterating finds it."
+     ],
+     "answer": "false false 1 (verified) — never mutate the fields used by hashCode while an object is a key"
+    },
+    {
+     "type": "example",
+     "title": "HashSet with a weak but legal hashCode",
+     "prompt": "Pt has the standard equals on (x, y) and <code>hashCode() { return x; }</code>. <code>Set&lt;Pt&gt; s = new HashSet&lt;&gt;(); Pt p = new Pt(2, 9); s.add(p); s.add(new Pt(2, 9)); s.add(new Pt(2, 1)); s.add(p); Object o = new Pt(2, 1);</code> Print <code>s.size(), s.contains(o), p.equals(new Pt(2, 1))</code>.",
+     "steps": [
+      "All three objects hash to 2 (same bucket), and equals decides.",
+      "add(p): new. add(new Pt(2, 9)): equals p → rejected. add(new Pt(2, 1)): not equal to p → added. add(p): already there.",
+      "size = 2. contains(o): o’s static type is Object, but HashSet calls equals(Object) → finds (2, 1) → true.",
+      "p.equals(new Pt(2, 1)): 9 ≠ 1 → false.",
+      "hashCode = x is legal (equal objects have equal x) but makes every point with the same x collide."
+     ],
+     "answer": "2 true false (verified by running)"
+    },
+    {
+     "type": "example",
+     "title": "Variant: HashMap put replaces the value",
+     "prompt": "Same Pt. <code>m.put(new Pt(3, 1), \"a\"); m.put(new Pt(3, 2), \"b\"); m.put(new Pt(3, 1), \"c\");</code> Print <code>m.size(), m.get(new Pt(3, 1)), m.get(new Pt(1, 3))</code>.",
+     "steps": [
+      "The third put finds an equal key (3, 1) → replaces \"a\" with \"c\"; no new entry.",
+      "size = 2.",
+      "get(new Pt(3, 1)) → \"c\". get(new Pt(1, 3)): bucket 1, nothing equal → null."
+     ],
+     "answer": "2 c null (verified by running)"
+    },
+    {
+     "type": "warn",
+     "text": "Writing <code>equals(Pt o)</code> instead of <code>equals(Object o)</code> overloads instead of overriding: collections still use Object’s identity check. Put @Override on it and the compiler catches this."
+    },
+    {
+     "type": "tip",
+     "text": "Quick test of any hashCode: take two objects your equals calls equal; if their hashCodes can differ, the hashCode is WRONG. Collisions between unequal objects only hurt speed, never correctness."
+    }
+   ]
+  },
+  {
+   "title": "Comparable and Comparator",
+   "blocks": [
+    {
+     "type": "p",
+     "text": "Sorting needs a rule for “which comes first”. A class can carry one built-in rule (<b>Comparable</b>, its natural order), and you can pass any number of outside rules (<b>Comparator</b> objects). Java’s object sorts (Collections.sort, List.sort) are <b>stable</b>: items that compare as equal keep their original relative order, which is what most trace questions test."
+    },
+    {
+     "type": "table",
+     "head": [
+      "",
+      "Comparable&lt;T>",
+      "Comparator&lt;T>"
+     ],
+     "rows": [
+      [
+       "Method",
+       "<code>int compareTo(T o)</code> on the object",
+       "<code>int compare(T a, T b)</code> on a separate object"
+      ],
+      [
+       "How many orders",
+       "one natural order per class",
+       "any number"
+      ],
+      [
+       "Used by",
+       "Collections.sort(list), TreeSet, TreeMap, Collections.max",
+       "list.sort(c), new TreeSet&lt;>(c), new PriorityQueue&lt;>(c)"
+      ]
+     ]
+    },
+    {
+     "type": "thm",
+     "name": "Sign convention",
+     "text": "Negative: first comes before second; zero: tie; positive: first comes after. Only the sign matters. Use <code>Integer.compare(a, b)</code>, not <code>a - b</code> (overflow: −5 − Integer.MAX_VALUE is a large positive number)."
+    },
+    {
+     "type": "code",
+     "lang": "java",
+     "text": "class Dog implements Comparable<Dog> {\n    String name; int size;\n    public int compareTo(Dog o) { return Integer.compare(size, o.size); }\n}\n// dogs = [Rex30, Ada5, Bo30, Cy12]\nCollections.sort(dogs);                       // [Ada5, Cy12, Rex30, Bo30]\ndogs.sort(Comparator.comparing((Dog d) -> d.name));\n                                              // [Ada5, Bo30, Cy12, Rex30]\ndogs.sort(Comparator.comparingInt((Dog d) -> d.size)\n          .reversed().thenComparing(d -> d.name));\n                                              // [Bo30, Rex30, Cy12, Ada5]"
+    },
+    {
+     "type": "steps",
+     "title": "Predicting a sort with comparators",
+     "items": [
+      "Turn the comparator into a key: comparing(f) sorts by f ascending; <code>.reversed()</code> flips the ENTIRE comparator built so far; <code>thenComparing</code> breaks ties only.",
+      "Group the items by the primary key in the right direction.",
+      "Inside each group, apply the tie-breaker; if none, keep the original input order (stable).",
+      "Collections.max/min return the FIRST maximal/minimal item in list order when there are ties."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "Sorting with natural order and comparators",
+     "prompt": "Explain each line of output above.",
+     "steps": [
+      "Natural order by size; Rex30 and Bo30 tie and Java’s object sort is stable, so Rex stays before Bo (input order).",
+      "By name: alphabetical Ada, Bo, Cy, Rex.",
+      "Size descending, then name ascending among ties: Bo30, Rex30, then 12, then 5."
+     ],
+     "answer": "Outputs as shown (verified)"
+    },
+    {
+     "type": "example",
+     "title": "Write compareTo for dotted version strings",
+     "prompt": "Order versions like \"1.10\", \"1.2\", \"1.2.0.1\" numerically part by part, with missing parts treated as 0. Sort [1.10, 1.2, 1.2.0.1, 1.9.9, 1.2.0, 0.99].",
+     "steps": [
+      "Parse into int arrays by splitting on \"\\\\.\" (a regex, so the dot must be escaped).",
+      "Loop i from 0 to the longer length; a = parts[i] or 0, b likewise; if a ≠ b return Integer.compare(a, b).",
+      "Return 0 if all parts tie, so 1.2 and 1.2.0 compare equal.",
+      "Sorted: 0.99 &lt; 1.2 = 1.2.0 &lt; 1.2.0.1 &lt; 1.9.9 &lt; 1.10 (10 > 9 numerically, unlike string order). The stable sort keeps 1.2 before 1.2.0 as in the input."
+     ],
+     "answer": "[0.99, 1.2, 1.2.0, 1.2.0.1, 1.9.9, 1.10] (verified)"
+    },
+    {
+     "type": "example",
+     "title": "Comparator chains and where .reversed() applies",
+     "prompt": "People (name, age, score) in this order: Ann(20, 3), Bob(19, 5), Cal(20, 5), Dee(19, 3), Eli(21, 4). Give the order after (1) <code>comparing(P::getAge).reversed()</code>; (2) <code>comparingInt(p -&gt; p.score).reversed().thenComparing(p -&gt; p.name, reverseOrder())</code>; (3) <code>comparing(P::getAge).thenComparing(P::getName).reversed()</code>.",
+     "steps": [
+      "(1) Age descending: 21 Eli; 20 Ann, Cal (input order kept); 19 Bob, Dee.",
+      "(2) Score descending: 5 {Bob, Cal}, 4 {Eli}, 3 {Ann, Dee}; ties by name reversed: Cal, Bob; Dee, Ann.",
+      "(3) The final .reversed() reverses the WHOLE chain: age descending AND name descending: Eli; Cal, Ann; Dee, Bob."
+     ],
+     "answer": "(1) Eli Ann Cal Bob Dee (2) Cal Bob Eli Dee Ann (3) Eli Cal Ann Dee Bob (verified by running)"
+    },
+    {
+     "type": "example",
+     "title": "Variant: a compareTo with many ties",
+     "prompt": "<code>class Card implements Comparable&lt;Card&gt; { int rank; String suit; public int compareTo(Card o) { return Integer.compare(rank % 4, o.rank % 4); } }</code> List: 9S, 6H, 4D, 5C, 10S, 8H. What are Collections.max, Collections.min, and the list after Collections.sort?",
+     "steps": [
+      "Keys rank % 4: 9S→1, 6H→2, 4D→0, 5C→1, 10S→2, 8H→0.",
+      "max: key 2; first in list order with key 2 is 6H. min: key 0; first is 4D.",
+      "Stable sort by key: 0 → 4D, 8H; 1 → 9S, 5C; 2 → 6H, 10S."
+     ],
+     "answer": "max 6H, min 4D, sorted [4D, 8H, 9S, 5C, 6H, 10S] (verified by running)"
+    },
+    {
+     "type": "warn",
+     "text": "A compareTo (or Comparator) that returns 0 for unequal objects makes TreeSet/TreeMap treat them as duplicates: a TreeSet of Rex30, Ada5, Bo30 ordered by size keeps only [Ada5, Rex30]."
+    },
+    {
+     "type": "tip",
+     "text": "String compareTo is lexicographic by char code: \"apple\".compareTo(\"banana\") = −1, \"Zoo\".compareTo(\"apple\") = −7 (uppercase letters come first), \"cat\".compareTo(\"catalog\") = −4 (a proper prefix is smaller; the result is the length difference)."
+    }
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "front": "Method(s) of Iterable&lt;T> and Iterator&lt;T>?",
+   "back": [
+    {
+     "type": "p",
+     "text": "Iterable: <code>Iterator&lt;T> iterator()</code>. Iterator: <code>boolean hasNext()</code>, <code>T next()</code>."
+    }
+   ]
+  },
+  {
+   "front": "What does <code>for (T x : c)</code> desugar to?",
+   "back": [
+    {
+     "type": "p",
+     "text": "<code>Iterator&lt;T> it = c.iterator(); while (it.hasNext()) { T x = it.next(); … }</code>"
+    }
+   ]
+  },
+  {
+   "front": "Where should an iterator store its position?",
+   "back": [
+    {
+     "type": "p",
+     "text": "In the iterator object (a field of the inner class), never in the collection, so independent iterations don’t interfere."
+    }
+   ]
+  },
+  {
+   "front": "Why is the iterator usually a non-static inner class?",
+   "back": [
+    {
+     "type": "p",
+     "text": "So it can access the outer collection’s fields (e.g. its array or sentinel)."
+    }
+   ]
+  },
+  {
+   "front": "Rule for hasNext()?",
+   "back": [
+    {
+     "type": "p",
+     "text": "No side effects visible to the caller: calling it repeatedly gives the same answer and does not consume items."
+    }
+   ]
+  },
+  {
+   "front": "Trick for a filtering iterator?",
+   "back": [
+    {
+     "type": "p",
+     "text": "Keep the position at the next valid item: advance past invalid items in the constructor and at the end of next(); hasNext just checks for the end."
+    }
+   ]
+  },
+  {
+   "front": "Iterator for a circular-sentinel DLList?",
+   "back": [
+    {
+     "type": "p",
+     "text": "Pointer p = sentinel.next; hasNext: p != sentinel; next: save p.item, p = p.next, return it."
+    }
+   ]
+  },
+  {
+   "front": "Lazy in-order BST iterator idea?",
+   "back": [
+    {
+     "type": "p",
+     "text": "Stack: constructor pushes the left spine; next pops n, pushes the left spine of n.right, returns n.key."
+    }
+   ]
+  },
+  {
+   "front": "What happens if you remove from an ArrayList inside a for-each over it?",
+   "back": [
+    {
+     "type": "p",
+     "text": "Usually ConcurrentModificationException. Use Iterator.remove()."
+    }
+   ]
+  },
+  {
+   "front": "Default Object.equals?",
+   "back": [
+    {
+     "type": "p",
+     "text": "Address comparison (same as ==)."
+    }
+   ]
+  },
+  {
+   "front": "Why must equals take Object?",
+   "back": [
+    {
+     "type": "p",
+     "text": "Otherwise it overloads instead of overriding; library code (contains, HashSet) calls equals(Object) and gets address comparison."
+    }
+   ]
+  },
+  {
+   "front": "Skeleton of a correct equals?",
+   "back": [
+    {
+     "type": "p",
+     "text": "<code>if (this == o) return true; if (!(o instanceof Pt other)) return false; return x == other.x &amp;&amp; y == other.y;</code>"
+    }
+   ]
+  },
+  {
+   "front": "The hashCode contract?",
+   "back": [
+    {
+     "type": "p",
+     "text": "a.equals(b) ⇒ a.hashCode() == b.hashCode(). The converse need not hold."
+    }
+   ]
+  },
+  {
+   "front": "Override equals but not hashCode — what breaks?",
+   "back": [
+    {
+     "type": "p",
+     "text": "Hash sets/maps: equal objects land in different buckets, so duplicates get stored and contains returns false."
+    }
+   ]
+  },
+  {
+   "front": "<code>Integer a = 127, b = 127; a == b</code>? With 128?",
+   "back": [
+    {
+     "type": "p",
+     "text": "true (cached −128…127); false for 128. Use equals."
+    }
+   ]
+  },
+  {
+   "front": "Mutating a field used by hashCode after inserting into a HashSet?",
+   "back": [
+    {
+     "type": "p",
+     "text": "The object is stranded in the old bucket: contains returns false for it and for its old value; it still counts in size."
+    }
+   ]
+  },
+  {
+   "front": "Comparable vs Comparator?",
+   "back": [
+    {
+     "type": "p",
+     "text": "Comparable: natural order, compareTo(T o) inside the class. Comparator: external, compare(T a, T b), any number of orders."
+    }
+   ]
+  },
+  {
+   "front": "Sign of compareTo?",
+   "back": [
+    {
+     "type": "p",
+     "text": "Negative = this before o; 0 = tie; positive = after."
+    }
+   ]
+  },
+  {
+   "front": "Why use Integer.compare(a, b) instead of a − b?",
+   "back": [
+    {
+     "type": "p",
+     "text": "Subtraction can overflow and give the wrong sign."
+    }
+   ]
+  },
+  {
+   "front": "Comparator for strings by length, then reverse alphabetical?",
+   "back": [
+    {
+     "type": "p",
+     "text": "<code>Comparator.comparingInt(String::length).thenComparing(Comparator.reverseOrder())</code>"
+    }
+   ]
+  },
+  {
+   "front": "What does <code>c.reversed()</code> do?",
+   "back": [
+    {
+     "type": "p",
+     "text": "Returns a comparator with the opposite order."
+    }
+   ]
+  },
+  {
+   "front": "Inconsistent compareTo and equals: effect on TreeSet?",
+   "back": [
+    {
+     "type": "p",
+     "text": "Items with compare = 0 are treated as duplicates and one is dropped."
+    }
+   ]
+  },
+  {
+   "front": "<code>\"cat\".compareTo(\"catalog\")</code>?",
+   "back": [
+    {
+     "type": "p",
+     "text": "Negative (−4): a proper prefix comes first."
+    }
+   ]
+  },
+  {
+   "front": "Is Collections.sort / List.sort on objects stable?",
+   "back": [
+    {
+     "type": "p",
+     "text": "Yes (TimSort, a merge sort variant): ties keep their input order."
+    }
+   ]
+  }
+ ],
+ "hard": [
+  {
+   "title": "Iterator over a ragged 2D array",
+   "level": "hard",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Write an <code>Iterator&lt;Integer></code> over an <code>int[][] g</code> that yields all elements row by row, where rows may be empty (length 0). hasNext must be Θ(1) and must not skip work in a way that breaks repeated hasNext calls. What does it yield for {{}, {1, 2}, {}, {}, {3}, {}}?"
+    }
+   ],
+   "answer": "1 2 3",
+   "solution": [
+    {
+     "type": "code",
+     "lang": "java",
+     "text": "class Grid implements Iterator<Integer> {\n    private int[][] g; private int r = 0, c = 0;\n    Grid(int[][] g) { this.g = g; skip(); }\n    private void skip() {                     // move to a valid (r, c) or r == g.length\n        while (r < g.length && c >= g[r].length) { r++; c = 0; }\n    }\n    public boolean hasNext() { return r < g.length; }\n    public Integer next() {\n        int x = g[r][c];\n        c++;\n        skip();\n        return x;\n    }\n}"
+    },
+    {
+     "type": "p",
+     "text": "Invariant: (r, c) always indexes the next element, or r == g.length. skip() runs in the constructor (to jump over the leading empty row) and after each next (to jump over trailing/interior empty rows). hasNext is a single comparison. Verified: 1 2 3."
+    }
+   ]
+  },
+  {
+   "title": "Write a lazy in-order BST iterator",
+   "level": "very hard",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Write an Iterator over a BST’s keys in increasing order that uses O(h) extra memory (no precomputed list). Prove next() is amortized Θ(1). For the BST from inserting 50, 30, 70, 20, 40, 60, 80, 35, what is on the stack (top first) after the third next() call?"
+    }
+   ],
+   "answer": "Stack [40 50] after three nexts (20, 30, 35 returned)",
+   "solution": [
+    {
+     "type": "p",
+     "text": "Code: stack-based BSTIter from the lesson (constructor pushLeft(root); next pops n, pushLeft(n.right), returns n.key)."
+    },
+    {
+     "type": "p",
+     "text": "After 2 nexts the stack is [35 40 50] (verified). Third next pops 35 (no right child): stack [40 50], returns 35."
+    },
+    {
+     "type": "p",
+     "text": "Amortized: every node is pushed exactly once (when it lies on a left spine) and popped exactly once, so n calls cost Θ(n) total. Memory: the stack holds at most one root-to-leaf path: O(h)."
+    }
+   ]
+  },
+  {
+   "title": "A comparator that remembers",
+   "level": "very hard",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Design a class <code>Judge&lt;T extends Comparable&lt;T>></code> that implements both <code>Comparator&lt;T></code> and <code>Iterable&lt;T></code>. compare(a, b) returns a.compareTo(b), and additionally records whichever argument was strictly larger (nothing on ties). Iterating a Judge yields every recorded item in the order recorded. Write it and say what iterating yields after sorting [3, 1, 2] with <code>list.sort(judge)</code> — and why you can’t predict the exact sequence without knowing the sort’s comparisons."
+    }
+   ],
+   "answer": "A list of the larger item from each non-tie comparison the sort made; depends on the algorithm",
+   "solution": [
+    {
+     "type": "code",
+     "lang": "java",
+     "text": "class Judge<T extends Comparable<T>> implements Comparator<T>, Iterable<T> {\n    private List<T> winners = new ArrayList<>();\n    public int compare(T a, T b) {\n        int c = a.compareTo(b);\n        if (c > 0) winners.add(a);\n        else if (c < 0) winners.add(b);\n        return c;\n    }\n    public Iterator<T> iterator() { return winners.iterator(); }\n}"
+    },
+    {
+     "type": "p",
+     "text": "Iteration delegates to the list’s iterator (fresh one per call). The sequence depends on exactly which comparisons the sort performs and in which argument order; Java’s TimSort on 3 items uses binary insertion, so the comparisons are an implementation detail. Exam lesson: a comparator is just an object; it can hold state, and an Iterable only needs to return an Iterator."
+    }
+   ]
+  },
+  {
+   "title": "Equals and hashCode for a class with an array field",
+   "level": "very hard",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "class Poly { int[] coef; } represents polynomials, where trailing zeros don’t matter ([1, 2] and [1, 2, 0] are the same polynomial). Write equals and hashCode satisfying the contract. Why is <code>Arrays.hashCode(coef)</code> wrong here?"
+    }
+   ],
+   "answer": "Compare up to the last nonzero coefficient; hash only that prefix",
+   "solution": [
+    {
+     "type": "code",
+     "lang": "java",
+     "text": "private int degreeLen() {                 // length without trailing zeros\n    int n = coef.length;\n    while (n > 0 && coef[n - 1] == 0) n--;\n    return n;\n}\n@Override public boolean equals(Object o) {\n    if (this == o) return true;\n    if (!(o instanceof Poly)) return false;\n    Poly p = (Poly) o;\n    int n = degreeLen();\n    if (n != p.degreeLen()) return false;\n    for (int i = 0; i < n; i++) if (coef[i] != p.coef[i]) return false;\n    return true;\n}\n@Override public int hashCode() {\n    int h = 0, n = degreeLen();\n    for (int i = 0; i < n; i++) h = 31 * h + coef[i];\n    return h;\n}"
+    },
+    {
+     "type": "p",
+     "text": "Arrays.hashCode includes the trailing zeros, so [1, 2] and [1, 2, 0] would be equal but hash differently, violating the contract (a HashSet could store both). Hashing exactly the fields/prefix that equals compares fixes it."
+    }
+   ]
+  },
+  {
+   "title": "Remove during iteration: when does it throw?",
+   "level": "hard",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "For <code>List&lt;Integer> L = new ArrayList&lt;>(List.of(1, 2, 3, 4))</code>, predict: (a) <code>for (int x : L) if (x == 2) L.remove(Integer.valueOf(x));</code> (b) the same with x == 3. (c) Using an explicit iterator, remove the even numbers. Explain (b)."
+    }
+   ],
+   "answer": "(a) ConcurrentModificationException (b) no exception, L = [1, 2, 4] (c) [1, 3]",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) After removing 2, the next call to next() checks the modification count and throws ConcurrentModificationException."
+    },
+    {
+     "type": "p",
+     "text": "(b) After removing 3 (index 2), size becomes 3 and the iterator’s cursor is 3, so hasNext() (cursor != size) returns false: the loop ends before next() can detect the change. The 4 is never visited. Result [1, 2, 4]."
+    },
+    {
+     "type": "p",
+     "text": "(c) <code>Iterator&lt;Integer> it = L.iterator(); while (it.hasNext()) if (it.next() % 2 == 0) it.remove();</code> → [1, 3]. All three verified by running."
+    }
+   ]
+  },
+  {
+   "title": "TreeSet with an inconsistent comparator",
+   "level": "hard",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Dog compares by size only. What do <code>new TreeSet&lt;>(List.of(Rex30, Ada5, Bo30))</code> and its size print? How would you fix the class so both dogs are kept while still sorting primarily by size?"
+    }
+   ],
+   "answer": "[Ada5, Rex30], size 2; break ties by name",
+   "solution": [
+    {
+     "type": "p",
+     "text": "TreeSet uses compareTo, not equals, to detect duplicates. Bo30 compares 0 with Rex30 so it is considered already present and dropped (verified)."
+    },
+    {
+     "type": "p",
+     "text": "Fix: <code>int c = Integer.compare(size, o.size); return c != 0 ? c : name.compareTo(o.name);</code> — now compareTo is consistent with equals (if equals compares name and size)."
+    }
+   ]
+  },
+  {
+   "title": "Multi-key comparator",
+   "level": "hard",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Sort [\"pear\", \"fig\", \"kiwi\", \"apple\", \"date\"] by length ascending and, among equal lengths, in reverse alphabetical order. Write the comparator two ways: with a lambda, and with Comparator combinators. Result?"
+    }
+   ],
+   "answer": "[fig, pear, kiwi, date, apple]",
+   "solution": [
+    {
+     "type": "code",
+     "lang": "java",
+     "text": "Comparator<String> c1 = (a, b) -> {\n    int d = Integer.compare(a.length(), b.length());\n    return d != 0 ? d : b.compareTo(a);        // reversed: b vs a\n};\nComparator<String> c2 = Comparator.comparingInt(String::length)\n                                  .thenComparing(Comparator.reverseOrder());"
+    },
+    {
+     "type": "p",
+     "text": "Length 3: fig. Length 4: pear, kiwi, date in reverse alphabetical order. Length 5: apple. Verified."
+    }
+   ]
+  },
+  {
+   "title": "Peeking iterator",
+   "level": "hard",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Write <code>PeekIterator&lt;T> implements Iterator&lt;T></code> wrapping any Iterator, adding <code>T peek()</code> that returns the next item without consuming it. peek and hasNext must be callable any number of times. Show a trace on [1, 2]: peek, peek, next, hasNext, next, hasNext."
+    }
+   ],
+   "answer": "1, 1, 1, true, 2, false",
+   "solution": [
+    {
+     "type": "code",
+     "lang": "java",
+     "text": "class PeekIterator<T> implements Iterator<T> {\n    private Iterator<T> it; private T buf; private boolean full = false;\n    PeekIterator(Iterator<T> it) { this.it = it; }\n    public T peek() {\n        if (!full) { buf = it.next(); full = true; }   // NoSuchElement if empty\n        return buf;\n    }\n    public boolean hasNext() { return full || it.hasNext(); }\n    public T next() {\n        if (full) { full = false; return buf; }\n        return it.next();\n    }\n}"
+    },
+    {
+     "type": "p",
+     "text": "The one-slot buffer makes peek idempotent: first peek pulls 1 into buf, second peek returns the buffer. next returns the buffered 1 and empties it. hasNext: buffer empty but inner has 2 → true. next → 2. hasNext → false."
+    }
+   ]
+  }
+ ],
+ "keyFacts": [
+  "Iterable gives iterator(); Iterator gives hasNext() (no side effects) and next() (return then advance). for-each needs Iterable.",
+  "Filtering iterator: keep the position at the next valid item (advance in constructor and after each next).",
+  "Lazy BST iterator: stack of the left spine; next pops n and pushes the left spine of n.right; Θ(h) space, amortized Θ(1).",
+  "equals(Object o): this == o; instanceof check (handles null); compare fields. Never equals(MyType).",
+  "Contract: a.equals(b) ⇒ equal hashCodes. Override both, using the same fields.",
+  "Never mutate hashCode fields of a key stored in a HashSet/HashMap.",
+  "compareTo/compare: negative = before, 0 = tie, positive = after. Use Integer.compare, not subtraction.",
+  "TreeSet/TreeMap use compareTo for duplicates; Java object sorts are stable."
+ ],
+ "parsons": [
+  {
+   "title": "A correct equals",
+   "goal": "Override equals for class Pt with int fields x and y so that it works in HashSet and List.contains.",
+   "lines": [
+    "@Override",
+    "public boolean equals(Object o) {",
+    "    if (!(o instanceof Pt)) return false;",
+    "    Pt other = (Pt) o;",
+    "    return x == other.x && y == other.y;",
+    "}"
+   ],
+   "distractors": [
+    "public boolean equals(Pt o) {",
+    "    if (o == null) return true;",
+    "    return this == o;"
+   ],
+   "test": {
+    "starter": "@Override\npublic boolean equals(Object o) {\n    // TODO\n}",
+    "harness": "import java.util.*;\nclass Pt {\n    int x, y;\n    Pt(int x, int y) { this.x = x; this.y = y; }\n    @Override public int hashCode() { return 31 * x + y; }\n//@@STUDENT@@\n}\npublic class Main {\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    public static void main(String[] args) {\n        Pt a = new Pt(1, 2), b = new Pt(1, 2), c = new Pt(2, 1), d = new Pt(1, 3);\n        Object ob = new Pt(1, 2);\n        t(\"a.equals(b) same coords\", () -> a.equals(b));\n        t(\"a.equals(a)\", () -> a.equals(a));\n        t(\"a.equals(c) swapped coords\", () -> a.equals(c));\n        t(\"a.equals(d) differ in y\", () -> a.equals(d));\n        t(\"a.equals(null)\", () -> a.equals(null));\n        t(\"a.equals(\\\"(1,2)\\\")\", () -> a.equals(\"(1,2)\"));\n        t(\"a.equals((Object) copy)\", () -> a.equals(ob));\n        t(\"HashSet contains copy\", () -> { Set<Pt> s = new HashSet<>(); s.add(a); return s.contains(new Pt(1, 2)); });\n        t(\"HashSet size after adding 3 equal points\", () -> { Set<Pt> s = new HashSet<>(); s.add(a); s.add(b); s.add(new Pt(1, 2)); return s.size(); });\n        t(\"List.contains copy / non-member\", () -> { List<Pt> L = new ArrayList<>(Arrays.asList(c, a)); return L.contains(new Pt(1, 2)) + \" \" + L.contains(new Pt(5, 5)); });\n        t(\"List.indexOf copy\", () -> new ArrayList<>(Arrays.asList(d, c, b)).indexOf(new Pt(1, 2)));\n    }\n}\n",
+    "expected": "a.equals(b) same coords: true\na.equals(a): true\na.equals(c) swapped coords: false\na.equals(d) differ in y: false\na.equals(null): false\na.equals(\"(1,2)\"): false\na.equals((Object) copy): true\nHashSet contains copy: true\nHashSet size after adding 3 equal points: 1\nList.contains copy / non-member: true false\nList.indexOf copy: 2\n"
+   }
+  },
+  {
+   "title": "Comparator with a tie-breaker",
+   "goal": "Order dogs by size descending, breaking ties by name ascending.",
+   "lines": [
+    "Comparator&lt;Dog> c = (d1, d2) -> {",
+    "    int bySize = Integer.compare(d2.size, d1.size);",
+    "    if (bySize != 0) return bySize;",
+    "    return d1.name.compareTo(d2.name);",
+    "};"
+   ],
+   "distractors": [
+    "    int bySize = d1.size - d2.size;",
+    "    if (bySize == 0) return bySize;",
+    "    return d2.name.compareTo(d1.name);"
+   ],
+   "test": {
+    "starter": "Comparator<Dog> c = (d1, d2) -> {\n    // TODO\n};",
+    "harness": "import java.util.*;\nclass Dog {\n    String name; int size;\n    Dog(String n, int s) { name = n; size = s; }\n    public String toString() { return name + \"(\" + size + \")\"; }\n}\npublic class Main {\n    static Comparator<Dog> make() {\n//@@STUDENT@@\n        return c;\n    }\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    static String sorted(Dog... ds) { List<Dog> L = new ArrayList<>(Arrays.asList(ds)); L.sort(make()); return L.toString(); }\n    public static void main(String[] args) {\n        t(\"empty\", () -> sorted());\n        t(\"single\", () -> sorted(new Dog(\"rex\", 5)));\n        t(\"distinct sizes\", () -> sorted(new Dog(\"a\", 3), new Dog(\"b\", 10), new Dog(\"c\", 7)));\n        t(\"ties broken by name\", () -> sorted(new Dog(\"max\", 5), new Dog(\"bo\", 5), new Dog(\"zed\", 9), new Dog(\"al\", 5)));\n        t(\"same name, different sizes\", () -> sorted(new Dog(\"fido\", 1), new Dog(\"fido\", 2)));\n        t(\"negative and huge sizes\", () -> sorted(new Dog(\"p\", Integer.MIN_VALUE), new Dog(\"q\", Integer.MAX_VALUE), new Dog(\"r\", 0)));\n        t(\"sign of compare(equal dogs)\", () -> Integer.signum(make().compare(new Dog(\"x\", 4), new Dog(\"x\", 4))));\n        t(\"sign of compare(big, small)\", () -> Integer.signum(make().compare(new Dog(\"x\", 9), new Dog(\"y\", 4))));\n        t(\"sign of compare(ann, bob) same size\", () -> Integer.signum(make().compare(new Dog(\"ann\", 4), new Dog(\"bob\", 4))));\n    }\n}\n",
+    "expected": "empty: []\nsingle: [rex(5)]\ndistinct sizes: [b(10), c(7), a(3)]\nties broken by name: [zed(9), al(5), bo(5), max(5)]\nsame name, different sizes: [fido(2), fido(1)]\nnegative and huge sizes: [q(2147483647), r(0), p(-2147483648)]\nsign of compare(equal dogs): 0\nsign of compare(big, small): -1\nsign of compare(ann, bob) same size: -1\n"
+   }
+  },
+  {
+   "title": "Filtering iterator: next()",
+   "goal": "In LEQIterator (fields IntList p, int bound; advance() skips nodes with first > bound so p always sits on a valid item), write next().",
+   "lines": [
+    "public Integer next() {",
+    "    if (!hasNext()) throw new NoSuchElementException();",
+    "    int r = p.first;",
+    "    p = p.rest;",
+    "    advance();",
+    "    return r;",
+    "}"
+   ],
+   "distractors": [
+    "    p = p.rest.rest;",
+    "    return p.first;",
+    "    if (hasNext()) throw new NoSuchElementException();"
+   ],
+   "test": {
+    "starter": "public Integer next() {\n    // TODO\n}",
+    "harness": "import java.util.*;\nclass IntList {\n    int first; IntList rest;\n    IntList(int f, IntList r) { first = f; rest = r; }\n    static IntList of(int... a) { IntList L = null; for (int i = a.length - 1; i >= 0; i--) L = new IntList(a[i], L); return L; }\n    static String str(IntList L) {\n        StringBuilder sb = new StringBuilder(\"[\"); int c = 0;\n        for (IntList p = L; p != null; p = p.rest) { if (c > 0) sb.append(\" \"); if (++c > 30) { sb.append(\"...\"); break; } sb.append(p.first); }\n        return sb.append(\"]\").toString();\n    }\n}\nclass LEQIterator implements Iterator<Integer> {\n    IntList p; int bound;\n    LEQIterator(IntList L, int bound) { p = L; this.bound = bound; advance(); }\n    void advance() { while (p != null && p.first > bound) p = p.rest; }\n    public boolean hasNext() { return p != null; }\n//@@STUDENT@@\n}\npublic class Main {\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    static String all(IntList L, int b) {\n        LEQIterator it = new LEQIterator(L, b); List<Integer> out = new ArrayList<>();\n        while (it.hasNext() && out.size() < 30) out.add(it.next());\n        return out.toString();\n    }\n    public static void main(String[] args) {\n        t(\"null list, bound 5\", () -> all(null, 5));\n        t(\"[1 9 2 8 3] bound 5\", () -> all(IntList.of(1, 9, 2, 8, 3), 5));\n        t(\"[9 9 1] bound 5\", () -> all(IntList.of(9, 9, 1), 5));\n        t(\"[1 2 3] bound 10\", () -> all(IntList.of(1, 2, 3), 10));\n        t(\"[6 7] bound 5\", () -> all(IntList.of(6, 7), 5));\n        t(\"[5 6 5] bound 5 (equal to bound)\", () -> all(IntList.of(5, 6, 5), 5));\n        t(\"[4] bound 4\", () -> all(IntList.of(4), 4));\n        t(\"next() on exhausted iterator\", () -> { LEQIterator it = new LEQIterator(IntList.of(1, 9), 5); it.next(); return it.next(); });\n        t(\"next() on empty iterator\", () -> new LEQIterator(IntList.of(8), 5).next());\n        t(\"hasNext after one next on [3 9 9 4]\", () -> { LEQIterator it = new LEQIterator(IntList.of(3, 9, 9, 4), 5); int a = it.next(); return a + \" \" + it.hasNext() + \" \" + it.p.first; });\n    }\n}\n",
+    "expected": "null list, bound 5: []\n[1 9 2 8 3] bound 5: [1, 2, 3]\n[9 9 1] bound 5: [1]\n[1 2 3] bound 10: [1, 2, 3]\n[6 7] bound 5: []\n[5 6 5] bound 5 (equal to bound): [5, 5]\n[4] bound 4: [4]\nnext() on exhausted iterator: EXC NoSuchElementException\nnext() on empty iterator: EXC NoSuchElementException\nhasNext after one next on [3 9 9 4]: 3 true 4\n"
+   }
+  },
+  {
+   "title": "Lazy BST iterator: next()",
+   "goal": "The iterator keeps a stack whose top is the next smallest node (the constructor pushed the left spine of the root). Write next().",
+   "lines": [
+    "public Integer next() {",
+    "    Node n = stack.pop();",
+    "    Node c = n.right;",
+    "    while (c != null) { stack.push(c); c = c.left; }",
+    "    return n.key;",
+    "}"
+   ],
+   "distractors": [
+    "    Node c = n.left;",
+    "    while (c != null) { stack.push(c); c = c.right; }",
+    "    Node n = stack.peek();"
+   ],
+   "test": {
+    "starter": "public Integer next() {\n    // TODO\n}",
+    "harness": "import java.util.*;\nclass Node {\n    int key; Node left, right;\n    Node(int k) { key = k; }\n    static Node insert(Node n, int k) { if (n == null) return new Node(k); if (k < n.key) n.left = insert(n.left, k); else if (k > n.key) n.right = insert(n.right, k); return n; }\n}\nclass BSTIterator implements Iterator<Integer> {\n    Stack<Node> stack = new Stack<>();\n    BSTIterator(Node root) { for (Node c = root; c != null; c = c.left) stack.push(c); }\n    public boolean hasNext() { return !stack.isEmpty(); }\n//@@STUDENT@@\n}\npublic class Main {\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    static String all(int... keys) {\n        Node r = null; for (int k : keys) r = Node.insert(r, k);\n        BSTIterator it = new BSTIterator(r); List<Integer> out = new ArrayList<>();\n        while (it.hasNext() && out.size() < 30) out.add(it.next());\n        return out + \" stackLeft=\" + it.stack.size();\n    }\n    public static void main(String[] args) {\n        t(\"empty tree\", () -> all());\n        t(\"single 5\", () -> all(5));\n        t(\"insert 5 3 8 1 4 7 9\", () -> all(5, 3, 8, 1, 4, 7, 9));\n        t(\"right spine 1 2 3 4\", () -> all(1, 2, 3, 4));\n        t(\"left spine 4 3 2 1\", () -> all(4, 3, 2, 1));\n        t(\"zigzag 10 2 8 4 6\", () -> all(10, 2, 8, 4, 6));\n        t(\"insert 50 30 70 20 40 60 80 35 45 65\", () -> all(50, 30, 70, 20, 40, 60, 80, 35, 45, 65));\n        t(\"first two of 5 3 8 4\", () -> { Node r = null; for (int k : new int[]{5, 3, 8, 4}) r = Node.insert(r, k); BSTIterator it = new BSTIterator(r); return it.next() + \" \" + it.next() + \" stack=\" + it.stack.size(); });\n    }\n}\n",
+    "expected": "empty tree: [] stackLeft=0\nsingle 5: [5] stackLeft=0\ninsert 5 3 8 1 4 7 9: [1, 3, 4, 5, 7, 8, 9] stackLeft=0\nright spine 1 2 3 4: [1, 2, 3, 4] stackLeft=0\nleft spine 4 3 2 1: [1, 2, 3, 4] stackLeft=0\nzigzag 10 2 8 4 6: [2, 4, 6, 8, 10] stackLeft=0\ninsert 50 30 70 20 40 60 80 35 45 65: [20, 30, 35, 40, 45, 50, 60, 65, 70, 80] stackLeft=0\nfirst two of 5 3 8 4: 3 4 stack=1\n"
+   }
+  }
+ ]
+}

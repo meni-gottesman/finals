@@ -28,8 +28,32 @@
      "text": "Two keys landing in the same bucket. Unavoidable (pigeonhole: infinitely many keys, M buckets)."
     },
     {
+     "type": "steps",
+     "title": "Computing a bucket",
+     "items": [
+      "Get the hash code (Integer: the value itself; String: the 31-polynomial; your class: its hashCode()).",
+      "bucket = floorMod(hashCode, M): the remainder in 0 … M − 1, even for negative hash codes.",
+      "For a negative h with % in Java: h % M is negative; add M to get floorMod (e.g. −11 % 8 = −3, floorMod = 5)."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "Buckets for Integers and Strings",
+     "prompt": "M = 13. Buckets of the Strings \"dog\", \"Ab\", \"zz\", \"Hi\" (codes: A 65, H 72, b 98, d 100, g 103, i 105, o 111, z 122); and with M = 8, the buckets of the Integers −6, −11, 26.",
+     "steps": [
+      "\"dog\" = 100·31² + 111·31 + 103 = 96100 + 3441 + 103 = 99644; 99644 = 13·7664 + 12 → bucket 12.",
+      "\"Ab\" = 65·31 + 98 = 2113 = 13·162 + 7 → 7. \"zz\" = 122·31 + 122 = 3904 = 13·300 + 4 → 4. \"Hi\" = 72·31 + 105 = 2337 = 13·179 + 10 → 10.",
+      "Integers: floorMod(−6, 8) = 2 (−6 + 8); floorMod(−11, 8) = 5 (−11 + 16); 26 mod 8 = 2."
+     ],
+     "answer": "12, 7, 4, 10; and 2, 5, 2 (verified by running Java)"
+    },
+    {
      "type": "warn",
      "text": "<code>Math.abs(h) % M</code> is not safe either: Math.abs(Integer.MIN_VALUE) is still Integer.MIN_VALUE (negative), and the String \"polygenelubricants\" actually has hash code Integer.MIN_VALUE."
+    },
+    {
+     "type": "tip",
+     "text": "Shortcut for String hashes mod M: reduce as you go with h = (31·h + c) mod M. For \"dog\" mod 13: 100 → 9; 31·9 + 111 = 390 → 0; 0 + 103 = 103 → 12 ✓."
     }
    ]
   },
@@ -37,9 +61,22 @@
    "title": "Hash codes in Java",
    "blocks": [
     {
+     "type": "p",
+     "text": "A hash table is only as good as its hash function. Java gives every object a hashCode(); the table turns it into a bucket number. Two separate questions matter: is the hashCode VALID (equal objects get equal codes, otherwise lookups fail) and is it GOOD (unequal objects rarely share codes, otherwise chains get long and everything slows to Θ(N))."
+    },
+    {
      "type": "thm",
      "name": "String.hashCode",
      "text": "For s of length n: s[0]·31^(n−1) + s[1]·31^(n−2) + ⋯ + s[n−1], computed with int overflow. Computed by the loop h = 31·h + c."
+    },
+    {
+     "type": "steps",
+     "title": "Judging a hashCode",
+     "items": [
+      "VALID (correct): it may only use fields that equals also uses (or fewer), and must be deterministic. Random numbers, identity hashes, or extra fields make it invalid.",
+      "GOOD (fast): equal-looking but unequal keys should get different codes, spread over many values. Sums and products lose order and collide a lot.",
+      "To compare two hash functions on a data set: compute each key’s bucket and report the largest bucket (the worst chain)."
+     ]
     },
     {
      "type": "example",
@@ -76,6 +113,39 @@
       "Return 0 for every key: one bucket holds everything → Θ(N) per operation."
      ],
      "answer": "199 vs 3169 distinct hash codes (verified)"
+    },
+    {
+     "type": "example",
+     "title": "Largest bucket under three hash functions",
+     "prompt": "Nine points (1,4) (2,2) (4,1) (3,0) (0,5) (6,3) (2,6) (5,5) (3,3) go into M = 7 buckets (floorMod). Largest bucket when hashCode is (1) x·y, (2) x − y, (3) 31x + y?",
+     "steps": [
+      "(1) x·y: 4, 4, 4, 0, 0, 18, 12, 25, 9 → mod 7: 4, 4, 4, 0, 0, 4, 5, 4, 2. Bucket 4 holds 5 points.",
+      "(2) x − y: −3, 0, 3, 3, −5, 3, −4, 0, 0 → floorMod: 4, 0, 3, 3, 2, 3, 3, 0, 0. Bucket 3 holds 4 points (bucket 0 holds 3).",
+      "(3) 31x + y: 35, 64, 125, 93, 5, 189, 68, 160, 96 → 0, 1, 6, 2, 5, 0, 5, 6, 5. Largest bucket 3.",
+      "x·y is especially bad: every point with a 0 coordinate collides at 0, and (1,4), (2,2), (4,1) all give 4."
+     ],
+     "answer": "5, 4, 3 (verified by computation)"
+    },
+    {
+     "type": "example",
+     "title": "Variant: which hashCodes are valid?",
+     "prompt": "Fields int x, y, z and String name; equals compares only x and name. Valid? (a) <code>31 * x + name.hashCode()</code> (b) <code>x + z</code> (c) <code>name.length()</code> (d) <code>0</code> (e) <code>Objects.hash(x, y)</code> (f) <code>System.identityHashCode(this)</code>",
+     "steps": [
+      "Rule: equal objects (same x and name) must get the same code.",
+      "(a) uses x and name only → valid (and good).",
+      "(b) uses z, which equals ignores: two equal objects with different z hash differently → invalid.",
+      "(c) uses only name → valid (weak). (d) constant → valid (terrible: everything collides).",
+      "(e) uses y → invalid. (f) differs for distinct equal objects → invalid."
+     ],
+     "answer": "Valid: (a), (c), (d). Invalid: (b), (e), (f)"
+    },
+    {
+     "type": "warn",
+     "text": "“Valid” and “good” are different questions. <code>return 0;</code> is perfectly valid and makes every operation Θ(N); <code>return x + y + z;</code> may spread well but is invalid if equals ignores z."
+    },
+    {
+     "type": "tip",
+     "text": "To build a good hashCode by hand, use the String recipe: start with h = 17 (or 0), and for each field f used by equals do h = 31·h + hash(f). That is exactly what Objects.hash(x, y, …) does."
     }
    ]
   },
@@ -91,6 +161,16 @@
      "text": "α = N / M  ·  resize when α > threshold  ·  new index = floorMod(hashCode, newM)"
     },
     {
+     "type": "steps",
+     "title": "Hash table traces and load-factor questions",
+     "items": [
+      "Insert: bucket = floorMod(key, M); append at the END of the chain (unless told otherwise). N += 1.",
+      "After the insert, test the rule exactly as stated (e.g. N/M &gt; 1.5 is strict: N/M = 1.5 does NOT resize).",
+      "Resize: new M; walk old buckets 0, 1, … and each chain front to back, appending each key to its new chain.",
+      "Load-factor questions: list the N at which each resize fires (N = threshold·M + 1), then divide the final N by the final M."
+     ]
+    },
+    {
      "type": "example",
      "title": "Insert and resize trace",
      "prompt": "M = 4, keys are Integers (hashCode = value), new items go to the end of their chain, and after an insert, if N/M > 1, M doubles and items are rehashed by scanning buckets 0, 1, … in order. Insert 5, 28, 19, 15, 20, 33, 12, 17, 10, −3.",
@@ -102,6 +182,29 @@
       "−3 → floorMod(−3, 16) = 13."
      ],
      "answer": "M = 16: 1:[33, 17] 3:[19] 4:[20] 5:[5] 10:[10] 12:[28, 12] 13:[−3] 15:[15] (verified)"
+    },
+    {
+     "type": "example",
+     "title": "Trace with a 1.5 threshold and negative keys",
+     "prompt": "M = 4, resize (double) when N/M &gt; 1.5 after an insert. Insert 13, −6, 22, 7, 30, −11, 18, 9, 26, 4. Final table?",
+     "steps": [
+      "13 → 1; −6 → 2; 22 → 2; 7 → 3; 30 → 2; −11 → floorMod(−11, 4) = 1. N = 6, 6/4 = 1.5: not &gt; 1.5, no resize.",
+      "18 → 2 (chain [−6, 22, 30, 18]); N = 7, 1.75 &gt; 1.5 → resize to 8.",
+      "Rehash in order: bucket 1: 13 → 5, −11 → 5; bucket 2: −6 → 2, 22 → 6, 30 → 6, 18 → 2; bucket 3: 7 → 7.",
+      "9 → 1; 26 → 2; 4 → 4. N = 10, 10/8 = 1.25: fine."
+     ],
+     "answer": "M = 8, 1 resize: 1:[9] 2:[−6, 18, 26] 4:[4] 5:[13, −11] 6:[22, 30] 7:[7] (verified by simulation)"
+    },
+    {
+     "type": "example",
+     "title": "Variant: load factor and runtime",
+     "prompt": "(a) M starts at 8 and doubles right after any insert that makes N/M &gt; 2. Load factor after 50 inserts? (b) N puts of distinct keys that ALL collide: total time if buckets are linked lists (checking for duplicates) vs balanced search trees?",
+     "steps": [
+      "(a) Resize when N = 17 (17/8 &gt; 2) → M = 16; when N = 33 → M = 32; next would be N = 65. So N = 50, M = 32: α = 50/32 = 25/16 = 1.5625.",
+      "(b) Lists: the i-th put scans i − 1 items → Θ(N²) total.",
+      "(b) Balanced trees: the i-th put costs Θ(log i) → Θ(N log N) total."
+     ],
+     "answer": "(a) 25/16; (b) Θ(N²) vs Θ(N log N)"
     },
     {
      "type": "table",
@@ -131,6 +234,10 @@
     {
      "type": "tip",
      "text": "Open addressing (linear probing) is the alternative: store items directly in the array and, on collision, try the next slot. It needs α &lt; 1 and deletion is tricky; Java’s HashMap uses chaining."
+    },
+    {
+     "type": "warn",
+     "text": "Resizing fixes long chains only when the hash codes differ. Keys with IDENTICAL hash codes stay together in one bucket for every M, so a bad hashCode keeps Θ(N) operations no matter how much you resize."
     }
    ]
   },
@@ -138,9 +245,23 @@
    "title": "The equals/hashCode contract and mutable keys",
    "blocks": [
     {
+     "type": "p",
+     "text": "A hash table trusts two promises: equal keys have equal hash codes, and a key’s hash code does not change while it is stored. Break the first and the table looks in the wrong bucket; break the second (by mutating a key) and the object gets stranded in a bucket nobody will search again."
+    },
+    {
      "type": "thm",
      "name": "Contract",
      "text": "a.equals(b) ⇒ a.hashCode() == b.hashCode(). A HashMap first jumps to the bucket of hashCode, then searches it with equals. If equal keys can hash differently, lookups search the wrong bucket."
+    },
+    {
+     "type": "steps",
+     "title": "Predicting HashSet/HashMap behaviour",
+     "items": [
+      "Compute the bucket from hashCode() at the moment of each call.",
+      "Inside that bucket, a key matches only if equals says so (Object’s equals = same object).",
+      "put/add with no match → new entry (size + 1); with a match → replace the value (map) or do nothing (set).",
+      "After mutating a stored key, use the NEW hash for lookups but remember the object still sits in its OLD bucket."
+     ]
     },
     {
      "type": "example",
@@ -163,12 +284,46 @@
       "contains(List.of(1, 2)) looks in the right bucket, but the stored object is now [1, 2, 3], not equal → false. The entry is stranded but still counted in size."
      ],
      "answer": "false and false"
+    },
+    {
+     "type": "example",
+     "title": "hashCode without equals",
+     "prompt": "<code>class K { int a, b; K(int a, int b) {…} @Override public int hashCode() { return 17; } }</code> (no equals). <code>K k1 = new K(1, 2); m.put(k1, \"a\"); m.put(new K(1, 2), \"b\"); m.put(k1, \"c\");</code> Print <code>m.get(k1), m.get(new K(1, 2)), m.size()</code>.",
+     "steps": [
+      "Every K lands in the same bucket (17), so equals decides, and equals is Object’s identity check.",
+      "put(k1, \"a\"): new. put(new K(1, 2), \"b\"): a different object → new entry. put(k1, \"c\"): same object → replaces \"a\".",
+      "get(k1) → \"c\". get(new K(1, 2)): a third object, equal to nothing → null. size 2."
+     ],
+     "answer": "c null 2 (verified by running)"
+    },
+    {
+     "type": "example",
+     "title": "Variant: mutating a key, harmlessly and harmfully",
+     "prompt": "Pt with equals on (x, y) and hashCode 31x + y. <code>Pt p = new Pt(2, 3); s.add(p); p.y = 3;</code> → contains(p), contains(new Pt(2, 3)), size? Then <code>p.x = 4;</code> → contains(p), contains(new Pt(2, 3)), contains(new Pt(4, 3)), size; then <code>s.add(p)</code> → size?",
+     "steps": [
+      "p.y = 3 assigns the same value: nothing really changed → true true 1.",
+      "p.x = 4: p sits in the bucket for hash 65 but now hashes to 127. contains(p) and contains(new Pt(4, 3)) search the 127 bucket → false. contains(new Pt(2, 3)) searches the right bucket, but p no longer equals (2, 3) → false. size still 1.",
+      "s.add(p): the 127 bucket has no equal key, so p is added AGAIN: the same object is now in the set twice, size 2."
+     ],
+     "answer": "true true 1 | false false false 1 | 2 (verified by running)"
+    },
+    {
+     "type": "warn",
+     "text": "Overriding hashCode without equals (or equals without hashCode) breaks hash collections either way: the first makes equal-looking keys distinct, the second sends equal keys to different buckets."
+    },
+    {
+     "type": "tip",
+     "text": "Use immutable keys (String, Integer, records, or classes whose hashed fields are final). Then the second promise holds automatically."
     }
    ]
   },
   {
    "title": "Choosing the right data structure",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Design questions give a list of operations and required speeds and ask which structure (or combination) meets all of them. The method is to look at the most demanding operation first: it usually eliminates all but one or two candidates."
+    },
     {
      "type": "table",
      "head": [
@@ -215,6 +370,15 @@
      ]
     },
     {
+     "type": "steps",
+     "title": "Choosing a structure",
+     "items": [
+      "List the required operations with their required costs.",
+      "Find the hardest one (ordered queries → tree; min/max removal → heap; prefix queries → trie; unions → disjoint sets; both ends → deque; random index → array).",
+      "Check the remaining operations against that choice; if one fails, combine two structures (e.g. ArrayList + HashMap of positions)."
+     ]
+    },
+    {
      "type": "example",
      "title": "Pick structures for a design",
      "prompt": "Support insert(x), remove(x) and getRandom() (uniformly random stored element), each in Θ(1) expected.",
@@ -225,6 +389,26 @@
       "Trace: insert 10, 20, 30, 40; remove 20 → 40 moves into index 1: a = [10, 40, 30], pos = {10: 0, 40: 1, 30: 2}."
      ],
      "answer": "ArrayList + HashMap(element → index) (verified)"
+    },
+    {
+     "type": "example",
+     "title": "Four quick design choices",
+     "prompt": "Best structure for: (a) the 10 largest of 10⁸ streamed numbers with O(10) memory; (b) “smallest stored key ≥ x” queries with inserts and deletes; (c) a sliding window: push back, pop front, occasionally pop back, all Θ(1); (d) “are these two computers in the same network?” as cables get added.",
+     "steps": [
+      "(a) A min-heap of size 10: Θ(N log 10) = Θ(N) time, Θ(1) extra memory.",
+      "(b) Ceiling queries need order → TreeSet/TreeMap (balanced BST), Θ(log N) each. A HashSet cannot answer “next larger”.",
+      "(c) Both ends in Θ(1) → ArrayDeque (circular array) or a doubly linked list.",
+      "(d) Connectivity under unions only → weighted quick union with path compression."
+     ],
+     "answer": "(a) PriorityQueue (min-heap, size k) (b) TreeMap/TreeSet (c) Deque (d) Disjoint sets"
+    },
+    {
+     "type": "warn",
+     "text": "A HashMap gives no order: “smallest”, “next larger”, “in sorted order” and range queries all require scanning everything (Θ(N)). If any ordered query is required, use a balanced search tree."
+    },
+    {
+     "type": "tip",
+     "text": "When no single structure meets every requirement, pair two that each cover half and keep them in sync: ArrayList + HashMap (random element), HashMap + doubly linked list (LRU cache), two heaps (running median)."
     }
    ]
   }

@@ -23,6 +23,16 @@
      "text": "void dijkstra(int s) {\n    Arrays.fill(distTo, INF); distTo[s] = 0;\n    pq.add(s, 0);\n    while (!pq.isEmpty()) {\n        int v = pq.removeSmallest();        // v's distance is now final\n        for (Edge e : adj(v)) {\n            int w = e.to;\n            if (distTo[v] + e.weight < distTo[w]) {\n                distTo[w] = distTo[v] + e.weight;\n                edgeTo[w] = v;\n                pq.addOrChangePriority(w, distTo[w]);\n            }\n        }\n    }\n}"
     },
     {
+     "type": "steps",
+     "title": "Dijkstra trace as a table",
+     "items": [
+      "One row per pop: the popped vertex, then distTo and edgeTo for every vertex, then the PQ contents.",
+      "Pop the smallest distTo (ties: the stated rule, usually the smaller vertex number). It is now final.",
+      "Relax each out-edge v → w: update only if distTo[v] + weight is STRICTLY smaller; then set edgeTo[w] = v.",
+      "Paths are read backward via edgeTo; the visit order is the order of pops."
+     ]
+    },
+    {
      "type": "example",
      "title": "Dijkstra trace with distTo and edgeTo after every visit",
      "prompt": "Directed graph: A→B 4, A→C 1, C→B 2, B→D 1, C→D 5, D→E 3, C→E 8, E→F 1, D→F 6. Source A.",
@@ -38,6 +48,20 @@
      "answer": "Visit order A C B D E F; distances 0 3 1 4 7 8 (verified)"
     },
     {
+     "type": "example",
+     "title": "Dijkstra with numbered vertices",
+     "prompt": "Directed: 0→1 (6), 0→2 (2), 2→1 (3), 1→3 (1), 2→3 (7), 2→4 (9), 3→4 (2), 4→5 (1), 3→5 (8), 1→5 (10). Dijkstra from 0 (ties → smaller vertex). Pop order, distTo, edgeTo?",
+     "steps": [
+      "Pop 0: distTo 1 = 6, 2 = 2. PQ {2:2, 1:6}.",
+      "Pop 2: 1 → 2 + 3 = 5 &lt; 6 (edgeTo 2); 3 → 9; 4 → 11. PQ {1:5, 3:9, 4:11}.",
+      "Pop 1: 3 → 5 + 1 = 6 &lt; 9 (edgeTo 1); 5 → 15. PQ {3:6, 4:11, 5:15}.",
+      "Pop 3: 4 → 8 &lt; 11 (edgeTo 3); 5 → 14 (edgeTo 3). PQ {4:8, 5:14}.",
+      "Pop 4: 5 → 9 &lt; 14 (edgeTo 4). Pop 5.",
+      "Path to 5 backward: 5 ← 4 ← 3 ← 1 ← 2 ← 0."
+     ],
+     "answer": "Order 0 2 1 3 4 5; distTo [0, 5, 2, 6, 8, 9]; edgeTo [−, 2, 0, 1, 3, 4] (verified by simulation)"
+    },
+    {
      "type": "thm",
      "name": "Runtime",
      "text": "With a binary-heap PQ: V removeSmallest and up to E decrease-priority operations, each O(log V): O((V + E) log V). (With a lazy PQ that allows duplicate entries: O(E log E) = O(E log V).)"
@@ -46,12 +70,33 @@
      "type": "thm",
      "name": "Correctness (non-negative weights)",
      "text": "When v is removed from the PQ, distTo[v] is final: any other path to v must leave the visited set through some edge to an unvisited x with distTo[x] ≥ distTo[v], and the rest of the path adds ≥ 0."
+    },
+    {
+     "type": "warn",
+     "text": "distTo values can change many times before a vertex is popped (vertex 5 went ∞ → 15 → 14 → 9). Only the value at the moment of popping is final."
+    },
+    {
+     "type": "tip",
+     "text": "Check: the popped distances must be non-decreasing (0, 2, 5, 6, 8, 9). If a later pop has a smaller distance than an earlier one, you popped out of order."
     }
    ]
   },
   {
    "title": "Negative edges",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Dijkstra’s whole argument is “once popped, a vertex can never get closer”, which needs every edge to be ≥ 0. One negative edge into an already-popped vertex breaks it, and the wrong distance then spreads to everything reached through that vertex."
+    },
+    {
+     "type": "steps",
+     "title": "Predicting Dijkstra’s answer with a negative edge",
+     "items": [
+      "Run Dijkstra exactly as usual; when an edge points at an already-popped vertex, ignore it.",
+      "Separately compute the true distances (try the few paths that use the negative edge, or Bellman–Ford).",
+      "Compare: the reported value is too large exactly for the negative edge’s target if it was popped first, and for everything whose best path goes through it."
+     ]
+    },
     {
      "type": "example",
      "title": "Dijkstra fails with a negative edge",
@@ -64,8 +109,25 @@
      "answer": "Wrong answer distTo[D] = 3 (true 2) (verified)"
     },
     {
+     "type": "example",
+     "title": "Reported vs true distances",
+     "prompt": "Directed: 0→1 (3), 0→2 (4), 2→1 (−3), 1→3 (2), 3→4 (1), 2→4 (6). Run Dijkstra from 0 as taught (popped vertices are final; edges into them are ignored). Reported vs true distances?",
+     "steps": [
+      "Pop 0: 1 = 3, 2 = 4. Pop 1 (3): 3 = 5. Pop 2 (4): 2→1 points at popped 1 → ignored; 4 = 10.",
+      "Pop 3 (5): 4 = 6. Pop 4.",
+      "Reported: distTo = [0, 3, 4, 5, 6].",
+      "True: 0 → 2 → 1 costs 4 − 3 = 1, so 1 = 1, 3 = 3, 4 = 4.",
+      "The error at 1 propagated to 3 and 4."
+     ],
+     "answer": "Reported [0, 3, 4, 5, 6]; true [0, 1, 4, 3, 4] (verified by simulation and Bellman–Ford)"
+    },
+    {
      "type": "warn",
      "text": "Adding a constant to every edge to make weights non-negative does not fix it: it penalizes paths with more edges and changes which path is shortest. Shortest paths in a DAG with negative edges are easy (next section); general graphs need Bellman–Ford (outside this unit)."
+    },
+    {
+     "type": "tip",
+     "text": "Dijkstra’s answer can be wrong only for vertices reachable through a negative edge whose target was popped too early. Everything else is still correct."
     }
    ]
   },
@@ -75,6 +137,16 @@
     {
      "type": "p",
      "text": "In a DAG, relax vertices in topological order. Every edge into v is relaxed before v’s outgoing edges, so each distTo is final when used. Works with negative weights. Θ(V + E)."
+    },
+    {
+     "type": "steps",
+     "title": "DAG shortest/longest paths",
+     "items": [
+      "Get a topological order (reverse DFS postorder) unless it is given.",
+      "Set distTo[s] = 0, all others ∞ (or −∞ for longest).",
+      "Process vertices in topological order; for each one already reached, relax all its out-edges (min for shortest, max for longest).",
+      "Negative weights are fine. Vertices before s in the order stay unreachable."
+     ]
     },
     {
      "type": "example",
@@ -89,8 +161,24 @@
      "answer": "shortest [0 5 3 10 7 5]; longest [0 5 7 14 13 11] (verified)"
     },
     {
+     "type": "example",
+     "title": "Find the order yourself, then relax",
+     "prompt": "DAG: 0→2 (4), 1→0 (−2), 1→2 (3), 1→3 (1), 3→2 (−1), 2→4 (2), 3→4 (5), 4→5 (−3), 0→5 (1). Source 1. Shortest and longest distances to 0…5?",
+     "steps": [
+      "DFS from 0, 1, …: 0 → 2 → 4 → 5; postorder 5 4 2 0; then 1 → 3; postorder 3 1. Full postorder 5 4 2 0 3 1 → topological order 1 3 0 2 4 5.",
+      "Shortest: relax 1: d0 = −2, d2 = 3, d3 = 1. Relax 3: d2 = min(3, 0) = 0, d4 = 6. Relax 0: d2 stays 0 (−2 + 4 = 2), d5 = −1.",
+      "Relax 2: d4 = min(6, 2) = 2. Relax 4: d5 = min(−1, −1) = −1. → [−2, 0, 0, 1, 2, −1].",
+      "Longest: d0 = −2, d3 = 1, d2 = max(3, 0, 2) = 3, d4 = max(6, 5) = 6, d5 = max(−1, 3) = 3 → [−2, 0, 3, 1, 6, 3]."
+     ],
+     "answer": "Shortest [−2, 0, 0, 1, 2, −1]; longest [−2, 0, 3, 1, 6, 3] (verified by simulation)"
+    },
+    {
      "type": "warn",
      "text": "Negating weights and running Dijkstra on this DAG gives longest guesses 0 5 7 14 11 9 — wrong for vertices 4 and 5 (verified), because negated weights are negative."
+    },
+    {
+     "type": "tip",
+     "text": "Reductions: longest path in a DAG = shortest path with every weight negated (then negate the answers). Both run in Θ(V + E), far better than Dijkstra, and work with negative edges."
     }
    ]
   },
@@ -110,6 +198,15 @@
      "type": "def",
      "term": "Consistent heuristic",
      "text": "h(u) ≤ w(u, v) + h(v) for every edge u → v, and h(t) = 0. Consistent ⇒ admissible; guarantees correctness even when vertices are finalized once (graph search, as in 61B)."
+    },
+    {
+     "type": "steps",
+     "title": "Classifying a heuristic, then running A*",
+     "items": [
+      "Admissible: compute the TRUE distance d*(v) from every v to the goal (e.g. Dijkstra from the goal on the reversed graph); check h(v) ≤ d*(v) for all v.",
+      "Consistent: check h(u) ≤ w(u, v) + h(v) for EVERY edge (both directions if undirected), and h(goal) = 0.",
+      "Run: priority = distTo[v] + h(v); pop, relax as in Dijkstra; stop when the goal is popped. List the pops."
+     ]
     },
     {
      "type": "example",
@@ -135,14 +232,46 @@
      "answer": "Returns 10 instead of 8 — overestimating at D hid the real shortest path (verified)"
     },
     {
+     "type": "example",
+     "title": "Admissible? Consistent? Both? Neither?",
+     "prompt": "Undirected: 0–1 (4), 0–2 (3), 1–3 (5), 2–3 (6), 3–4 (2), 1–4 (9); goal 4. Classify h₁ = [10, 7, 8, 2, 0], h₂ = [11, 3, 8, 2, 0], h₃ = [11, 3, 9, 2, 0].",
+     "steps": [
+      "True distances to 4: d*(3) = 2, d*(1) = 7, d*(2) = 8, d*(0) = 11. So d* = [11, 7, 8, 2, 0].",
+      "h₁: every value ≤ d* → admissible. Edges: 0–1: 10 ≤ 4 + 7; 0–2: 10 ≤ 3 + 8; 1–3: 7 ≤ 5 + 2; 2–3: 8 ≤ 6 + 2; 3–4: 2 ≤ 2 + 0; 1–4: 7 ≤ 9 → consistent.",
+      "h₂: ≤ d* everywhere → admissible. Edge 0–1: h(0) = 11 &gt; 4 + h(1) = 7 → NOT consistent.",
+      "h₃: h(2) = 9 &gt; d*(2) = 8 → not admissible; and edge 0–1 fails as for h₂ → not consistent."
+     ],
+     "answer": "h₁ both; h₂ admissible only; h₃ neither (verified by computation)"
+    },
+    {
+     "type": "example",
+     "title": "Variant: which vertices does A* visit?",
+     "prompt": "Same graph, start 0, goal 4, ties → smaller vertex. Pop order with h₁ and with h₃?",
+     "steps": [
+      "h₁: pop 0 → 1 gets 4 + 7 = 11, 2 gets 3 + 8 = 11. Tie → pop 1: 3 gets 9 + 2 = 11, 4 gets 13 + 0 = 13.",
+      "Tie 2 vs 3 at 11 → pop 2 (3 + 6 = 9 is not better for 3). Pop 3: 4 improves to 11. Pop 4: stop. Order 0 1 2 3 4, distance 11.",
+      "h₃: pop 0 → 1 gets 4 + 3 = 7, 2 gets 3 + 9 = 12. Pop 1 → 3 gets 11, 4 gets 13. Pop 3 (11) → 4 gets 11. Pop 4 (11 &lt; 12): stop. Order 0 1 3 4.",
+      "h₃ skipped vertex 2 and still found 11 only because 0–1–3–4 is also optimal: inadmissible heuristics give no guarantee."
+     ],
+     "answer": "h₁: 0 1 2 3 4; h₃: 0 1 3 4; both report 11 (verified by simulation)"
+    },
+    {
      "type": "tip",
      "text": "h = 0 makes A* exactly Dijkstra. A better (larger but still consistent) heuristic visits fewer vertices."
+    },
+    {
+     "type": "warn",
+     "text": "A* stops when the GOAL is popped, not when it is first reached. In the h₁ run, 4 got the distance 13 long before it was popped with the correct 11."
     }
    ]
   },
   {
    "title": "MSTs and the cut property",
    "blocks": [
+    {
+     "type": "p",
+     "text": "A minimum spanning tree connects every vertex using the cheapest possible total edge weight. Almost every MST fact follows from one idea, the cut property: split the vertices into two groups any way you like; the lightest edge crossing between them is safe to use. Prim and Kruskal are just two different ways of choosing cuts."
+    },
     {
      "type": "def",
      "term": "Minimum spanning tree",
@@ -171,6 +300,48 @@
       "The MST depends only on the order of the weights: adding a constant to all weights, or applying any increasing function (e.g. squaring positive weights), keeps the same MST — unlike shortest paths.",
       "The shortest-path tree from a vertex is generally not an MST, and vice versa."
      ]
+    },
+    {
+     "type": "steps",
+     "title": "MST true/false questions",
+     "items": [
+      "“Edge e is in EVERY MST”: find a cut where e is the unique lightest crossing edge (often: cut off one endpoint).",
+      "“Edge e is in NO MST”: find a cycle where e is the unique heaviest edge.",
+      "“e is in SOME MST”: e is a lightest crossing edge of some cut (ties allowed).",
+      "“The MST is unique”: true if all weights are distinct; with ties, check whether a tied edge could be swapped for another in some cycle."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "Five MST statements",
+     "prompt": "Undirected: 0–1 (2), 0–2 (2), 1–2 (1), 1–3 (4), 2–3 (3), 3–4 (3), 2–4 (5). True or false: (a) 1–2 is in every MST (b) the MST is unique (c) 0–1 is in no MST (d) 1–3 is in no MST (e) 2–4 is in no MST.",
+     "steps": [
+      "(a) 1–2 (1) is the unique lightest edge of the whole graph, so it is the unique lightest edge across the cut {1} | rest → in every MST: TRUE.",
+      "(b)/(c) Cut {0} | rest: crossing edges 0–1 (2) and 0–2 (2) tie, and they lie on the cycle 0–1–2 together with 1–2. Either one can be used: MSTs {1–2, 0–1, 2–3, 3–4} and {1–2, 0–2, 2–3, 3–4}, both weight 9. (b) FALSE, (c) FALSE.",
+      "(d) Cycle 1–2–3: weights 1, 3, 4 → 1–3 is the unique heaviest → in no MST: TRUE.",
+      "(e) Cycle 2–3–4: weights 3, 3, 5 → 2–4 unique heaviest: TRUE."
+     ],
+     "answer": "T, F, F, T, T (verified by enumerating all spanning trees: exactly 2 MSTs of weight 9)"
+    },
+    {
+     "type": "example",
+     "title": "Variant: a cut-property proof",
+     "prompt": "Prove: if e = u–v is the unique lightest edge touching vertex u, then e is in every MST.",
+     "steps": [
+      "Take the cut S = {u}, V − S = everything else.",
+      "The edges crossing this cut are exactly the edges touching u.",
+      "e is the unique lightest of them, so by the cut property e belongs to every MST.",
+      "(Direct version: if an MST T lacked e, add e to T to make a cycle; the cycle leaves u through another edge f touching u with w(f) &gt; w(e); T + e − f is a spanning tree lighter than T, contradiction.)"
+     ],
+     "answer": "Cut {u} | rest, then the cut property (or the exchange argument)"
+    },
+    {
+     "type": "warn",
+     "text": "The cut property needs the edge to be the lightest crossing edge of SOME cut, not the lightest edge overall; and “unique lightest” gives “in every MST”, while “tied lightest” only gives “in some MST”."
+    },
+    {
+     "type": "tip",
+     "text": "Exchange argument template for any MST proof: assume an MST without your edge, add the edge to create a cycle, remove a heavier edge of that cycle crossing the same cut, and get a lighter (or equal) spanning tree."
     }
    ]
   },
@@ -180,6 +351,15 @@
     {
      "type": "p",
      "text": "Grow one tree from a start vertex. Repeatedly add the lightest edge from the tree to a non-tree vertex (the cut property applied to the cut tree / rest). Implementation is Dijkstra with priority = weight of the single connecting edge, not total distance."
+    },
+    {
+     "type": "steps",
+     "title": "Eager Prim trace",
+     "items": [
+      "distTo[s] = 0, others ∞. Repeatedly add the non-tree vertex with smallest distTo (ties: smaller vertex).",
+      "After adding v, for each edge v–w to a non-tree w: if weight &lt; distTo[w] (strictly), set distTo[w] = weight, edgeTo[w] = v.",
+      "The MST edges are edgeTo[w]–w for each added w; the added weights in order are the distTo values at the time of adding."
+     ]
     },
     {
      "type": "example",
@@ -196,9 +376,31 @@
      "answer": "Edges 0–2, 0–1, 1–3, 3–4, 4–5, 4–6; total 26 (verified)"
     },
     {
+     "type": "example",
+     "title": "Prim with ties",
+     "prompt": "Undirected: 0–1 (3), 0–2 (1), 1–2 (2), 1–3 (4), 2–3 (4), 2–4 (5), 3–4 (1), 3–5 (2), 4–5 (3), 5–6 (2), 4–6 (6). Prim from 0 (ties → smaller vertex; strict updates only). Order of vertices, weights added, total.",
+     "steps": [
+      "Add 0: distTo 1 = 3, 2 = 1.",
+      "Add 2 (1): 1 → 2 (edge 1–2), 3 → 4, 4 → 5.",
+      "Add 1 (2): 1–3 has weight 4, not strictly less than 4 → 3 keeps edgeTo 2.",
+      "Add 3 (4, edge 2–3): 4 → 1, 5 → 2.",
+      "Add 4 (1): 4–5 is 3, not better; 6 → 6. Add 5 (2): 6 → 2 (edge 5–6). Add 6 (2).",
+      "Weights in order: 1, 2, 4, 1, 2, 2."
+     ],
+     "answer": "Order 0 2 1 3 4 5 6; total 12; edges 0–2, 1–2, 2–3, 3–4, 3–5, 5–6 (verified by simulation)"
+    },
+    {
      "type": "thm",
      "name": "Runtime",
      "text": "O((V + E) log V) with a binary heap; Θ(V²) with the array version (best for dense graphs)."
+    },
+    {
+     "type": "warn",
+     "text": "Prim’s priority is the weight of the single edge into the tree, NOT the distance from the start (that would be Dijkstra and can give a non-minimal tree)."
+    },
+    {
+     "type": "tip",
+     "text": "Self-check: a Prim trace adds exactly V − 1 edges, each the lightest edge from the current tree to the outside at that moment; the total must equal Kruskal’s total on the same graph."
     }
    ]
   },
@@ -208,6 +410,15 @@
     {
      "type": "p",
      "text": "Sort all edges by weight. Scan them in increasing order and add an edge if it does not form a cycle — tested with a disjoint-set structure (isConnected / connect). Stop after V − 1 edges."
+    },
+    {
+     "type": "steps",
+     "title": "Kruskal trace",
+     "items": [
+      "Sort the edges by weight (ties: the stated order).",
+      "For each edge u–v: if find(u) ≠ find(v), accept it and connect(u, v); otherwise skip it (it would close a cycle).",
+      "Stop after V − 1 accepted edges. For WQU questions, track the parent array as in disjoint sets."
+     ]
     },
     {
      "type": "example",
@@ -226,9 +437,30 @@
      "answer": "Same MST, total 26 (verified)"
     },
     {
+     "type": "example",
+     "title": "Kruskal on the same graph: a different MST",
+     "prompt": "Undirected: 0–1 (3), 0–2 (1), 1–2 (2), 1–3 (4), 2–3 (4), 2–4 (5), 3–4 (1), 3–5 (2), 4–5 (3), 5–6 (2), 4–6 (6). Kruskal with ties in the listed order, WQU (tie: first argument’s root under the second’s). Accepted edges, total, final WQU array.",
+     "steps": [
+      "Weight 1: 0–2 accept (0 under 2); 3–4 accept (3 under 4).",
+      "Weight 2: 1–2 accept (1 under 2, size 3); 3–5 accept (5 under 4, size 3); 5–6 accept (6 under 4, size 4).",
+      "Weight 3: 0–1 skip (same set); 4–5 skip.",
+      "Weight 4: 1–3 accept: roots 2 (size 3) and 4 (size 4) → 2 under 4. Six edges: done (2–3 is never needed).",
+      "Total 1 + 1 + 2 + 2 + 2 + 4 = 12."
+     ],
+     "answer": "0–2, 3–4, 1–2, 3–5, 5–6, 1–3; total 12; WQU [2, 2, 4, 4, −7, 4, 4] (verified by simulation)"
+    },
+    {
      "type": "thm",
      "name": "Runtime",
      "text": "Sorting O(E log E) dominates; the WQU operations add O(E log V) (nearly O(E) with path compression). Overall O(E log E) = O(E log V)."
+    },
+    {
+     "type": "warn",
+     "text": "Skipping an edge is decided by find(u) == find(v) at that moment, not by whether u and v were already “touched” by earlier edges. Two touched vertices in different components still get connected."
+    },
+    {
+     "type": "tip",
+     "text": "Prim chose 2–3 and Kruskal chose 1–3 (both weight 4): with tied weights the MST need not be unique, but every MST has the same total weight (12 here; enumeration finds exactly 2 MSTs)."
     }
    ]
   }

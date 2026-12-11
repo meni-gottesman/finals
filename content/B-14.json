@@ -9,6 +9,10 @@
    "title": "Quicksort and partitioning",
    "blocks": [
     {
+     "type": "p",
+     "text": "Quicksort is “partition, then recurse”: pick a pivot, move smaller items to its left and larger ones to its right, and the pivot is finished forever. Exam traces always specify the partition scheme, and the answer depends entirely on following that scheme exactly."
+    },
+    {
      "type": "def",
      "term": "Partition around pivot x",
      "text": "Rearrange so that every item left of x is ≤ x and every item right of x is ≥ x. Then x is in its final sorted position; sort both sides recursively."
@@ -16,6 +20,16 @@
     {
      "type": "p",
      "text": "<b>Simple 3-way partition</b> (lecture demo version): pivot = leftmost item; scan left to right, copying items into three lists — smaller, equal, larger — and concatenate. Stable, but uses Θ(N) extra space."
+    },
+    {
+     "type": "steps",
+     "title": "3-way list partition",
+     "items": [
+      "Pivot = the leftmost item.",
+      "Scan left to right; append each item to “smaller”, “equal” or “larger”, keeping arrival order.",
+      "Result = smaller + equal + larger. Every copy of the pivot is now in its final position.",
+      "Quicksort recurses on “smaller” and “larger” only."
+     ]
     },
     {
      "type": "example",
@@ -29,14 +43,34 @@
      "answer": "[1 2 4 4 4 6 7 9] (verified)"
     },
     {
+     "type": "example",
+     "title": "3-way partition with duplicates",
+     "prompt": "Partition [12, 5, 19, 8, 12, 3, 16, 10, 21] with the 3-way list partition.",
+     "steps": [
+      "Pivot 12.",
+      "Smaller (in arrival order): 5, 8, 3, 10. Equal: 12, 12. Larger: 19, 16, 21.",
+      "Concatenate: [5, 8, 3, 10, 12, 12, 19, 16, 21].",
+      "Both 12s are now at indices 4–5, their final sorted positions; the sides are still unsorted."
+     ],
+     "answer": "[5, 8, 3, 10, 12, 12, 19, 16, 21] (verified by simulation)"
+    },
+    {
      "type": "warn",
      "text": "Partitioned ≠ sorted: after one partition only the pivot (and its duplicates in the 3-way version) is guaranteed to be in final position."
+    },
+    {
+     "type": "tip",
+     "text": "Check any partition: count the items smaller than the pivot (here 4); the pivot must land at exactly that index (4)."
     }
    ]
   },
   {
    "title": "Hoare partitioning (in place)",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Hoare partitioning does the same job in place with two pointers that walk toward each other: L looks for an item that belongs on the right, G for one that belongs on the left, and each such pair is swapped. When they cross, G marks where the pivot goes."
+    },
     {
      "type": "steps",
      "title": "Hoare partition with pivot p = a[lo]",
@@ -60,6 +94,19 @@
      "answer": "[4 3 2 1 6 7 8 9], pivot at index 4 (verified)"
     },
     {
+     "type": "example",
+     "title": "Three partitions: the whole array, then both sides",
+     "prompt": "Hoare-partition [13, 21, 6, 17, 2, 25, 9, 14, 4, 19] (pivot = leftmost), then partition the part left of the pivot and the part right of it. Array after all three?",
+     "steps": [
+      "Pivot 13. L stops at 21 (index 1); G stops at 4 (index 8) → swap: [13, 4, 6, 17, 2, 25, 9, 14, 21, 19].",
+      "L from 2: 6 &lt; 13, stops at 17 (index 3); G from 7: 14 &gt; 13, stops at 9 (index 6) → swap: [13, 4, 6, 9, 2, 25, 17, 14, 21, 19].",
+      "L from 4: 2 &lt; 13, stops at 25 (index 5); G from 5: 25 &gt; 13, stops at 2 (index 4). L ≥ G → swap pivot with index 4: [2, 4, 6, 9, 13, 25, 17, 14, 21, 19].",
+      "Left part [2, 4, 6, 9], pivot 2: L stops at 4 (≥ 2), G walks down to index 0 (2 ≤ 2). Crossed → pivot stays at 0.",
+      "Right part [25, 17, 14, 21, 19], pivot 25: L runs off the end (all &lt; 25); G stops at 19 (index 9). Swap pivot with index 9: [19, 17, 14, 21, 25]."
+     ],
+     "answer": "[2, 4, 6, 9, 13, 19, 17, 14, 21, 25] (verified by simulation)"
+    },
+    {
      "type": "thm",
      "name": "Why stop on equal items",
      "text": "Both pointers stop on items equal to the pivot and swap them, spreading duplicates across both sides. On [4 4 4 4 4 4 4] the pivot lands at index 3 (the middle), so all-equal arrays stay Θ(N log N). A partition that sends all equal items to one side is Θ(N²) on them."
@@ -70,12 +117,24 @@
       "In place, not stable.",
       "Full quicksort of [6 9 2 7 4 1 8 3] then partitions [4 3 2 1] (pivot to index 3), [1 3 2] (pivot 1 stays), [3 2] → [2 3], and [7 8 9] trivially: [1 2 3 4 6 7 8 9] (verified)."
      ]
+    },
+    {
+     "type": "warn",
+     "text": "Always swap the pivot with a[G], not a[L]. When the pointers cross, L points at an item ≥ pivot and G at an item ≤ pivot, and only the latter may move to the pivot’s (left) end."
+    },
+    {
+     "type": "tip",
+     "text": "After the final swap, verify the result: everything left of the pivot ≤ pivot, everything right ≥ pivot. If not, a pointer stopped on the wrong condition."
     }
    ]
   },
   {
    "title": "Quicksort runtime and pivots",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Quicksort’s speed depends entirely on how evenly the pivots split the array. Even splits give log N levels of Θ(N) work; a pivot that is always the smallest or largest item gives N levels and Θ(N²). With a leftmost pivot, the bad case is triggered by very ordinary inputs, such as already-sorted arrays."
+    },
     {
      "type": "table",
      "head": [
@@ -97,6 +156,16 @@
      ]
     },
     {
+     "type": "steps",
+     "title": "Spotting worst-case inputs",
+     "items": [
+      "With a leftmost pivot, a partition is maximally unbalanced exactly when the pivot is the MIN or MAX of its subarray.",
+      "An input is worst case iff this happens at every level: the first item is the min or max of the whole array, the next pivot is the min or max of what remains, and so on.",
+      "Then comparisons = (n − 1) + (n − 2) + ⋯ + 1 = n(n − 1)/2.",
+      "Sorted, reverse sorted and “zig-zag” inputs (1, n, 2, n − 1, …) all qualify."
+     ]
+    },
+    {
      "type": "example",
      "title": "Measure the worst case",
      "prompt": "Count comparisons of leftmost-pivot Hoare quicksort on sorted vs random input, N = 1000 and 2000.",
@@ -105,6 +174,19 @@
       "Random input: measured 12,196 and 25,675 (≈ ×2.1 when N doubles): Θ(N log N)."
      ],
      "answer": "Θ(N²) vs Θ(N log N) (verified)"
+    },
+    {
+     "type": "example",
+     "title": "Which inputs are worst case?",
+     "prompt": "Quicksort, leftmost pivot, 3-way partition (a partition of size s costs s − 1 comparisons). Which reach the maximum 6·5/2 = 15? (a) [1, 2, 3, 4, 5, 6] (b) [6, 1, 2, 3, 4, 5] (c) [1, 6, 2, 5, 3, 4] (d) [3, 1, 2, 6, 5, 4] (e) [1, 6, 5, 4, 3, 2]",
+     "steps": [
+      "(a) pivot 1 (min), then 2 (min of rest), …: always extreme → 15.",
+      "(b) 6 (max), then [1, 2, 3, 4, 5] sorted → 15.",
+      "(c) 1 (min); rest [6, 2, 5, 3, 4]: 6 (max); rest [2, 5, 3, 4]: 2 (min); [5, 3, 4]: 5 (max); [3, 4] → 15.",
+      "(d) pivot 3 is the median-ish: splits into [1, 2] and [6, 5, 4] → 5 + 1 + 2 + 1 = 9.",
+      "(e) 1 (min), then [6, 5, 4, 3, 2] reverse sorted → 15."
+     ],
+     "answer": "(a), (b), (c), (e) (verified by simulation)"
     },
     {
      "type": "thm",
@@ -117,6 +199,14 @@
       "Defenses: shuffle first, pick a random pivot, or median-of-three. Choosing the exact median as pivot (via linear-time selection) guarantees Θ(N log N) but is slow in practice.",
       "Quicksort uses Θ(log N) expected stack space; in practice it is the fastest general-purpose comparison sort (Java’s primitive sort is a dual-pivot quicksort)."
      ]
+    },
+    {
+     "type": "warn",
+     "text": "“Quicksort is Θ(N log N)” is only the expected/best case. Its worst case is Θ(N²); say which case you mean, and remember the worst case of a leftmost-pivot quicksort includes sorted input."
+    },
+    {
+     "type": "tip",
+     "text": "Randomness defeats every fixed bad input: shuffling first (or choosing a random pivot) makes Θ(N²) happen only with vanishing probability, giving Θ(N log N) expected time on every input."
     }
    ]
   },
@@ -126,6 +216,16 @@
     {
      "type": "p",
      "text": "To find the k-th smallest (0-based index k, e.g. the median), partition once. If the pivot lands at index j = k, done; otherwise continue in only the side containing k."
+    },
+    {
+     "type": "steps",
+     "title": "Quickselect traces",
+     "items": [
+      "Partition the current subarray; let the pivot (or the block of pivot copies) occupy indices s … e within it.",
+      "If the wanted index k is inside that block → answer = pivot.",
+      "If k is smaller → continue only in the “smaller” part (k unchanged). If larger → continue in the “larger” part with k reduced by the number of items discarded.",
+      "Count one partition call per round."
+     ]
     },
     {
      "type": "example",
@@ -138,15 +238,40 @@
      "answer": "4 (verified)"
     },
     {
+     "type": "example",
+     "title": "Quickselect with 3-way partitions",
+     "prompt": "Find index 3 (the 4th smallest) of [18, 4, 25, 11, 7, 30, 15, 2, 22, 9] using the 3-way list partition with leftmost pivot. Answer and number of partition calls?",
+     "steps": [
+      "Call 1: pivot 18 → smaller [4, 11, 7, 15, 2, 9] (6 items), equal [18], larger [25, 30, 22]. k = 3 &lt; 6 → recurse into smaller, k = 3.",
+      "Call 2: pivot 4 → smaller [2], equal [4], larger [11, 7, 15, 9]. k = 3 ≥ 2 → larger, k = 3 − 2 = 1.",
+      "Call 3: pivot 11 → smaller [7, 9], equal [11], larger [15]. k = 1 &lt; 2 → smaller, k = 1.",
+      "Call 4: pivot 7 → smaller [], equal [7], larger [9]. k = 1 ≥ 1 → larger, k = 0.",
+      "Call 5: [9], pivot 9, k = 0 → found. Check: sorted 2, 4, 7, 9, … → index 3 is 9 ✓."
+     ],
+     "answer": "9, after 5 partition calls (verified by simulation)"
+    },
+    {
      "type": "thm",
      "name": "Quickselect runtime",
      "text": "Expected Θ(N): sizes shrink geometrically, N + N/2 + N/4 + ⋯ ≈ 2N on average. Worst case Θ(N²): finding the median of sorted [1 … 9] with a leftmost pivot partitions [0..8], [1..8], [2..8], [3..8], [4..8] before returning 5 (verified) — each partition removes one item."
+    },
+    {
+     "type": "warn",
+     "text": "When recursing into the larger side, subtract the number of items you discarded (smaller + equal) from k. Forgetting this is the most common quickselect error."
+    },
+    {
+     "type": "tip",
+     "text": "Quickselect only follows ONE side, so the expected work is N + N/2 + N/4 + ⋯ ≈ 2N = Θ(N), better than sorting (Θ(N log N)) just to read off one index. Its worst case is still Θ(N²)."
     }
    ]
   },
   {
    "title": "The comparison-sort lower bound",
    "blocks": [
+    {
+     "type": "p",
+     "text": "How fast can ANY sort that only compares items possibly be? Picture the algorithm as a decision tree: each comparison is a yes/no question, and each leaf is one final ordering. It must be able to output all N! orderings, so the tree needs N! leaves and therefore height at least log₂(N!) ≈ N log₂ N."
+    },
     {
      "type": "thm",
      "name": "Ω(N log N) for comparison sorts",
@@ -156,6 +281,15 @@
        "type": "p",
        "text": "log₂(N!) ≥ log₂((N/2)^(N/2)) = (N/2) log₂(N/2) gives the Ω; log₂(N!) ≤ N log₂ N gives the O."
       }
+     ]
+    },
+    {
+     "type": "steps",
+     "title": "Using the bound in numbers",
+     "items": [
+      "Minimum worst-case comparisons for n items = ⌈log₂(n!)⌉ = ⌈log₂ 2 + log₂ 3 + ⋯ + log₂ n⌉.",
+      "A claim “sorts any n items with c comparisons” is DISPROVED by the bound iff c &lt; ⌈log₂(n!)⌉.",
+      "If c ≥ the bound, the argument does not rule it out (it may or may not be achievable)."
      ]
     },
     {
@@ -169,14 +303,34 @@
      "answer": "≥ 3, 7, 16, 62; 61 for 20 items is impossible (verified)"
     },
     {
+     "type": "example",
+     "title": "Which claims does the bound refute?",
+     "prompt": "(a) Minimum worst-case comparisons for n = 10 and n = 12? (b) Claim: any 10 items with 21 comparisons. (c) Claim: any 12 items with 30 comparisons.",
+     "steps": [
+      "log₂ 10! = log₂ 3,628,800 ≈ 21.79 → at least 22.",
+      "log₂ 12! = log₂ 479,001,600 ≈ 28.84 → at least 29.",
+      "(b) 21 &lt; 22 → impossible: TRUE that the bound refutes it.",
+      "(c) 30 ≥ 29 → the bound does not refute it: FALSE that it is proved impossible."
+     ],
+     "answer": "22 and 29; (b) refuted; (c) not refuted (verified by computation)"
+    },
+    {
      "type": "warn",
      "text": "The bound applies only to comparison sorts and only to the worst case. Insertion sort is Θ(N) on sorted input, and counting/radix sorts beat N log N by not comparing."
+    },
+    {
+     "type": "tip",
+     "text": "Estimate with Stirling: log₂(n!) ≈ n log₂ n − 1.443 n + ½ log₂(2πn). For n = 12: 43.02 − 17.31 + 3.12 ≈ 28.83 (exact 28.84). The leading term n log₂ n is why every comparison sort is Ω(N log N)."
     }
    ]
   },
   {
    "title": "Counting sort",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Counting sort escapes the N log N bound by never comparing items: when keys are small integers 0 … R − 1, it simply counts how many of each key there are and computes where each group starts. It is linear when R is not much larger than N, and it is stable, which makes it the building block of radix sort."
+    },
     {
      "type": "steps",
      "title": "Counting sort for keys 0 … R−1",
@@ -198,9 +352,29 @@
      "answer": "0c 1b 1f 2e 3a 3d 3g — ties keep input order (verified)"
     },
     {
+     "type": "example",
+     "title": "Starting positions and an item’s output index",
+     "prompt": "Counting sort on keys 0…4 (letters are tags): 2a 0b 3c 1d 2e 0f 4g 2h. Give counts, starts[0…4], the output, and the output index of 2e.",
+     "steps": [
+      "Counts: key0 2 (b, f), key1 1 (d), key2 3 (a, e, h), key3 1 (c), key4 1 (g).",
+      "Starts (running sums before each key): 0, 2, 3, 6, 7.",
+      "Place left to right: 2a → 3, 0b → 0, 3c → 6, 1d → 2, 2e → 4, 0f → 1, 4g → 7, 2h → 5.",
+      "Output: 0b 0f 1d 2a 2e 2h 3c 4g. 2e is the second key-2 item → index 3 + 1 = 4."
+     ],
+     "answer": "starts [0, 2, 3, 6, 7]; 2e at index 4 (verified by simulation)"
+    },
+    {
      "type": "thm",
      "name": "Cost",
      "text": "Θ(N + R) time and space. Excellent when R = O(N); hopeless when R is huge (keys up to 2³¹)."
+    },
+    {
+     "type": "warn",
+     "text": "Scan the input left to right when placing (incrementing the start pointers) or right to left when decrementing end pointers; mixing the two reverses equal keys and breaks stability."
+    },
+    {
+     "type": "tip",
+     "text": "Counting sort costs Θ(N + R): sorting a million ages (R ≈ 130) is essentially linear, but sorting ten items whose keys go up to 10⁹ would need a 10⁹-entry count array. Compare N and R before choosing it."
     }
    ]
   },
@@ -210,6 +384,15 @@
     {
      "type": "p",
      "text": "<b>LSD radix sort</b>: sort by the last digit, then the second-to-last, …, finally the first, using a <b>stable</b> sort (counting sort) per digit. Stability preserves the order established by less significant digits."
+    },
+    {
+     "type": "steps",
+     "title": "Radix sort traces",
+     "items": [
+      "LSD: pass 1 sorts stably by the LAST character/digit, pass 2 by the one before, …; after the pass on position i, the items are sorted by their suffix from i on.",
+      "MSD: level 1 sorts stably by the FIRST character into groups; level 2 sorts each group separately by the second character; a string that has ended counts as smaller than any character.",
+      "Runtime: LSD Θ(W(N + R)); MSD ranges from Θ(N + R)·(characters actually examined) down to early exits when groups become size 1."
+     ]
     },
     {
      "type": "example",
@@ -241,6 +424,29 @@
       "Wrong: re-sorting everything by the 2nd letter gives bad cab dab dad ace add bee bed — the first-letter order is destroyed."
      ],
      "answer": "ace add bad bed bee cab dab dad (verified)"
+    },
+    {
+     "type": "example",
+     "title": "LSD on strings, pass by pass",
+     "prompt": "LSD radix sort on bca acb cab bac abc cba aab bba. Order after each pass?",
+     "steps": [
+      "Pass 1 (3rd char), stable: a-group bca, cba, bba; b-group acb, cab, aab; c-group bac, abc → bca cba bba acb cab aab bac abc.",
+      "Pass 2 (2nd char): a: cab, aab, bac; b: cba, bba, abc; c: bca, acb → cab aab bac cba bba abc bca acb.",
+      "Pass 3 (1st char): a: aab, abc, acb; b: bac, bba, bca; c: cab, cba → aab abc acb bac bba bca cab cba (sorted)."
+     ],
+     "answer": "bca cba bba acb cab aab bac abc → cab aab bac cba bba abc bca acb → sorted (verified by simulation)"
+    },
+    {
+     "type": "example",
+     "title": "Variant: two MSD levels with strings of different lengths",
+     "prompt": "MSD on dab ca d cab ad dc a cb dd: level 1 by character 0 (stable), level 2 sorts each level-1 group by character 1 (an ended string is smallest). Result after level 2?",
+     "steps": [
+      "Level 1: a-group ad, a; c-group ca, cab, cb; d-group dab, d, dc, dd → ad a ca cab cb dab d dc dd.",
+      "Level 2, a-group: a (ended) before ad → a ad.",
+      "c-group: ca and cab both have a; cb has b → ca cab cb (ca before cab is arrival order).",
+      "d-group: d (ended), dab (a), dc (c), dd (d) → d dab dc dd."
+     ],
+     "answer": "a ad ca cab cb d dab dc dd (verified by simulation)"
     },
     {
      "type": "warn",
@@ -285,6 +491,10 @@
        "early exit on distinct prefixes"
       ]
      ]
+    },
+    {
+     "type": "tip",
+     "text": "Choosing a sort under constraints: small integer keys → counting sort; fixed-length keys/strings → LSD radix; strings with distinct early prefixes → MSD; stable comparison sort with Θ(N log N) guarantee → mergesort; fastest general in-memory → quicksort; O(1) memory and guaranteed N log N → heapsort."
     }
    ]
   }

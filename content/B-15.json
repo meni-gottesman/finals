@@ -9,6 +9,10 @@
    "title": "Prefix-free codes",
    "blocks": [
     {
+     "type": "p",
+     "text": "Compression replaces each symbol by a string of bits. If no codeword is the beginning of another, the bits can be decoded left to right without any separators: as soon as the bits read so far form a codeword, that symbol is certain. Such codes are exactly the leaves of a binary trie."
+    },
+    {
      "type": "def",
      "term": "Code",
      "text": "A map from symbols to bit strings (codewords). Fixed-length codes use ⌈log₂ R⌉ bits per symbol for R symbols."
@@ -23,6 +27,15 @@
      "text": "A prefix-free code is a binary trie: symbols at the leaves, 0 = left, 1 = right. Decoding walks from the root, outputs the symbol at each leaf and restarts at the root."
     },
     {
+     "type": "steps",
+     "title": "Decoding and checking prefix-freeness",
+     "items": [
+      "Decode: read bits one at a time; the moment the buffer equals a codeword, output its symbol and clear the buffer. Leftover bits at the end mean an invalid message.",
+      "Prefix-free check: sort the codewords (or compare every pair); the set fails iff some codeword is the start of a longer one.",
+      "Tip for speed: only compare each codeword with the LONGER ones."
+     ]
+    },
+    {
      "type": "example",
      "title": "Decode a prefix-free code",
      "prompt": "Code A = 0, B = 10, C = 110, D = 111. Decode 0110100111010.",
@@ -33,14 +46,45 @@
      "answer": "ACBADAB (verified)"
     },
     {
+     "type": "example",
+     "title": "Decode a bit string",
+     "prompt": "Code M = 0, N = 10, K = 110, L = 111. Decode 1101001110100.",
+     "steps": [
+      "110 → K. 10 → N. 0 → M.",
+      "111 → L. 0 → M. 10 → N. 0 → M.",
+      "All 13 bits used (3 + 2 + 1 + 3 + 1 + 2 + 1 = 13)."
+     ],
+     "answer": "KNMLMNM (verified by simulation)"
+    },
+    {
+     "type": "example",
+     "title": "Variant: which sets are prefix-free?",
+     "prompt": "(a) {01, 10, 001, 11} (b) {1, 01, 001, 000} (c) {10, 110, 1, 00} (d) {00, 010, 011, 1, 001}",
+     "steps": [
+      "(a) 01 vs 001: 001 starts with 00, not 01. No codeword starts another → prefix-free.",
+      "(b) A classic “comma” code: 1, 01, 001, 000 → prefix-free.",
+      "(c) 1 is a prefix of 10 and 110 → NOT prefix-free.",
+      "(d) 00 is a prefix of 001 → NOT prefix-free."
+     ],
+     "answer": "(a) and (b) only (verified by computation)"
+    },
+    {
      "type": "warn",
      "text": "{0, 01, 11} is not prefix-free (0 is a prefix of 01): “011” could be 0|11 or 01|1. Check every pair for the prefix relation."
+    },
+    {
+     "type": "tip",
+     "text": "A code given as a full binary trie (every internal node has 2 children, symbols only at leaves) is automatically prefix-free, and no bit string can be left ambiguous."
     }
    ]
   },
   {
    "title": "Huffman coding",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Huffman coding gives frequent symbols short codewords and rare symbols long ones, in the best possible way for symbol-by-symbol codes. It builds the trie bottom-up: the two rarest symbols become siblings deep in the tree, merged into one heavier pseudo-symbol, and the process repeats."
+    },
     {
      "type": "steps",
      "title": "Huffman’s algorithm",
@@ -66,6 +110,20 @@
      "answer": "a 00, b 1011, c 100, d 1010, e 11, f 01; 245 bits (verified)"
     },
     {
+     "type": "example",
+     "title": "Huffman with the lighter tree on the left",
+     "prompt": "Frequencies P 30, Q 7, R 14, S 3, T 22, U 9 (85 symbols). Merge the two lightest trees each time; the LIGHTER becomes the left (0) child. Give every codeword, the total bits, the fixed-length total, and encode QUTS; decode 1100010100111.",
+     "steps": [
+      "S 3 + Q 7 → 10. U 9 + SQ 10 → 19. R 14 + USQ 19 → 33. T 22 + P 30 → 52. RUSQ 33 + TP 52 → 85 (root).",
+      "Codes: R 00, U 010, S 0110, Q 0111, T 10, P 11.",
+      "Total = 30·2 + 22·2 + 14·2 + 9·3 + 3·4 + 7·4 = 60 + 44 + 28 + 27 + 12 + 28 = 199 bits (199/85 ≈ 2.34 bits per symbol).",
+      "Fixed length: 6 symbols need ⌈log₂ 6⌉ = 3 bits → 3·85 = 255 bits.",
+      "QUTS → 0111 010 10 0110 = 0111010100110.",
+      "1100010100111 → 11 P, 00 R, 010 U, 10 T, 0111 Q → PRUTQ."
+     ],
+     "answer": "R 00, U 010, S 0110, Q 0111, T 10, P 11; 199 vs 255 bits; 0111010100110; PRUTQ (verified by simulation)"
+    },
+    {
      "type": "thm",
      "name": "Huffman is optimal",
      "text": "Among prefix-free codes that encode one symbol at a time, Huffman minimizes Σ freq × codeword length. Different tie-breaking can give different codes but always the same total cost."
@@ -78,6 +136,14 @@
       "Building the tree takes O(R log R) for R symbols; encoding is Θ(total bits).",
       "Extreme case: Fibonacci frequencies 1, 1, 2, 3, 5, 8, 13 give a maximally lopsided tree with codeword lengths 6, 6, 5, 4, 3, 2, 1."
      ]
+    },
+    {
+     "type": "warn",
+     "text": "After each merge the new tree goes BACK into the queue with its combined weight and competes with the remaining symbols. Do not keep merging the newest tree with the next symbol by default (U 9 + SQ 10 happened only because they were the two lightest)."
+    },
+    {
+     "type": "tip",
+     "text": "Total-bits shortcut: the total equals the sum of all merge weights (10 + 19 + 33 + 52 + 85 = 199 ✓), because each symbol’s count is added once for every level it sits below the root."
     }
    ]
   },
@@ -85,9 +151,23 @@
    "title": "Limits of compression",
    "blocks": [
     {
+     "type": "p",
+     "text": "Can a clever enough algorithm compress everything? No, and the proof is just counting: there are more long files than short ones, so a lossless compressor (which must send different inputs to different outputs) cannot make all of them shorter. Exam questions turn this into exact counts."
+    },
+    {
      "type": "thm",
      "name": "No universal compressor",
      "text": "No lossless algorithm can shrink every input. There are 2ᴺ bit strings of length N but only 2ᴺ − 1 strings shorter than N (1023 shorter than 10 bits vs 1024 of length 10), so two inputs would map to the same output (pigeonhole)."
+    },
+    {
+     "type": "steps",
+     "title": "Pigeonhole counting for compression",
+     "items": [
+      "Number of bit strings of length exactly n: 2ⁿ.",
+      "Number of bit strings of length 0, 1, …, k: 1 + 2 + ⋯ + 2ᵏ = 2^(k+1) − 1.",
+      "A lossless compressor is one-to-one, so at most 2^(k+1) − 1 inputs can be mapped to outputs of ≤ k bits.",
+      "Any claim exceeding that count is impossible."
+     ]
     },
     {
      "type": "example",
@@ -101,6 +181,17 @@
      "answer": "256 vs 255: some two files collide, so the compressor cannot be lossless"
     },
     {
+     "type": "example",
+     "title": "How many 12-bit files can shrink to 9 bits or fewer?",
+     "prompt": "(a) At most how many of the 2¹² = 4096 twelve-bit files can a lossless compressor map to outputs of at most 9 bits? (b) True or false: some lossless compressor shrinks 1100 of them to at most 9 bits.",
+     "steps": [
+      "Outputs available: 2⁰ + 2¹ + ⋯ + 2⁹ = 2¹⁰ − 1 = 1023.",
+      "Different inputs need different outputs, so at most 1023 inputs (25% of them) fit.",
+      "(b) 1100 &gt; 1023 → impossible: FALSE."
+     ],
+     "answer": "(a) 1023 (b) false"
+    },
+    {
      "type": "thm",
      "name": "Compression model",
      "text": "A compressed file is useful only together with its decompressor. The true size of a compressed representation is (bits) + (size of the program that decodes them); a self-extracting archive makes this explicit. The shortest program that outputs a string measures its information content, and no algorithm can compute that shortest length for all strings."
@@ -112,12 +203,24 @@
       "Compressing an already compressed or random-looking file usually makes it slightly larger (overhead of the table/header).",
       "Lossless vs lossy: lossy (JPEG, MP3) discards information people don’t notice; it is not limited by the pigeonhole argument in the same way because the output need not be recoverable exactly."
      ]
+    },
+    {
+     "type": "warn",
+     "text": "Count outputs of EVERY length up to k, including the empty string (length 0), unless the problem says otherwise; the total is 2^(k+1) − 1, not 2ᵏ."
+    },
+    {
+     "type": "tip",
+     "text": "The fraction of n-bit files compressible by at least d bits is below 2^(−d+1): shaving even 10 bits works for fewer than 0.2% of files. Compression works in practice only because real data is highly non-random."
     }
    ]
   },
   {
    "title": "Complexity in software",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Large programs fail less often from wrong algorithms than from complexity: code that has become hard to understand and change. The ideas in this part (from Ousterhout’s design philosophy, as taught in 61B) give names to the symptoms and causes, so exam questions are mostly about recognising them in a scenario."
+    },
     {
      "type": "def",
      "term": "Complexity",
@@ -151,6 +254,26 @@
       "Complexity is incremental: it accumulates from many small “just make it work” decisions.",
       "Tactical programming optimizes for finishing the current task; strategic programming invests a little extra time now in good design, which pays off over the life of the code."
      ]
+    },
+    {
+     "type": "example",
+     "title": "Name the symptom",
+     "prompt": "Which symptom (change amplification, cognitive load, unknown unknowns, or none)? (a) Changing the page background color requires editing 40 HTML files. (b) To call one method you must know three undocumented rules about the order of earlier calls. (c) A bug appears because a second, unrelated class also caches the old file format, and nothing hints at it. (d) The timeout is read through one getter in one class; changing it is a one-line edit.",
+     "steps": [
+      "(a) A simple change touches many places → change amplification.",
+      "(b) Much must be learned to make a change → cognitive load.",
+      "(c) You could not have known what else needed changing → unknown unknowns (the worst symptom).",
+      "(d) The decision is hidden in one place → none: good information hiding."
+     ],
+     "answer": "(a) change amplification (b) cognitive load (c) unknown unknowns (d) none"
+    },
+    {
+     "type": "warn",
+     "text": "Unknown unknowns is the WORST symptom, not the mildest: with change amplification you at least know which places to edit; here you do not even know that something needs changing until it breaks."
+    },
+    {
+     "type": "tip",
+     "text": "The two root causes map onto the symptoms: dependencies cause change amplification and cognitive load; obscurity (missing or hidden information) causes unknown unknowns."
     }
    ]
   },
@@ -158,9 +281,22 @@
    "title": "Deep vs shallow modules, information hiding",
    "blocks": [
     {
+     "type": "p",
+     "text": "The main tool against complexity is the module: a piece of code with an interface (what users must know) and an implementation (what it actually does). Good modules hide a lot behind a little; the vocabulary below lets you judge any class or method by that standard."
+    },
+    {
      "type": "def",
      "term": "Module depth",
      "text": "Benefit (functionality hidden) relative to cost (interface size). A deep module has a simple interface over a lot of functionality; a shallow module’s interface is almost as complex as its implementation."
+    },
+    {
+     "type": "steps",
+     "title": "Judging a module",
+     "items": [
+      "Compare the interface (what callers must know) with the implementation (what it does for them).",
+      "Deep: small/simple interface, lots of hidden functionality. Shallow: the interface costs nearly as much to learn as the code it hides (e.g. a one-line pass-through method).",
+      "Information hiding: a design decision lives in one module. Leakage: the same decision (a file format, a data layout) is visible in several modules."
+     ]
     },
     {
      "type": "example",
@@ -175,6 +311,19 @@
      "answer": "(a) deep (b) shallow (c) shallow (d) deep"
     },
     {
+     "type": "example",
+     "title": "Which statements are true?",
+     "prompt": "(a) Returning a List rather than an ArrayList from a public method hides a design decision. (b) A class whose methods each forward to one line of another class is deep. (c) Two classes that both parse the same config-file format show information leakage. (d) Splitting a 200-line method into ten 20-line methods that must be called in a fixed order always reduces complexity. (e) Making the common case the default (e.g. buffering on by default) makes a module deeper.",
+     "steps": [
+      "(a) True: callers depend only on List; the implementation can change.",
+      "(b) False: pass-through methods are the textbook shallow module.",
+      "(c) True: one decision (the format) reflected in two modules; changing it requires changing both.",
+      "(d) False: if callers must know the order and pieces, you added interface and cognitive load (classitis).",
+      "(e) True: callers get the useful behaviour without knowing extra classes or flags."
+     ],
+     "answer": "True: (a), (c), (e). False: (b), (d)"
+    },
+    {
      "type": "def",
      "term": "Information hiding / leakage",
      "text": "Hide design decisions (data formats, algorithms) inside one module so others don’t depend on them. Leakage happens when one decision is reflected in several modules (e.g. two classes both parse the same file format), causing change amplification."
@@ -182,6 +331,10 @@
     {
      "type": "tip",
      "text": "Signs of good design: interfaces simpler than implementations, general-purpose modules (“somewhat general” interfaces), pulling complexity downward into the implementation instead of pushing it onto every caller, and comments that describe what isn’t obvious from the code."
+    },
+    {
+     "type": "warn",
+     "text": "Small is not the same as deep. Many tiny classes or methods, each with its own interface, can make a system more complex than one larger module with a simple interface."
     }
    ]
   },
@@ -200,12 +353,36 @@
       "It is easy to generate large amounts of code tactically, which can grow complexity (shallow modules, duplicated logic, information leakage) faster than before; strategic design and review are the counterweight.",
       "You remain responsible for code you submit, including correctness, privacy and attribution."
      ]
+    },
+    {
+     "type": "example",
+     "title": "True or false about AI coding tools",
+     "prompt": "(a) Code produced by an AI assistant can be merged without review if it compiles. (b) Tests and clear specifications become more valuable when much code is generated. (c) Generating code quickly can increase complexity if design is neglected. (d) The engineer who submits generated code is responsible for it.",
+     "steps": [
+      "(a) False: compiling says nothing about invented APIs, edge cases or security; review and test it like any colleague’s code.",
+      "(b) True: they are how you check code you did not write.",
+      "(c) True: duplicated logic and shallow modules accumulate faster (tactical programming at scale).",
+      "(d) True: responsibility for correctness, privacy and attribution stays with the person submitting."
+     ],
+     "answer": "F, T, T, T"
+    },
+    {
+     "type": "warn",
+     "text": "“It compiles and the tests I generated pass” is not verification: generated tests can share the generated code’s misunderstanding. Check behaviour against the specification yourself."
+    },
+    {
+     "type": "tip",
+     "text": "On judgment questions about tools, the safe principle is constant: tools change how fast code appears, not who is accountable for it or what makes a design good."
     }
    ]
   },
   {
    "title": "Social implications of computing",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Software runs at the scale of millions of people, so small design decisions have large human consequences. These points are part of the course and can appear as short judgment questions."
+    },
     {
      "type": "list",
      "items": [
@@ -214,6 +391,10 @@
       "Privacy, security and accessibility are engineering requirements with real consequences for people.",
       "Engineers are responsible for foreseeable harms of what they build, including misuse at scale."
      ]
+    },
+    {
+     "type": "tip",
+     "text": "For any scenario question, ask: who is affected, what data is collected and who can see it, which defaults most people will never change, and what happens when the system is misused or wrong at scale."
     }
    ]
   }

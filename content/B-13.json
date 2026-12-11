@@ -9,6 +9,10 @@
    "title": "Vocabulary",
    "blocks": [
     {
+     "type": "p",
+     "text": "Sorting questions test three things: tracing an algorithm exactly, knowing its best/worst runtime and why, and knowing its properties (stable? in place?). These four words are the vocabulary for all of it; inversions in particular measure how unsorted an array is and decide insertion sort’s runtime."
+    },
+    {
      "type": "def",
      "term": "Comparison sort",
      "text": "Sorts using only pairwise comparisons (compareTo / compare)."
@@ -37,6 +41,10 @@
       "Sum 4 + 1 + 4 + 0 + 3 + 0 + 1 + 0."
      ],
      "answer": "13 inversions (verified)"
+    },
+    {
+     "type": "tip",
+     "text": "Fast inversion count: for each item, count the smaller items to its right (or the larger items to its left) and add. A reversed array of N distinct items has the maximum, N(N − 1)/2."
     }
    ]
   },
@@ -46,6 +54,16 @@
     {
      "type": "p",
      "text": "For i = 0, 1, …: find the smallest item in a[i..] and swap it into position i. After pass i, a[0..i] holds the i + 1 smallest items in final position."
+    },
+    {
+     "type": "steps",
+     "title": "Selection sort traces and properties",
+     "items": [
+      "Pass i: scan a[i..] for the minimum (first occurrence if there are ties), swap it with a[i].",
+      "After pass i, positions 0…i hold the i + 1 smallest items in final order; the rest is the leftover input with one item displaced per pass.",
+      "Runtime is Θ(N²) on EVERY input: the scans do N − 1, N − 2, … comparisons regardless of order.",
+      "Stability check: a swap can throw a[i] far to the right, past items equal to it."
+     ]
     },
     {
      "type": "example",
@@ -60,11 +78,32 @@
      "answer": "Sorted after 7 passes (verified)"
     },
     {
+     "type": "example",
+     "title": "Selection sort is not stable",
+     "prompt": "Sort by number only (letters tag the original order): 2a 1b 2c 2d 1e 3f. Final order? Best and worst case runtime?",
+     "steps": [
+      "Pass 0: min is 1b (first 1) → swap with 2a: 1b 2a 2c 2d 1e 3f.",
+      "Pass 1: min of positions 1… is 1e → swap with 2a: 1b 1e 2c 2d 2a 3f. 2a just jumped behind 2c and 2d.",
+      "Passes 2–4: 2c, 2d, 2a are each the first minimum of what remains → no changes. 3f is last.",
+      "Final 1b 1e 2c 2d 2a 3f: the 2s are no longer in a, c, d order → unstable.",
+      "Runtime: Θ(N²) best and worst (always ≈ N²/2 comparisons)."
+     ],
+     "answer": "1b 1e 2c 2d 2a 3f; Θ(N²) in all cases (verified by simulation)"
+    },
+    {
      "type": "list",
      "items": [
       "Always Θ(N²) comparisons (best = worst), at most N − 1 swaps.",
       "In place. Not stable: a long-distance swap can jump an item over an equal one — sorting 3a, 1b, 3c, 2d, 1e by number gives 1b, 1e, 2d, 3c, 3a (3a and 3c reversed)."
      ]
+    },
+    {
+     "type": "warn",
+     "text": "Selection sort does NOT get faster on sorted input: it still scans the whole unsorted part every pass. Its one strength is at most N − 1 swaps."
+    },
+    {
+     "type": "tip",
+     "text": "Use selection sort’s strength in design questions: when writes are expensive (flash memory, moving heavy objects), its at most N − 1 swaps beat every other simple sort."
     }
    ]
   },
@@ -81,6 +120,16 @@
      "text": "for (int i = 1; i < a.length; i++)\n    for (int j = i; j > 0 && a[j] < a[j - 1]; j--)\n        swap(a, j, j - 1);"
     },
     {
+     "type": "steps",
+     "title": "Counting insertion sort’s work",
+     "items": [
+      "Swaps = number of inversions K (each adjacent swap of an out-of-order pair removes exactly one inversion).",
+      "Comparisons = K + (N − 1) − (number of items that slid all the way to index 0): every iteration ends with one failed comparison unless the item reached the front.",
+      "After the first k iterations, a[0..k] is sorted and a[k+1..] is untouched; inversions left = K − (swaps so far).",
+      "Runtime Θ(N + K): Θ(N) best (sorted), Θ(N²) worst (reversed)."
+     ]
+    },
+    {
      "type": "example",
      "title": "Insertion sort trace",
      "prompt": "Sort [5, 2, 8, 1, 9, 3, 7, 4], showing the array after each i.",
@@ -94,6 +143,29 @@
      "answer": "13 swaps = 13 inversions (verified)"
     },
     {
+     "type": "example",
+     "title": "Inversions, swaps and comparisons",
+     "prompt": "For [14, 7, 22, 3, 18, 9, 25, 5], give the number of inversions, insertion sort’s swaps, and its comparisons with <code>for (j = i; j &gt; 0 &amp;&amp; a[j-1] &gt; a[j]; j--) swap</code>.",
+     "steps": [
+      "Smaller items to the right: 14 → 7, 3, 9, 5 (4); 7 → 3, 5 (2); 22 → 3, 18, 9, 5 (4); 3 → 0; 18 → 9, 5 (2); 9 → 5 (1); 25 → 5 (1); 5 → 0. K = 14.",
+      "Swaps = K = 14 (per iteration: 1, 0, 3, 1, 3, 0, 6).",
+      "Items that reached index 0: 7 (i = 1) and 3 (i = 3): 2 of the 7 iterations end without a failed comparison.",
+      "Comparisons = 14 + 7 − 2 = 19."
+     ],
+     "answer": "14, 14, 19 (verified by simulation)"
+    },
+    {
+     "type": "example",
+     "title": "Variant: progress after a few iterations",
+     "prompt": "Same array. After the first 3 iterations (i = 1, 2, 3): the array, swaps so far, and inversions left?",
+     "steps": [
+      "i = 1: 7 moves before 14 (1 swap). i = 2: 22 stays. i = 3: 3 slides to the front (3 swaps).",
+      "Array [3, 7, 14, 22, 18, 9, 25, 5]; prefix of 4 sorted, suffix untouched.",
+      "Swaps so far 4 → inversions left 14 − 4 = 10."
+     ],
+     "answer": "[3, 7, 14, 22, 18, 9, 25, 5]; 4 swaps; 10 inversions left (verified by simulation)"
+    },
+    {
      "type": "thm",
      "name": "Insertion sort and inversions",
      "text": "Each swap fixes exactly one inversion, so insertion sort does exactly K swaps for K inversions and runs in Θ(N + K). Best case (sorted) Θ(N); worst (reversed) Θ(N²). On almost-sorted input it is linear: an array of N items with one adjacent swap every 10 positions needed only N/10 swaps (100 for N = 1000, 200 for N = 2000) vs ≈ N²/4 for random input (248,481 and 1,004,912)."
@@ -104,6 +176,10 @@
       "Stable (only adjacent unequal items swap) and in place.",
       "Excellent for small arrays (Java uses it for subarrays below a small cutoff) and nearly sorted data."
      ]
+    },
+    {
+     "type": "tip",
+     "text": "Insertion sort is the right answer whenever the input is “almost sorted” (few inversions, e.g. each item at most k places from its final spot: K ≤ Nk, so Θ(Nk))."
     }
    ]
   },
@@ -113,6 +189,15 @@
     {
      "type": "p",
      "text": "Turn the array into a max-heap in place (bottom-up heapify, Θ(N)), then repeatedly swap the max (index 0) with the last unsorted position and sink the new root within the shrinking heap. With root at index 0, children of k are 2k + 1 and 2k + 2."
+    },
+    {
+     "type": "steps",
+     "title": "Heapsort traces",
+     "items": [
+      "Phase 1: bottom-up heapify into a MAX-heap (0-indexed: sink k = n/2 − 1 down to 0, swapping with the larger child).",
+      "Phase 2, each step: swap a[0] with the last heap item, shrink the heap by one, sink a[0] in the smaller heap.",
+      "After r removals: the r largest items sit sorted at the end; the front is a max-heap of the rest."
+     ]
     },
     {
      "type": "example",
@@ -126,12 +211,33 @@
      "answer": "Sorted (verified)"
     },
     {
+     "type": "example",
+     "title": "Heapify, then three removals",
+     "prompt": "Heapsort [31, 8, 26, 40, 12, 19, 5, 33, 2]. Array after heapify and after each of 3 removals?",
+     "steps": [
+      "Heapify, n = 9: sink(3): 40 vs 33, 2 → fine. sink(2): 26 vs 19, 5 → fine. sink(1): 8 vs 40, 12 → swap with 40; at 3: 8 vs 33, 2 → swap with 33. sink(0): 31 vs 40, 26 → swap with 40; at 1: 31 vs 33, 12 → swap with 33; at 3: 31 vs 8, 2 → stop.",
+      "Heap: [40, 33, 26, 31, 12, 19, 5, 8, 2].",
+      "Removal 1: swap 40 and 2; sink 2: → 33, → 31, → 8: [33, 31, 26, 8, 12, 19, 5, 2 | 40].",
+      "Removal 2: swap 33 and 2; sink: → 31, → 12: [31, 12, 26, 8, 2, 19, 5 | 33, 40].",
+      "Removal 3: swap 31 and 5; sink: → 26, → 19: [26, 12, 19, 8, 2, 5 | 31, 33, 40]."
+     ],
+     "answer": "[40, 33, 26, 31, 12, 19, 5, 8, 2] then [26, 12, 19, 8, 2, 5, 31, 33, 40] after 3 removals (verified by simulation)"
+    },
+    {
      "type": "list",
      "items": [
       "Θ(N log N) worst case; best case Θ(N log N) for distinct keys (Θ(N) if all keys are equal).",
       "In place (O(1) extra), but not stable, and poor cache behaviour in practice.",
       "Recognizable mid-trace: largest items in final position at the end, a max-heap in front."
      ]
+    },
+    {
+     "type": "warn",
+     "text": "Heapsort is Θ(N log N) even on sorted input: an already sorted array is not a max-heap, and every removal still sinks a small item down Θ(log N) levels."
+    },
+    {
+     "type": "tip",
+     "text": "Heapsort is the only one of these four that is both Θ(N log N) worst case AND in place (O(1) extra memory). Its price: not stable, and poor cache locality."
     }
    ]
   },
@@ -148,6 +254,15 @@
      "text": "static void merge(int[] a, int[] aux, int lo, int mid, int hi) {\n    for (int k = lo; k <= hi; k++) aux[k] = a[k];\n    int i = lo, j = mid + 1;\n    for (int k = lo; k <= hi; k++) {\n        if (i > mid)              a[k] = aux[j++];\n        else if (j > hi)          a[k] = aux[i++];\n        else if (aux[j] < aux[i]) a[k] = aux[j++];   // strict: ties take the left\n        else                      a[k] = aux[i++];\n    }\n}"
     },
     {
+     "type": "steps",
+     "title": "Mergesort snapshots",
+     "items": [
+      "sort(lo, hi): if lo &lt; hi, mid = (lo + hi)/2 (integer division), sort(lo, mid), sort(mid + 1, hi), merge(lo, mid, hi).",
+      "List the merges in the order they finish (post-order of the recursion); the k-th merge sorts exactly its range a[lo..hi].",
+      "Snapshot after merge k = input with each finished range replaced by its sorted contents."
+     ]
+    },
+    {
      "type": "example",
      "title": "Mergesort trace (top-down)",
      "prompt": "Sort [5, 2, 8, 1, 9, 3, 7, 4]; show the array after each merge.",
@@ -159,12 +274,32 @@
      "answer": "Left half fully sorted before the right half starts (verified)"
     },
     {
+     "type": "example",
+     "title": "Array after the 7th merge (odd length)",
+     "prompt": "Top-down mergesort on [42, 7, 19, 3, 28, 11, 35, 2, 23] (mid = (lo + hi)/2). Array right after the 7th merge?",
+     "steps": [
+      "sort(0, 8): mid 4 → left 0..4, right 5..8.",
+      "Left 0..4: mid 2 → 0..2 (mid 1 → 0..1 then 2..2) and 3..4. Merges: #1 0..1, #2 0..2, #3 3..4, #4 0..4.",
+      "Right 5..8: mid 6 → 5..6 and 7..8. Merges: #5 5..6, #6 7..8, #7 5..8. Then #8 is 0..8.",
+      "After #4: [3, 7, 19, 28, 42 | 11, 35, 2, 23]. #5 sorts 11, 35 (no change); #6 sorts 2, 23 (no change); #7 merges 5..8 → 2, 11, 23, 35."
+     ],
+     "answer": "[3, 7, 19, 28, 42, 2, 11, 23, 35] (verified by simulation)"
+    },
+    {
      "type": "list",
      "items": [
       "Θ(N log N) best and worst. Θ(N) extra memory for aux (not in place).",
       "Stable as long as ties take from the left run (use &lt;, not &lt;=, in the comparison above).",
       "Mid-trace signature: sorted runs of sizes 2, 4, … with the left part finished first (top-down)."
      ]
+    },
+    {
+     "type": "warn",
+     "text": "With an odd-length range, mid = (lo + hi)/2 makes the LEFT half the bigger one (0..4 vs 5..8 for 9 items). Getting the split wrong changes every later snapshot."
+    },
+    {
+     "type": "tip",
+     "text": "Mergesort’s work is Θ(N log N) for EVERY input order: each of the log N levels of merges touches all N items. Only the number of comparisons inside a merge varies (between N/2 and N − 1 per level)."
     }
    ]
   },
@@ -216,6 +351,17 @@
      "text": "* Θ(N) if all keys are equal. Java’s Arrays.sort on objects (TimSort) is a stable mergesort/insertion hybrid; on primitives it uses a (non-stable) dual-pivot quicksort, where stability is meaningless anyway."
     },
     {
+     "type": "steps",
+     "title": "Identifying a sort from a snapshot",
+     "items": [
+      "Selection: a prefix holding the k SMALLEST items in final position; the rest scrambled by long-distance swaps.",
+      "Insertion: a sorted prefix made of the FIRST k + 1 input items (not necessarily the smallest); the suffix exactly as in the input.",
+      "Mergesort (top-down): sorted runs that match the recursion’s ranges (left half finished before the right half starts).",
+      "Heapsort: the largest items sorted at the END, and a max-heap in front (a[0] is the largest of the rest).",
+      "If two signatures fit, the snapshot is ambiguous; say so."
+     ]
+    },
+    {
      "type": "example",
      "title": "Identify the sort from snapshots",
      "prompt": "Input [6, 3, 9, 1, 7, 2, 8, 4]. Each snapshot was produced mid-way by selection, insertion, heapsort (max-heap) or top-down mergesort. Identify: (a) [1 2 9 6 7 3 8 4] (b) [8 7 6 4 3 2 1 9] (c) [1 3 6 9 2 7 8 4] (d) [1 3 6 7 9 2 8 4] (e) [1 2 3 6 7 9 8 4].",
@@ -229,8 +375,36 @@
      "answer": "(a) selection (b) heapsort (c) mergesort (d) insertion (e) selection or insertion (all verified)"
     },
     {
+     "type": "example",
+     "title": "Four snapshots of the same input",
+     "prompt": "Input [11, 4, 16, 2, 9, 14, 20, 6]. Identify: (a) [2, 4, 6, 11, 9, 14, 20, 16] (b) [2, 4, 9, 11, 16, 14, 20, 6] (c) [2, 4, 11, 16, 9, 14, 6, 20] (d) [16, 9, 14, 6, 4, 2, 11, 20].",
+     "steps": [
+      "(a) 2, 4, 6 are the three smallest in final place, and 11/16 moved far: selection after 3 passes.",
+      "(b) Prefix [2, 4, 9, 11, 16] is the first five input items sorted; suffix 14, 20, 6 untouched: insertion after i = 4.",
+      "(c) [2, 4, 11, 16] (range 0..3) sorted, then 9, 14 untouched-looking, and 6, 20 (range 6..7) sorted: mergesort after merging 6..7 (5th merge).",
+      "(d) Largest item 20 at the end, [16, 9, 14, 6, 4, 2, 11] is a max-heap: heapsort after one removal."
+     ],
+     "answer": "(a) selection (b) insertion (c) mergesort (d) heapsort (all verified by simulation)"
+    },
+    {
+     "type": "example",
+     "title": "Variant: which sorts are stable?",
+     "prompt": "Which are stable: selection, insertion, heapsort, mergesort (ties taken from the left run)?",
+     "steps": [
+      "Insertion: only swaps adjacent items that are strictly out of order, so equal items never pass each other → stable.",
+      "Mergesort: on a tie the merge takes from the left run, which held the earlier items → stable.",
+      "Selection: long swaps jump items over equal ones (previous section) → not stable.",
+      "Heapsort: moving items through the heap and swapping the root to the end scrambles equal keys → not stable."
+     ],
+     "answer": "Stable: insertion, mergesort. Not stable: selection, heapsort"
+    },
+    {
      "type": "tip",
      "text": "Which sort when: nearly sorted or tiny → insertion; guaranteed N log N with O(1) memory → heapsort; stable N log N (sorting objects by several keys) → mergesort; minimal number of swaps/writes → selection."
+    },
+    {
+     "type": "warn",
+     "text": "Insertion and selection snapshots can coincide (when the first k + 1 items happen to be the k + 1 smallest). Check both signatures before committing."
     }
    ]
   }

@@ -9,6 +9,10 @@
    "title": "Binary search trees",
    "blocks": [
     {
+     "type": "p",
+     "text": "A binary search tree keeps keys in sorted order inside a tree so that each comparison throws away a whole subtree: smaller keys to the left, larger to the right. Insertion and search follow one root-to-leaf path, so everything costs Θ(height), and the order of insertions decides the shape and therefore the height."
+    },
+    {
      "type": "def",
      "term": "BST property",
      "text": "For every node x: every key in x’s left subtree is &lt; x.key and every key in its right subtree is > x.key (no duplicates). The property is about whole subtrees, not just children."
@@ -17,6 +21,16 @@
      "type": "code",
      "lang": "java",
      "text": "private Node insert(Node n, int k) {          // returns the new subtree root\n    if (n == null) return new Node(k);\n    if (k < n.key) n.left = insert(n.left, k);\n    else if (k > n.key) n.right = insert(n.right, k);\n    return n;                                 // duplicate: no change\n}\nprivate boolean contains(Node n, int k) {\n    if (n == null) return false;\n    if (k == n.key) return true;\n    return k < n.key ? contains(n.left, k) : contains(n.right, k);\n}"
+    },
+    {
+     "type": "steps",
+     "title": "BST insert traces and checks",
+     "items": [
+      "Insert each key by walking from the root: go left if smaller, right if larger, attach at the first null.",
+      "Write the tree as key(left, right); read level order row by row, preorder as root-left-right.",
+      "Height = edges on the longest root-to-leaf path (a lone root has height 0).",
+      "To validate a BST, pass each subtree its allowed interval (lo, hi); a node outside its interval breaks the property even if it is ordered relative to its parent."
+     ]
     },
     {
      "type": "example",
@@ -45,12 +59,48 @@
       "Runtime Θ(N): every node checked once."
      ],
      "answer": "Local check: true (wrong); interval check: false (verified)"
+    },
+    {
+     "type": "example",
+     "title": "Insert, then read level order and height",
+     "prompt": "Insert 50, 30, 80, 20, 40, 70, 90, 35, 45, 60, 75, 42 into an empty BST. Give the tree, level order and height.",
+     "steps": [
+      "50 root; 30 left, 80 right; 20 left of 30, 40 right of 30; 70 left of 80, 90 right of 80.",
+      "35: &lt; 50, &gt; 30, &lt; 40 → left of 40. 45 → right of 40. 60: &gt; 50, &lt; 80, &lt; 70 → left of 70. 75 → right of 70.",
+      "42: &lt; 50, &gt; 30, &gt; 40, &lt; 45 → left of 45.",
+      "Tree: 50(30(20, 40(35, 45(42, ·))), 80(70(60, 75), 90)). Longest path 50 → 30 → 40 → 45 → 42: height 4."
+     ],
+     "answer": "Level order 50 30 80 20 40 70 90 35 45 60 75 42; height 4 (verified by simulation)"
+    },
+    {
+     "type": "example",
+     "title": "Variant: is it a BST? and how many insertion orders give it?",
+     "prompt": "(a) Is 40(20(·, 30(25, 45)), 60) a BST? (b) How many orders of inserting 1, 3, 4, 5, 7, 8 produce the tree 5(3(1, 4), 8(7, ·))?",
+     "steps": [
+      "(a) Intervals: 20 must be in (−∞, 40); 30 in (20, 40); its right child 45 must be in (30, 40), but 45 &gt; 40 → NOT a BST (every parent–child pair is ordered; only the interval check catches it).",
+      "(b) A parent must be inserted before everything in its subtree; the subtrees’ orders interleave freely.",
+      "Count = n! / (product of all subtree sizes) = 6! / (6 · 3 · 1 · 1 · 2 · 1) = 720 / 36 = 20.",
+      "(Subtree sizes: 5 → 6, 3 → 3, 1 → 1, 4 → 1, 8 → 2, 7 → 1.)"
+     ],
+     "answer": "(a) No. (b) 20 orders (verified by brute force over all 720 orders)"
+    },
+    {
+     "type": "warn",
+     "text": "Checking only each parent against its two children is the classic wrong isBST. A key deep in the left subtree can be larger than the root while still being ordered relative to its own parent."
+    },
+    {
+     "type": "tip",
+     "text": "In-order traversal of a valid BST is sorted. If you can list the keys in in-order and they are not increasing, the tree is not a BST: the fastest correct check."
     }
    ]
   },
   {
    "title": "Hibbard deletion",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Deleting from a BST is easy at a leaf or a node with one child; the hard case is a node with two children, because two subtrees need a single parent. Hibbard’s trick replaces the key with its in-order neighbour (the successor), which is guaranteed to have at most one child and so is easy to remove."
+    },
     {
      "type": "steps",
      "title": "Deleting key k",
@@ -78,8 +128,25 @@
      "answer": "50(30(25, 35(33, ·)), 70) (verified)"
     },
     {
+     "type": "example",
+     "title": "Three deletions, including the root",
+     "prompt": "From 50(30(20, 40(35, 45(42, ·))), 80(70(60, 75), 90)), delete 20, then 30, then 50 (successor version). Give level order and height at the end.",
+     "steps": [
+      "delete 20: leaf → removed. 30 now has only a right child.",
+      "delete 30: one child (40) → 40 takes 30’s place: 50(40(35, 45(42, ·)), 80(…)).",
+      "delete 50: two children. Successor: go right to 80, then left to 70, then left to 60 (no left child) → 60.",
+      "Copy 60 into the root, delete the old 60 (a leaf): 60(40(35, 45(42, ·)), 80(70(·, 75), 90)).",
+      "Level order 60 40 80 35 45 70 90 42 75; height 3 (path 60 → 40 → 45 → 42)."
+     ],
+     "answer": "60(40(35, 45(42, ·)), 80(70(·, 75), 90)), height 3 (verified by simulation)"
+    },
+    {
      "type": "warn",
      "text": "The successor is not the right child; it is the leftmost node of the right subtree. It can have a right child but never a left child."
+    },
+    {
+     "type": "tip",
+     "text": "Check after a two-child deletion: the new key at that node must be larger than everything left of it and smaller than everything right of it. The successor (smallest of the right subtree) is exactly the key that satisfies both."
     }
    ]
   },
@@ -131,6 +198,35 @@
      "answer": "Root [20 40 60] with leaves [10] [30] [50] [70 80 90], height 1 (verified)"
     },
     {
+     "type": "example",
+     "title": "2-3 tree: count nodes, splits and heights",
+     "prompt": "Insert 22, 9, 41, 3, 15, 30, 50, 12, 18, 27, 35, 6 into an empty 2-3 tree (overfull [a b c] sends b up). Give the final tree, height, number of 2-nodes and 3-nodes, and number of splits.",
+     "steps": [
+      "22, 9 → [9 22]. 41 → [9 22 41] splits (1): root [22], leaves [9] [41].",
+      "3 → [3 9]. 15 → [3 9 15] splits (2): 9 up → root [9 22], leaves [3] [15] [41].",
+      "30 → [30 41]. 50 → [30 41 50] splits (3): 41 up → [9 22 41] splits (4): new root [22], children [9] [41]; leaves [3] [15] | [30] [50]. Height 2.",
+      "12 → [12 15]. 18 → [12 15 18] splits (5): 15 up → [9 15].",
+      "27 → [27 30]. 35 → [27 30 35] splits (6): 30 up → [30 41].",
+      "6 → [3 6].",
+      "Final: [22] / [9 15] [30 41] / [3 6] [12] [18] [27] [35] [50]."
+     ],
+     "answer": "Height 2; 9 nodes: 6 two-nodes, 3 three-nodes; 6 splits (verified by simulation)"
+    },
+    {
+     "type": "example",
+     "title": "Variant: the same keys in a 2-3-4 tree",
+     "prompt": "Insert the same keys 22, 9, 41, 3, 15, 30, 50, 12, 18, 27, 35, 6 into a 2-3-4 tree (overfull [a b c d] sends b, the left-middle, up). Final tree, height and number of leaves?",
+     "steps": [
+      "22, 9, 41 → [9 22 41]. 3 → [3 9 22 41] splits: 9 up → [9] over [3] [22 41].",
+      "15 → [15 22 41]. 30 → [15 22 30 41] splits: 22 up → [9 22] over [3] [15] [30 41].",
+      "50 → [30 41 50]. 12 → [12 15]. 18 → [12 15 18].",
+      "27 → [27 30 41 50] splits: 30 up → [9 22 30] over [3] [12 15 18] [27] [41 50].",
+      "35 → [35 41 50]. 6 → [3 6].",
+      "Final: [9 22 30] / [3 6] [12 15 18] [27] [35 41 50]."
+     ],
+     "answer": "Height 1, 4 leaves, 3 splits (verified by simulation)"
+    },
+    {
      "type": "thm",
      "name": "B-tree height",
      "text": "With N keys, every non-leaf has ≥ 2 children and all leaves share one depth, so height ≤ log₂ N; with full nodes it is about log_{L+1} N. Search and insert are Θ(log N) (each node costs ≤ L comparisons). A 2-3 tree of height H holds between 2^(H+1) − 1 and 3^(H+1) − 1 keys."
@@ -138,6 +234,10 @@
     {
      "type": "warn",
      "text": "Keys enter only at leaves, never directly into an internal node, even if it “has room”. Internal nodes gain keys only from splits below them."
+    },
+    {
+     "type": "tip",
+     "text": "Two count checks: every split adds one node and a root split adds one more, so <b>nodes = 1 + splits + root splits</b> (1 + 6 + 2 = 9 ✓); and the height equals the number of root splits (2 ✓). Also the keys must add up: 6 two-nodes·1 + 3 three-nodes·2 = 12 ✓."
     }
    ]
   },
@@ -163,6 +263,16 @@
      "text": "Node rotateLeft(Node h) {        // h's right child x becomes the subtree root\n    Node x = h.right;\n    h.right = x.left;            // x's old left subtree switches parents\n    x.left = h;\n    x.color = h.color;\n    h.color = RED;\n    return x;\n}\nNode rotateRight(Node h) {       // mirror image\n    Node x = h.left;\n    h.left = x.right;\n    x.right = h;\n    x.color = h.color;\n    h.color = RED;\n    return x;\n}"
     },
     {
+     "type": "steps",
+     "title": "Converting between an LLRB and a 2-3 tree",
+     "items": [
+      "LLRB → 2-3: every red node merges into its parent: parent p with red left child c becomes the 3-node [c p]; c’s two children and p’s right child become the three children.",
+      "2-3 → LLRB: every 3-node [a b] becomes b with a as a red left child; a gets the left and middle subtrees, b keeps the right one.",
+      "2-3 height = number of BLACK edges on any root-to-leaf path (red edges live inside a 2-3 node).",
+      "LLRB height counts all edges, red ones included."
+     ]
+    },
+    {
      "type": "example",
      "title": "A rotation preserves in-order",
      "prompt": "Apply rotateLeft to the root of the BST 4(2(1, 3), 6(5, 7)).",
@@ -174,15 +284,39 @@
      "answer": "6(4(2(1, 3), 5), 7) (verified)"
     },
     {
+     "type": "example",
+     "title": "Convert an LLRB to its 2-3 tree",
+     "prompt": "LLRB (* = red link from parent): 22(15(9*(6(3*, ·), 12), 18), 41(30*(27, 35), 50)). Give the 2-3 tree, its height, its root and the number of 3-nodes; also the LLRB height.",
+     "steps": [
+      "Red nodes: 9 (child of 15), 3 (child of 6), 30 (child of 41).",
+      "15 + 9 → [9 15] with children 6-node, 12, 18. 6 + 3 → [3 6]. 41 + 30 → [30 41] with children 27, 35, 50.",
+      "2-3 tree: [22] / [9 15] [30 41] / [3 6] [12] [18] [27] [35] [50]. Height 2, root [22], three 3-nodes.",
+      "LLRB height: path 22 → 15 → 9 → 6 → 3 has 4 edges (22–15 black, 15–9 red, 9–6 black, 6–3 red): height 4, with 2 black edges = the 2-3 height. 4 ≤ 2·2 + 1 ✓."
+     ],
+     "answer": "2-3 height 2, root [22], 3 three-nodes; LLRB height 4 (verified: it is exactly the 2-3 tree built from these keys)"
+    },
+    {
      "type": "thm",
      "name": "LLRB height",
      "text": "Black links alone form a perfectly balanced tree; at most every other link on a path is red. So if the 2-3 tree has height H, the LLRB has height between H and 2H + 1, i.e. Θ(log N)."
+    },
+    {
+     "type": "warn",
+     "text": "A red link must lean LEFT and no node may have two red links touching it. A right-leaning red link or two reds in a row is a temporary state during insertion, never a finished LLRB."
+    },
+    {
+     "type": "tip",
+     "text": "In a valid LLRB, every root-to-null path crosses the same number of BLACK links, and that number is the 2-3 height. If two paths disagree, the tree is not a valid LLRB."
     }
    ]
   },
   {
    "title": "LLRB insertion",
    "blocks": [
+    {
+     "type": "p",
+     "text": "LLRB insertion is 2-3 insertion in disguise. A new key always arrives with a red link (it joins an existing 2-3 node); then three local fixes on the way back up repair any shape a 2-3 tree would not allow: rotate a right-leaning red left, rotate two reds in a row right, and flip colors when a node has two red children (the 2-3 split)."
+    },
     {
      "type": "steps",
      "title": "Insert into an LLRB",
@@ -224,14 +358,35 @@
      "answer": "rotateRight(5), flip(3); tree 8(3*(1, 5), 12) (verified)"
     },
     {
+     "type": "example",
+     "title": "Count rotations and flips",
+     "prompt": "Insert 22, 9, 41, 3, 15, 30, 50, 12, 18 into an empty LLRB. Count rotateLeft, rotateRight and color flips; give the final tree.",
+     "steps": [
+      "22; 9 (red left, fine). 41: both children red → flip(22) [flips 1].",
+      "3: red left of 9, fine. 15: red right of 9 with red left 3 → flip(9) [2]; at 22: left red, right black → nothing.",
+      "30: red left of 41. 50: flip(41) [3]; at 22 both children red → flip(22) [4]; root black.",
+      "12: red left of 15. 18: flip(15) [5] makes 15 red; at 9: right red, left black → rotateLeft(9) [rotL 1]: 15 with red left 9.",
+      "Final: 22(15(9*(3, 12), 18), 41(30, 50)) — 2-3: [22] / [9 15] [41] / [3] [12] [18] [30] [50]."
+     ],
+     "answer": "1 rotateLeft, 0 rotateRight, 5 flips; 22(15(9*(3, 12), 18), 41(30, 50)) (verified by simulation)"
+    },
+    {
      "type": "warn",
      "text": "Flips can cascade up to the root. The order of the three checks matters: rotateLeft, then rotateRight, then flip."
+    },
+    {
+     "type": "tip",
+     "text": "Translate each step into 2-3 language as a check: a flip is a split (middle key goes up), a rotation is just re-drawing the same 3-node or temporary 4-node. The LLRB must always match the 2-3 tree you would get by inserting the same keys."
     }
    ]
   },
   {
    "title": "Heights and runtimes summary",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Height decides everything for search trees: each operation walks one path. The questions are always “what is the smallest/largest height N keys can produce?” and “what does that make the runtime of a sequence of operations?”."
+    },
     {
      "type": "table",
      "head": [
@@ -263,6 +418,16 @@
      ]
     },
     {
+     "type": "steps",
+     "title": "Height bounds",
+     "items": [
+      "BST: min height ⌊log₂ N⌋ (complete tree); max N − 1 (a chain, e.g. sorted inserts).",
+      "2-3 tree of height h holds between 2^(h+1) − 1 keys (all 2-nodes) and 3^(h+1) − 1 keys (all 3-nodes).",
+      "So min 2-3 height = smallest h with 3^(h+1) − 1 ≥ N; max 2-3 height = largest h with 2^(h+1) − 1 ≤ N.",
+      "LLRB height ≤ 2H + 1 where H is the 2-3 height."
+     ]
+    },
+    {
      "type": "example",
      "title": "Height bounds between a 2-3 tree and its LLRB",
      "prompt": "A 2-3 tree has height 2 (edges). What are the minimum and maximum numbers of keys, and the minimum and maximum heights of its LLRB?",
@@ -272,6 +437,35 @@
       "Maximum: a path through three 3-nodes contributes 2 LLRB nodes per 2-3 level: 6 nodes, height 5 = 2·2 + 1."
      ],
      "answer": "Keys 7…26; LLRB height 2…5"
+    },
+    {
+     "type": "example",
+     "title": "Min and max heights for N = 1000",
+     "prompt": "N = 1000 keys. Minimum and maximum height of a 2-3 tree? Minimum height of a BST? Maximum height of a BST?",
+     "steps": [
+      "Min 2-3: 3⁶ − 1 = 728 &lt; 1000 ≤ 3⁷ − 1 = 2186 → h + 1 = 7 → h = 6.",
+      "Max 2-3: 2⁹ − 1 = 511 ≤ 1000 &lt; 2¹⁰ − 1 = 1023 → h + 1 = 9 → h = 8.",
+      "Min BST: ⌊log₂ 1000⌋ = 9. Max BST: 999."
+     ],
+     "answer": "2-3: 6 to 8; BST: 9 to 999 (verified by computation)"
+    },
+    {
+     "type": "example",
+     "title": "Variant: runtime of building a tree",
+     "prompt": "Θ of inserting 1, 2, …, N in order into (a) a plain BST, (b) an LLRB.",
+     "steps": [
+      "(a) Each new key becomes the right child of the previous max: the i-th insert walks i − 1 nodes. Total 0 + 1 + ⋯ + (N − 1) = Θ(N²).",
+      "(b) The LLRB stays balanced: each insert is Θ(log N) → Θ(N log N) total."
+     ],
+     "answer": "Θ(N²) and Θ(N log N)"
+    },
+    {
+     "type": "warn",
+     "text": "“Height” counts edges here: a single node has height 0. Some problems count nodes (levels) instead, which adds 1. Read the convention."
+    },
+    {
+     "type": "tip",
+     "text": "Sanity-check any height answer against the extremes: it must lie between ⌊log₂ N⌋-ish (balanced) and N − 1 (chain) for a BST, and within a factor of about log₂ 3 ≈ 1.6 between the min and max for a 2-3 tree."
     }
    ]
   }
@@ -657,19 +851,23 @@
      "text": "An LLRB contains N = 26 keys. (a) Minimum possible height of the corresponding 2-3 tree? (b) If that 2-3 tree has height 2 and the LLRB has height 5, what must be true of some root-to-leaf path in the 2-3 tree? (c) Can an LLRB with 26 keys have height 6?"
     }
    ],
-   "answer": "(a) 2 (b) it passes through three 3-nodes (c) no",
+   "answer": "(a) 2 (b) it passes through three 3-nodes (c) yes",
    "solution": [
     {
      "type": "p",
-     "text": "(a) A 2-3 tree of height 1 holds at most 3² − 1 = 8 keys; height 2 holds up to 26. So height 2 (26 keys means every node is a 3-node)."
+     "text": "(a) A 2-3 tree of height 1 holds at most 3² − 1 = 8 keys; height 2 holds up to 26. So the minimum height is 2, and a height-2 2-3 tree with 26 keys must have every node a 3-node."
     },
     {
      "type": "p",
-     "text": "(b) LLRB height 5 = 2H + 1 requires a path where each of the 3 levels is a 3-node (2 LLRB nodes each). In fact with 26 keys all nodes are 3-nodes."
+     "text": "(b) LLRB height 5 = 2H + 1 with H = 2 requires a root-to-leaf path where each of the 3 levels is a 3-node (each 3-node becomes 2 LLRB nodes)."
     },
     {
      "type": "p",
-     "text": "(c) The 2-3 tree has height exactly 2 (26 keys force all 3-nodes, height 2), so the LLRB height is at most 2·2 + 1 = 5."
+     "text": "(c) <b>Yes.</b> Nothing forces the minimum-height 2-3 tree: 26 keys also fit a 2-3 tree of height 3 (that needs only ≥ 15 keys), and its LLRB can be as tall as 2·3 + 1 = 7. For example, inserting 5, 2, 7, 20, 15, 19, 14, 22, 18, 17, 6, 8, 9, 23, 4, 3, 24, 26, 21, 1, 11, 25, 10, 13, 12, 16 into an empty LLRB gives height 6."
+    },
+    {
+     "type": "warn",
+     "text": "Don’t assume the 2-3 tree has minimum height: the insertion order decides its shape. The LLRB height is at most 2H + 1 for the 2-3 tree it actually corresponds to."
     }
    ]
   },

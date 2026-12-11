@@ -66,14 +66,46 @@
      "answer": "T F T F T F T T"
     },
     {
+     "type": "steps",
+     "title": "Ordering messy functions",
+     "items": [
+      "Simplify logs of powers first: log(2ⁿ) = n·log 2 = Θ(n); log(n³) = 3 log n = Θ(log n); log(n!) = Θ(n log n).",
+      "Within each function keep only the dominant term (use the chain 1 ≺ log n ≺ √n ≺ n ≺ n log n ≺ n² ≺ … ≺ 2ⁿ ≺ 3ⁿ ≺ n!).",
+      "Drop constants, but NOT constants in exponents: 2ⁿ⁺¹ = 2·2ⁿ is Θ(2ⁿ), but 2²ⁿ = 4ⁿ is not.",
+      "Sort by the simplified forms; f ∈ O(g) iff f’s form is ≼ g’s, f ∈ Ω(g) iff ≽, Θ iff equal."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "Order four functions, then answer T/F",
+     "prompt": "A(n) = 4·log(3ⁿ) + n log n + 7·log(n⁵); B(n) = 3·2ⁿ⁺²; C(n) = n² + 6·4ⁿ + n log n; D(n) = 2n² log n + 5n^1.5. Order them slowest to fastest; then decide (i) A ∈ Θ(n log n) (ii) C ∈ O(B) (iii) D ∈ Ω(A) (iv) B ∈ Θ(2ⁿ).",
+     "steps": [
+      "A: 4·log(3ⁿ) = 4n·log 3 = Θ(n); 7·log(n⁵) = 35 log n; dominant n log n → A = Θ(n log n).",
+      "B: 3·2ⁿ⁺² = 12·2ⁿ → Θ(2ⁿ).",
+      "C: 6·4ⁿ dominates n² → Θ(4ⁿ).",
+      "D: n² log n dominates n^1.5 → Θ(n² log n).",
+      "Order: A (n log n) ≺ D (n² log n) ≺ B (2ⁿ) ≺ C (4ⁿ).",
+      "(i) True. (ii) False: 4ⁿ/2ⁿ = 2ⁿ → ∞. (iii) True: n² log n grows at least as fast as n log n. (iv) True: only a constant factor 12."
+     ],
+     "answer": "A D B C; T F T T"
+    },
+    {
      "type": "warn",
      "text": "O is not “worst case” and Ω is not “best case”. They are bounds on a function. You can state a Θ bound for the worst case, an O bound for the best case, etc. “Worst-case runtime is Θ(N²)” does not mean every input takes Θ(N²)."
+    },
+    {
+     "type": "tip",
+     "text": "When unsure whether f ≺ g, look at f/g for large n: → 0 means f ∈ O(g) but not Ω(g); → a positive constant means Θ; → ∞ means Ω but not O. Taking logs helps for exponentials: n¹⁰⁰ vs 1.01ⁿ becomes 100 log n vs 0.01n."
     }
    ]
   },
   {
    "title": "The two sums you need",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Every loop or recursion analysis ends with a sum. Recognising which of four sums you are looking at (arithmetic, geometric, harmonic, sum of logs) is most of the work; the rest is listing the values the loop variable really takes."
+    },
     {
      "type": "thm",
      "name": "Arithmetic sum",
@@ -106,12 +138,32 @@
       "(e) Same trick: Θ(N·√N) = Θ(N¹·⁵)."
      ],
      "answer": "Θ(N²), Θ(N), Θ(2ᴺ), Θ(N³), Θ(N¹·⁵)"
+    },
+    {
+     "type": "example",
+     "title": "An inner bound that is a square",
+     "prompt": "<code>for (int i = 0; i &lt; n; i++) for (int j = 0; j &lt; i * i; j++) count++;</code> Give Θ and the exact count for n = 100.",
+     "steps": [
+      "The inner loop runs i² times for each i.",
+      "Total = 0² + 1² + ⋯ + (n − 1)² = (n − 1)n(2n − 1)/6 ≈ n³/3.",
+      "Top-half check: the last n/2 terms are each ≥ (n/2)², so the sum is ≥ n³/8 → Θ(n³).",
+      "n = 100: 99·100·199/6 = 328,350 (≈ 100³/3 = 333,333)."
+     ],
+     "answer": "Θ(n³); count 328,350 for n = 100 (verified by counting)"
+    },
+    {
+     "type": "tip",
+     "text": "Top-half trick: for any increasing sum of n terms, the sum is between (n/2)·(middle term) and n·(last term). If those two agree up to a constant, you have Θ without a formula."
     }
    ]
   },
   {
    "title": "Nested loops with irregular bounds",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Nested loops are the most common runtime question. The trap is multiplying “outer iterations × maximum inner iterations” when the inner loop’s length depends on the outer variable. The reliable method is to write the inner cost as a function of the outer variable and add it up over the values the outer variable really takes."
+    },
     {
      "type": "steps",
      "title": "Method",
@@ -189,14 +241,56 @@
      "answer": "Θ(N^1.5)"
     },
     {
+     "type": "example",
+     "title": "Dividing outer loop, full inner loop",
+     "prompt": "<code>for (int i = n; i &gt; 1; i /= 3) for (int j = 0; j &lt; n; j++) count++;</code>",
+     "steps": [
+      "Here the inner loop does NOT depend on i: always n steps.",
+      "The outer loop runs once per division by 3 until i ≤ 1: about log₃ n times.",
+      "Total = n·log₃ n = Θ(n log n). Counts: n = 729 = 3⁶ → 6n = 4374; n = 59049 = 3¹⁰ → 10n = 590,490."
+     ],
+     "answer": "Θ(n log n) (verified by counting)"
+    },
+    {
+     "type": "example",
+     "title": "Variant: dividing outer loop, logarithmic inner loop",
+     "prompt": "<code>for (int i = n; i &gt; 1; i /= 3) for (int j = 1; j &lt; i; j *= 2) count++;</code>",
+     "steps": [
+      "i = n/3ᵏ for k = 0, 1, …, log₃ n. The inner loop runs about log₂(n/3ᵏ) = log₂ n − k·log₂ 3 times.",
+      "This is an arithmetic sequence decreasing from log₂ n to about 0 over log₃ n terms.",
+      "Sum ≈ (number of terms) × (average term) = log₃ n · (log₂ n)/2 = Θ(log² n).",
+      "Counts: n = 3⁸ → 61; n = 3¹⁶ → 224: ratio 3.7 ≈ 2² when log n doubles."
+     ],
+     "answer": "Θ(log² n) (verified by counting)"
+    },
+    {
+     "type": "example",
+     "title": "Variant: an inner variable that is never reset",
+     "prompt": "<code>int j = 0; for (int i = 0; i &lt; n; i++) { while (j &lt; n &amp;&amp; j &lt; 2 * i) { j++; count++; } count++; }</code>",
+     "steps": [
+      "j is declared outside: it only ever increases, and it stops at n.",
+      "So across the WHOLE run the while loop body executes at most n times in total, not n per i.",
+      "Total = n (outer) + n (all inner steps together) = 2n. Count for n = 1000 is 2000."
+     ],
+     "answer": "Θ(n) (verified by counting)"
+    },
+    {
      "type": "warn",
      "text": "“log N outer iterations × up to N inner = N log N” overcounts when most outer iterations are cheap. Always sum the actual inner costs."
+    },
+    {
+     "type": "tip",
+     "text": "Before summing, check which loop variables are reset each outer iteration. A variable that persists across iterations turns “n × n” into “n + n”."
     }
    ]
   },
   {
    "title": "Recursion trees",
    "blocks": [
+    {
+     "type": "p",
+     "text": "A recursive method’s runtime is the total work over every call it makes. A recursion tree organises those calls by depth: one node per call, labelled with the work that call does by itself (not counting its children). Summing level by level turns the recursion into one of the familiar sums."
+    },
     {
      "type": "steps",
      "title": "Recursion-tree method",
@@ -308,8 +402,36 @@
      "answer": "Θ(log n · log log n)"
     },
     {
+     "type": "example",
+     "title": "Two calls on n/4, constant work",
+     "prompt": "<code>static void f(int n) { if (n &lt;= 1) return; f(n / 4); f(n / 4); }</code>",
+     "steps": [
+      "Work per node: Θ(1). Level k has 2ᵏ nodes.",
+      "Height: n/4ᵏ = 1 ⇒ k = log₄ n.",
+      "Increasing geometric: the leaves dominate. Leaves = 2^(log₄ n) = n^(log₄ 2) = n^(1/2).",
+      "Calls counted: n = 4⁸ → 511 ≈ 2·√n; n = 4¹⁰ → 2047 ≈ 2·√n."
+     ],
+     "answer": "Θ(√n) (verified by counting)"
+    },
+    {
+     "type": "example",
+     "title": "Variant: eight calls on n/2",
+     "prompt": "<code>static void f(int n) { if (n &lt;= 1) return; count++; for (int k = 0; k &lt; 8; k++) f(n / 2); }</code>",
+     "steps": [
+      "Level k: 8ᵏ nodes, each Θ(1).",
+      "Height log₂ n, so leaves = 8^(log₂ n) = n^(log₂ 8) = n³.",
+      "Increasing geometric → Θ(leaves) = Θ(n³).",
+      "Doubling n multiplies the count by 8 (299,593 → 2,396,745 from n = 64 to 128)."
+     ],
+     "answer": "Θ(n³) (verified by counting)"
+    },
+    {
      "type": "warn",
      "text": "The tree must use the cost of a single node, not of the whole subtree. And count levels from how the size shrinks: halving → log n levels; minus one → n levels; square root → log log n levels."
+    },
+    {
+     "type": "tip",
+     "text": "Quick check for T(n) = a·T(n/b) + Θ(n^d): leaves = n^(log_b a). If log_b a &gt; d the leaves win (Θ(n^(log_b a))); if equal every level ties (Θ(n^d log n)); if smaller the root wins (Θ(n^d)). It must agree with your tree."
     }
    ]
   },
@@ -319,6 +441,16 @@
     {
      "type": "p",
      "text": "When runtime depends on more than N (on the values or order of the input), give separate Θ bounds for the best and worst case inputs of size N. If they differ, the overall runtime has no single Θ bound; you may say O(worst) and Ω(best)."
+    },
+    {
+     "type": "steps",
+     "title": "Best and worst case",
+     "items": [
+      "Fix the input SIZE n; only the values/order may vary.",
+      "Best case: choose values that trigger the earliest exit or cheapest branch on every iteration (an exit on the very first check gives Θ(1)).",
+      "Worst case: choose values that never exit early and always take the expensive branch.",
+      "Analyse each as its own loop/recursion; if there is no data-dependent branch, best = worst."
+     ]
     },
     {
      "type": "example",
@@ -341,6 +473,35 @@
       "Counts: pw(1024) does 11 steps; pw(1023) does 2054; pw(65536) 17; pw(65535) 131,084."
      ],
      "answer": "Best Θ(log n), worst Θ(n)"
+    },
+    {
+     "type": "example",
+     "title": "An early return inside a doubling loop",
+     "prompt": "<code>static void g(int[] a) { int n = a.length; for (int i = 1; i &lt; n; i *= 2) { if (a[i] &lt; a[0]) return; for (int j = 0; j &lt; n; j++) count++; } }</code>",
+     "steps": [
+      "Best: a[1] &lt; a[0] → returns on the first check: Θ(1).",
+      "Worst: no a[i] (i a power of 2) is smaller than a[0] → all ≈ log₂ n outer iterations run, each doing n work: Θ(n log n).",
+      "So the runtime is O(n log n) and Ω(1), with no single Θ."
+     ],
+     "answer": "Best Θ(1), worst Θ(n log n)"
+    },
+    {
+     "type": "example",
+     "title": "Variant: a data-dependent branch that changes nothing",
+     "prompt": "<code>static int h(int[] a) { int cnt = 0; for (int i = 0; i &lt; a.length; i++) if (a[i] &lt; 7) cnt++; return cnt; }</code>",
+     "steps": [
+      "The if changes which statement runs, but both branches are Θ(1) and the loop always visits all n items.",
+      "Best = worst = Θ(n)."
+     ],
+     "answer": "Best Θ(n), worst Θ(n)"
+    },
+    {
+     "type": "warn",
+     "text": "Best case means best INPUT of a given size, never “n = 0 or 1”. Saying “the best case is n = 1, so Θ(1)” is wrong."
+    },
+    {
+     "type": "tip",
+     "text": "Look for every return/break whose condition depends on the data: those are the only things that separate best from worst case."
     }
    ]
   },
@@ -348,9 +509,22 @@
    "title": "Amortized analysis",
    "blocks": [
     {
+     "type": "p",
+     "text": "Some operations are usually cheap but occasionally expensive (a resize, a long carry in a counter). Amortized analysis asks what the AVERAGE cost per operation is over any long sequence, which is what matters when you run the operation many times."
+    },
+    {
      "type": "def",
      "term": "Amortized cost",
      "text": "The total worst-case cost of any sequence of n operations divided by n. Individual operations may be expensive as long as they are rare enough."
+    },
+    {
+     "type": "steps",
+     "title": "Exact amortized counts",
+     "items": [
+      "Binary counter: bit i flips ⌊k/2ⁱ⌋ times in k increments, so total flips = 2k − (number of 1 bits in k).",
+      "Resizing array: total cost = k writes + sum of the sizes at which a resize fired (the capacity chain below k).",
+      "Divide the total by k: if it stays bounded as k grows, the amortized cost is Θ(1)."
+     ]
     },
     {
      "type": "example",
@@ -374,8 +548,34 @@
      "answer": "Θ(1) amortized vs Θ(N) amortized"
     },
     {
+     "type": "example",
+     "title": "Exact cost of 100 counter increments",
+     "prompt": "A binary counter starts at 0; an increment flips the trailing 1s to 0 and one 0 to 1. Total flips for 100 increments?",
+     "steps": [
+      "Bit 0 flips 100 times, bit 1 flips 50, bit 2 flips 25, bit 3 flips 12, bit 4 flips 6, bit 5 flips 3, bit 6 flips 1: sum 197.",
+      "Formula check: 2·100 − popcount(100) = 200 − 3 (100 = 1100100₂) = 197.",
+      "Average 1.97 &lt; 2 flips per increment: amortized Θ(1)."
+     ],
+     "answer": "197 flips (verified by simulation)"
+    },
+    {
+     "type": "example",
+     "title": "Variant: tripling array",
+     "prompt": "An array list starts with capacity 2; a write costs 1; when full, an add first triples the capacity, paying 1 per item copied. Total cost of 50 adds?",
+     "steps": [
+      "Capacity chain: 2 → 6 → 18 → 54. Resizes fire when size reaches 2, 6, 18 (all &lt; 50).",
+      "Copies = 2 + 6 + 18 = 26; writes = 50.",
+      "Total = 76, i.e. about 1.5 per add: amortized Θ(1)."
+     ],
+     "answer": "76 (verified by simulation)"
+    },
+    {
      "type": "tip",
      "text": "Potential/banker’s view: cheap operations pre-pay into a bank so the balance always covers the next expensive operation. If a constant charge per operation keeps the balance ≥ 0, the amortized cost is that constant."
+    },
+    {
+     "type": "warn",
+     "text": "Amortized Θ(1) does not mean every operation is fast: the add that triggers a resize still costs Θ(n). Amortized bounds are about the total of a sequence."
     }
    ]
   },
@@ -432,6 +632,15 @@
      ]
     },
     {
+     "type": "steps",
+     "title": "Runtime of code that calls library methods",
+     "items": [
+      "For every library call, write its cost in terms of the structure’s CURRENT size (it may grow inside the loop).",
+      "Multiply by how many times the call runs, or sum if the size changes.",
+      "Add the phases; keep the dominant one."
+     ]
+    },
+    {
      "type": "example",
      "title": "Library calls inside loops",
      "prompt": "Give Θ: (a) add 0..N−1 to an ArrayList, then <code>while (!L.isEmpty()) L.remove(0);</code> (b) <code>for (int i = 0; i &lt; L.size(); i++) sum += L.get(i);</code> on a LinkedList (c) add N items to a TreeSet then iterate it (d) <code>for (i &lt; N) s += \"x\";</code>",
@@ -444,8 +653,24 @@
      "answer": "Θ(N²), Θ(N²), Θ(N log N), Θ(N²)"
     },
     {
+     "type": "example",
+     "title": "Four short programs",
+     "prompt": "Give Θ in n: (a) add 0…n−1 to a PriorityQueue, then poll until empty; (b) <code>for (i &lt; n) list.add(0, i);</code> on an ArrayList; (c) build an ArrayList of n items and a TreeSet of n items, then <code>for (i &lt; n) if (set.contains(list.get(i))) c++;</code>; (d) <code>for (i &lt; n) total += linked.get(linked.size() / 2);</code> on a LinkedList of n items.",
+     "steps": [
+      "(a) n adds and n polls, each Θ(log n) → Θ(n log n).",
+      "(b) add(0, ·) shifts every existing item: 0 + 1 + ⋯ + (n − 1) → Θ(n²).",
+      "(c) Building: Θ(n) + Θ(n log n). Loop: get Θ(1) + contains Θ(log n), n times → Θ(n log n) total.",
+      "(d) get(middle) walks n/2 nodes from the nearer end, n times → Θ(n²)."
+     ],
+     "answer": "Θ(n log n), Θ(n²), Θ(n log n), Θ(n²)"
+    },
+    {
      "type": "warn",
      "text": "Hash table operations are Θ(1) only on average with a good hash function and resizing; a constant hashCode makes every operation Θ(N)."
+    },
+    {
+     "type": "tip",
+     "text": "Most data-structure runtime questions hide one expensive call (remove(0), add(0, x), get(i) on a LinkedList, s += on a String) inside an innocent-looking loop. Find it first."
     }
    ]
   }
@@ -773,7 +998,7 @@
     },
     {
      "type": "p",
-     "text": "Total (log n)(log log n). Measured counts 80, 192, 384 for n = 2¹⁶, 2³², 2⁶², against 64, 160, 372 from the formula — matching up to lower-order terms."
+     "text": "Total (log n)(log log n). Counting work() calls exactly gives 64, 160, 320 for n = 2¹⁶, 2³², 2⁶², against (log₂ n)(log₂ log₂ n) = 64, 160, ≈369: the same growth (for 2⁶² the square roots stop being powers of 2 after one level, so the exact count falls a little below the formula)."
     }
    ]
   },

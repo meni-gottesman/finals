@@ -61,8 +61,45 @@
      "answer": "addLast(1); addLast(2); removeFirst(); removeLast(); addLast(3); contents should be [3] — the buggy list gives [2] (verified)"
     },
     {
+     "type": "steps",
+     "title": "Which of these tests fail? (trigger filter)",
+     "items": [
+      "State exactly when the bug changes behaviour (only through get, only after a resize, only when the front is not at index 0, …).",
+      "Discard every test that never reaches that trigger: it passes.",
+      "Discard every test that never asserts on something the bug changes (size(), or removeFirst when the bug is only in get): it passes.",
+      "Trace only the survivors, comparing buggy vs correct values."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "Which tests catch a buggy get?",
+     "prompt": "An array deque (capacity 8, starts with nextFirst = 3, nextLast = 4; Convention: addFirst writes at nextFirst then moves it left (wrapping); addLast writes at nextLast then moves it right; get(i) reads <code>(nextFirst + 1 + i) % cap</code>.) has the bug <code>get(i) { return items[(nextFirst + i) % items.length]; }</code>. Which tests fail? (a) <code>addLast(1); addLast(2); assertThat(d.size()).isEqualTo(2);</code> (b) <code>addFirst(1); addFirst(2); addLast(3); assertThat(d.get(2)).isEqualTo(3);</code> (c) <code>addLast(1); addLast(2); addLast(3); assertThat(d.removeFirst()).isEqualTo(1);</code> (d) <code>addFirst(5); assertThat(d.get(0)).isEqualTo(5);</code>",
+     "steps": [
+      "Trigger: the bug lives only in get; it reads one slot to the left of the right one, i.e. logical item i − 1 (or the empty slot at nextFirst when i = 0).",
+      "(a) and (c) never call get → pass.",
+      "(b): addFirst(1) at 3 (nF = 2), addFirst(2) at 2 (nF = 1), addLast(3) at 4. Buggy get(2) reads (1 + 2) % 8 = 3 → 1, not 3 → FAILS.",
+      "(d): addFirst(5) at 3 (nF = 2). Buggy get(0) reads index 2 → null, not 5 → FAILS."
+     ],
+     "answer": "(b) and (d) fail; (a) and (c) pass (verified by simulation)"
+    },
+    {
+     "type": "example",
+     "title": "Variant: a resize bug needs more than cap items AND a wrapped front",
+     "prompt": "Same deque but capacity 8 starting at nextFirst = 0, nextLast = 1, correct get, and a buggy resize that copies the old array slot by slot (<code>System.arraycopy(items, 0, a, 0, items.length)</code>) instead of in logical order. Which fail? (X) addLast 1, 2, …, 9, then <code>get(0) == 1</code>. (Y) addLast 1, …, 5, then <code>get(0) == 1</code>. (Z) addLast 1, …, 9, then <code>size() == 9</code>.",
+     "steps": [
+      "Trigger: a resize (the 9th add) while the logical front is not at physical index 0, and then a get.",
+      "(Y): only 5 adds, no resize → passes. (Z): no get, size is always right → passes.",
+      "(X): addLast 1…7 go to indices 1…7, addLast(8) wraps to index 0: physical [8, 1, 2, 3, 4, 5, 6, 7]. The 9th add resizes: buggy copy keeps that physical order, sets nextFirst = 15, so get(0) reads index 0 → 8, not 1 → FAILS."
+     ],
+     "answer": "Only (X) fails (verified by simulation)"
+    },
+    {
      "type": "warn",
      "text": "Passing tests show correctness only on the cases tested. Also, <code>isEqualTo</code> uses equals: for two arrays that compares addresses unless you use an array-aware assertion."
+    },
+    {
+     "type": "tip",
+     "text": "A good test both TRIGGERS the bug and OBSERVES it. Most useless tests fail one of the two: they never resize, or they only check size()."
     }
    ]
   },
@@ -89,6 +126,15 @@
      "text": "Every real node has a predecessor (possibly the sentinel), so insert/remove code never has to check “is this the first node?” or “is the list empty?”. Without it, <code>addLast</code> on an empty list must special-case <code>first == null</code> — forgetting that is a NullPointerException."
     },
     {
+     "type": "steps",
+     "title": "Tracing SLList code fast",
+     "items": [
+      "Keep the list as a plain sequence and update it after each operation; ignore individual pointers unless the code is buggy.",
+      "For a mystery loop, run ONE pass by pointers, name its effect in words (“moves the front node to the back”), then apply that effect the remaining number of times.",
+      "For a loop with a counter, note whether the counter advances on removal too (then it counts ORIGINAL positions)."
+     ]
+    },
+    {
      "type": "example",
      "title": "SLList operations, step by step",
      "prompt": "Starting empty: addFirst(10), addLast(20), addFirst(5), insert(1, 7), insert(4, 99), then reverse in place. Show the list after each step.",
@@ -101,6 +147,30 @@
       "reverse: run prev/p/next on the real nodes starting at sentinel.next, then set sentinel.next = prev: S → 99 → 20 → 10 → 7 → 5."
      ],
      "answer": "[99 20 10 7 5], size 5 (verified)"
+    },
+    {
+     "type": "example",
+     "title": "Mystery method: name the effect, then repeat it",
+     "prompt": "An SLList with a sentinel holds 4, 8, 15, 16, 23, 42. <code>void mystery() { for (int i = 0; i &lt; 3; i++) { Node first = sentinel.next; sentinel.next = first.next; Node p = sentinel; while (p.next != null) p = p.next; p.next = first; first.next = null; } }</code> What does it hold afterward?",
+     "steps": [
+      "One pass: unhook the first node (sentinel skips it), walk p to the last node, hang the old first node there, and end the list after it.",
+      "Effect: rotate left by one (front node to the back). Pass 1: 8 15 16 23 42 4.",
+      "Pass 2: 15 16 23 42 4 8. Pass 3: 16 23 42 4 8 15.",
+      "Shortcut check: 3 rotations of a 6-item list = start reading at index 3."
+     ],
+     "answer": "16 23 42 4 8 15 (verified by running)"
+    },
+    {
+     "type": "example",
+     "title": "Variant: removing while counting",
+     "prompt": "<code>void removeEvery(int k) { Node p = sentinel; int i = 1; while (p.next != null) { if (i % k == 0) p.next = p.next.next; else p = p.next; i++; } }</code> List 10 20 30 40 50 60 70. What does <code>removeEvery(2)</code> leave? And <code>removeEvery(3)</code> on a fresh copy?",
+     "steps": [
+      "p is always the node BEFORE the candidate p.next, which is original item number i.",
+      "k = 2: i = 1 keep 10 (p → 10); i = 2 drop 20 (p stays); i = 3 keep 30; i = 4 drop 40; i = 5 keep 50; i = 6 drop 60; i = 7 keep 70; stop.",
+      "Because i increases on removals too, it removes original positions k, 2k, 3k, … .",
+      "k = 3: drop original positions 3 and 6 → 30 and 60."
+     ],
+     "answer": "removeEvery(2): 10 30 50 70; removeEvery(3): 10 20 40 50 70 (verified by running)"
     },
     {
      "type": "table",
@@ -165,6 +235,15 @@
      "text": "Inserting a node sets its own 2 arrows and fixes 2 arrows on its neighbours; removing a node fixes 2 arrows on its neighbours (<code>p.prev.next = p.next; p.next.prev = p.prev;</code>). If you change fewer, the list is inconsistent forward vs backward."
     },
     {
+     "type": "steps",
+     "title": "Pointer chains on a circular sentinel DLList",
+     "items": [
+      "Number the circle: sentinel = 0, first item = 1, …, last item = n (n + 1 positions).",
+      "Each <code>.next</code> is +1, each <code>.prev</code> is −1; only the net count matters.",
+      "Land at position (net) mod (n + 1); position 0 is the sentinel itself (its item is a dummy)."
+     ]
+    },
+    {
      "type": "example",
      "title": "DLList insert/remove trace (check both directions)",
      "prompt": "Start empty; addLast(5), addLast(10), addFirst(1), insert(2, 7), insert(4, 99), insert(0, 0), remove(3). Give the list forward and backward after each insert/remove.",
@@ -190,8 +269,25 @@
      "answer": "Swap next/prev in every node including the sentinel"
     },
     {
+     "type": "example",
+     "title": "Operations, then a pointer chain",
+     "prompt": "Circular-sentinel DLList; <code>insert(x, i)</code> makes x item i. Starting empty: addLast(3), addFirst(8), addLast(6), insert(4, 1), removeLast(), addFirst(2), insert(9, 4). Give the list, then <code>sentinel.prev.prev.prev.item</code>, <code>sentinel.next</code>×7<code>.item</code>, and <code>sentinel.next.next.prev.prev.prev.item</code>.",
+     "steps": [
+      "[3] → [8 3] → [8 3 6] → insert(4, 1): [8 4 3 6] → removeLast: [8 4 3] → [2 8 4 3] → insert(9, 4) with size 4 means at the end: [2 8 4 3 9].",
+      "Circle of 6 positions: 0 = S, 1 = 2, 2 = 8, 3 = 4, 4 = 3, 5 = 9.",
+      "prev ×3: net −3 → (−3) mod 6 = 3 → item 4.",
+      "next ×7: 7 mod 6 = 1 → item 2 (the walk passes the sentinel once).",
+      "next, next, prev, prev, prev: net −1 → 5 → item 9."
+     ],
+     "answer": "[2 8 4 3 9]; 4, 2, 9 (verified by running)"
+    },
+    {
      "type": "warn",
      "text": "In a one-item circular DLList, sentinel.next = sentinel.prev = x and x.next = x.prev = sentinel. Removing x must restore sentinel.next = sentinel.prev = sentinel."
+    },
+    {
+     "type": "tip",
+     "text": "Sanity check every DLList answer by reading it both ways: the forward walk reversed must equal the backward walk. Any mismatch means a missing prev/next update."
     }
    ]
   },
@@ -222,6 +318,16 @@
      "text": "1 + 2 + 4 + ⋯ + 2ᵏ = 2ᵏ⁺¹ − 1 &lt; 2 · (largest term)"
     },
     {
+     "type": "steps",
+     "title": "Counting resizes without simulating",
+     "items": [
+      "Write the capacity chain: c, c + k, c + 2k, … (additive) or c, 2c, 4c, … (multiplicative).",
+      "A grow fires on the add that finds size == cap, for every capacity in the chain that is &lt; N (N = number of adds).",
+      "Copies = sum of the capacities at which a grow fired; final capacity = first chain value ≥ N.",
+      "Shrinks: after each remove, check the rule (e.g. cap ≥ 16 and size &lt; cap/4 → halve); each threshold crossed is one shrink."
+     ]
+    },
+    {
      "type": "example",
      "title": "Count copies for different growth policies",
      "prompt": "Start at capacity 1 and do n addLasts; a resize copies all current items. Count copies for ×2 with n = 1000, +1 with n = 1000, +10 with n = 1000, ×3 with n = 100.",
@@ -232,6 +338,31 @@
       "×3: resizes at 1, 3, 9, 27, 81 → 121."
      ],
      "answer": "1023, 499,500, 49,600, 121 (all verified by simulation)"
+    },
+    {
+     "type": "example",
+     "title": "Additive growth: count resizes and copies",
+     "prompt": "Capacity starts at 6; a full addLast adds 15 to the capacity (copying every item). 100 addLasts from empty: number of resizes, total copies, final capacity?",
+     "steps": [
+      "Chain: 6, 21, 36, 51, 66, 81, 96, 111.",
+      "Grows fire at sizes 6, 21, 36, 51, 66, 81, 96 (all &lt; 100): 7 resizes.",
+      "Copies = 6 + 21 + 36 + 51 + 66 + 81 + 96 = 357.",
+      "Final capacity: first value ≥ 100 is 111.",
+      "Asymptotically: about N/k resizes of average size N/2 → Θ(N²/k) total, Θ(N) per add amortized."
+     ],
+     "answer": "7 resizes, 357 copies, capacity 111 (verified by simulation)"
+    },
+    {
+     "type": "example",
+     "title": "Variant: growing and shrinking",
+     "prompt": "Capacity 8, doubles when full; after a removeLast, if cap ≥ 16 and size &lt; cap/4, halve. Do 70 addLasts, 55 removeLasts, 20 addLasts. Capacities after each phase and the number of resizes?",
+     "steps": [
+      "70 adds: grows at sizes 8, 16, 32, 64 → capacity 128 (4 resizes).",
+      "55 removes, size 70 → 15: when size hits 31 (&lt; 32 = 128/4) → 64; when size hits 15 (&lt; 16 = 64/4) → 32. Capacity 32 (2 resizes).",
+      "20 adds, size 15 → 35: the add that finds size 32 = cap grows to 64. Capacity 64 (1 resize).",
+      "Total 4 + 2 + 1 = 7."
+     ],
+     "answer": "128, 32, 64; 7 resizes (verified by simulation)"
     },
     {
      "type": "thm",
@@ -276,6 +407,10 @@
     {
      "type": "warn",
      "text": "Read the question: “worst case of one addLast” is Θ(n); “amortized/average over a sequence” is Θ(1) only for multiplicative growth."
+    },
+    {
+     "type": "tip",
+     "text": "Check: the final capacity must be ≥ the final size, and if no shrinking happens it is the first chain value ≥ the peak size."
     }
    ]
   },
@@ -304,6 +439,15 @@
      "text": "public void addFirst(T x) {\n    if (size == items.length) resize(items.length * 2);\n    items[nextFirst] = x;\n    nextFirst = Math.floorMod(nextFirst - 1, items.length);\n    size += 1;\n}\npublic T removeLast() {\n    if (size == 0) return null;\n    nextLast = Math.floorMod(nextLast - 1, items.length);\n    T x = items[nextLast];\n    items[nextLast] = null;\n    size -= 1;\n    return x;\n}\nprivate void resize(int cap) {          // unroll in logical order\n    T[] a = (T[]) new Object[cap];\n    for (int i = 0; i < size; i++) a[i] = get(i);\n    items = a;\n    nextFirst = cap - 1;                // just left of index 0 (wraps)\n    nextLast = size;\n}"
     },
     {
+     "type": "steps",
+     "title": "Fast method for circular-array questions",
+     "items": [
+      "For index questions use formulas only: get(i) reads (nextFirst + 1 + i) mod cap; removeLast reads (nextLast − 1) mod cap; removeFirst reads (nextFirst + 1) mod cap; the next addFirst writes at nextFirst, the next addLast at nextLast.",
+      "For traces, first count live items to find the add that finds size == cap (the resize); before it only (nextFirst, nextLast) and the written slots matter.",
+      "At the resize: items in logical order go to 0…size−1, nextFirst = newCap − 1, nextLast = size; then the triggering add proceeds."
+     ]
+    },
+    {
      "type": "example",
      "title": "Trace a circular deque including a resize",
      "prompt": "Capacity 8, nextFirst = 0, nextLast = 1. Do addLast(1), addLast(2), addFirst(9), addFirst(8); then addLast 10, 11, 12, 13; then addFirst(7); then removeLast(), removeFirst().",
@@ -329,14 +473,46 @@
      "answer": "Returns 3; array [_, 2, 1, 4, 5, _, _, _], nF = 0, nL = 5 (verified)"
     },
     {
+     "type": "example",
+     "title": "Index questions by formula",
+     "prompt": "A deque with capacity 16 has nextFirst = 12, nextLast = 7. How many items does it hold? Which index does get(6) read? removeLast? The next addFirst? The next addLast?",
+     "steps": [
+      "size = (nextLast − nextFirst − 1) mod cap = (7 − 12 − 1) mod 16 = −6 mod 16 = 10.",
+      "get(6): (12 + 1 + 6) mod 16 = 19 mod 16 = 3.",
+      "removeLast reads (7 − 1) mod 16 = 6.",
+      "Next addFirst writes at nextFirst = 12; next addLast writes at nextLast = 7."
+     ],
+     "answer": "10 items; indices 3, 6, 12, 7"
+    },
+    {
+     "type": "example",
+     "title": "Variant: find the resize first",
+     "prompt": "Capacity 8, nextFirst = 6, nextLast = 7; removeLast first moves nextLast left then clears that slot. Ops: 1 addLast(1), 2 addFirst(2), 3 addFirst(3), 4 removeLast(), 5 addLast(4), 6 addFirst(5), 7 addLast(6), 8 addLast(7), 9 addFirst(8), 10 addLast(9), 11 addFirst(10). Which op resizes? Final nextFirst, nextLast and get(0)?",
+     "steps": [
+      "Live count after each op: 1, 2, 3, 2, 3, 4, 5, 6, 7, 8 → op 11 finds size 8 = cap: it resizes.",
+      "State before op 11 (trace or by formula): array [6, 7, 9, 8, 5, 3, 2, 4], nextFirst = 2, nextLast = 3. Logical order from index 3: 8 5 3 2 4 6 7 9.",
+      "Resize to 16: [8, 5, 3, 2, 4, 6, 7, 9, _, …], nextFirst = 15, nextLast = 8.",
+      "addFirst(10) writes index 15, nextFirst = 14. get(0) reads (14 + 1) mod 16 = 15 → 10."
+     ],
+     "answer": "Op 11; nextFirst = 14, nextLast = 8, get(0) = 10 (verified by simulation)"
+    },
+    {
      "type": "warn",
      "text": "In Java <code>-1 % 8</code> is −1, not 7. Use <code>Math.floorMod(-1, 8)</code> or <code>(i - 1 + cap) % cap</code>. And never resize a wrapped deque with one straight arraycopy of the old array: the wrapped half would land in the wrong place."
+    },
+    {
+     "type": "tip",
+     "text": "Invariant check after every step: (nextLast − nextFirst − 1) mod cap = size (when not full). If it fails, you moved an index the wrong way."
     }
    ]
   },
   {
    "title": "Finding bugs in list code",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Bug questions are about precision: say exactly which line is wrong and exactly when it matters. Most list bugs only show at a boundary (empty, one item, a wrap past index 0, a resize), so the fastest approach is to track only the one variable the buggy line touches."
+    },
     {
      "type": "steps",
      "title": "Bug checklist for linked/array lists",
@@ -373,6 +549,38 @@
       "After repair the backward walk prints [5 4 3 2 1]."
      ],
      "answer": "Backward walk [5 4 2 1]; fix by setting p.next.prev = p at the first p where it fails (verified)"
+    },
+    {
+     "type": "example",
+     "title": "When does an unwrapped index crash?",
+     "prompt": "Buggy deque (capacity 8, starts nextFirst = 3, nextLast = 4): <code>addFirst(x) { items[nextFirst] = x; nextFirst = nextFirst - 1; size += 1; }</code> (no wrap); removeFirst does <code>nextFirst = (nextFirst + 1) % 8</code> first. Ops: 1 addFirst, 2 addLast, 3 addFirst, 4 removeFirst, 5 addFirst, 6 addFirst, 7 addFirst, 8 addLast, 9 addFirst. Which op throws ArrayIndexOutOfBoundsException?",
+     "steps": [
+      "Track only nextFirst: addLast/removeLast never touch it; addFirst −1; removeFirst +1.",
+      "3 → op1: 2 → op3: 1 → op4: 2 → op5: 1 → op6: 0 → op7: −1 (op 7 wrote at index 0, fine).",
+      "Op 9 (addFirst) writes items[−1] → exception.",
+      "Shortcut: crash when (addFirsts − removeFirsts) reaches start + 2 = 5: ops 1, 3, −4, 5, 6, 7, 9 → 5 at op 9 ✓."
+     ],
+     "answer": "Operation 9 (verified by simulation)"
+    },
+    {
+     "type": "example",
+     "title": "Variant: a get that is off by one",
+     "prompt": "Buggy <code>get(i) = items[(nextFirst + i) % cap]</code>; capacity 8, start nextFirst = 4, nextLast = 5. Ops: addLast(3), addFirst(6), addLast(9), addFirst(12). What do buggy get(2) and get(0) return?",
+     "steps": [
+      "addLast(3) → index 5; addFirst(6) → index 4 (nF 3); addLast(9) → index 6; addFirst(12) → index 3 (nF 2).",
+      "Logical list: 12 6 3 9 at indices 3, 4, 5, 6.",
+      "Buggy get(2) reads (2 + 2) = 4 → 6 = logical item 1 (= i − 1).",
+      "Buggy get(0) reads index 2 = nextFirst, always empty → null."
+     ],
+     "answer": "get(2) = 6 (correct is 3); get(0) = null (verified by simulation)"
+    },
+    {
+     "type": "warn",
+     "text": "Do not simulate the whole array when hunting a bug. Track only what the buggy line touches; everything else behaves correctly and just costs you time."
+    },
+    {
+     "type": "tip",
+     "text": "Classic boundary list for list code: empty, one item, exactly full, one past full, front index at 0 then moving left, and remove-until-empty followed by add."
     }
    ]
   }

@@ -51,6 +51,27 @@
      ]
     },
     {
+     "type": "def",
+     "term": "Exception, try / catch / finally",
+     "text": "An exception is an object that is <i>thrown</i> to abort the current computation (e.g. <code>10 / 0</code> throws <code>ArithmeticException</code>). A <code>try</code> block runs normally; if it throws, the first <code>catch</code> whose type matches handles it; the <code>finally</code> block runs <b>always</b>, after try (and catch), whether the block returned, threw, or finished normally. An exception no catch in the method matches leaves the method (after finally) and travels to the caller."
+    },
+    {
+     "type": "thm",
+     "name": "finally beats everything",
+     "text": "If try or catch executes <code>return v</code>, the value v is <i>pending</i>; finally still runs. If finally itself executes a <code>return</code>, that value replaces the pending one, and a pending (uncaught) exception is silently swallowed."
+    },
+    {
+     "type": "steps",
+     "title": "Fast method for ‘what would Java print’",
+     "items": [
+      "Draw one box per variable: ints hold numbers, references hold arrows; give each object/array a name (O1, R1, …).",
+      "Inside a method, parameters are copies: find the line <code>arr = new …</code> (or <code>a = new …</code>); writes through the parameter before it hit the caller’s object, writes after it are dead.",
+      "Static fields: keep ONE running value for the class; only the operations after the last reset/assignment matter.",
+      "Strings: scan + left to right; arithmetic until the first String operand, concatenation after it.",
+      "try/catch/finally: per call write (pending return or exception) → run finally → apply finally’s return if any."
+     ]
+    },
+    {
      "type": "example",
      "title": "Arithmetic and concatenation",
      "prompt": "What does <code>System.out.println(7 / 2 + \" \" + (-7 % 3) + \" \" + ('a' + 1) + \" \" + (1 + 2 + \"3\" + 4 + 5));</code> print?",
@@ -63,8 +84,39 @@
      "answer": "<code>3 -1 98 3345</code> (verified by running)."
     },
     {
+     "type": "example",
+     "title": "Increments, char arithmetic and casts",
+     "prompt": "<code>int a = 5; int b = a++ + ++a; char c = 'A'; c += 2; int i = 10; i += 3.7;</code> Then print <code>b</code>, <code>a</code>, <code>c</code>, <code>c + 1</code>, <code>\"\" + c + 1</code>, <code>i</code>, <code>(double) 7 / 2</code>, <code>(double) (7 / 2)</code>.",
+     "steps": [
+      "<code>a++</code> yields the OLD value 5 and makes a = 6; then <code>++a</code> makes a = 7 and yields 7. So b = 5 + 7 = 12, a = 7.",
+      "<code>c += 2</code>: compound assignment casts back to char, 'A' (65) + 2 = 67 = 'C'. Printing a char prints the letter: C.",
+      "<code>c + 1</code>: char + int is an int: 68.",
+      "<code>\"\" + c + 1</code>: String first, so concatenation: \"C\" then \"C1\".",
+      "<code>i += 3.7</code> means <code>i = (int) (i + 3.7)</code> = (int) 13.7 = 13 (compiles; <code>i = i + 3.7</code> would NOT compile).",
+      "<code>(double) 7 / 2</code>: the cast applies to 7 first, so 7.0 / 2 = 3.5. <code>(double) (7 / 2)</code>: integer division first gives 3, then 3.0."
+     ],
+     "answer": "12 7 C 68 C1 13 3.5 3.0 (verified by running)"
+    },
+    {
+     "type": "example",
+     "title": "try / catch / finally in a loop",
+     "prompt": "<code>static int count = 0; static int g(int x) { try { count += 1; if (x % 3 == 0) throw new IllegalArgumentException(); if (x == 4) return 10 / (x - 4); return x * 2; } catch (IllegalArgumentException e) { count += 10; return -1; } finally { count += 100; if (x == 5) return 0; } }</code><br>In main: <code>int total = 0; for (int i = 3; i &lt;= 6; i++) { try { total += g(i); } catch (ArithmeticException e) { total += 1000; } } System.out.println(total + \" \" + count);</code>",
+     "steps": [
+      "g(3): count = 1; 3 % 3 == 0 → throw IAE, caught: count = 11, pending return −1; finally: count = 111, x ≠ 5 so −1 is returned. total = −1.",
+      "g(4): count = 112; 10 / 0 throws ArithmeticException; the catch is for IAE, so it does not match; finally: count = 212; the exception leaves g and main’s catch adds 1000. total = 999.",
+      "g(5): count = 213; pending return 10; finally: count = 313 and x == 5 so <code>return 0</code> REPLACES 10. total = 999.",
+      "g(6): count = 314; 6 % 3 == 0 → catch: count = 324, pending −1; finally: count = 424. total = 998.",
+      "Bulk check: 4 calls × (1 + 100) = 404, plus 10 for each of the two caught IAEs = 424. ✓"
+     ],
+     "answer": "998 424 (verified by running)"
+    },
+    {
      "type": "warn",
      "text": "Type errors are compile errors even on lines that would never execute. <code>int x = \"hi\";</code> anywhere in the file means the program never runs."
+    },
+    {
+     "type": "tip",
+     "text": "Before tracing, rewrite every <code>obj.staticField</code> as <code>ClassName.staticField</code> and every <code>x += d</code> on an int as <code>x = (int)(x + d)</code>. Most ‘what would Java print’ traps disappear once the code says what it really means."
     }
    ]
   },
@@ -111,6 +163,15 @@
      "text": "Fields (instance and static) start as 0, 0.0, false, <code>'\\u0000'</code>, or null. Local variables have no default: reading one before assigning is a compile error."
     },
     {
+     "type": "steps",
+     "title": "Bulk method for a static counter",
+     "items": [
+      "Find the LAST statement that sets the static field outright (a reset like <code>count = 14</code>, or the initializer if there is none).",
+      "Final value = that value + (increment per constructor × constructors after it) + (increment per method × calls after it) + any direct <code>x.count += …</code> after it, through ANY variable.",
+      "Instance fields (like <code>id</code>) are snapshots: copy the static value into the object at the moment it was constructed, then apply only the calls made on THAT object (aliases count as the same object)."
+     ]
+    },
+    {
      "type": "example",
      "title": "Static counter and a shared name",
      "prompt": "<code>Dog</code> has <code>int weight, id; String name; static int count = 0; static String binomen;</code> and the constructor does <code>weight = w; count += 1; id = count;</code>. Run <code>Dog d1 = new Dog(5), d2 = new Dog(30); d1.name = \"Fido\"; Dog.binomen = \"Canis\"; d2.binomen = \"Lupus\";</code> then print <code>d1.binomen, Dog.binomen, d1.name, d2.name, d1.count, d1.id, d2.id</code>.",
@@ -124,8 +185,25 @@
      "answer": "<code>Lupus Lupus Fido null 2 1 2</code>"
     },
     {
+     "type": "example",
+     "title": "Static counter with reset and an alias",
+     "prompt": "<code>class Ticket { static int sold = 2; int num; Ticket() { sold += 4; num = sold; } void upgrade() { num += 5; sold += 1; } static void reset() { sold = 10; } }</code><br>main: <code>Ticket p = new Ticket(); Ticket q = new Ticket(); Ticket r = p; r.upgrade(); Ticket.reset(); q.sold += 3; Ticket s = new Ticket();</code> Print <code>p.num, q.num, r.num, s.num, Ticket.sold</code>.",
+     "steps": [
+      "new p: sold = 2 + 4 = 6, p.num = 6. new q: sold = 10, q.num = 10.",
+      "r = p: one object, two names. r.upgrade(): that object’s num = 11; sold = 11.",
+      "Ticket.reset(): sold = 10. <code>q.sold += 3</code> is just Ticket.sold: 13.",
+      "new s: sold = 17, s.num = 17.",
+      "Bulk check: last reset 10, then +3 (direct) +4 (one constructor) = 17 ✓. r.num is p.num = 11."
+     ],
+     "answer": "11 10 11 17 17 (verified by running)"
+    },
+    {
      "type": "warn",
      "text": "Inside a static method, using an instance variable (<code>weight</code>) or <code>this</code> is a compile error: “non-static variable cannot be referenced from a static context”."
+    },
+    {
+     "type": "tip",
+     "text": "A static field has exactly one box no matter how many objects exist, or even if zero objects exist. If you catch yourself writing two different values for <code>p.count</code> and <code>q.count</code>, you have made an error."
     }
    ]
   },
@@ -150,6 +228,16 @@
      "type": "code",
      "lang": "java",
      "text": "static void bump(int k, int[] arr) {\n    k = k + 1;               // changes the local copy only\n    arr[0] = arr[0] + 1;     // follows the copied arrow\n}\nstatic void reassign(Walrus w) {\n    w = new Walrus(99);      // re-aims the LOCAL arrow\n    w.weight = 100;\n}\nint n = 3; int[] arr = {3};\nbump(n, arr);\nWalrus w = new Walrus(7);\nreassign(w);\nSystem.out.println(n + \" \" + arr[0] + \" \" + w.weight);  // 3 4 7"
+    },
+    {
+     "type": "steps",
+     "title": "Tracing a call that receives an int and an array",
+     "items": [
+      "Copy the arguments into fresh parameter boxes: the int’s value; the array’s arrow.",
+      "Execute writes through the parameter arrow on the caller’s array until the parameter is reassigned.",
+      "After <code>param = new …</code>, everything written through param is lost when the method returns.",
+      "The caller’s int never changes; the caller’s arrow never changes (only the object it points to can)."
+     ]
     },
     {
      "type": "example",
@@ -177,18 +265,39 @@
      "answer": "fa = [4, 42], fb = [3, 4], fr = [4, 42], <code>fr == fa</code> is true."
     },
     {
+     "type": "example",
+     "title": "An int copy, an aliased array, and a reassigned parameter",
+     "prompt": "<code>static void mystery(int n, int[] arr) { n = n * 2; arr[0] = n; arr = new int[]{7, 7}; arr[1] = 50; }</code><br>main: <code>int a = 4; int[] x = {1, 2}; int[] y = {3, 4}; y = x; y[1] = 6; mystery(a, y); x[0] += 1; a -= 1;</code> Print <code>a, x[0], x[1], y[0], y[1]</code>.",
+     "steps": [
+      "<code>y = x</code>: y now points at x’s array R1 = {1, 2}; the old {3, 4} is garbage.",
+      "<code>y[1] = 6</code>: R1 = {1, 6}.",
+      "mystery(4, →R1): n = 8 (local copy); <code>arr[0] = 8</code> writes R1 = {8, 6}; <code>arr = new int[]{7, 7}</code> re-aims the local arrow; <code>arr[1] = 50</code> changes the throwaway array.",
+      "Back in main: a is still 4. <code>x[0] += 1</code>: R1 = {9, 6}. <code>a -= 1</code>: a = 3.",
+      "x and y both point at R1."
+     ],
+     "answer": "3 9 6 9 6 (verified by running)"
+    },
+    {
      "type": "warn",
      "text": "“Java passes objects by reference” is the wrong model. Java passes everything by value; for objects the value is an arrow. Assigning to a parameter never affects the caller."
     },
     {
      "type": "warn",
      "text": "<code>==</code> on references asks “same address?”. Two separate arrays with equal contents are not <code>==</code>. Use <code>Arrays.equals</code> or <code>.equals</code> for contents."
+    },
+    {
+     "type": "tip",
+     "text": "Quick check: after any method call, the caller’s primitive variables have exactly the values they had before the call. If your answer changed one, you broke pass-by-value."
     }
    ]
   },
   {
    "title": "Box-and-pointer diagrams and arrays of references",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Almost every reference question is solved by bookkeeping, not cleverness: give every array and object a name when it is created, and keep track of which name each variable or slot points to. Two slots that point to the same name always show the same contents; <code>==</code> on references just compares names."
+    },
     {
      "type": "steps",
      "title": "Drawing a box-and-pointer diagram",
@@ -236,8 +345,41 @@
      "answer": "<code>100 20 100 false true</code>"
     },
     {
+     "type": "example",
+     "title": "Row numbering: clone shares rows, new makes rows",
+     "prompt": "<code>int[][] x = {{2, 3}, {4, 5}, {6, 7}}; int[] y = x[0]; int[][] z = x.clone(); z[1] = new int[]{4, 5}; y[1] = 30; x[2] = y; z[2][0] = 60;</code> (1) How many distinct rows do the slots of x and z point to? (2) x[0][1] (3) <code>z[1] == x[1]</code> (4) <code>x[2] == z[0]</code> (5) z[2][0] (6) x[2][1].",
+     "steps": [
+      "Rows: R0 = {2, 3}, R1 = {4, 5}, R2 = {6, 7}; x = [R0, R1, R2]; y → R0.",
+      "<code>z = x.clone()</code>: a NEW outer array with copied arrows: z = [R0, R1, R2].",
+      "<code>z[1] = new int[]{4, 5}</code>: new row R3 = {4, 5}; z = [R0, R3, R2].",
+      "<code>y[1] = 30</code>: R0 = {2, 30}. <code>x[2] = y</code>: x = [R0, R1, R0].",
+      "<code>z[2][0] = 60</code>: z[2] is R2 → R2 = {60, 7}.",
+      "Distinct rows among x’s and z’s slots: {R0, R1} ∪ {R0, R3, R2} = 4.",
+      "x[0][1] = R0[1] = 30. z[1] == x[1]: R3 vs R1, false (same contents, different objects). x[2] == z[0]: R0 vs R0, true. z[2][0] = 60. x[2][1] = R0[1] = 30."
+     ],
+     "answer": "4, 30, false, true, 60, 30 (verified by running)"
+    },
+    {
+     "type": "example",
+     "title": "Shallow clone vs deep copy loop, plus a method",
+     "prompt": "<code>class Cup { int w; Cup(int w) { this.w = w; } } static void change(Cup[] arr) { arr[0].w = 11; arr = new Cup[]{new Cup(1), new Cup(1), new Cup(1)}; arr[1].w = 99; }</code><br>main: <code>Cup[] a = {new Cup(2), new Cup(6), new Cup(8)}; Cup[] b = a.clone(); Cup[] c = new Cup[3]; for (int i = 0; i &lt; 3; i++) c[i] = new Cup(a[i].w); change(b); c[1].w += 3; b[2] = c[1]; b[2].w *= 2;</code> Print <code>a[0].w a[1].w a[2].w b[2].w c[0].w c[1].w</code>.",
+     "steps": [
+      "Objects O1(2), O2(6), O3(8); a = [O1, O2, O3]. Clone: b = [O1, O2, O3] (same objects). Loop with new: c = [O4(2), O5(6), O6(8)] (deep copy).",
+      "change(b): <code>arr[0].w = 11</code> before the reassignment: O1.w = 11 (seen by a and b). The rest touches a throwaway array.",
+      "<code>c[1].w += 3</code>: O5.w = 9.",
+      "<code>b[2] = c[1]</code>: slot write, b = [O1, O2, O5]; a is unaffected.",
+      "<code>b[2].w *= 2</code>: field write on O5: 18 (seen through c[1] too).",
+      "Compose: a → 11, 6, 8; b[2] = O5 → 18; c[0] = O4 → 2; c[1] = O5 → 18."
+     ],
+     "answer": "11 6 8 18 2 18 (verified by running)"
+    },
+    {
      "type": "warn",
      "text": "<code>String[] s = new String[2]; s[0].length()</code> compiles but throws NullPointerException: the slot holds null, there is no object to follow."
+    },
+    {
+     "type": "tip",
+     "text": "Two tiny tables beat a redrawn picture: (slot → object name) and (object name → field values). Field writes (<code>x[i].w = …</code>) edit the second table; slot writes (<code>x[i] = …</code>) edit the first. Compose them only for what is printed."
     }
    ]
   },
@@ -256,6 +398,16 @@
     {
      "type": "p",
      "text": "Each call gets its own stack frame with its own parameters and locals. Missing or skippable base cases cause StackOverflowError."
+    },
+    {
+     "type": "steps",
+     "title": "Evaluating a recursive method on a list: bottom-up",
+     "items": [
+      "Write the input’s suffixes from shortest (empty) to longest.",
+      "Value on the empty list = the base case.",
+      "Each longer suffix needs only the value on the suffix one shorter: compute it from the method body using that suffix’s first item.",
+      "The value on the full list is the answer; no pending stack to remember."
+     ]
     },
     {
      "type": "example",
@@ -282,14 +434,37 @@
      "answer": "10"
     },
     {
+     "type": "example",
+     "title": "Bottom-up evaluation of a recursive method on a list",
+     "prompt": "An IntList is a chain of nodes: <code>L.first</code> is the first item, <code>L.rest</code> is the rest of the list (null = empty). <code>static int f(IntList L) { if (L == null) return 2; if (L.first % 2 == 0) return L.first - f(L.rest); return f(L.rest) + 1; }</code> What is f of [3, 6, 5, 4, 7]?",
+     "steps": [
+      "f([]) = 2 (base case).",
+      "f([7]): 7 odd → f([]) + 1 = 3.",
+      "f([4 7]): 4 even → 4 − f([7]) = 4 − 3 = 1.",
+      "f([5 4 7]): odd → 1 + 1 = 2.",
+      "f([6 5 4 7]): even → 6 − 2 = 4.",
+      "f([3 6 5 4 7]): odd → 4 + 1 = 5.",
+      "Check the outermost step again: 3 is odd so the answer is f(rest) + 1 = 4 + 1 ✓."
+     ],
+     "answer": "5 (verified by running)"
+    },
+    {
      "type": "warn",
      "text": "A base case the input can skip over is as bad as none: <code>if (n == 0) return 0; return n + g(n - 2);</code> recurses forever on odd n. Use <code>n &lt;= 0</code>. With that fix, g(7) = 7 + 5 + 3 + 1 + 0 = 16 using 5 calls."
+    },
+    {
+     "type": "tip",
+     "text": "Top-down expansion (“f(L) = 3’s case of f(rest) …”) forces you to hold a growing pile of pending operations. Bottom-up from the last suffix holds exactly one number at a time and is much harder to get wrong."
     }
    ]
   },
   {
    "title": "IntLists: lists made of arrows",
    "blocks": [
+    {
+     "type": "p",
+     "text": "An IntList is the simplest possible linked list: each node is a tiny object holding one int (<code>first</code>) and an arrow to the next node (<code>rest</code>); the arrow <code>null</code> ends the list. Because a list is just arrows, two variables can share nodes, and a method either builds new nodes (non-destructive) or rewires/edits existing ones (destructive). Exam questions test exactly that difference."
+    },
     {
      "type": "code",
      "lang": "java",
@@ -315,6 +490,16 @@
      "text": "static IntList incrList(IntList L, int x) {      // non-destructive\n    if (L == null) return null;\n    return new IntList(L.first + x, incrList(L.rest, x));\n}\nstatic IntList dincrList(IntList L, int x) {     // destructive\n    if (L == null) return null;\n    L.first += x;\n    dincrList(L.rest, x);\n    return L;\n}"
     },
     {
+     "type": "steps",
+     "title": "Tracing destructive and non-destructive calls",
+     "items": [
+      "Name the original nodes (a1, a2, …, b1, …) and point each variable at its node.",
+      "Non-destructive call (uses <code>new</code>): create fresh nodes; but check whether its result ENDS in original nodes (catenate’s B, addUntil’s untouched suffix): that tail is shared.",
+      "Destructive call (assigns <code>.first</code>/<code>.rest</code>): edit the named nodes in place; every list that reaches them changes.",
+      "Print a variable by walking its arrows in the final state."
+     ]
+    },
+    {
      "type": "example",
      "title": "Destructive vs non-destructive",
      "prompt": "L = [15 10 5]. Run <code>IntList M = incrList(L, 2);</code> then <code>IntList N = dincrList(L, 1);</code>. What are L, M, N and is <code>N == L</code>?",
@@ -337,14 +522,47 @@
      "answer": "<code>1 20 1 1</code>"
     },
     {
+     "type": "example",
+     "title": "catenate shares its second argument",
+     "prompt": "<code>catenate(A, B)</code> returns <code>A == null ? B : new IntList(A.first, catenate(A.rest, B))</code>; <code>dincrList(L, x)</code> adds x to every node of L in place and returns L. Run <code>A = [1 2]; B = [5 6 7]; C = catenate(A, B); dincrList(B, 10); D = dincrList(C, 1);</code> Print A, B, C, D and D == C.",
+     "steps": [
+      "Nodes a1(1) a2(2); b1(5) b2(6) b3(7).",
+      "catenate copies only A: C = c1(1) → c2(2) → <b>b1</b> → b2 → b3. B’s nodes are shared by B and C.",
+      "dincrList(B, 10): b1, b2, b3 become 15, 16, 17 (C sees it).",
+      "dincrList(C, 1) walks c1, c2, b1, b2, b3: 2, 3, 16, 17, 18, and returns C’s head, so D == C.",
+      "A was never touched: 1 2."
+     ],
+     "answer": "A = 1 2; B = 16 17 18; C = D = 2 3 16 17 18; D == C is true (verified by running)"
+    },
+    {
+     "type": "example",
+     "title": "Variant: a copy that stops early shares the rest",
+     "prompt": "<code>static IntList addUntil(IntList L, int k) { if (L == null) return null; if (L.first &gt; k) return L; return new IntList(L.first + k, addUntil(L.rest, k)); }</code> Run <code>A = [2 1 9 3]; C = addUntil(A, 4); C.rest.rest.first = 0;</code> Print A and C.",
+     "steps": [
+      "Nodes n1(2) n2(1) n3(9) n4(3).",
+      "2 ≤ 4: new node 6; 1 ≤ 4: new node 5; 9 &gt; 4: return the ORIGINAL n3 (with n4 behind it).",
+      "C = 6 → 5 → n3 → n4.",
+      "C.rest.rest is n3 itself: n3.first = 0. A also reaches n3."
+     ],
+     "answer": "A = 2 1 0 3; C = 6 5 0 3 (verified by running)"
+    },
+    {
      "type": "tip",
      "text": "get(i) on an IntList is Θ(i) because the only way to reach node i is to follow i arrows; an array computes the address start + i·size directly, so array access is Θ(1)."
+    },
+    {
+     "type": "warn",
+     "text": "“Non-destructive” does not mean “shares nothing”. catenate, addUntil and any method that returns an original node as part of its result create shared tails; a later destructive edit through one list then shows up in the other."
     }
    ]
   },
   {
    "title": "Writing recursive (and destructive) IntList methods",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Recursive list methods all have the same skeleton: handle the empty list, trust the recursive call on <code>L.rest</code>, and combine. The only real decision is whether to build new nodes or to rewire the old ones, and destructive methods must return the new head so the caller can write <code>L = f(L)</code>."
+    },
     {
      "type": "steps",
      "title": "Recipe for list recursion",
@@ -406,8 +624,36 @@
      "answer": "[2 1 4 3 5]"
     },
     {
+     "type": "example",
+     "title": "A builder that pairs neighbours",
+     "prompt": "<code>static IntList h(IntList L) { if (L == null || L.rest == null) return L; return new IntList(L.first * L.rest.first, h(L.rest.rest)); }</code> What is h([2 3 4 1 5])?",
+     "steps": [
+      "Bottom-up over every other suffix: h([5]) = the original node [5] (one item left → base case).",
+      "h([4 1 5]) = new node 4·1 = 4 in front of [5]: [4 5].",
+      "h([2 3 4 1 5]) = new node 2·3 = 6 in front of [4 5]: [6 4 5].",
+      "Check length: 5 items → ⌊5/2⌋ = 2 products + 1 leftover = 3 items ✓."
+     ],
+     "answer": "[6 4 5] (verified by running)"
+    },
+    {
+     "type": "example",
+     "title": "Variant: an accumulator reverses the order",
+     "prompt": "<code>static IntList rev(IntList L, IntList acc) { if (L == null) return acc; return rev(L.rest, new IntList(L.first * 10, acc)); }</code> What is rev([1 2 3], null)?",
+     "steps": [
+      "rev([1 2 3], []) → rev([2 3], [10]).",
+      "→ rev([3], [20 10]) → rev([], [30 20 10]).",
+      "Base case returns the accumulator: [30 20 10].",
+      "Check: with an accumulator the FIRST input item ends up LAST ✓."
+     ],
+     "answer": "[30 20 10] (verified by running)"
+    },
+    {
      "type": "warn",
      "text": "In destructive code, save <code>p.rest</code> before overwriting it, or the rest of the list is lost forever."
+    },
+    {
+     "type": "tip",
+     "text": "Before writing a list method, decide on paper: what does the method return on the empty list, and how do I build the answer for L from the answer for L.rest? Those two sentences are the whole method."
     }
    ]
   }
