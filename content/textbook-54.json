@@ -1,0 +1,550 @@
+{
+ "54-1": [
+  {
+   "sec": 0,
+   "type": "Textbook: Do the planes/lines share a point?",
+   "kind": "list",
+   "prompt": "The three planes x + y + z = 6, x − y + 2z = 5 and 2x + y − z = 1 in ℝ³ meet in exactly one point. Find it. Enter [x, y, z].",
+   "answer": [
+    1,
+    2,
+    3
+   ],
+   "why": "Row reduce the augmented matrix: R₂ − R₁ gives −2y + z = −1 and R₃ − 2R₁ gives −y − 3z = −11, so y = 11 − 3z and −2(11 − 3z) + z = −1 ⇒ 7z = 21 ⇒ z = 3, y = 2, x = 6 − 2 − 3 = 1. Check in plane 3: 2 + 2 − 3 = 1."
+  },
+  {
+   "sec": 0,
+   "type": "Textbook: Do the planes/lines share a point?",
+   "kind": "num",
+   "prompt": "The planes x + y + z = 1, x + 2y + 3z = 4 and 2x + 3y + 4z = k never meet in a single point. For which k do all three planes share a whole line?",
+   "answer": 5,
+   "why": "Row 3 of the coefficient matrix is row 1 + row 2, so R₃ − R₁ − R₂ turns the third equation into 0 = k − 5. For k ≠ 5 the system is inconsistent (no common point); for k = 5 there are two pivots and one free variable, so the common points form a line."
+  },
+  {
+   "sec": 0,
+   "type": "Textbook: Do the planes/lines share a point?",
+   "kind": "mc",
+   "prompt": "Do the three lines x − 2y = 1, 2x − 4y = 3 and x + y = 4 in the plane pass through a common point?",
+   "choices": [
+    "Yes, exactly one common point",
+    "No: two of the lines are parallel and distinct, so the system is inconsistent",
+    "Yes, infinitely many common points (the lines coincide)",
+    "No, because there are more equations than unknowns"
+   ],
+   "answer": 1,
+   "why": "Twice the first equation is 2x − 4y = 2, which contradicts 2x − 4y = 3: the first two lines are parallel and distinct, so no point lies on both, let alone on all three. Row reducing the augmented matrix produces a row [0 0 | 1]."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Interpolating polynomial",
+   "kind": "list",
+   "prompt": "Find the polynomial p(t) = a₀ + a₁t + a₂t² whose graph passes through (1, 2), (2, 3) and (3, 6). Enter [a₀, a₁, a₂].",
+   "answer": [
+    3,
+    -2,
+    1
+   ],
+   "why": "Each point gives a linear equation in a₀, a₁, a₂: a₀ + a₁ + a₂ = 2, a₀ + 2a₁ + 4a₂ = 3, a₀ + 3a₁ + 9a₂ = 6. Row reducing: R₂ − R₁: a₁ + 3a₂ = 1; R₃ − R₁: 2a₁ + 8a₂ = 4 ⇒ 2a₂ = 2, a₂ = 1, a₁ = −2, a₀ = 3. So p(t) = 3 − 2t + t² (check p(3) = 3 − 6 + 9 = 6)."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Interpolating polynomial",
+   "kind": "num",
+   "prompt": "A quadratic p(t) = a₀ + a₁t + a₂t² passes through (−1, 4), (0, 1) and (2, 7). Find p(3).",
+   "answer": 16,
+   "why": "The point (0, 1) gives a₀ = 1. Then a₀ − a₁ + a₂ = 4 ⇒ −a₁ + a₂ = 3, and a₀ + 2a₁ + 4a₂ = 7 ⇒ a₁ + 2a₂ = 3. Adding: 3a₂ = 6, a₂ = 2, a₁ = −1. p(t) = 1 − t + 2t², so p(3) = 1 − 3 + 18 = 16."
+  },
+  {
+   "sec": 3,
+   "type": "Textbook: Center of mass as a linear combination",
+   "kind": "list",
+   "prompt": "Point masses of 2 g, 3 g and 5 g sit at (1, 0), (4, 2) and (−2, 6). Find the center of mass (1/m)(m₁v₁ + m₂v₂ + m₃v₃), where m is the total mass. Enter [x, y] as decimals.",
+   "answer": [
+    0.4,
+    3.6
+   ],
+   "why": "Total mass m = 10. m₁v₁ + m₂v₂ + m₃v₃ = 2(1, 0) + 3(4, 2) + 5(−2, 6) = (2 + 12 − 10, 0 + 6 + 30) = (4, 36). Divide by 10: (0.4, 3.6)."
+  },
+  {
+   "sec": 3,
+   "type": "Textbook: Center of mass as a linear combination",
+   "kind": "list",
+   "prompt": "A total mass of 6 g is to be split among the points v₁ = (1, 1), v₂ = (5, 1), v₃ = (1, 7) so that the center of mass is (2, 3). Find the masses. Enter [m₁, m₂, m₃] as decimals.",
+   "answer": [
+    2.5,
+    1.5,
+    2
+   ],
+   "why": "Center of mass (2, 3) means m₁v₁ + m₂v₂ + m₃v₃ = 6·(2, 3) = (12, 18), together with m₁ + m₂ + m₃ = 6. Equations: m₁ + 5m₂ + m₃ = 12, m₁ + m₂ + 7m₃ = 18. Subtracting the total-mass equation: 4m₂ = 6 and 6m₃ = 12, so m₂ = 1.5, m₃ = 2, m₁ = 2.5."
+  },
+  {
+   "sec": 5,
+   "type": "Textbook: Describe a solution set geometrically",
+   "kind": "mc",
+   "prompt": "Describe the solution set in ℝ³ of the single equation x₁ − 2x₂ + 3x₃ = 4.",
+   "choices": [
+    "A plane parallel to the plane x₁ − 2x₂ + 3x₃ = 0, not passing through the origin",
+    "A plane through the origin",
+    "A line through the origin",
+    "A line not through the origin",
+    "A single point"
+   ],
+   "answer": 0,
+   "why": "Two free variables: x = (4, 0, 0) + x₂(2, 1, 0) + x₃(−3, 0, 1). That is the plane Span{(2, 1, 0), (−3, 0, 1)} (the solutions of the homogeneous equation) translated by p = (4, 0, 0). It does not contain 0 because 0 − 0 + 0 ≠ 4."
+  },
+  {
+   "sec": 5,
+   "type": "Textbook: Describe a solution set geometrically",
+   "kind": "mc",
+   "prompt": "Describe the solution set in ℝ³ of the system x₁ + 2x₂ − x₃ = 1, x₃ = 2.",
+   "choices": [
+    "The line through (3, 0, 2) parallel to (−2, 1, 0)",
+    "The line through the origin spanned by (−2, 1, 0)",
+    "The line through (3, 0, 2) parallel to (1, −2, 0)",
+    "A plane through (3, 0, 2)",
+    "The single point (3, 0, 2)"
+   ],
+   "answer": 0,
+   "why": "x₃ = 2 and x₁ = 1 − 2x₂ + 2 = 3 − 2x₂ with x₂ free: x = (3, 0, 2) + x₂(−2, 1, 0). One free variable ⇒ a line; it is the line Span{(−2, 1, 0)} shifted by p = (3, 0, 2), and it misses the origin since the system is nonhomogeneous."
+  }
+ ],
+ "54-2": [
+  {
+   "sec": 2,
+   "type": "Textbook: Find x with T(x) = b; is it unique?",
+   "kind": "list",
+   "prompt": "T(x) = Ax with A = [1 2; 3 5; −1 1] (3×2). Find an x with T(x) = (3, 8, 0). (It is unique.) Enter [x₁, x₂].",
+   "answer": [
+    1,
+    1
+   ],
+   "why": "Row reduce [A | b]: R₂ − 3R₁ gives −x₂ = −1, so x₂ = 1 and x₁ = 3 − 2 = 1. The third equation checks: −1 + 1 = 0. Both columns have pivots, so T is one-to-one and this x is the only one."
+  },
+  {
+   "sec": 2,
+   "type": "Textbook: Find x with T(x) = b; is it unique?",
+   "kind": "mc",
+   "prompt": "T(x) = Ax with A = [1 −2 3; 0 1 −1; 2 −3 5]. Describe all x with T(x) = (1, 1, 3).",
+   "choices": [
+    "Exactly one: x = (3, 1, 0)",
+    "x = (3, 1, 0) + s(−1, 1, 1), s any real: not unique",
+    "No x: (1, 1, 3) is not in the range of T",
+    "x = (3, 1, 0) + s(1, −1, 1), s any real: not unique"
+   ],
+   "answer": 1,
+   "why": "Row reduce [A | b]: R₃ − 2R₁ = [0 1 −1 | 1], then R₃ − R₂ = [0 0 0 | 0]. So x₃ is free, x₂ = 1 + x₃ and x₁ = 1 + 2x₂ − 3x₃ = 3 − x₃: x = (3, 1, 0) + x₃(−1, 1, 1). Check A(−1, 1, 1) = 0. Infinitely many x, so T is not one-to-one."
+  },
+  {
+   "sec": 2,
+   "type": "Textbook: Find x with T(x) = b; is it unique?",
+   "kind": "num",
+   "prompt": "T(x) = Ax with A = [1 −2 3; 0 1 −1; 2 −3 5]. For which h is (1, 1, h) in the range of T?",
+   "answer": 3,
+   "why": "Row reducing [A | b] with b = (b₁, b₂, b₃): R₃ − 2R₁ − R₂ gives 0 = b₃ − 2b₁ − b₂. So b is in the range exactly when b₃ = 2b₁ + b₂, here h = 2 + 1 = 3."
+  },
+  {
+   "sec": 3,
+   "type": "Textbook: Describe a matrix transformation geometrically",
+   "kind": "mc",
+   "prompt": "Describe geometrically the map x ↦ Ax on ℝ² with A = [0 −1; −1 0].",
+   "choices": [
+    "Rotation by 90° counterclockwise",
+    "Reflection across the line x₂ = x₁",
+    "Reflection across the line x₂ = −x₁",
+    "Rotation by 180°",
+    "Projection onto the line x₂ = −x₁"
+   ],
+   "answer": 2,
+   "why": "Ae₁ = (0, −1) and Ae₂ = (−1, 0): A swaps the two coordinates and negates both, (x₁, x₂) ↦ (−x₂, −x₁). Vectors on the line x₂ = −x₁ are fixed and (1, 1) ↦ (−1, −1), so it is the reflection across the line x₂ = −x₁."
+  },
+  {
+   "sec": 3,
+   "type": "Textbook: Describe a matrix transformation geometrically",
+   "kind": "mc",
+   "prompt": "Describe geometrically the map x ↦ Ax on ℝ³ with A = [1 0 0; 0 1 0; 0 0 0].",
+   "choices": [
+    "Reflection through the x₁x₂-plane",
+    "Projection onto the x₁x₂-plane",
+    "Projection onto the x₃-axis",
+    "Rotation about the x₃-axis",
+    "Shear parallel to the x₁x₂-plane"
+   ],
+   "answer": 1,
+   "why": "(x₁, x₂, x₃) ↦ (x₁, x₂, 0): the third coordinate is dropped and nothing else changes, so it is the projection onto the x₁x₂-plane. It is neither one-to-one (e₃ ↦ 0) nor onto."
+  },
+  {
+   "sec": 3,
+   "type": "Textbook: Describe a matrix transformation geometrically",
+   "kind": "mc",
+   "prompt": "Describe geometrically the map x ↦ Ax on ℝ² with A = [1 0; 2 1].",
+   "choices": [
+    "Horizontal shear: (x₁, x₂) ↦ (x₁ + 2x₂, x₂)",
+    "Rotation followed by a scaling",
+    "Reflection across x₂ = 2x₁",
+    "Vertical shear: (x₁, x₂) ↦ (x₁, x₂ + 2x₁)",
+    "Projection onto the line x₂ = 2x₁"
+   ],
+   "answer": 3,
+   "why": "Ae₁ = (1, 2) and Ae₂ = e₂: (x₁, x₂) ↦ (x₁, x₂ + 2x₁). Points on the x₂-axis stay put and every point slides vertically by twice its x₁-coordinate: a vertical shear."
+  }
+ ],
+ "54-3": [
+  {
+   "sec": 0,
+   "type": "Textbook: Is the product defined, and what size?",
+   "kind": "mc",
+   "prompt": "A is 3×5, B is 5×2 and C is 2×3. Which product is NOT defined?",
+   "choices": [
+    "AB",
+    "BC",
+    "CA",
+    "AC",
+    "ABC"
+   ],
+   "answer": 3,
+   "why": "A product XY is defined only when (columns of X) = (rows of Y). AB: 5 = 5 (3×2). BC: 2 = 2 (5×3). CA: 3 = 3 (2×5). ABC: (3×2)(2×3) = 3×3. AC: A has 5 columns but C has 2 rows, so AC is undefined."
+  },
+  {
+   "sec": 0,
+   "type": "Textbook: Is the product defined, and what size?",
+   "kind": "num",
+   "prompt": "A is 3×5. B is a matrix for which both AB and BA are defined. How many entries does BA have?",
+   "answer": 25,
+   "why": "AB defined ⇒ B has 5 rows; BA defined ⇒ B has 3 columns. So B is 5×3 and BA is (5×3)(3×5) = 5×5, with 25 entries (while AB is 3×3)."
+  },
+  {
+   "sec": 0,
+   "type": "Textbook: One entry of a product",
+   "kind": "num",
+   "prompt": "A = [1 2 −1; 3 0 4] and B = [2 1; −1 5; 3 0]. Find the (2, 1) entry of AB without computing the rest.",
+   "answer": 18,
+   "why": "(AB)₂₁ = (row 2 of A)·(column 1 of B) = 3·2 + 0·(−1) + 4·3 = 6 + 0 + 12 = 18."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Solve Ax = b with A⁻¹; one column of A⁻¹",
+   "kind": "list",
+   "prompt": "A = [3 5; 1 2]. Use A⁻¹ to solve Ax = (4, 1). Enter [x₁, x₂].",
+   "answer": [
+    3,
+    -1
+   ],
+   "why": "det A = 6 − 5 = 1, so A⁻¹ = [2 −5; −1 3]. x = A⁻¹b = (2·4 − 5·1, −4 + 3·1) = (3, −1). Check: 3·3 + 5·(−1) = 4 and 3 − 2 = 1."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Solve Ax = b with A⁻¹; one column of A⁻¹",
+   "kind": "list",
+   "prompt": "A = [1 2 0; 0 1 1; 1 0 1] is invertible. Find only the third column of A⁻¹ (solve Ax = e₃). Enter its three entries.",
+   "answer": [
+    "2/3",
+    "-1/3",
+    "1/3"
+   ],
+   "why": "Column 3 of A⁻¹ is the solution of Ax = e₃ because AA⁻¹ = I. Equations: x₁ + 2x₂ = 0, x₂ + x₃ = 0, x₁ + x₃ = 1. So x₁ = −2x₂, x₃ = −x₂ and −3x₂ = 1: x₂ = −1/3, x₁ = 2/3, x₃ = 1/3."
+  },
+  {
+   "sec": 4,
+   "type": "Textbook: Inverse of an invertible linear transformation",
+   "kind": "list",
+   "prompt": "T: ℝ² → ℝ², T(x₁, x₂) = (2x₁ + 5x₂, x₁ + 3x₂). T is invertible. Find T⁻¹(1, 1). Enter [x₁, x₂].",
+   "answer": [
+    -2,
+    1
+   ],
+   "why": "The standard matrix is A = [2 5; 1 3] with det A = 1, so T⁻¹(x) = A⁻¹x with A⁻¹ = [3 −5; −1 2]. T⁻¹(1, 1) = (3 − 5, −1 + 2) = (−2, 1). Check T(−2, 1) = (−4 + 5, −2 + 3) = (1, 1)."
+  },
+  {
+   "sec": 4,
+   "type": "Textbook: Inverse of an invertible linear transformation",
+   "kind": "mc",
+   "prompt": "T: ℝ³ → ℝ³, T(x₁, x₂, x₃) = (x₁, x₁ + x₂, x₁ + x₂ + x₃). Which formula gives T⁻¹(y₁, y₂, y₃)?",
+   "choices": [
+    "(y₁, y₁ + y₂, y₁ + y₂ + y₃)",
+    "(y₁, y₂ − y₁, y₃ − y₁)",
+    "(y₁, y₂ − y₁, y₃ − y₂)",
+    "(y₁ − y₂, y₂ − y₃, y₃)",
+    "T is not invertible"
+   ],
+   "answer": 2,
+   "why": "Solve T(x) = y: x₁ = y₁, then x₂ = y₂ − x₁ = y₂ − y₁, then x₃ = y₃ − x₁ − x₂ = y₃ − y₂. Check: T(y₁, y₂ − y₁, y₃ − y₂) = (y₁, y₂, y₃)."
+  },
+  {
+   "sec": 4,
+   "type": "Textbook: Inverse of an invertible linear transformation",
+   "kind": "tf",
+   "prompt": "T(x₁, x₂) = (x₁ − 2x₂, −2x₁ + 4x₂). True or false: T is invertible.",
+   "answer": false,
+   "why": "The standard matrix [1 −2; −2 4] has determinant 4 − 4 = 0 (column 2 = −2·column 1). By the IMT, T is not one-to-one (T(2, 1) = 0) and not onto, so it has no inverse."
+  }
+ ],
+ "54-4": [
+  {
+   "sec": 2,
+   "type": "Textbook: Determinants of elementary matrices",
+   "kind": "num",
+   "prompt": "A is 3×3 with det A = 3. E₁ swaps rows 1 and 3, E₂ multiplies row 2 by −4, and E₃ adds 5·(row 1) to row 2 (all 3×3 elementary matrices). Find det(E₃E₂E₁A).",
+   "answer": 12,
+   "why": "det of an elementary matrix: swap −1, scaling by k gives k, replacement 1. det(E₃E₂E₁A) = det E₃ · det E₂ · det E₁ · det A = 1 · (−4) · (−1) · 3 = 12."
+  },
+  {
+   "sec": 2,
+   "type": "Textbook: Determinants of elementary matrices",
+   "kind": "num",
+   "prompt": "A = E₁E₂ with E₁ = [1 0; 4 1] and E₂ = [0 1; 1 0]. Find det(A⁵).",
+   "answer": -1,
+   "why": "E₁ is a row replacement (det 1) and E₂ a row swap (det −1), so det A = 1·(−1) = −1 and det(A⁵) = (det A)⁵ = −1."
+  },
+  {
+   "sec": 4,
+   "type": "Textbook: Area of an ellipse as the image of a disk",
+   "kind": "num",
+   "prompt": "T(x) = Ax with A = [3 0; 0 2] maps the unit disk onto the ellipse x₁²/9 + x₂²/4 ≤ 1. Find the area of this ellipse, to 3 decimals.",
+   "answer": 18.85,
+   "tol": 3,
+   "why": "Area(T(D)) = |det A| · area(D) = 6 · π = 6π ≈ 18.850."
+  },
+  {
+   "sec": 4,
+   "type": "Textbook: Area of an ellipse as the image of a disk",
+   "kind": "num",
+   "prompt": "D is the disk of radius 2 centered at 0 and T(x) = Ax with A = [2 1; 1 3]. Find the area of T(D), to 3 decimals.",
+   "answer": 62.832,
+   "tol": 3,
+   "why": "|det A| = |6 − 1| = 5 and area(D) = π·2² = 4π, so area(T(D)) = 5 · 4π = 20π ≈ 62.832."
+  },
+  {
+   "sec": 4,
+   "type": "Textbook: Area of an ellipse as the image of a disk",
+   "kind": "num",
+   "prompt": "E is the elliptical region (x₁/4)² + (x₂/3)² ≤ 1. Find the area of its image under T(x) = Bx, B = [1 2; 0 −1], to 3 decimals.",
+   "answer": 37.699,
+   "tol": 3,
+   "why": "E is the image of the unit disk under diag(4, 3), so area(E) = 12π. |det B| = |−1| = 1, so area(B(E)) = 12π ≈ 37.699."
+  }
+ ],
+ "54-5": [
+  {
+   "sec": 2,
+   "type": "Textbook: Where do Nul A and Col A live?",
+   "kind": "list",
+   "prompt": "A is a 4×7 matrix. Nul A is a subspace of ℝᵏ and Col A is a subspace of ℝᵐ. Enter [k, m].",
+   "answer": [
+    7,
+    4
+   ],
+   "why": "Nul A consists of the x with Ax = 0, and x must have as many entries as A has columns: k = 7. Col A is spanned by the columns of A, each with 4 entries: m = 4."
+  },
+  {
+   "sec": 2,
+   "type": "Textbook: Where do Nul A and Col A live?",
+   "kind": "mc",
+   "prompt": "A = [1 2 3; 4 5 6], u = (1, −2, 1) and v = (2, 5). Which statement is correct?",
+   "choices": [
+    "u ∈ Nul A and v ∈ Col A",
+    "u ∈ Col A and v ∈ Nul A",
+    "u ∈ Nul A, but v ∉ Col A",
+    "u ∉ Nul A, but v ∈ Col A",
+    "Neither"
+   ],
+   "answer": 0,
+   "why": "u has 3 entries, so it can only be tested for Nul A: Au = (1 − 4 + 3, 4 − 10 + 6) = (0, 0), so u ∈ Nul A. v has 2 entries, so it can only be in Col A ⊆ ℝ²; A has 2 pivots (one in each row), so Col A = ℝ² and v ∈ Col A."
+  }
+ ],
+ "54-6": [
+  {
+   "sec": 0,
+   "type": "Textbook: Prune a spanning set to a basis",
+   "kind": "list",
+   "prompt": "v₁ = (1, 2, 1), v₂ = (2, 4, 2), v₃ = (0, 1, 1), v₄ = (1, 3, 2), v₅ = (1, 0, 0). Row reduce [v₁ ⋯ v₅] and keep the vectors in pivot columns: this is a basis of Span{v₁, …, v₅}. Enter the indices of the kept vectors in increasing order.",
+   "answer": [
+    1,
+    3,
+    5
+   ],
+   "why": "v₂ = 2v₁ and v₄ = v₁ + v₃, so columns 2 and 4 are not pivot columns. v₃ is not a multiple of v₁ (pivot). v₅ = av₁ + bv₃ would need a = 1, 2a + b = 0, a + b = 0, impossible, so v₅ adds a third pivot. Basis {v₁, v₃, v₅} (so the span is all of ℝ³)."
+  },
+  {
+   "sec": 0,
+   "type": "Textbook: Prune a spanning set to a basis",
+   "kind": "mc",
+   "prompt": "In ℙ₂ let p₁ = 1 + t, p₂ = t − t², p₃ = 1 + 2t − t², p₄ = 1 + t². Which set is a basis for H = Span{p₁, p₂, p₃, p₄}?",
+   "choices": [
+    "{p₁, p₂, p₃}",
+    "{p₁, p₂}",
+    "{p₁, p₂, p₄}",
+    "{p₁, p₂, p₃, p₄}",
+    "{p₃}"
+   ],
+   "answer": 1,
+   "why": "p₃ = p₁ + p₂ and p₄ = p₁ − p₂ = 1 + t² ; by the Spanning Set Theorem both can be removed without shrinking H. p₁, p₂ are not multiples of each other, so {p₁, p₂} is a basis and dim H = 2 (H ≠ ℙ₂)."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Recover x from its coordinate vector",
+   "kind": "list",
+   "prompt": "ℬ = {(1, 2), (−1, 1)} is a basis of ℝ² and [x]ℬ = (3, −2). Find x. Enter [x₁, x₂].",
+   "answer": [
+    5,
+    4
+   ],
+   "why": "x = Pℬ[x]ℬ = 3(1, 2) − 2(−1, 1) = (3 + 2, 6 − 2) = (5, 4)."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Recover x from its coordinate vector",
+   "kind": "list",
+   "prompt": "ℬ = {1 + t, t + t², 1 + t²} is a basis of ℙ₂ and [p]ℬ = (2, −1, 3). Write p(t) = a₀ + a₁t + a₂t² and enter [a₀, a₁, a₂].",
+   "answer": [
+    5,
+    1,
+    2
+   ],
+   "why": "p = 2(1 + t) − (t + t²) + 3(1 + t²) = (2 + 3) + (2 − 1)t + (−1 + 3)t² = 5 + t + 2t²."
+  }
+ ],
+ "54-7": [
+  {
+   "sec": 0,
+   "type": "Textbook: Find an eigenvalue without calculation",
+   "kind": "num",
+   "prompt": "A = [1 2 3; 3 1 2; 2 3 1]. Every row has the same sum. Name an eigenvalue of A without computing a determinant.",
+   "answer": 6,
+   "why": "Each row sums to 6, so A(1, 1, 1) = (6, 6, 6) = 6(1, 1, 1): λ = 6 is an eigenvalue with eigenvector (1, 1, 1)."
+  },
+  {
+   "sec": 0,
+   "type": "Textbook: Find an eigenvalue without calculation",
+   "kind": "mc",
+   "prompt": "Which number is certainly an eigenvalue of A = [3 6 −3; 1 2 −1; 5 10 −5], with no computation?",
+   "choices": [
+    "0",
+    "1",
+    "3",
+    "−5",
+    "None can be named without the characteristic polynomial"
+   ],
+   "answer": 0,
+   "why": "Column 2 = 2·column 1, so the columns are dependent and Ax = 0 has a nontrivial solution, e.g. x = (2, −1, 0). A nonzero x with Ax = 0x means 0 is an eigenvalue."
+  },
+  {
+   "sec": 0,
+   "type": "Textbook: Find an eigenvalue without calculation",
+   "kind": "num",
+   "prompt": "A = uvᵀ with u = (1, 2, −1) and v = (2, −1, 3), so A = [2 −1 3; 4 −2 6; −2 1 −3]. Find the eigenvalue of A that has u as an eigenvector.",
+   "answer": -3,
+   "why": "Au = u(vᵀu) and vᵀu = 2 − 2 − 3 = −3, so Au = −3u. (All other eigenvalues are 0, since A has rank 1.)"
+  }
+ ],
+ "54-11": [
+  {
+   "sec": 4,
+   "type": "Textbook: Condition number from the SVD",
+   "kind": "num",
+   "prompt": "An invertible 3×3 matrix A has singular values 12, 3 and 0.5. Find its condition number σ₁/σₙ.",
+   "answer": 24,
+   "why": "Condition number = largest / smallest singular value = 12 / 0.5 = 24. A large condition number means Ax = b is sensitive to errors in b."
+  },
+  {
+   "sec": 4,
+   "type": "Textbook: Condition number from the SVD",
+   "kind": "num",
+   "prompt": "A = [3 0; 4 5]. Find its condition number σ₁/σ₂.",
+   "answer": 3,
+   "why": "AᵀA = [25 20; 20 25] has eigenvalues 25 ± 20 = 45 and 5 (eigenvectors (1, 1), (1, −1)). So σ₁ = √45, σ₂ = √5 and σ₁/σ₂ = √9 = 3. (Not the ratio of eigenvalues of A, which are 3 and 5.)"
+  }
+ ],
+ "54-12": [
+  {
+   "sec": 1,
+   "type": "Textbook: Higher-order constant-coefficient equations",
+   "kind": "list",
+   "prompt": "Find the roots of the auxiliary equation of y‴ − 2y″ − y′ + 2y = 0 and enter them in increasing order. (The general solution is then a combination of the three exponentials.)",
+   "answer": [
+    -1,
+    1,
+    2
+   ],
+   "why": "r³ − 2r² − r + 2 = r²(r − 2) − (r − 2) = (r − 2)(r² − 1) = (r − 2)(r − 1)(r + 1). Roots −1, 1, 2, so y = c₁e⁻ᵗ + c₂eᵗ + c₃e²ᵗ."
+  },
+  {
+   "sec": 3,
+   "type": "Textbook: Higher-order constant-coefficient equations",
+   "kind": "mc",
+   "prompt": "Which is the general solution of y‴ − 3y″ + 4y′ − 2y = 0? (r = 1 is a root of the auxiliary equation.)",
+   "choices": [
+    "y = c₁eᵗ + c₂teᵗ + c₃t²eᵗ",
+    "y = c₁eᵗ + c₂e²ᵗ + c₃e⁻ᵗ",
+    "y = c₁eᵗ + eᵗ(c₂cos t + c₃sin t)",
+    "y = c₁eᵗ + c₂cos t + c₃sin t",
+    "y = eᵗ(c₁cos 2t + c₂sin 2t)"
+   ],
+   "answer": 2,
+   "why": "Divide r³ − 3r² + 4r − 2 by r − 1: r² − 2r + 2, with roots 1 ± i. So the roots are 1 and 1 ± i: y = c₁eᵗ + eᵗ(c₂cos t + c₃sin t)."
+  },
+  {
+   "sec": 2,
+   "type": "Textbook: Higher-order constant-coefficient equations",
+   "kind": "num",
+   "prompt": "Solve y‴ − y″ = 0 with y(0) = 1, y′(0) = 0, y″(0) = 2. Find y(1), to 3 decimals.",
+   "answer": 2.437,
+   "tol": 3,
+   "why": "r³ − r² = r²(r − 1): r = 0 (double) and r = 1, so y = c₁ + c₂t + c₃eᵗ. y″ = c₃eᵗ ⇒ c₃ = 2; y′(0) = c₂ + c₃ = 0 ⇒ c₂ = −2; y(0) = c₁ + c₃ = 1 ⇒ c₁ = −1. y(1) = −1 − 2 + 2e = 2e − 3 ≈ 2.437."
+  },
+  {
+   "sec": 6,
+   "type": "Textbook: Does undetermined coefficients apply?",
+   "kind": "mc",
+   "prompt": "For y″ + y′ + y = f(t), for which f can the method of undetermined coefficients NOT be used?",
+   "choices": [
+    "f = t³e⁻²ᵗ",
+    "f = eᵗcos 2t",
+    "f = 5 − t",
+    "f = tan t",
+    "f = t sin t"
+   ],
+   "answer": 3,
+   "why": "The method needs f to be a sum of products of polynomials, eᵃᵗ, cos βt and sin βt (and constant coefficients). tan t is not of that form: its derivatives never close up into a finite family, so no finite trial form works (use variation of parameters)."
+  },
+  {
+   "sec": 6,
+   "type": "Textbook: Does undetermined coefficients apply?",
+   "kind": "tf",
+   "prompt": "True or false: undetermined coefficients can be used to find a particular solution of t y″ + y′ + y = eᵗ.",
+   "answer": false,
+   "why": "The method requires constant coefficients. Here the coefficient of y″ is t, so a trial Aeᵗ gives (tA + A + A)eᵗ, which cannot equal eᵗ for all t; the guess-and-match idea breaks down."
+  },
+  {
+   "sec": 6,
+   "type": "Textbook: Does undetermined coefficients apply?",
+   "kind": "tf",
+   "prompt": "True or false: undetermined coefficients can be used to find a particular solution of y″ + 4y = eᵗ/t.",
+   "answer": false,
+   "why": "eᵗ/t = t⁻¹eᵗ involves a negative power of t, which is not a polynomial times an exponential, so there is no finite trial form. Variation of parameters is needed."
+  },
+  {
+   "sec": 6,
+   "type": "Textbook: General solution from given particular solutions",
+   "kind": "mc",
+   "prompt": "y₁ = t, y₂ = t + eᵗ and y₃ = 1 + t + eᵗ all solve y″ + p(t)y′ + q(t)y = g(t) on an interval. Which is the general solution?",
+   "choices": [
+    "y = c₁t + c₂(t + eᵗ) + c₃(1 + t + eᵗ)",
+    "y = t + c₁ + c₂eᵗ",
+    "y = c₁t + c₂eᵗ",
+    "y = t + eᵗ + c₁ + c₂t",
+    "y = 1 + c₁t + c₂eᵗ"
+   ],
+   "answer": 1,
+   "why": "The difference of two solutions of the nonhomogeneous equation solves the homogeneous one: y₂ − y₁ = eᵗ and y₃ − y₂ = 1. These are independent, so y_h = c₁ + c₂eᵗ, and y = y₁ + y_h = t + c₁ + c₂eᵗ."
+  },
+  {
+   "sec": 6,
+   "type": "Textbook: General solution from given particular solutions",
+   "kind": "num",
+   "prompt": "y₁ = t², y₂ = t² + e⁻ᵗ and y₃ = t² + e²ᵗ all solve the same equation y″ + by′ + cy = g(t). Find the solution with y(0) = 3, y′(0) = 0 and give y(1), to 3 decimals.",
+   "answer": 9.125,
+   "tol": 3,
+   "why": "y₂ − y₁ = e⁻ᵗ and y₃ − y₁ = e²ᵗ solve the homogeneous equation and are independent, so y = t² + c₁e⁻ᵗ + c₂e²ᵗ. y(0) = c₁ + c₂ = 3, y′(0) = −c₁ + 2c₂ = 0 ⇒ c₂ = 1, c₁ = 2. y(1) = 1 + 2/e + e² ≈ 9.125."
+  }
+ ]
+}
