@@ -715,11 +715,11 @@ async function runView(c){ VIEW='run'; chrome('',false); const g=runState(c), fl
   if(g.reqs&&g.reqsSeg!=null&&g.reqsSeg!==segI()){ if(g.reqsSeg===g.i&&g.redo.length&&!g.stash) g.stash={reqs:g.reqs,streak:g.streak,seg:g.i}; g.reqs=null; g.streak={}; save(); }
   // pick / restore the current question
   if(!g.q){ let seg=segI();
-    while(seg<flat.length){ if(!g.reqs){ const fu=flat[seg].u, PZ=(CONTENT[fu].parsons||[]), last=flat[seg].k===nSubs(fu)-1; g.reqs=(last?PZ.map((p,pi)=>({unit:fu,type:'Build: '+plain(p.title),pz:true,pi,gid:'pz'+pi,need:1})).concat(PZ.map((p,pi)=>p.test?{unit:fu,type:'Write: '+plain(p.title),wr:true,pi,gid:'wr'+pi,need:1}:null).filter(Boolean)):[]).concat(...subReqsFor(flat[seg].u,flat[seg].k).map(x=>x.mq?[Object.assign({},x,{need:1})]:[Object.assign({},x,{need:x.syn||x.gp||x.pf||x.hp?x.need:(x.gid?1:2)})])); g.streak={}; g.reqsSeg=seg; } if(g.reqs.length&&!g.reqs.every(x=>(g.streak[(x=>x.unit+'|'+x.type+'|'+(x.gid||''))(x)]||0)>=x.need)) break; runClear(g,flat,seg); seg=segI(); }
+    while(seg<flat.length){ if(!g.reqs){ const fu=flat[seg].u, PZ=(CONTENT[fu].parsons||[]), last=flat[seg].k===nSubs(fu)-1; g.reqs=(last?PZ.map((p,pi)=>({unit:fu,type:'Build: '+plain(p.title),pz:true,pi,gid:'pz'+pi,need:1})).concat(PZ.map((p,pi)=>p.test?{unit:fu,type:'Write: '+plain(p.title),wr:true,pi,gid:'wr'+pi,need:1}:null).filter(Boolean)):[]).concat(...subReqsFor(flat[seg].u,flat[seg].k).map(x=>x.mq?[Object.assign({},x,{need:1,qi:undefined})]:[Object.assign({},x,{need:x.syn||x.gp||x.pf||x.hp?x.need:(x.gid?1:2)})])); g.streak={}; g.reqsSeg=seg; } if(g.reqs.length&&!g.reqs.every(x=>(g.streak[(x=>x.unit+'|'+x.type+'|'+(x.gid||''))(x)]||0)>=x.need)) break; runClear(g,flat,seg); seg=segI(); }
     const allDone=seg>=flat.length; if(allDone&&!g.complete&&testCleared(c)>=flat.length) g.complete=today();
     if(allDone&&!g.practice){ $('main').innerHTML=`<div class="narrow c${c}">${modeBar(c,'test')}<div class="card"><div class="kicker">${CN[c]}</div><h1>Course complete ✓</h1><p>Every sub-chapter is cleared. Nothing comes back unless you ask for it.</p><button class="btn ghost" id="gpr">Optional: practice mixed questions from the whole course</button></div></div>`; $('gpr').onclick=()=>{ g.practice=1; save(); runView(c); }; return; } const earlier=flat.slice(0,Math.min(seg,flat.length)).filter(x=>subReqsFor(x.u,x.k).length);
     let r=null, review=null;
-    if(g.focus&&!g.q&&(g.n%2===0||allDone)){ r=g.focus.r; review=g.focus.review; }
+    if(g.focus&&!g.q&&(g.n%3===0||allDone)&&g.lastFocusN!==g.n-1){ r=g.focus.r; review=g.focus.review; g.lastFocusN=g.n; }
     if(false&&!r&&earlier.length){ const R=makeRng(seed()), okU=new Set(earlier.map(x=>x.u));
       const weak=Object.entries(S.stat||{}).map(([k2,e])=>({u:k2.split('|')[0],type:k2.slice(k2.indexOf('|')+1),acc:e.recent.length?e.recent.reduce((a,b)=>a+b,0)/e.recent.length:1})).filter(w=>okU.has(w.u)&&w.acc<1)
         .concat(S.err.filter(e=>!e.cleared&&okU.has(e.unit)).map(e=>({u:e.unit,type:e.type,acc:0}))).filter(w=>w.type&&earlier.some(x=>x.u===w.u&&(secTypes(x.u,x.k).includes(w.type)||(w.type.startsWith(MQP)&&secTypes(x.u,x.k).includes(w.type.slice(MQP.length))))));
@@ -727,11 +727,15 @@ async function runView(c){ VIEW='run'; chrome('',false); const g=runState(c), fl
         r=w.type.startsWith(MQP)?{unit:w.u,type:w.type,mq:w.type.slice(MQP.length),at:x.u+'#'+x.k}:{unit:w.u,type:w.type,at:x.u+'#'+x.k}; review=x; }
       else { const x=R.pick(earlier); const rs=subReqsFor(x.u,x.k), hard=rs.filter(y=>y.gid&&!y.syn); r=hard.length&&R.float()<0.5?R.pick(hard):R.pick(rs); review=x; } }
     if(!r&&allDone&&g.practice){ const pool=flat.filter(x=>subReqsFor(x.u,x.k).length); const x=makeRng(seed()).pick(pool); r=makeRng(seed()).pick(subReqsFor(x.u,x.k)); review=x; }
-    if(!r&&!allDone){ const rk2=x=>x.unit+'|'+x.type+'|'+(x.gid||''); const open=g.reqs.filter(x=>(g.streak[rk2(x)]||0)<x.need); r=makeRng(seed()).pick(open); review=null; }
+    if(!r&&!allDone){ const rk2=x=>x.unit+'|'+x.type+'|'+(x.gid||''); const open=g.reqs.filter(x=>(g.streak[rk2(x)]||0)<x.need);
+      const rt=g.recentT||[], tbase=x=>String(x.type).replace(MQP,''); let cand=open.filter(x=>!rt.slice(-2).includes(tbase(x))); if(!cand.length) cand=open;
+      g.asked=g.asked||{}; const minA=Math.min(...cand.map(x=>g.asked[rk2(x)]||0)); cand=cand.filter(x=>(g.asked[rk2(x)]||0)===minA);
+      r=makeRng(seed()).pick(cand); review=null; }
     if(!r){ $('main').innerHTML=`<div class="narrow"><div class="card"><h1>${CN[c]}: nothing to ask yet</h1><button class="btn" onclick="go('course')">Back</button></div></div>`; return; }
-    const sp=specFor(r); if(!sp){ if(g.focus&&r===g.focus.r) g.focus=null; else if(!review&&r.need){ g.streak[r.unit+'|'+r.type+'|'+(r.gid||'')]=r.need; } g.nullTries=(g.nullTries||0)+1; g.n++; save(); if(g.nullTries>50){ g.nullTries=0; $('main').innerHTML='<div class="narrow"><div class="card"><p>Couldn’t build a question here. Reload the page; nothing was lost.</p></div></div>'; return; } return runView(c); } g.nullTries=0;
+    const sp=freshSpec(g,r); if(!sp){ if(g.focus&&r===g.focus.r) g.focus=null; else if(!review&&r.need){ g.streak[r.unit+'|'+r.type+'|'+(r.gid||'')]=r.need; } g.nullTries=(g.nullTries||0)+1; g.n++; save(); if(g.nullTries>50){ g.nullTries=0; $('main').innerHTML='<div class="narrow"><div class="card"><p>Couldn’t build a question here. Reload the page; nothing was lost.</p></div></div>'; return; } return runView(c); } g.nullTries=0;
     const isFocus=!!(g.focus&&r&&g.focus.r&&r.unit===g.focus.r.unit&&r.type===g.focus.r.type&&(r.gid||'')===(g.focus.r.gid||'')&&(r===g.focus.r||review===g.focus.review));
-    g.q={sp,rk:r.unit+'|'+r.type+'|'+(r.gid||''),r:JSON.parse(JSON.stringify(r)),review,seg,answered:false,focus:isFocus}; save(); }
+    g.q={sp,rk:r.unit+'|'+r.type+'|'+(r.gid||''),r:JSON.parse(JSON.stringify(r)),review,seg,answered:false,focus:isFocus};
+    g.seen=(g.seen||[]).concat([qHash(sp)]).slice(-60); g.recentT=(g.recentT||[]).concat([String(r.type).replace(MQP,'')]).slice(-4); g.asked=g.asked||{}; g.asked[g.q.rk]=(g.asked[g.q.rk]||0)+1; save(); }
   if(g.q&&!g.q.focus&&g.q.review&&flat[g.q.seg]&&g.q.review.u===flat[g.q.seg].u&&g.q.review.k===flat[g.q.seg].k){ g.q.review=null; save(); }
   const Q=qFrom(g.q.sp); if(!Q){ g.q=null; g.n++; save(); return runView(c); }
   const seg=g.q.seg, here=flat[Math.min(seg,flat.length-1)], D=CONTENT[here.u], subT=D.lesson[here.k]?D.lesson[here.k].title:'';
@@ -811,9 +815,12 @@ async function runView(c){ VIEW='run'; chrome('',false); const g=runState(c), fl
     if(Q.kind==='pz') g.q.pick=[]; save(); if(Q.kind==='pz') return runView(c);
     $('gfb').innerHTML=`<div class="fb bad"><b>Not right.</b>${Q.kind==='hp'?` ${g.q.partsRight} of ${Q.parts.length} parts are correct.`:''} Try again, or show the explanation. No credit for this one now: it already counts as a miss.</div>`; };
   focusMain(); }
+const qHash=sp=>{ const Q=qFrom(sp); return Q?String(hashStr(plain(String(Q.prompt||''))+'|'+(Q.choices||[]).map(c=>plain(String(c))).join('|'))):''; };
+// build a question for a requirement that you haven't seen in this sub-chapter (new numbers / another item), when possible
+function freshSpec(g,r){ g.seen=g.seen||[]; let best=null; for(let t=0;t<8;t++){ const sp=specFor(r); if(!sp) return best; const h=qHash(sp); if(!g.seen.includes(h)) return sp; if(!best) best=sp; } return best; }
 function runClear(g,flat,seg){ const x=flat[seg]; S.subok=S.subok||{}; S.subok['L:'+x.u+'|'+x.k]=1; S.tok=S.tok||{}; S.tok[x.u+'|'+x.k]=1; g.cleared=(g.cleared||0)+1;
   if(g.redo.length&&g.redo[0]===seg) g.redo.shift(); else g.i=Math.max(g.i,seg+1);
-  g.reqs=null; g.streak={}; g.reqsSeg=null;
+  g.reqs=null; g.streak={}; g.reqsSeg=null; g.seen=[]; g.recentT=[]; g.asked={};
   if(!g.redo.length&&g.stash){ if(g.stash.seg===g.i){ g.reqs=g.stash.reqs; g.streak=g.stash.streak; g.reqsSeg=g.i; } delete g.stash; } }
 function studySection(c,u,k){ S.ret=c; const key='L:'+u; leaveCheck(key); S.open=key; S.course=c; S.stage[key]='lesson'; S.sec[key]=k; S.ss=S.ss||{}; S.ss[key+'|'+k]='read'; save(); VIEW='task'; render(); window.scrollTo(0,0); }
 function learnPct(c){ const ss=subStats(c); return Math.round(100*ss.k/Math.max(1,ss.n)); }
