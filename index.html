@@ -192,7 +192,7 @@ details.fold>summary::before{content:"›";display:inline-block;width:14px;color
 .modebar button{flex-direction:row;justify-content:center;gap:8px;min-height:40px;border-radius:9px;font-weight:500}
 .modebar button b{font-weight:600}.modebar button small{font-size:.78rem}
 .modebar button.on{background:var(--ink);color:var(--surface)}
-.backtest{top:calc(var(--barh,60px) + 60px)}
+.backtest{top:calc(var(--barh,60px) + 60px);background:var(--surface)!important;min-height:42px;margin-top:0}
 .tag{border-radius:6px;font-weight:600;background:var(--bg);color:var(--muted)}
 .step2{font-family:var(--sans);font-weight:500}
 .q{font-size:1.05rem;line-height:1.65}
@@ -474,7 +474,7 @@ $('brand').onclick=()=>go('home');
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{ const v=b.dataset.v; if(/^c(54|55|B)$/.test(v)){ S.course=v.slice(1); save(); go('course'); } else go(v); });
 function chrome(ctx,clockOn){ $('sub').hidden=true; $('ctx').innerHTML=ctx||''; $('clock').hidden=true; const cur=VIEW==='course'?'c'+S.course:(VIEW==='task'||VIEW==='review')?'c'+(S.course||''):VIEW; document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===cur)); }
 function sideFor(t){ const D=CONTENT[t.u]; if(t.t!=='L'||!D) return ''; const cur=S.check[t.key]&&S.check[t.key].sub!=null?S.check[t.key].sub:Math.min(S.sec[t.key]||0,D.lesson.length-1), H=byKey['H:'+t.u];
-  return `<aside class="toc"><div class="kicker">${esc(uname(t.u))}</div>${D.lesson.map((x,k)=>`<button class="trow sidejump" data-s="${k}"><span class="ic">${(S.subok||{})[t.key+'|'+k]?'✓':(k===cur?'▶':'○')}</span><span>${k+1}. ${x.title}</span></button>`).join('')}${H?`<button class="trow sidep"><span class="ic">P</span><span>Practice set</span></button>`:''}<button class="ghostlink sidec">← All of ${CN[t.c]}</button></aside>`; }
+  return `<aside class="toc"><div class="kicker">${esc(uname(t.u))}</div>${D.lesson.map((x,k)=>`<button class="trow sidejump" data-s="${k}"><span class="ic">${tokOf(t.u,k)?'✓':(k===cur?'▶':'○')}</span><span>${unitsOf(t.c).indexOf(t.u)+1}.${k+1} ${x.title}</span></button>`).join('')}${H?`<button class="trow sidep"><span class="ic">P</span><span>Practice set</span></button>`:''}<button class="ghostlink sidec">← All of ${CN[t.c]}</button></aside>`; }
 function wireSide(t){ document.querySelectorAll('.sidejump').forEach(b=>b.onclick=()=>{ leaveCheck(t.key); S.stage[t.key]='lesson'; S.sec[t.key]=+b.dataset.s; save(); render(); window.scrollTo(0,0); });
   document.querySelectorAll('.sidep').forEach(b=>b.onclick=()=>{ const H=byKey['H:'+t.u]; if(isDone(H)){ S.review=H.key; save(); go('review'); } else { S.open=H.key; save(); go('task'); } });
   document.querySelectorAll('.sidec').forEach(b=>b.onclick=()=>go('course')); }
@@ -815,7 +815,7 @@ async function learnView(t,nx){ const D=await loadOr(t,t.u); if(!D||VIEW!=='task
     const pool=synPool(t.u,i); return makeRng(hashStr(key+i)).sample(pool.map((p,j)=>j),Math.min(8,pool.length)).map(j=>({unit:t.u,type:pool[j].t==='tf'?'True/False traps':(pool[j].t==='def'?'Definitions':'Recall'),need:1,syn:true,k:i,j,gid:'syn'+i+'.'+j})); };
   const hasCheck=subReqs().length>0;
   const steps=['Read'].concat(cards.length?['Flashcards']:[]).concat(hasCheck?['Check']:[]);
-  const toc=`<details class="fold" ${i===0&&ss==='read'?'open':''}><summary><b>Sub-chapters</b> <span class="small muted">· ${D.lesson.filter((x,k)=>subOK(k)).length}/${n} passed</span></summary>${D.lesson.map((x,k)=>`<button class="trow sub" data-s="${k}"><span class="ic">${subOK(k)?'✓':(k===i?'▶':'○')}</span><span>${k+1}. ${x.title}</span></button>`).join('')}</details>`;
+  const toc=`<details class="fold" ${i===0&&ss==='read'?'open':''}><summary><b>Sub-chapters</b> <span class="small muted">· ${D.lesson.filter((x,k)=>tokOf(t.u,k)).length}/${n} cleared in the Test</span></summary>${D.lesson.map((x,k)=>`<button class="trow sub" data-s="${k}"><span class="ic">${tokOf(t.u,k)?'✓':(k===i?'▶':'○')}</span><span>${unitsOf(t.c).indexOf(t.u)+1}.${k+1} ${x.title}</span></button>`).join('')}</details>`;
   const subHead=`<div class="kicker">Sub-chapter ${i+1} of ${n}${subOK(i)?' · passed ✓':''}</div><h1 class="subh1">${i+1}. ${s.title}</h1><div class="rail">${steps.map((x,j)=>{ const cur=(ss==='read'&&x==='Read')||(ss==='cards'&&x==='Flashcards'); const done=subOK(i)||(x==='Read'&&ss!=='read')||(x==='Flashcards'&&ss==='check'); return `<span class="${cur?'on':(done?'ok':'')}">${done&&!cur?'✓ ':''}${x}</span>`; }).join('')}</div>`;
   const finishSub=()=>{ S.subok[key+'|'+i]=1; save(); nextSub(); };
   const nextSub=()=>{ if(i<n-1){ S.sec[key]=i+1; } else { S.sec[key]=n; S.stage[key]='chapter'; } save(); render(); window.scrollTo(0,0); };
@@ -840,7 +840,7 @@ async function learnView(t,nx){ const D=await loadOr(t,t.u); if(!D||VIEW!=='task
   S.seen[key+'|'+i]=1; save();
   const nextLabel=subOK(i)?(i<n-1?'Next sub-chapter →':'On to the chapter check →'):(cards.length?`Flashcards for this sub-chapter (${cards.length}) →`:(hasCheck?'Check this sub-chapter →':(i<n-1?'Next sub-chapter →':'On to the chapter check →')));
   const H=byKey['H:'+t.u]; const side=sideFor(t);
-  $('main').innerHTML=`${modeBar(t.c,'learn')}${S.ret===t.c&&(S.gx||{})[t.c]?`<button class="btn go backtest" id="rtt">Back to the test →</button>`:''}<div class="tasklayout">${side}<div class="card">${head(t,nx)}<div class="narrowonly">${toc}</div>
+  $('main').innerHTML=`${modeBar(t.c,'learn')}${S.ret===t.c&&(S.gx||{})[t.c]?`<button class="btn ghost backtest" id="rtt">← Back to the Test</button>`:''}<div class="tasklayout">${side}<div class="card">${head(t,nx)}<div class="narrowonly">${toc}</div>
     ${i===0?`<div class="note info">${D.summary}</div>`:''}
     ${subHead}
     ${types.some(ty=>FASTD[t.u+'|'+ty])?`<details class="fold"><summary><b>Every way to solve this sub-chapter’s problems, and which is optimal</b> <span class="small muted">· ${types.filter(ty=>FASTD[t.u+'|'+ty]).length} question types</span></summary>${types.filter(ty=>FASTD[t.u+'|'+ty]).map(ty=>`<h3 style="margin-top:12px">${esc(ty)}</h3>${methodsHTML(FASTD[t.u+'|'+ty])}`).join('')}</details>`:''}
