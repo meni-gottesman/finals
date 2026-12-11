@@ -702,9 +702,13 @@ async function runView(c){ VIEW='run'; chrome('',false); const g=runState(c), fl
   await Promise.all(unitsOf(c).map(u=>content(u))); if(VIEW!=='run') return;
   const segI=()=>g.redo.length?g.redo[0]:g.i;
   if(g.stop){ g.stop=null; save(); } S.ret=c;
+  if(g.q&&g.q.running){ g.q.running=false; save(); }
+  // requirements cached before a re-clear started belong to the frontier: keep them aside, re-clear with the right sub-chapter's set
+  if(g.reqs&&g.reqsSeg==null){ if(g.redo.length){ if(!g.stash) g.stash={reqs:g.reqs,streak:g.streak,seg:g.i}; g.reqs=null; g.streak={}; } else g.reqsSeg=g.i; save(); }
+  if(g.reqs&&g.reqsSeg!=null&&g.reqsSeg!==segI()){ if(g.reqsSeg===g.i&&g.redo.length&&!g.stash) g.stash={reqs:g.reqs,streak:g.streak,seg:g.i}; g.reqs=null; g.streak={}; save(); }
   // pick / restore the current question
   if(!g.q){ let seg=segI();
-    while(seg<flat.length){ if(!g.reqs){ const fu=flat[seg].u, PZ=(CONTENT[fu].parsons||[]), last=flat[seg].k===nSubs(fu)-1; g.reqs=(last?PZ.map((p,pi)=>({unit:fu,type:'Build: '+plain(p.title),pz:true,pi,gid:'pz'+pi,need:1})).concat(PZ.map((p,pi)=>p.test?{unit:fu,type:'Write: '+plain(p.title),wr:true,pi,gid:'wr'+pi,need:1}:null).filter(Boolean)):[]).concat(...subReqsFor(flat[seg].u,flat[seg].k).map(x=>x.mq?(FASTD[x.unit+'|'+x.mq].quiz||[]).map((z,qi)=>Object.assign({},x,{qi,gid:'mq'+qi,need:1})):[Object.assign({},x,{need:x.syn?x.need:(x.gid?2:3)})])); g.streak={}; } if(g.reqs.length) break; S.tok=S.tok||{}; S.tok[flat[seg].u+'|'+flat[seg].k]=1; if(g.redo.length) g.redo.shift(); else g.i++; g.reqs=null; seg=segI(); }
+    while(seg<flat.length){ if(!g.reqs){ const fu=flat[seg].u, PZ=(CONTENT[fu].parsons||[]), last=flat[seg].k===nSubs(fu)-1; g.reqs=(last?PZ.map((p,pi)=>({unit:fu,type:'Build: '+plain(p.title),pz:true,pi,gid:'pz'+pi,need:1})).concat(PZ.map((p,pi)=>p.test?{unit:fu,type:'Write: '+plain(p.title),wr:true,pi,gid:'wr'+pi,need:1}:null).filter(Boolean)):[]).concat(...subReqsFor(flat[seg].u,flat[seg].k).map(x=>x.mq?(FASTD[x.unit+'|'+x.mq].quiz||[]).map((z,qi)=>Object.assign({},x,{qi,gid:'mq'+qi,need:1})):[Object.assign({},x,{need:x.syn?x.need:(x.gid?2:3)})])); g.streak={}; g.reqsSeg=seg; } if(g.reqs.length&&!g.reqs.every(x=>(g.streak[(x=>x.unit+'|'+x.type+'|'+(x.gid||''))(x)]||0)>=x.need)) break; runClear(g,flat,seg); seg=segI(); }
     const allDone=seg>=flat.length; if(allDone&&!g.fin&&testCleared(c)>=flat.length) g.fin={n:0,need:40}; const earlier=flat.slice(0,Math.min(seg,flat.length)).filter(x=>subReqsFor(x.u,x.k).length);
     let r=null, review=null;
     if(g.focus&&!g.q&&(g.n%2===0||allDone)){ r=g.focus.r; review=g.focus.review; }
@@ -712,13 +716,13 @@ async function runView(c){ VIEW='run'; chrome('',false); const g=runState(c), fl
       const weak=Object.entries(S.stat||{}).map(([k2,e])=>({u:k2.split('|')[0],type:k2.slice(k2.indexOf('|')+1),acc:e.recent.length?e.recent.reduce((a,b)=>a+b,0)/e.recent.length:1})).filter(w=>okU.has(w.u)&&w.acc<1)
         .concat(S.err.filter(e=>!e.cleared&&okU.has(e.unit)).map(e=>({u:e.unit,type:e.type,acc:0}))).filter(w=>w.type&&earlier.some(x=>x.u===w.u&&(secTypes(x.u,x.k).includes(w.type)||(w.type.startsWith(MQP)&&secTypes(x.u,x.k).includes(w.type.slice(MQP.length))))));
       if(weak.length&&R.float()<0.6){ weak.sort((a,b)=>a.acc-b.acc); const w=weak[Math.floor(R.float()*Math.min(5,weak.length))]; const x=earlier.find(y=>y.u===w.u&&(secTypes(y.u,y.k).includes(w.type)||secTypes(y.u,y.k).includes(w.type.replace(MQP,''))));
-        r=w.type.startsWith(MQP)?{unit:w.u,type:w.type,mq:w.type.slice(MQP.length)}:{unit:w.u,type:w.type}; review=x; }
+        r=w.type.startsWith(MQP)?{unit:w.u,type:w.type,mq:w.type.slice(MQP.length),at:x.u+'#'+x.k}:{unit:w.u,type:w.type,at:x.u+'#'+x.k}; review=x; }
       else { const x=R.pick(earlier); const rs=subReqsFor(x.u,x.k), hard=rs.filter(y=>y.gid&&!y.syn); r=hard.length&&R.float()<0.5?R.pick(hard):R.pick(rs); review=x; } }
     if(!r&&!allDone){ const rk2=x=>x.unit+'|'+x.type+'|'+(x.gid||''); const open=g.reqs.filter(x=>(g.streak[rk2(x)]||0)<x.need); r=makeRng(seed()).pick(open); review=null; }
     if(!r){ $('main').innerHTML=`<div class="narrow"><div class="card"><h1>${CN[c]}: nothing to ask yet</h1><button class="btn" onclick="go('course')">Back</button></div></div>`; return; }
     const sp=specFor(r); if(!sp){ if(g.focus&&r===g.focus.r) g.focus=null; else if(!review&&r.need){ g.streak[r.unit+'|'+r.type+'|'+(r.gid||'')]=r.need; } g.nullTries=(g.nullTries||0)+1; g.n++; save(); if(g.nullTries>50){ g.nullTries=0; $('main').innerHTML='<div class="narrow"><div class="card"><p>Couldn’t build a question here. Reload the page; nothing was lost.</p></div></div>'; return; } return runView(c); } g.nullTries=0;
     const isFocus=!!(g.focus&&r&&g.focus.r&&r.unit===g.focus.r.unit&&r.type===g.focus.r.type&&(r.gid||'')===(g.focus.r.gid||'')&&(r===g.focus.r||review===g.focus.review));
-    g.q={sp,rk:r.unit+'|'+r.type+'|'+(r.gid||''),review,seg,answered:false,focus:isFocus}; save(); }
+    g.q={sp,rk:r.unit+'|'+r.type+'|'+(r.gid||''),r:JSON.parse(JSON.stringify(r)),review,seg,answered:false,focus:isFocus}; save(); }
   if(g.q&&!g.q.focus&&g.q.review&&flat[g.q.seg]&&g.q.review.u===flat[g.q.seg].u&&g.q.review.k===flat[g.q.seg].k){ g.q.review=null; save(); }
   const Q=qFrom(g.q.sp); if(!Q){ g.q=null; g.n++; save(); return runView(c); }
   const seg=g.q.seg, here=flat[Math.min(seg,flat.length-1)], D=CONTENT[here.u], subT=D.lesson[here.k]?D.lesson[here.k].title:'';
@@ -727,7 +731,7 @@ async function runView(c){ VIEW='run'; chrome('',false); const g=runState(c), fl
   const rk2=x=>x.unit+'|'+x.type+'|'+(x.gid||''), secNeed=(g.reqs||[]).reduce((a,x)=>a+x.need,0), secHave=(g.reqs||[]).reduce((a,x)=>a+Math.min(x.need,g.streak[rk2(x)]||0),0);
   const fx=g.q.review||here;
   $('main').innerHTML=`<div class="narrow c${c}">${modeBar(c,'test')}<div class="card">
-    ${(()=>{ const ci=unitsOf(c).indexOf(here.u)+1; return g.complete?`<div class="kicker">Course complete ✓</div><h2 style="margin:2px 0 0">Endless mixed review</h2>`:(g.i>=flat.length?`<div class="kicker">Final round</div><h2 style="margin:2px 0 0">${g.fin?g.fin.n:0} of ${g.fin?g.fin.need:40} in a row, whole course</h2>`:`<div class="kicker">Chapter ${ci} · ${esc(uname(here.u))}</div><h2 style="margin:2px 0 0">${ci}.${here.k+1} ${esc(plain(subT))}</h2>`); })()}
+    ${(()=>{ const ci=unitsOf(c).indexOf(here.u)+1; return g.complete?`<div class="kicker">Course complete ✓</div><h2 style="margin:2px 0 0">Endless mixed review</h2>`:(g.i>=flat.length&&!g.redo.length?`<div class="kicker">Final round</div><h2 style="margin:2px 0 0">${g.fin?g.fin.n:0} of ${g.fin?g.fin.need:40} in a row, whole course</h2>`:`<div class="kicker">Chapter ${ci} · ${esc(uname(here.u))}</div><h2 style="margin:2px 0 0">${ci}.${here.k+1} ${esc(plain(subT))}</h2>`); })()}
     <div class="tprog"><div><span class="meter"><i style="width:${pct}%"></i></span><small>Course ${pct}% · ${testCleared(c)}/${flat.length}</small></div>${g.i<flat.length&&secNeed?`<div><span class="meter"><i style="width:${Math.round(100*secHave/secNeed)}%"></i></span><small>This sub-chapter ${Math.round(100*secHave/secNeed)}%</small></div>`:''}<div class="streak"><b>${g.run}</b><small>in a row</small></div></div>
     ${g.focus?`<div class="note warn small"><b>Proving a weak spot</b> · ${esc(g.focus.r.type)} · ${g.focus.got}/${g.focus.need} in a row</div>`:''}
     ${g.redo.length?`<div class="note warn small">Re-clearing ${esc(plain(CONTENT[flat[g.redo[0]].u].lesson[flat[g.redo[0]].k].title))}</div>`:''}
@@ -751,18 +755,19 @@ async function runView(c){ VIEW='run'; chrome('',false); const g=runState(c), fl
     $('gn').onclick=()=>{ g.q=null; save(); runView(c); window.scrollTo(0,0); }; if(!$('gn').disabled) $('gn').focus(); };
   // first attempt decides credit; later attempts only unlock the explanation
   const score=(ok,v)=>{ g.q.firstOk=ok; g.n++;
-    if(g.q.focus&&g.focus){ if(ok){ g.focus.got+=guessable(Q)&&!Q.mq&&!Q.full?0.5:1; if(g.focus.got>=g.focus.need) g.focus=null; } else g.focus.got=0; }
-    if(g.fin&&!g.complete){ if(ok&&!g.q.focus){ g.fin.n++; if(g.fin.n>=g.fin.need&&!g.focus) g.complete=today(); } else if(!ok) g.fin.n=0; }
+    if(g.q.focus&&g.focus){ if(ok){ g.focus.got+=guessable(Q)&&!Q.mq&&!Q.full?0.5:1; if(g.focus.got>=g.focus.need) g.focus=(g.focusQ||[]).shift()||null; } else g.focus.got=0; }
+    if(g.fin&&!g.complete&&!g.redo.length&&g.q.seg>=flat.length-1&&g.i>=flat.length){ if(ok&&!g.q.focus){ g.fin.n++; if(g.fin.n>=g.fin.need&&!g.focus) g.complete=today(); } else if(!ok) g.fin.n=0; }
     if(ok){ g.run++; g.best=Math.max(g.best,g.run);
       if(!g.q.review&&!g.q.focus){ g.streak[g.q.rk]=(g.streak[g.q.rk]||0)+(guessable(Q)&&!Q.mq&&!Q.full?0.5:1);
         const rk2=x=>x.unit+'|'+x.type+'|'+(x.gid||'');
-        if(g.reqs&&g.reqs.every(x=>(g.streak[rk2(x)]||0)>=x.need)){ const x=flat[g.q.seg]; S.subok=S.subok||{}; S.subok['L:'+x.u+'|'+x.k]=1; S.tok=S.tok||{}; S.tok[x.u+'|'+x.k]=1; g.cleared++;
+        if(g.reqs&&(g.reqsSeg==null||g.reqsSeg===g.q.seg)&&g.reqs.every(x=>(g.streak[rk2(x)]||0)>=x.need)){ const x=flat[g.q.seg]; S.subok=S.subok||{}; S.subok['L:'+x.u+'|'+x.k]=1;
           if(D&&CARDSEC[x.u]&&Array.from({length:nSubs(x.u)},(_,k)=>S.subok['L:'+x.u+'|'+k]).every(Boolean)&&byKey['L:'+x.u]&&!isDone(byKey['L:'+x.u])) markDone(byKey['L:'+x.u]);
-          if(g.redo.length&&g.redo[0]===g.q.seg) g.redo.shift(); else g.i=Math.max(g.i,g.q.seg+1); g.reqs=null; g.streak={}; } } }
+          runClear(g,flat,g.q.seg); } } }
     else { if(Q.gen&&!["pz","hp","wr"].includes(Q.kind)) logMiss(Q); g.run=0; const x=g.q.review||flat[g.q.seg];
-      const rq=g.q.focus&&g.focus?g.focus.r:(g.q.review?{unit:x.u,type:Q.type,mq:Q.mq?Q.type.slice(MQP.length):undefined,gid:Q.gen&&!Q.mq?undefined:undefined}:((g.reqs||[]).find(y=>y.unit+'|'+y.type+'|'+(y.gid||'')===g.q.rk)||{unit:x.u,type:Q.type}));
-      g.focus={r:rq,review:g.q.review,got:0,need:Q.kind==='pz'?2:(Q.kind==='hp'||Q.kind==='wr'?1:3)};
-      if(g.q.review){ delete (S.subok||{})['L:'+x.u+'|'+x.k]; delete (S.tok||{})[x.u+'|'+x.k]; if(S.done['L:'+x.u]){ delete S.done['L:'+x.u]; } const fi=flat.findIndex(y=>y.u===x.u&&y.k===x.k); if(fi>=0&&!g.redo.includes(fi)) g.redo.unshift(fi); }
+      const rq=g.q.focus&&g.focus?g.focus.r:(g.q.r?g.q.r:(g.q.review?{unit:x.u,type:Q.type,mq:Q.mq?Q.type.slice(MQP.length):undefined,at:x.u+'#'+x.k}:((g.reqs||[]).find(y=>y.unit+'|'+y.type+'|'+(y.gid||'')===g.q.rk)||{unit:x.u,type:Q.type})));
+      const nf={r:rq,review:g.q.review,got:0,need:Q.kind==='pz'?2:(Q.kind==='hp'||Q.kind==='wr'?1:3)};
+      if(g.q.focus&&g.focus) g.focus.got=0; else { if(g.focus){ g.focusQ=(g.focusQ||[]).concat([g.focus]); } g.focus=nf; }
+      if(g.q.review){ delete (S.subok||{})['L:'+x.u+'|'+x.k]; delete (S.tok||{})[x.u+'|'+x.k]; if(S.done['L:'+x.u]){ delete S.done['L:'+x.u]; } const fi=flat.findIndex(y=>y.u===x.u&&y.k===x.k); if(fi>=0&&!g.redo.includes(fi)){ if(!g.redo.length&&g.reqs&&!g.stash) g.stash={reqs:g.reqs,streak:g.streak,seg:g.i}; g.redo.unshift(fi); g.reqs=null; g.streak={}; g.reqsSeg=null; } }
       if(!g.q.review&&g.streak[g.q.rk]) g.streak[g.q.rk]=0; }
   };
   if(g.q.answered) return after();
@@ -774,13 +779,13 @@ async function runView(c){ VIEW='run'; chrome('',false); const g=runState(c), fl
   if(g.q.tries&&!g.q.answered) $('gfb').innerHTML=`<div class="fb bad"><b>Not right.</b> Try again, or show the explanation. No credit for this one now: it already counts as a miss.</div>`;
   $('gf').onsubmit=async e=>{ e.preventDefault(); if(g.q.answered||g.q.running) return;
     if(Q.kind==='wr'){ const code=$('gcode').value; const bad=code.match(/System\s*\.\s*(setOut|setErr|setIn|exit)|Runtime\b|\bstatic\s*\{|java\s*\.\s*lang\s*\.\s*reflect|getDeclared|setAccessible|ProcessBuilder|\bThread\b|class\s+Main\b|PrintStream|FileDescriptor/);
-      if(bad){ $('gwo').innerHTML=`<div class="fb bad">Not allowed here: <code>${esc(bad[0])}</code>. Write only the method.</div>`; return; }
+      if(bad){ if($('gwo')) $('gwo').innerHTML=`<div class="fb bad">Not allowed here: <code>${esc(bad[0])}</code>. Write only the method.</div>`; return; }
       const sb=document.querySelector('#gf button[type=submit]'); g.q.running=true; sb.disabled=true; sb.textContent='Compiling and running… (first run takes ~10 s)';
       let r; try{ r=await runJava(guardLoops(Q.harness.replace('//@@STUDENT@@',code))+GUARD); if(/__TIMEOUT__/.test(r.out)) r.status='TIMEOUT'; }catch(x){ r={status:'ERROR',out:String(x&&x.message||x)}; }
-      g.q.running=false; sb.disabled=false; sb.textContent='Run the hidden tests';
-      if(r.status==='ERROR'){ $('gwo').innerHTML=`<div class="fb bad">${esc(r.out)}</div>`; return; }
+      g.q.running=false; if(!document.body.contains(sb)){ save(); return; } sb.disabled=false; sb.textContent='Run the hidden tests';
+      if(r.status==='ERROR'){ if($('gwo')) $('gwo').innerHTML=`<div class="fb bad">${esc(r.out)}</div>`; return; }
       const ok=r.status==='OUTPUT'&&normOut(r.out)===normOut(Q.expected);
-      $('gwo').innerHTML=ok?'':(r.status==='COMPILE_ERROR'?`<div class="fb bad"><b>Doesn’t compile.</b><pre class="code">${esc(r.out.slice(0,1200))}</pre></div>`:(r.status==='TIMEOUT'?'<div class="fb bad"><b>Timed out</b> (infinite loop?).</div>':`<div class="fb bad"><b>A hidden test fails.</b> Your program printed:<pre class="code">${esc(normOut(r.out).slice(0,800)||'(nothing)')}</pre></div>`));
+      if($('gwo')) $('gwo').innerHTML=ok?'':(r.status==='COMPILE_ERROR'?`<div class="fb bad"><b>Doesn’t compile.</b><pre class="code">${esc(r.out.slice(0,1200))}</pre></div>`:(r.status==='TIMEOUT'?'<div class="fb bad"><b>Timed out</b> (infinite loop?).</div>':`<div class="fb bad"><b>A hidden test fails.</b> Your program printed:<pre class="code">${esc(normOut(r.out).slice(0,800)||'(nothing)')}</pre></div>`));
       logAns({ctx:'run'+(g.q.tries?' retry':''),...qData(Q),a:code.slice(0,4000),ok,status:r.status});
       if(!g.q.tries) score(ok,code); g.q.tries=(g.q.tries||0)+1; g.q.v='(code)';
       if(ok){ g.q.answered=true; save(); return after(); }
@@ -796,6 +801,10 @@ async function runView(c){ VIEW='run'; chrome('',false); const g=runState(c), fl
     if(Q.kind==='pz') g.q.pick=[]; save(); if(Q.kind==='pz') return runView(c);
     $('gfb').innerHTML=`<div class="fb bad"><b>Not right.</b>${Q.kind==='hp'?` ${g.q.partsRight} of ${Q.parts.length} parts are correct.`:''} Try again, or show the explanation. No credit for this one now: it already counts as a miss.</div>`; };
   focusMain(); }
+function runClear(g,flat,seg){ const x=flat[seg]; S.subok=S.subok||{}; S.subok['L:'+x.u+'|'+x.k]=1; S.tok=S.tok||{}; S.tok[x.u+'|'+x.k]=1; g.cleared=(g.cleared||0)+1;
+  if(g.redo.length&&g.redo[0]===seg) g.redo.shift(); else g.i=Math.max(g.i,seg+1);
+  g.reqs=null; g.streak={}; g.reqsSeg=null;
+  if(!g.redo.length&&g.stash){ if(g.stash.seg===g.i){ g.reqs=g.stash.reqs; g.streak=g.stash.streak; g.reqsSeg=g.i; } delete g.stash; } }
 function studySection(c,u,k){ S.ret=c; const key='L:'+u; leaveCheck(key); S.open=key; S.course=c; S.stage[key]='lesson'; S.sec[key]=k; S.ss=S.ss||{}; S.ss[key+'|'+k]='read'; save(); VIEW='task'; render(); window.scrollTo(0,0); }
 function learnPct(c){ const ss=subStats(c); return Math.round(100*ss.k/Math.max(1,ss.n)); }
 const tokOf=(u,k)=>!!(S.tok||{})[u+'|'+k];
