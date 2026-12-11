@@ -340,32 +340,32 @@ function synQ(sp){ const D=CONTENT[sp.u]; const it=synPool(sp.u,sp.k)[sp.j]; if(
   const c=D.cards[it.j], back=x=>{ const t=plain(x.back.map(b=>b.text||b.answer||(b.items||[]).join('; ')||'').join(' ')); return t.length>220?t.slice(0,217)+'…':t; };
   const others=D.cards.filter((x,j)=>j!==it.j).map(back).filter(Boolean); const ch=[back(c)].concat(r.sample(others,Math.min(3,others.length)));
   if(ch.length<2||!ch[0]) return null; return {kind:'mc',prompt:`${c.front}<p class="small muted">Pick the correct answer.</p>`,choices:ch,answer:0,order:r.shuffle(ch.map((c,i)=>i)),solution:blocks(c.back),unit:sp.u,type:'Recall',gen:null}; }
-function qFrom(sp){ if(!sp) return null; if(sp.pz) return pzFrom(sp); if(sp.syn) return synQ(sp); const g=(G[sp.u]||[]).find(x=>x.id===sp.g); if(!g) return null;
+// method-choice questions: which way of solving is optimal, and why (content/fast-<course>.json quiz)
+const MQP='Best method: ';
+function mqSpec(u,ty){ const f=FASTD[u+'|'+ty]; if(!f||!(f.quiz||[]).length) return null; return {mq:1,u,ty,i:makeRng(seed()).int(0,f.quiz.length-1),s1:seed()}; }
+function mqQ(sp){ const f=FASTD[sp.u+'|'+sp.ty], qz=f&&(f.quiz||[])[sp.i]; if(!qz) return null;
+  return {kind:'mc',prompt:`<p class="small muted">Method choice · ${esc(sp.ty)}</p>${qz.q}`,choices:qz.choices,answer:qz.answer,order:makeRng(sp.s1).shuffle(qz.choices.map((c,i)=>i)),solution:`${qz.why}${methodsHTML(f)}`,unit:sp.u,type:MQP+sp.ty,gen:null,mq:1}; }
+function qFrom(sp){ if(!sp) return null; if(sp.pz) return pzFrom(sp); if(sp.syn) return synQ(sp); if(sp.mq) return mqQ(sp); const g=(G[sp.u]||[]).find(x=>x.id===sp.g); if(!g) return null;
   try{ const Q=g.make(makeRng(sp.s1)); if(!Q||!Q.prompt) return null; Q.gen=g.id; Q.unit=sp.u; Q.type=g.type; if(Q.kind==='mc') Q.order=makeRng(sp.s2).shuffle(Q.choices.map((c,i)=>i)); return Q; }catch(e){ return null; } }
 function makeSpec(u,type,gid){ let gs=(G[u]||[]).filter(g=>gid?g.id===gid:(!type||g.type===type)); if(!gs.length) gs=(G[u]||[]).filter(g=>!type||g.type===type); if(!gs.length) return null;
   for(let i=0;i<25;i++){ const g=makeRng(seed()).pick(gs), sp={u,g:g.id,s1:seed(),s2:seed()}; if(qFrom(sp)) return sp; } return null; }
-function makeQ(u,type,gid){ return qFrom(makeSpec(u,type,gid)); }
+function makeQ(u,type,gid){ if(type&&type.startsWith(MQP)) return qFrom(mqSpec(u,type.slice(MQP.length))); return qFrom(makeSpec(u,type,gid)); }
 const LOGKEY=KEY+'-log'; let LOG=[]; try{ LOG=JSON.parse(localStorage.getItem(LOGKEY)||'[]'); }catch(e){ LOG=[]; }
 function logAns(r){ r.at=new Date().toISOString(); r.day=today(); LOG.push(r); if(DEAD) return;
   for(let i=0;i<6;i++){ try{ localStorage.setItem(LOGKEY,JSON.stringify(LOG)); return; }catch(e){ LOG.splice(0,Math.ceil(LOG.length*0.1)); } } }
 const ansStr=v=>{ if(v==null) return ''; const x=typeof v==='string'?v:JSON.stringify(v); return x.length>1500?x.slice(0,1500)+'…':x; };
 function exportAnswers(){ const blob=new Blob([JSON.stringify({exported:new Date().toISOString(),answers:LOG,stats:S.stat||{},mistakes:S.err,notes:S.notes,done:S.done},null,1)],{type:'application/json'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='finals-answers-'+today()+'.json'; document.body.appendChild(a); a.click(); a.remove(); }
-// ----- solve-time measurement (time on screen, tab-hidden time excluded; never a countdown) -----
-var QT={id:null,t0:0,away:0,h:0};
-function qtStart(id){ if(QT.id===id) return; QT={id,t0:Date.now(),away:0,h:document.hidden?Date.now():0}; }
-function qtMs(id){ if(QT.id!==id) return null; const now=Date.now(); return Math.max(0,Math.min(now-QT.t0-QT.away-(QT.h?now-QT.h:0),30*60000)); }
-document.addEventListener('visibilitychange',()=>{ if(!QT.id) return; if(document.hidden) QT.h=Date.now(); else if(QT.h){ QT.away+=Date.now()-QT.h; QT.h=0; } });
-const fmtS=ms=>{ const s=Math.round(ms/1000); return s<60?s+'s':Math.floor(s/60)+'m '+String(s%60).padStart(2,'0')+'s'; };
 // ----- fastest exam method per question type (content/fast-<course>.json) -----
-var FASTD={}, FASTLOADED=false; const FASTREADY=Promise.all(['54','55','B'].map(c=>fetch('content/fast-'+c+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>Object.assign(FASTD,j)).catch(()=>{}))).then(()=>{ FASTLOADED=true; });
+var FASTD={}, FASTLOADED=false; const FASTREADY=window.FASTREADY_=Promise.all(['54','55','B'].map(c=>fetch('content/fast-'+c+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>Object.assign(FASTD,j)).catch(()=>{}))).then(()=>{ FASTLOADED=true; });
 const fastFor=Q=>Q&&FASTD[Q.unit+'|'+Q.type];
-const SLOW=1.5; // "too slow" = over 1.5× the target time of a top student using the fastest method
-function fastHTML(Q,ms,ok){ const f=fastFor(Q); if(!f) return ms?`<p class="small muted">Your time: ${fmtS(ms)}</p>`:'';
-  const slow=ms&&ms>f.sec*1000*SLOW;
-  return `<div class="note info small" style="margin-top:10px"><b>Fastest way</b> · target ≈ ${fmtS(f.sec*1000)}${ms?` · you: <b style="color:${slow?'var(--bad)':'var(--ok)'}">${fmtS(ms)}</b>`:''}${ok&&slow?'<br><b>Right, but too slow for exam pace.</b> Use this method next time.':''}
-    <ol style="margin:6px 0 4px 18px;padding:0">${(f.steps||[]).map(x=>`<li>${x}</li>`).join('')}</ol>${f.shortcut?`<div><b>Shortcut:</b> ${f.shortcut}</div>`:''}${f.check?`<div><b>Check:</b> ${f.check}</div>`:''}</div>`; }
-function track(Q,ok,v,ctx,ms){ if(!Q||!Q.unit) return; logAns({ctx:ctx||'',u:Q.unit,ty:Q.type||'',g:Q.gen||'',ms:ms==null?undefined:ms,q:plain(Q.prompt).slice(0,600),a:ansStr(Q.kind==='mc'&&Q.choices&&Q.choices[v]!=null?plain(Q.choices[v]):Q.kind==='tf'&&v!=null?String(v):v),ok:!!ok,right:ansStr(Q.kind==='mc'&&Q.choices?plain(Q.choices[Q.answer]):Q.answer)}); S.stat=S.stat||{}; const k=Q.unit+'|'+(Q.type||''); const e=S.stat[k]=S.stat[k]||{a:0,c:0,recent:[]}; e.a++; if(ok) e.c++; e.recent.push(ok?1:0); if(e.recent.length>8) e.recent.shift(); e.last=today(); if(ok&&ms){ e.ms=e.ms||[]; e.ms.push(ms); if(e.ms.length>8) e.ms.shift(); } }
+function methodsHTML(f){ if(!f) return ''; const M=f.methods||[], b=f.best;
+  return `<div class="note info small" style="margin-top:10px"><b>Ways to solve this</b>${M.length?` · ${M.length} methods, best: <b>${M[b]?M[b].name:''}</b>`:''}
+    ${M.length?`<ol style="margin:6px 0 4px 18px;padding:0">${M.map((m,k)=>`<li>${k===b?'<b>★ '+m.name+' (optimal)</b>':'<b>'+m.name+'</b>'}: ${m.how}${m.when?`<br><span class="muted">${m.when}</span>`:''}</li>`).join('')}</ol>`:''}
+    ${f.why?`<div><b>Why the best one wins:</b> ${f.why}</div>`:''}
+    ${(f.steps||[]).length?`<div style="margin-top:6px"><b>Optimal method, step by step:</b><ol style="margin:4px 0 4px 18px;padding:0">${f.steps.map(x=>`<li>${x}</li>`).join('')}</ol></div>`:''}${f.shortcut?`<div><b>Key shortcut:</b> ${f.shortcut}</div>`:''}${f.check?`<div><b>Quick check:</b> ${f.check}</div>`:''}</div>`; }
+function fastHTML(Q){ return methodsHTML(fastFor(Q)); }
+function track(Q,ok,v,ctx){ if(!Q||!Q.unit) return; logAns({ctx:ctx||'',u:Q.unit,ty:Q.type||'',g:Q.gen||'',q:plain(Q.prompt).slice(0,600),a:ansStr(Q.kind==='mc'&&Q.choices&&Q.choices[v]!=null?plain(Q.choices[v]):Q.kind==='tf'&&v!=null?String(v):v),ok:!!ok,right:ansStr(Q.kind==='mc'&&Q.choices?plain(Q.choices[Q.answer]):Q.answer)}); S.stat=S.stat||{}; const k=Q.unit+'|'+(Q.type||''); const e=S.stat[k]=S.stat[k]||{a:0,c:0,recent:[]}; e.a++; if(ok) e.c++; e.recent.push(ok?1:0); if(e.recent.length>8) e.recent.shift(); e.last=today(); }
 function logMiss(Q){ const d=today(); S.err.push({id:'e'+Date.now()+Math.random(),unit:Q.unit,gen:Q.gen,type:Q.type,d,due:addDays(d,2),cleared:false,hits:0});
   S.err.push({id:'f'+Date.now()+Math.random(),unit:Q.unit,gen:Q.gen,type:Q.type,d,due:addDays(d,7),cleared:false,hits:0}); }
 function inputHTML(Q,name,v){
@@ -522,24 +522,21 @@ function readiness(){ if(!FASTLOADED){ FASTREADY.then(()=>{ if(VIEW==='ready') r
   const card=c=>{ const ts=courseTasks(c), us=unitsOf(c), ss=subStats(c), st=cstats(c), k=fin[c], days=k?Math.max(0,daysBetween(td,k.d)):0;
     const leftMin=ts.filter(t=>!isDone(t)).reduce((s,t)=>s+(t.t==='L'?t.min*(1-subsDone(t.u)/Math.max(1,nSubs(t.u))):t.min),0);
     const weak=Object.entries(S.stat||{}).filter(([k2,e])=>inCourse(c,k2.split('|')[0])&&e.a>=3).map(([k2,e])=>{ const r=e.recent.length?e.recent.reduce((a,b)=>a+b,0)/e.recent.length:e.c/e.a; return {u:k2.split('|')[0],type:k2.split('|')[1],acc:e.c/e.a,recent:r,n:e.a}; }).filter(x=>x.recent<0.9||x.acc<0.85).sort((a,b)=>a.recent-b.recent).slice(0,12);
-    const med=a=>{ const b=[...a].sort((x,y)=>x-y); return b[Math.floor(b.length/2)]; };
-    const slowT=Object.entries(S.stat||{}).filter(([k2,e])=>inCourse(c,k2.split('|')[0])&&FASTD[k2]&&(e.ms||[]).length>=3&&med(e.ms)>FASTD[k2].sec*1000*SLOW).map(([k2,e])=>({u:k2.split('|')[0],type:k2.split('|')[1],med:med(e.ms),target:FASTD[k2].sec*1000})).sort((a,b)=>b.med/b.target-a.med/a.target).slice(0,10);
     const openErr=S.err.filter(e=>!e.cleared&&e.id[0]==='e'&&inCourse(c,e.unit));
     const dem=us.filter(u=>(S.demoted||{})[u]&&!S.done['H:'+u]);
     const exNotes=S.notes.filter(n=>n.tot&&byKey[n.key]&&byKey[n.key].c===c&&byKey[n.key].t==='M'); const lastEx=exNotes[exNotes.length-1];
     const notPassedPractice=us.filter(u=>!S.done['H:'+u]);
-    const reasons=[]; if(ss.k<ss.n) reasons.push(`${ss.n-ss.k} sub-chapters not passed yet`); if(notPassedPractice.length) reasons.push(`${notPassedPractice.length} practice sets not passed`); if(weak.length) reasons.push(`${weak.length} weak question types (below 90% recently)`); if(slowT.length) reasons.push(`${slowT.length} question types right but too slow for exam pace`); if(openErr.length) reasons.push(`${openErr.length} open mistakes`); if(dem.length) reasons.push(`${dem.length} chapters un-passed by later misses`); if(!lastEx) reasons.push('no full exam taken yet'); else if(lastEx.pts/lastEx.tot<0.95) reasons.push(`last exam ${Math.round(100*lastEx.pts/lastEx.tot)}% (< 95%)`);
+    const reasons=[]; if(ss.k<ss.n) reasons.push(`${ss.n-ss.k} sub-chapters not passed yet`); if(notPassedPractice.length) reasons.push(`${notPassedPractice.length} practice sets not passed`); if(weak.length) reasons.push(`${weak.length} weak question types (below 90% recently)`); if(openErr.length) reasons.push(`${openErr.length} open mistakes`); if(dem.length) reasons.push(`${dem.length} chapters un-passed by later misses`); if(!lastEx) reasons.push('no full exam taken yet'); else if(lastEx.pts/lastEx.tot<0.95) reasons.push(`last exam ${Math.round(100*lastEx.pts/lastEx.tot)}% (< 95%)`);
     const ready=!reasons.length;
     return `<section class="card c${c}"><div class="kicker">${k?fmt(k.d)+' · '+days+' days left':''}</div><h2>${CN[c]}: ${ready?'<span style="color:var(--ok)">A+ ready ✓</span>':'<span style="color:var(--bad)">not A+-ready yet</span>'}</h2>
       ${ready?'<p>Everything passed at full difficulty, no weak spots, last exam ≥ 95%. Keep it warm with the final sweep and an exam.</p>':`<ul class="b-list">${reasons.map(r=>`<li>${r}</li>`).join('')}</ul>`}
       <p class="small muted">Work left: about <b>${fm(leftMin)}</b> → <b>${days?fm(leftMin/days):fm(leftMin)}</b> a day until the final.</p>
       ${!ready&&leftMin/Math.max(1,days)>6*60?`<div class="note warn small"><b>At this pace you won’t finish before the final.</b> Triage: (1) take the full exam now to see exactly what you miss; (2) test out of every sub-chapter you already know (one try each, zero misses); (3) spend the saved time on the sub-chapters you fail and on the weak types below.</div>`:''}
       ${weak.length?`<h3>Weakest question types</h3>${weak.map(w=>`<div class="trow"><span class="ic" style="color:var(--bad)">●</span><span>${esc(w.type)}<small class="muted" style="display:block">${esc(uname(w.u))}</small></span><span class="small" style="margin-left:auto;white-space:nowrap"><b>${Math.round(100*w.recent)}%</b> recent · ${w.n} tries</span><button class="step2" data-drill="${w.u}|${esc(w.type)}">Drill</button></div>`).join('')}`:'<p class="small muted">No weak question types measured yet (needs at least 3 answers per type).</p>'}
-      ${slowT.length?`<h3>Right, but too slow</h3>${slowT.map(w=>`<div class="trow"><span class="ic" style="color:var(--warn,#b54708)">◷</span><span>${esc(w.type)}<small class="muted" style="display:block">${esc(uname(w.u))}</small></span><span class="small" style="margin-left:auto;white-space:nowrap"><b>${fmtS(w.med)}</b> vs ${fmtS(w.target)}</span><button class="step2" data-drill="${w.u}|${esc(w.type)}">Drill</button></div>`).join('')}`:''}
       ${dem.length?`<h3>Un-passed chapters</h3>${dem.map(u=>`<div class="trow"><span class="ic">⚠</span><span>${esc(uname(u))}</span></div>`).join('')}`:''}
       ${notPassedPractice.length?`<details class="fold"><summary><b>Not passed yet</b> <span class="small muted">· ${notPassedPractice.length} practice sets</span></summary>${notPassedPractice.map(u=>`<div class="trow"><span class="ic">○</span><span>${esc(uname(u))} <small class="muted">· ${subsDone(u)}/${nSubs(u)} sub-chapters</small></span></div>`).join('')}</details>`:''}
       ${exNotes.length?`<h3>Exam scores</h3>${exNotes.slice(-5).map(n=>`<div class="trow"><span>${fmt(n.d)}</span><span style="margin-left:auto"><b style="color:${n.pts/n.tot>=0.95?'var(--ok)':'var(--bad)'}">${Math.round(100*n.pts/n.tot)}%</b></span></div>`).join('')}`:''}</section>`; };
-  $('main').innerHTML=`<div class="narrow"><div class="card"><h1>Readiness</h1><p class="muted">Measured only from what you’ve answered in the app. A course is “A+ ready” only when every sub-chapter and practice set is passed at full difficulty, no question type is below 90% recently or slower than exam pace (1.5× a top student’s time with the fastest method), there are no open mistakes or un-passed chapters, and your last full exam was at least 95%.</p>
+  $('main').innerHTML=`<div class="narrow"><div class="card"><h1>Readiness</h1><p class="muted">Measured only from what you’ve answered in the app. A course is “A+ ready” only when every sub-chapter and practice set is passed at full difficulty, no question type is below 90% recently, there are no open mistakes or un-passed chapters, and your last full exam was at least 95%.</p>
     <p class="small">Every answer you give is recorded (${LOG.length} so far${LOG.length?', since '+fmt(LOG[0].day):''}): question, what you entered, right or wrong, when.</p><button class="btn ghost" id="exp">Download all my answers (JSON)</button></div>
     <div class="card" id="bk"><h2>Backup</h2><p class="small" id="bkline">${bkStatus()}</p>
       <p class="small muted">Progress is saved after every action in two places in this browser (normal storage + a separate backup database), with a snapshot each day and an extra snapshot any time passed work goes down. If browser storage is ever cleared or fails, the app restores the newest copy automatically on the next load. For protection against losing the browser or the device, keep a copy outside it:</p>
@@ -560,14 +557,14 @@ function wireBackup(){ if($('fhlink')) $('fhlink').onclick=linkFile; if($('fhres
       $('snaps').innerHTML=recs.length?recs.map(([k,r],i)=>`<div class="trow"><span>${k.includes('|day|')?'End of '+fmt(k.split('|day|')[1]):'Safety copy '+new Date(k.split('|safe|')[1]).toLocaleString()}</span><span style="margin-left:auto">${r.done} passed</span><button class="step2" data-snap="${i}">Restore</button></div>`).join(''):'None yet.';
       document.querySelectorAll('[data-snap]').forEach(b=>b.onclick=()=>{ const [k,r]=recs[+b.dataset.snap]; confirmRestore(r,k.includes('|day|')?'the snapshot from '+fmt(k.split('|day|')[1]):'the safety copy'); window.scrollTo(0,$('bk').offsetTop); }); }catch(e){ $('snaps').textContent='Unavailable: '+e; } })(); }
 // Drill: an untracked-gate practice round on one weak question type (counts toward accuracy stats, nothing else)
-function drill(u,ty){ chrome('',false); let q=null; try{ q=makeQ(u,ty); }catch(e){} let streak=0, did=0;
+function drill(u,ty){ chrome('',false); let q=null; try{ q=makeQ(u,ty); }catch(e){} let streak=0;
   if(!q){ $('main').innerHTML=`<div class="narrow"><div class="card"><h1>Drill unavailable</h1><p>That question type no longer exists.</p><button class="btn" onclick="go('ready')">Back to Readiness</button></div></div>`; return; }
-  const draw=()=>{ $('main').innerHTML=`<div class="narrow"><div class="card"><div class="crumb"><a href="#" onclick="event.preventDefault();go('ready')">Readiness</a> › Drill</div><h1>${esc(ty)}</h1><p class="small muted">${esc(uname(u))} · fresh questions until you get 5 in a row, each correct and at exam pace${fastFor(q)?' (≤ '+fmtS(fastFor(q).sec*1000*SLOW)+')':''} · streak ${streak}/5</p>
+  const draw=()=>{ $('main').innerHTML=`<div class="narrow"><div class="card"><div class="crumb"><a href="#" onclick="event.preventDefault();go('ready')">Readiness</a> › Drill</div><h1>${esc(ty)}</h1><p class="small muted">${esc(uname(u))} · fresh questions until you get 5 in a row · streak ${streak}/5</p>
     <form id="df"><div class="q">${q.prompt}</div>${inputHTML(q,'da',null)}<button class="btn" type="submit">Submit</button></form><div id="dfb"></div></div></div>`;
-    $('df').onsubmit=e=>{ e.preventDefault(); const v=readInput(q,'da'); if(v==null) return; const ms=qtMs('d'+did); const ok=grade(q,v); track(q,ok,v,'drill',ms); if(!ok) logMiss(q); const f=fastFor(q), slow=ok&&f&&ms>f.sec*1000*SLOW; streak=!ok?0:(slow?streak:streak+1); save();
-      $('dfb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?(slow?'Correct, but too slow: doesn’t count toward the streak':'Correct ✓'):'Not quite ✗'}</b><div style="margin-top:8px"><b>Solution:</b> ${q.solution||''}</div></div>${fastHTML(q,ms,ok)}<button class="btn ${ok?'go':''}" id="dn">${streak>=5?'Done: 5 in a row ✓':'Next question'}</button>`;
+    $('df').onsubmit=e=>{ e.preventDefault(); const v=readInput(q,'da'); if(v==null) return; const ok=grade(q,v); track(q,ok,v,'drill'); if(!ok) logMiss(q); streak=ok?streak+1:0; save();
+      $('dfb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Correct ✓':'Not quite ✗'}</b><div style="margin-top:8px"><b>Solution:</b> ${q.solution||''}</div></div>${fastHTML(q)}<button class="btn ${ok?'go':''}" id="dn">${streak>=5?'Done: 5 in a row ✓':'Next question'}</button>`;
       document.querySelectorAll('#df input,#df button').forEach(x=>x.disabled=true);
-      $('dn').onclick=()=>{ if(streak>=5) return go('ready'); q=makeQ(u,ty); did++; draw(); window.scrollTo(0,0); }; }; qtStart('d'+did); };
+      $('dn').onclick=()=>{ if(streak>=5) return go('ready'); q=makeQ(u,ty); draw(); window.scrollTo(0,0); }; }; };
   draw(); }
 // ----- Mistake repair: every miss returns with new numbers (2 days, then 7; pulled in before the final) -----
 function finalOf(c){ const k=exams.find(x=>x.c===c); return k?k.d:null; }
@@ -581,11 +578,10 @@ function repair(c){ chrome('',false); const due=dueErr(c);
   const q=qFrom(S.rq.sp); if(!q){ e.cleared=true; S.rq=null; save(); return repair(c); }
   $('main').innerHTML=`<div class="narrow"><div class="card"><div class="crumb"><a href="#/course/${c}">${CN[c]}</a> › Mistakes due</div><div class="kicker">${due.length} due · new numbers · get it right to clear it</div><h2>${esc(q.type||'')}</h2><p class="small muted">${esc(uname(e.unit))}</p>
     <form id="rf"><div class="q">${q.prompt}</div>${inputHTML(q,'ra',null)}<button class="btn" type="submit">Submit</button></form><div id="rfb"></div></div></div>`;
-  qtStart('r'+S.rq.id+JSON.stringify(S.rq.sp));
-  $('rf').onsubmit=ev=>{ ev.preventDefault(); const v=readInput(q,'ra'); if(v==null||S.rq.answered) return; const ms=qtMs('r'+S.rq.id+JSON.stringify(S.rq.sp)); const ok=grade(q,v); track(q,ok,v,'repair',ms); S.rq.answered=true;
+  $('rf').onsubmit=ev=>{ ev.preventDefault(); const v=readInput(q,'ra'); if(v==null||S.rq.answered) return; const ok=grade(q,v); track(q,ok,v,'repair'); S.rq.answered=true;
     if(ok){ e.hits=(e.hits||0)+1; e.cleared=true; } else { e.hits=0; e.due=addDays(today(),1); }
     save(); document.querySelectorAll('#rf input,#rf button,#rf select,#rf textarea').forEach(x=>x.disabled=true);
-    $('rfb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Correct ✓ cleared':'Not yet ✗ — it comes back tomorrow with new numbers'}</b><div style="margin-top:8px"><b>Solution:</b> ${q.solution||''}</div></div>${fastHTML(q,ms,ok)}<button class="btn go" id="rn">Next →</button>`;
+    $('rfb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Correct ✓ cleared':'Not yet ✗ — it comes back tomorrow with new numbers'}</b><div style="margin-top:8px"><b>Solution:</b> ${q.solution||''}</div></div>${fastHTML(q)}<button class="btn go" id="rn">Next →</button>`;
     $('rn').onclick=()=>{ S.rq=null; save(); repair(c); window.scrollTo(0,0); }; };
   focusMain(); }
 function redoHard(h){ const t=byKey['H:'+h.unit]; if(!t) return; const k=t.key+'|'+h.idx; delete S.hrev[k]; delete S.hans[k]; h.redo=true;
@@ -659,7 +655,7 @@ async function learnView(t,nx){ const D=await loadOr(t,t.u); if(!D||VIEW!=='task
   let i=Math.min(S.sec[key]||0,n-1); const s=D.lesson[i], types=secTypes(t.u,i), cards=cardsOf(i);
   let ss=S.ss[key+'|'+i]||'read'; if(ss==='cards'&&!cards.length) ss='read';
   const offFinal=/not on the final/i.test(s.title);
-  const subReqs=()=>{ if(offFinal) return []; if(types.length) return types.map(ty=>({unit:t.u,type:ty,need:2})).concat((G[t.u]||[]).filter(g=>g.level==='hard'&&types.includes(g.type)).map(g=>({unit:t.u,type:g.type,need:1,gid:g.id})));
+  const subReqs=()=>{ if(offFinal) return []; if(types.length) return types.map(ty=>({unit:t.u,type:ty,need:2})).concat((G[t.u]||[]).filter(g=>g.level==='hard'&&types.includes(g.type)).map(g=>({unit:t.u,type:g.type,need:1,gid:g.id}))).concat(types.filter(ty=>(FASTD[t.u+'|'+ty]||{}).quiz&&FASTD[t.u+'|'+ty].quiz.length).map(ty=>({unit:t.u,type:MQP+ty,need:1,mq:ty})));
     const pool=synPool(t.u,i); return makeRng(hashStr(key+i)).sample(pool.map((p,j)=>j),Math.min(8,pool.length)).map(j=>({unit:t.u,type:pool[j].t==='tf'?'True/False traps':(pool[j].t==='def'?'Definitions':'Recall'),need:1,syn:true,k:i,j,gid:'syn'+i+'.'+j})); };
   const hasCheck=subReqs().length>0;
   const steps=['Read'].concat(cards.length?['Flashcards']:[]).concat(hasCheck?['Check']:[]);
@@ -691,7 +687,7 @@ async function learnView(t,nx){ const D=await loadOr(t,t.u); if(!D||VIEW!=='task
   $('main').innerHTML=`<div class="tasklayout">${side}<div class="card">${head(t,nx)}<div class="narrowonly">${toc}</div>
     ${i===0?`<div class="note info">${D.summary}</div>`:''}
     ${subHead}
-    ${types.some(ty=>FASTD[t.u+'|'+ty])?`<details class="fold"><summary><b>Fastest exam methods for this sub-chapter</b> <span class="small muted">· ${types.filter(ty=>FASTD[t.u+'|'+ty]).length} question types</span></summary>${types.filter(ty=>FASTD[t.u+'|'+ty]).map(ty=>{ const f=FASTD[t.u+'|'+ty]; return `<div class="b-example"><span class="lab">${esc(ty)} · target ≈ ${fmtS(f.sec*1000)}</span><ol style="margin:4px 0 4px 18px;padding:0">${f.steps.map(x=>`<li>${x}</li>`).join('')}</ol><div><b>Shortcut:</b> ${f.shortcut}</div><div class="small"><b>Check:</b> ${f.check}</div></div>`; }).join('')}</details>`:''}
+    ${types.some(ty=>FASTD[t.u+'|'+ty])?`<details class="fold"><summary><b>Every way to solve this sub-chapter’s problems, and which is optimal</b> <span class="small muted">· ${types.filter(ty=>FASTD[t.u+'|'+ty]).length} question types</span></summary>${types.filter(ty=>FASTD[t.u+'|'+ty]).map(ty=>`<h3 style="margin-top:12px">${esc(ty)}</h3>${methodsHTML(FASTD[t.u+'|'+ty])}`).join('')}</details>`:''}
     ${hasCheck&&!subOK(i)?((S.toFailSub||{})[key+'|'+i]?`<div class="note warn small">Test-out ended (a miss, or you left before finishing), so learn this sub-chapter properly: read it, do its flashcards, pass its check.</div>`:`<details class="fold"><summary><b>Already know this sub-chapter? Test out</b></summary><p class="small"><b>One try:</b> one wrong answer, or leaving before it’s done, ends it. Fresh questions on ${types.length?`its ${types.length} question type${types.length>1?'s':''}, each right twice`:'everything in it'}${(G[t.u]||[]).some(g=>g.level==='hard'&&types.includes(g.type))?', plus its exam-hard questions':''}. <b>No misses allowed.</b> Pass and this sub-chapter is done; one miss and you learn it normally.</p><button class="btn ghost" id="sto">Start the test-out</button></details>`):''}
     <div class="lesson">${blocks(s.blocks)}</div>
     <details class="fold"><summary><b>Workspace</b> <span class="small muted">· try every worked example here before reading its steps</span></summary><textarea class="in" id="ws" style="min-height:140px">${esc((S.ws||{})[key+'|'+i]||'')}</textarea></details>
@@ -877,7 +873,7 @@ function checkView(t,nx){ const C=S.check[t.key], reqs=C.reqs||[];
     if(C.chapter){ delete S.check[t.key]; S.q=null; S.retake=S.retake||{}; S.retake[t.key]=(S.retake[t.key]||0)+1; save(); return render(); }
     if(t.t==='M'){ delete S.check[t.key]; S.retake=S.retake||{}; S.retake[t.key]=(S.retake[t.key]||0)+1; save(); return render(); } // repair done → retake the exam
     return finish(t,nx); }
-  if(!S.q||S.q.task!==t.key){ const r=makeRng(seed()).pick(open); let sp=r.syn?{syn:1,u:r.unit,k:r.k,j:r.j,s1:seed()}:(makeSpec(r.unit,r.type,r.gid)||makeSpec(r.unit,r.type));
+  if(!S.q||S.q.task!==t.key){ const r=makeRng(seed()).pick(open); let sp=r.syn?{syn:1,u:r.unit,k:r.k,j:r.j,s1:seed()}:r.mq?mqSpec(r.unit,r.mq):(makeSpec(r.unit,r.type,r.gid)||makeSpec(r.unit,r.type));
     if(!sp){ $('main').innerHTML=`<div class="card">${head(t,nx)}<div class="note bad">A question failed to load. Reload the page; nothing was skipped.</div></div>`; return; }
     S.q={task:t.key,req:rk(r),sp,answered:false}; save(); }
   const Q=qFrom(S.q.sp); if(!Q){ S.q=null; save(); return render(); }
@@ -891,7 +887,7 @@ function checkView(t,nx){ const C=S.check[t.key], reqs=C.reqs||[];
     ${t.t==='L'?`<button class="ghostlink" id="lv2">${C.testout?'← Give up the test-out (counts as failed: you\'ll learn this sub-chapter normally)':'← Back to the lesson (this check is paused; you\'ll resume the same question)'}</button>`:''}</div></div>`; wireSide(t);
   if($('lv2')) $('lv2').onclick=()=>{ const k=C.sub!=null?C.sub:(S.sec[t.key]||0); leaveCheck(t.key); S.stage[t.key]='lesson'; S.sec[t.key]=Math.max(0,k); save(); render(); window.scrollTo(0,0); };
   const showFb=()=>{ const ok=S.q.ok, wait=0;
-    $('fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Correct ✓':'Not quite ✗'}</b>${ok?'':' This type starts over, and comes back in 2 and 7 days.'}${!ok&&Q.hint?'<p><b>Hint:</b> '+Q.hint+'</p>':''}<div style="margin-top:8px"><b>Solution:</b> ${Q.solution||''}</div></div>${fastHTML(Q,S.q.ms,ok)}
+    $('fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Correct ✓':'Not quite ✗'}</b>${ok?'':' This type starts over, and comes back in 2 and 7 days.'}${!ok&&Q.hint?'<p><b>Hint:</b> '+Q.hint+'</p>':''}<div style="margin-top:8px"><b>Solution:</b> ${Q.solution||''}</div></div>${fastHTML(Q)}
       ${ok?'':`<div id="fix"><p class="small"><b>Now enter the correct answer</b> (from the solution) to continue:</p>${inputHTML(Q,'qx',null)}<button class="btn ghost" id="fx2" type="button">Confirm</button><p class="small muted" id="fxm" role="status"></p></div>`}
       <button class="btn ${ok?'go':''}" id="nq" ${ok||S.q.fixed?'':'disabled'}>Next question</button>`;
     document.querySelectorAll('#qf input,#qsub').forEach(x=>x.disabled=true);
@@ -900,10 +896,9 @@ function checkView(t,nx){ const C=S.check[t.key], reqs=C.reqs||[];
     $('nq').onclick=()=>{ S.q=null; save(); render(); window.scrollTo(0,0); }; if(ok) $('nq').focus(); };
   if($('scr')){ $('scr').oninput=()=>{ S.q.scr=$('scr').value; save(); }; if(t.c==='B') codeEditor($('scr')); }
   if(S.q.answered){ showFb(); return; }
-  const QID='c'+JSON.stringify(S.q.sp); qtStart(QID);
   const inp=$('qa'); if(inp){ inp.oninput=()=>{ S.q.draft=inp.value; save(); }; inp.focus(); }
   $('qf').onsubmit=e=>{ e.preventDefault(); const v=readInput(Q,'qa'); if(v==null||S.q.answered) return;
-    const ms=qtMs(QID); S.q.ms=ms; const ok=grade(Q,v); track(Q,ok,v,'check:'+(S.open||''),ms); S.q.answered=true; S.q.v=v; S.q.ok=ok; S.q.at=Date.now(); C.asked++; C.ra++; const key=S.q.req;
+    const ok=grade(Q,v); track(Q,ok,v,'check:'+(S.open||'')); S.q.answered=true; S.q.v=v; S.q.ok=ok; S.q.at=Date.now(); C.asked++; C.ra++; const key=S.q.req;
     if(ok){ C.streak[key]=(C.streak[key]||0)+(guessable(Q)?0.5:1); const r=reqs.find(x=>rk(x)===key); if(r&&r.err){ const e=S.err.find(x=>x.id===r.err); if(e&&(!e.lastHit||daysBetween(e.lastHit,today())>=2)){ e.hits++; e.lastHit=today(); if(e.hits>=2) e.cleared=true; else e.due=addDays(today(),5); } } }
     else { C.streak[key]=0; C.wrong++; C.rw++; logMiss(Q); if(C.testout) C.failedOut=true; C.missedTypes=[...new Set([...(C.missedTypes||[]),Q.type])]; }
     save(); showFb(); }; }
@@ -962,7 +957,7 @@ async function exam(t,nx){ let C=S.check[t.key];
       <button class="btn" id="nx">${pass?'Finish':'Start the repair check'}</button></div>`;
     $('nx').onclick=()=>{ if(pass) return finish(t,nx); const m=C.missed, ms=C.qs.filter((sp,j)=>!C.res[j]&&!sp.pz); S.check[t.key]={phase:'check',missed:m,missedSpecs:ms,chapter:CH,streak:{},asked:0,wrong:0,round:1,ra:0,rw:0}; S.check[t.key].reqs=reqsFor(t); S.q=null; save(); render(); };
     focusMain(); return; }
-  CUR=t.key; const j=Math.min(C.i,C.qs.length-1), Q=qFrom(C.qs[j]); examTick(t,C,j);
+  CUR=t.key; const j=Math.min(C.i,C.qs.length-1), Q=qFrom(C.qs[j]);
   if(!Q){ $('main').innerHTML=`<div class="card">${head(t,nx)}<div class="note bad">This question didn’t load. Reload the page; your answers are saved.</div></div>`; return; }
   const body=Q.kind==='pz'?(()=>{ const pick=C.ans[j]||[]; return `<p class="small muted">Tap lines in order; leave the wrong ones out.</p><div class="pz ans ${Q.code?'code':''}" id="pa">${pick.map((k,i)=>`<button type="button" data-j="${i}">${Q.code?esc(unent(Q.all[k])):Q.all[k]}</button>`).join('')||'<span class="small muted" style="padding:8px">Nothing yet.</span>'}</div><div class="pz ${Q.code?'code':''}" id="pl">${Q.order.filter(k=>!pick.includes(k)).map((k,pp)=>`<button type="button" data-p="${pp}">${Q.code?esc(unent(Q.all[k])):Q.all[k]}</button>`).join('')}</div>`; })():inputHTML(Q,'ea'+j,C.ans[j]);
   $('main').innerHTML=`<div class="card">${head(t,nx)}<div class="kicker">Question ${j+1} of ${C.qs.length} · answers save as you go</div>
@@ -978,18 +973,18 @@ async function exam(t,nx){ let C=S.check[t.key];
   document.querySelectorAll('.grid button').forEach(b=>b.onclick=()=>{ keep(); C.i=+b.dataset.k; save(); render(); });
   $('sb').onclick=()=>{ keep(); const un=C.qs.filter((q,k)=>C.ans[k]==null||(q.pz&&!C.ans[k].length)).length; if(!confirm(un?`${un} unanswered (they count as wrong). Submit?`:'Submit the exam?')) return; gradeExam(t); render(); };
   }
-function examTick(t,C,j){ C.tm=C.tm||{}; const p='x'+t.key+'|', id=p+j; if(QT.id&&QT.id!==id&&QT.id.startsWith(p)){ const pj=+QT.id.slice(p.length); C.tm[pj]=(C.tm[pj]||0)+qtMs(QT.id); } if(j==null){ QT.id=null; return; } qtStart(id); }
-function gradeExam(t){ const C=S.check[t.key]; examTick(t,C,null); let ok=0; const miss=new Set();
+function gradeExam(t){ const C=S.check[t.key]; let ok=0; const miss=new Set();
   C.res=C.qs.map((sp,j)=>{ const Q=qFrom(sp), v=C.ans[j]; let g=false;
     if(Q&&Q.kind==='pz') g=Array.isArray(v)&&v.length===Q.lines.length&&v.every((k,i)=>k===i);
     else if(Q) g=v!=null&&grade(Q,v);
-    if(Q&&Q.kind!=='pz') track(Q,g,v,'exam:'+t.key,(C.tm||{})[j]); else if(Q) logAns({ctx:'exam:'+t.key,u:sp.u,ty:'build',q:plain(Q.title||Q.goal||''),a:ansStr(v),ok:g}); if(g) ok++; else { miss.add(sp.u); if(Q&&Q.kind!=='pz') logMiss(Q); } return g; });
+    if(Q&&Q.kind!=='pz') track(Q,g,v,'exam:'+t.key); else if(Q) logAns({ctx:'exam:'+t.key,u:sp.u,ty:'build',q:plain(Q.title||Q.goal||''),a:ansStr(v),ok:g}); if(g) ok++; else { miss.add(sp.u); if(Q&&Q.kind!=='pz') logMiss(Q); } return g; });
   // a miss on an earlier chapter un-passes that chapter's Practice: it must be re-proved
   C.demoted=[]; miss.forEach(u=>{ if(u!==t.u&&S.done['H:'+u]){ delete S.done['H:'+u]; delete (S.doneDay||{})['H:'+u]; S.stage['H:'+u]='check'; delete S.check['H:'+u]; S.demoted=S.demoted||{}; S.demoted[u]=today(); C.demoted.push(u); } });
   C.score=ok; C.missed=[...miss]; C.phase='result'; if(ok/C.qs.length>=(C.chapterTest?1:.95)) markDone(t); S.notes.push({d:today(),key:t.key,title:t.title,pts:ok,tot:C.qs.length}); save(); }
 
 setTimeout(()=>{ Promise.all(Object.keys(CO.U).map(u=>content(u).catch(()=>{}))).then(()=>{ if(BOOTED&&VIEW==='home') render(); }); },300);
 $('main').innerHTML='<div class="narrow"><div class="card"><p class="muted">Loading…</p></div></div>';
+MAPS_READY.push(FASTREADY);
 Promise.race([Promise.all(MAPS_READY),new Promise(r=>setTimeout(r,4000))]).then(()=>{ BOOTED=true; if(location.hash&&location.hash!=='#/'){ ROUTING=true; applyHash(); render(); ROUTING=false; } else render(); });
 </script>
 </body>
