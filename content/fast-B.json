@@ -1,0 +1,3659 @@
+{
+ "B-1|‘What would Java print’ with references, static fields, primitives": {
+  "steps": [
+   "Draw one box per variable: ints hold numbers, references hold arrows; give each object/array a name (O1, R1…).",
+   "Inside a method, parameters are copies: mark the line <code>arr = new …</code> (or <code>a = new …</code>); writes before it hit the caller’s object, writes after it are dead.",
+   "Static fields: keep ONE running total for the class; only the operations after the last reset/assignment matter.",
+   "For try/catch/finally: a <code>return</code> in finally replaces any pending return value AND swallows any pending exception."
+  ],
+  "shortcut": "Do arithmetic in bulk instead of line by line: a static counter = (value at last reset) + (per-constructor increment × constructors after it) + (per-call increment × calls after it); for the try/finally loop, count = calls×(try+finally increments) + extra per thrown exception, and every input that makes finally return contributes the finally value.",
+  "check": "Every alias (<code>s = q</code>, <code>y = x</code>) must print identical instance values; any int passed to a method is unchanged in the caller.",
+  "methods": [
+   {
+    "name": "Line-by-line full trace",
+    "how": "Update every variable after every statement.",
+    "when": "Always correct but many write-ups; slips accumulate on long programs."
+   },
+   {
+    "name": "Box diagram + dead-write marking",
+    "how": "Draw boxes/arrows once; cross out writes made after a parameter is reassigned.",
+    "when": "Best for alias and parameter questions."
+   },
+   {
+    "name": "Bulk counting for statics/finally",
+    "how": "Count constructors/calls after the last reset; apply the finally-return rule per input class.",
+    "when": "Best when the same rule repeats many times (loops, many constructors)."
+   }
+  ],
+  "best": 1,
+  "why": "The box diagram turns each statement into at most one arrow or value update and makes dead writes visible, so far fewer updates are made than in a full trace. When the program is a loop over a static counter or try/finally, bulk counting (method 3) needs only a handful of multiplications and wins.",
+  "quiz": [
+   {
+    "q": "<code>static void m(int[] a){ a[0]=5; a=new int[]{0}; a[0]=9; }</code> is called as <code>m(x)</code> with x = {1}. Fastest correct reasoning for x[0] afterwards?",
+    "choices": [
+     "Trace every line including the new array",
+     "Only the write before <code>a = new …</code> reaches x, so x[0] = 5",
+     "x[0] = 9 because the last write wins",
+     "x[0] = 1 because parameters are copies"
+    ],
+    "answer": 1,
+    "why": "Writes through the copied arrow before reassignment hit the caller’s array; everything after is dead."
+   },
+   {
+    "q": "A loop calls f(i) for i = 1…6; f increments count by 1 in try and by 100 in finally, and finally returns 0 when i is even. Best approach to the final count?",
+    "choices": [
+     "Trace all six calls one by one",
+     "count = 6 × 101 plus 10 per thrown exception, by bulk counting",
+     "Only trace the even calls",
+     "Ignore finally since it returns"
+    ],
+    "answer": 1,
+    "why": "Every call adds the same try+finally amounts, so one multiplication replaces six traces."
+   }
+  ]
+ },
+ "B-1|Destructive vs non-destructive IntList recursion": {
+  "steps": [
+   "Name the original nodes n1, n2, … and point each variable at its node.",
+   "Classify each call: non-destructive (builds <code>new IntList</code>) creates fresh nodes; destructive (assigns <code>.first</code>/<code>.rest</code>) edits the named nodes in place.",
+   "For catenate: only A is copied; the copy’s last node points at B’s REAL nodes (shared tail).",
+   "Read off only the variable that is printed by walking its arrows."
+  ],
+  "shortcut": "Only trace what the printed variable can reach: a list is affected by a later call only if that call’s destructive writes touch a node reachable from it, so skip every statement whose nodes are disjoint from the printed list.",
+  "check": "A non-destructive call never changes the printed list unless it shares a tail (catenate’s B, addUntil’s untouched suffix) with something destructively edited later.",
+  "methods": [
+   {
+    "name": "Trace every list after every call",
+    "how": "Rewrite all lists after each statement.",
+    "when": "Correct but rewrites lists that are never printed."
+   },
+   {
+    "name": "Named nodes + reachability",
+    "how": "Name nodes n1…; only follow writes that touch nodes reachable from the printed variable.",
+    "when": "Best in general."
+   },
+   {
+    "name": "Pattern guess",
+    "how": "Assume non-destructive calls never affect anything.",
+    "when": "Fails when catenate/addUntil shares a tail that is later edited."
+   }
+  ],
+  "best": 1,
+  "why": "Naming nodes makes sharing explicit, and restricting attention to the printed variable skips every irrelevant rewrite. A full trace is only comparable when all variables are printed.",
+  "quiz": [
+   {
+    "q": "C = catenate(A, B) (non-destructive), then dincrList(C, 1). Is B changed?",
+    "choices": [
+     "No, catenate copied everything",
+     "Yes, catenate copies only A, so C’s tail is B’s real nodes",
+     "Only B’s first node",
+     "Cannot tell without tracing everything"
+    ],
+    "answer": 1,
+    "why": "catenate shares B’s nodes, so a destructive edit through C reaches them."
+   },
+   {
+    "q": "Only println(B) is asked, and the last statement destructively edits a list disjoint from B. What should you do with that statement?",
+    "choices": [
+     "Trace it fully",
+     "Skip it, since it cannot reach B’s nodes",
+     "Redo all earlier statements",
+     "Assume B changes"
+    ],
+    "answer": 1,
+    "why": "Writes to nodes unreachable from B cannot affect what B prints."
+   }
+  ]
+ },
+ "B-1|Arrays of references": {
+  "steps": [
+   "Label every object (O1, O2…) and every array; write each slot as an arrow to an object label.",
+   "<code>b = a</code>: same array. <code>a.clone()</code>/<code>System.arraycopy</code>: new array, SAME objects (shallow). Loop with <code>new</code>: new objects (deep).",
+   "<code>x[i].w = …</code> changes the object (seen by every slot pointing at it); <code>x[i] = …</code> only re-points that slot.",
+   "In a method, writes through the parameter before it is reassigned hit the caller’s array."
+  ],
+  "shortcut": "Keep two tiny tables only: slot → object label, and object label → field value. Field writes update the second table, slot writes the first; at the end just compose them for the printed slots.",
+  "check": "Two slots with the same object label must print the same value; a slot re-pointed to <code>new Cup(…)</code> prints exactly that constructor value unless written later.",
+  "methods": [
+   {
+    "name": "Redraw arrays after every line",
+    "how": "Write all arrays with all values each step.",
+    "when": "Slow; copy errors common."
+   },
+   {
+    "name": "Two tables: slot→object, object→value",
+    "how": "Slot writes edit table 1, field writes table 2; compose at the end.",
+    "when": "Best; handles shallow/deep copies cleanly."
+   },
+   {
+    "name": "Treat copies as independent",
+    "how": "Assume clone/arraycopy copies objects.",
+    "when": "Wrong for shallow copies."
+   }
+  ],
+  "best": 1,
+  "why": "Separating which object a slot points to from the object’s field value means each statement changes exactly one entry. Redrawing is only reasonable for 2–3 statements.",
+  "quiz": [
+   {
+    "q": "c = a.clone(); c[1].w = 23; what is a[1].w?",
+    "choices": [
+     "Unchanged",
+     "23, since clone is shallow and c[1] is the same object",
+     "0",
+     "Compile error"
+    ],
+    "answer": 1,
+    "why": "clone copies arrows, so both slots point to one object."
+   },
+   {
+    "q": "c = a.clone(); c[0] = new Cup(11); what is a[0].w?",
+    "choices": [
+     "11",
+     "Unchanged, since only c’s slot was re-pointed",
+     "0",
+     "Depends on b"
+    ],
+    "answer": 1,
+    "why": "A slot assignment changes only that array."
+   }
+  ]
+ },
+ "B-1|Box-and-pointer diagrams": {
+  "steps": [
+   "Number each <code>int[]</code> row as it is created (row#0, row#1…) and list each outer array as a list of row numbers.",
+   "<code>z = x.clone()</code> copies the row numbers (rows shared); <code>{x[0], y, {5,5}}</code> copies arrows and makes one new row.",
+   "Apply each write to the ROW it reaches (<code>x[1][0] = …</code> → whatever row x[1] points at now).",
+   "Answer == questions by comparing row numbers and value questions by reading rows."
+  ],
+  "shortcut": "Never redraw: <code>==</code> on arrays is just “same row number?”, and the distinct-row count is just the number of distinct labels in the slot lists.",
+  "check": "After <code>y = new int[]{…}</code>, y can equal no earlier row; any slot sharing a row with a written one must show the new value.",
+  "methods": [
+   {
+    "name": "Draw full diagram",
+    "how": "Draw every array and arrow, redraw on change.",
+    "when": "Clear but slow for 2D aliasing."
+   },
+   {
+    "name": "Row numbering",
+    "how": "Number each row, keep outer arrays as lists of row numbers, apply writes to rows.",
+    "when": "Best; == becomes comparing labels."
+   },
+   {
+    "name": "Value comparison",
+    "how": "Decide == by comparing contents.",
+    "when": "Wrong: == on arrays compares arrows."
+   }
+  ],
+  "best": 1,
+  "why": "Row labels reduce every statement to editing one list entry or one row value and make == a label comparison. Full drawings only help when the student is unsure of aliasing rules.",
+  "quiz": [
+   {
+    "q": "x = {{1,2},{3,4}}; z = x.clone(); Is x[0] == z[0]?",
+    "choices": [
+     "false, different arrays",
+     "true, clone copies row arrows so both point to row#0",
+     "Compile error",
+     "Only if values equal"
+    ],
+    "answer": 1,
+    "why": "Shallow copy of the outer array keeps the same rows."
+   },
+   {
+    "q": "y = new int[]{1,2} where x[0] holds {1,2}. Is x[0] == y?",
+    "choices": [
+     "true, same contents",
+     "false, y is a new row",
+     "true after clone",
+     "Depends on JVM"
+    ],
+    "answer": 1,
+    "why": "== compares references; new always creates a new row."
+   }
+  ]
+ },
+ "B-1|Write recursive methods on IntLists": {
+  "steps": [
+   "Identify the base case value.",
+   "Evaluate bottom-up from the LAST suffix to the full list (each call needs only the value on the shorter suffix).",
+   "For builders: note the pattern (pairs, reverse via accumulator, odd leftover returned as-is) and apply it directly.",
+   "Write the final value/list."
+  ],
+  "shortcut": "Bottom-up instead of top-down: write the list right-to-left and keep one running value, so you never hold a stack of pending calls in your head; an accumulator parameter means the output is reversed.",
+  "check": "Recompute the first (outermost) step from the suffix value; for accumulator versions the first input item must end up LAST.",
+  "methods": [
+   {
+    "name": "Top-down call stack",
+    "how": "Expand calls from the full list, keeping pending operations.",
+    "when": "Error-prone: many pending operations held at once."
+   },
+   {
+    "name": "Bottom-up suffix values",
+    "how": "Evaluate from the last suffix forward with one running value.",
+    "when": "Best."
+   },
+   {
+    "name": "Pattern recognition",
+    "how": "Name the effect (reverse, pair sums) and apply it.",
+    "when": "Fast when the pattern is clear; verify one step."
+   }
+  ],
+  "best": 1,
+  "why": "Bottom-up keeps just one value at a time and each step uses the previous result, so there are no pending frames to track. Pattern recognition can be quicker for builders but needs a check.",
+  "quiz": [
+   {
+    "q": "f(null)=1; f(L)= L.first even ? L.first + f(rest) : 2·f(rest). For (2, 1, 3) which evaluation order is least error-prone?",
+    "choices": [
+     "Top-down holding 2 + 2·(2·1)",
+     "Bottom-up: f(3)=2, f(1 3)=4, f(2 1 3)=6",
+     "Guess from the first element",
+     "Sum the list"
+    ],
+    "answer": 1,
+    "why": "Bottom-up uses one running value; the result is 6."
+   },
+   {
+    "q": "h(L, acc) pushes L.first+1 onto acc and recurses. For (1,2,3) the output is:",
+    "choices": [
+     "2 3 4",
+     "4 3 2",
+     "1 2 3",
+     "3 2 1"
+    ],
+    "answer": 1,
+    "why": "An accumulator builds the result in reverse order."
+   }
+  ]
+ },
+ "B-2|Circular-array indexing (nextFirst/nextLast, mod arithmetic)": {
+  "steps": [
+   "Write the convention once: addFirst writes at nextFirst then moves it left (mod cap); addLast writes at nextLast then moves right.",
+   "Track only the pair (nextFirst, nextLast) and size; write values into slots as you go.",
+   "Logical item i lives at <code>(nextFirst + 1 + i) mod cap</code>; removeLast reads <code>nextLast − 1</code> (mod cap).",
+   "On a resize (add when size == cap): items go to 0…size−1 in logical order, nextFirst = newCap − 1, nextLast = size."
+  ],
+  "shortcut": "For index questions use the formula directly (no tracing); for traces, find the resize point first by counting live items (it is the add that finds size == cap), and trace only from there.",
+  "check": "(nextLast − nextFirst − 1) mod cap must equal size (when not full).",
+  "methods": [
+   {
+    "name": "Draw array every op",
+    "how": "Redraw the 8 slots after each operation.",
+    "when": "Slow; most slots unchanged."
+   },
+   {
+    "name": "Track (nextFirst, nextLast, size)",
+    "how": "Update two pointers and write only the touched slot.",
+    "when": "Best for traces."
+   },
+   {
+    "name": "Index formula",
+    "how": "get(i) at (nextFirst+1+i) mod cap; removeLast at nextLast−1.",
+    "when": "Best for index questions: no trace at all."
+   }
+  ],
+  "best": 1,
+  "why": "Each operation changes one pointer and one slot, so tracking pointers is the minimum work for a trace; for direct index questions the formula needs no trace at all.",
+  "quiz": [
+   {
+    "q": "cap 16, nextFirst = 13. Index of get(9)?",
+    "choices": [
+     "6",
+     "7",
+     "8",
+     "22"
+    ],
+    "answer": 1,
+    "why": "(13 + 1 + 9) mod 16 = 7."
+   },
+   {
+    "q": "You must give the array after 12 adds starting from cap 8. First thing to find?",
+    "choices": [
+     "The first addFirst",
+     "The operation that triggers the resize (when size == 8)",
+     "The last removal",
+     "Nothing, just trace"
+    ],
+    "answer": 1,
+    "why": "Everything before the resize is overwritten in logical order, so locating it lets you restart from a clean layout."
+   }
+  ]
+ },
+ "B-2|Resizing AList: when and how; amortized cost": {
+  "steps": [
+   "List the capacity chain (c, c+k, c+2k… or c, 2c, 4c…).",
+   "A grow happens when size reaches each capacity below the final N; copies = sum of those capacities.",
+   "For shrinking: it happens on the remove that makes size &lt; cap/4 (when cap ≥ 16), so after removes cap halves for each threshold crossed.",
+   "Asymptotics: additive growth → Θ(N²) total, multiplicative → Θ(N); halving at exactly half full with alternating add/remove → Θ(N²)."
+  ],
+  "shortcut": "Never simulate operations: read every resize off the threshold list (grow at size = cap; shrink when size drops below cap/4), and total copies = the sum of the capacities at which a grow fired.",
+  "check": "Final capacity must be ≥ final size, and the next capacity in the chain must not be below the peak size.",
+  "methods": [
+   {
+    "name": "Simulate each add",
+    "how": "Track size and capacity add by add.",
+    "when": "Correct but very long for large N."
+   },
+   {
+    "name": "Threshold chain",
+    "how": "List capacities; resize fires when size reaches each; copies = sum.",
+    "when": "Best."
+   },
+   {
+    "name": "Formula only",
+    "how": "Use asymptotic rule (geometric ⇒ linear).",
+    "when": "Enough for Θ questions, not for exact counts."
+   }
+  ],
+  "best": 1,
+  "why": "The capacity chain has only log N (or N/k) entries, so the work depends on the number of resizes instead of the number of adds.",
+  "quiz": [
+   {
+    "q": "Cap 8, doubling, 100 addLasts. Resizes, copies, final cap?",
+    "choices": [
+     "3, 56, 64",
+     "4, 120, 128",
+     "4, 128, 128",
+     "5, 248, 256"
+    ],
+    "answer": 1,
+    "why": "Resizes at sizes 8, 16, 32, 64: copies 120, final 128."
+   },
+   {
+    "q": "Θ total cost of N adds when capacity grows by +10 each time?",
+    "choices": [
+     "Θ(N)",
+     "Θ(N log N)",
+     "Θ(N²)",
+     "Θ(log N)"
+    ],
+    "answer": 2,
+    "why": "Additive growth copies 10+20+… ≈ N²/20."
+   }
+  ]
+ },
+ "B-2|Write/modify SLList and DLList methods with sentinels (insert, remove, reverse)": {
+  "steps": [
+   "Maintain the list as a plain sequence after each operation (ignore pointer details while doing it).",
+   "For mystery methods, run one loop pass to name the effect (rotate front to back, reverse first k, etc.), then apply it k times at once.",
+   "For pointer chains like <code>sentinel.prev.prev.prev</code>: the list is a circle of length n+1 including the sentinel; each <code>.next</code> is +1, each <code>.prev</code> −1.",
+   "Convert the net offset to an item."
+  ],
+  "shortcut": "Turn pointer chains into arithmetic: on a circular-sentinel DLList, a chain with p <code>.prev</code>s and q <code>.next</code>s from the sentinel lands at position (q − p) mod (n+1), where 0 is the sentinel, 1 the first item, n the last.",
+  "check": "Size must equal adds − removes; a reversed-prefix result must keep the untouched suffix in original order.",
+  "methods": [
+   {
+    "name": "Pointer-level trace",
+    "how": "Draw nodes and rewire next/prev each step.",
+    "when": "Needed only for unusual code."
+   },
+   {
+    "name": "Sequence-level trace",
+    "how": "Keep the list as a plain sequence; translate pointer chains to offsets.",
+    "when": "Best."
+   },
+   {
+    "name": "Run one loop pass then generalize",
+    "how": "Name the effect after one pass, apply k times.",
+    "when": "Best for loops in mystery methods."
+   }
+  ],
+  "best": 1,
+  "why": "Sequence updates are one insert/delete each, and pointer chains become arithmetic modulo n+1; pointer-level drawing multiplies the work and the error points.",
+  "quiz": [
+   {
+    "q": "Circular-sentinel DLList holding 5 items. Which item is sentinel.prev.prev?",
+    "choices": [
+     "The 1st item",
+     "The 4th item (next-to-last)",
+     "The 5th item",
+     "The sentinel"
+    ],
+    "answer": 1,
+    "why": "Offset −2 from the sentinel in a circle of 6 lands at position 4."
+   },
+   {
+    "q": "A loop moves the front node to the back 2 times on [6,3,18,12]. Fastest result?",
+    "choices": [
+     "Trace pointers twice",
+     "Rotate left by 2: [18,12,6,3]",
+     "Reverse the list",
+     "[3,18,12,6]"
+    ],
+    "answer": 1,
+    "why": "Naming the effect (rotation) gives it at once."
+   }
+  ]
+ },
+ "B-2|Find bugs in list code": {
+  "steps": [
+   "State exactly what the buggy line does differently (e.g. nextFirst never wraps; get reads one slot early).",
+   "Track only the variable the bug touches (nextFirst for addFirst bugs) through the operation list.",
+   "For a crash: stop at the first write to an index outside 0…cap−1.",
+   "For a wrong value: buggy get(i) = correct logical item i − 1."
+  ],
+  "shortcut": "Track one counter, not the array: with an unwrapped nextFirst starting at s, the crash is the addFirst made when nextFirst is already −1, i.e. when (addFirsts − removeFirsts) reaches s + 2; buggy <code>get(i)</code> returns logical item i − 1.",
+  "check": "addLast/removeLast never change nextFirst; the crash must be an addFirst.",
+  "methods": [
+   {
+    "name": "Full simulation with the bug",
+    "how": "Run the buggy code on every operation, full array.",
+    "when": "Slow."
+   },
+   {
+    "name": "Track only the buggy variable",
+    "how": "Follow just the variable the bug touches until it breaks.",
+    "when": "Best."
+   },
+   {
+    "name": "Formula",
+    "how": "Crash when addFirsts − removeFirsts reaches start + 2; buggy get(i) = item i−1.",
+    "when": "Instant once the bug is classified."
+   }
+  ],
+  "best": 1,
+  "why": "The bug only affects one variable, so following it alone removes all irrelevant work; the formula is a shortcut of the same idea.",
+  "quiz": [
+   {
+    "q": "nextFirst starts at 2 and never wraps. Ops: addFirst ×4. Which op throws?",
+    "choices": [
+     "3rd",
+     "4th",
+     "5th",
+     "Never"
+    ],
+    "answer": 1,
+    "why": "Writes at 2, 1, 0, then −1 on the 4th addFirst."
+   },
+   {
+    "q": "Buggy get(i) reads items[(nextFirst + i) % cap]. get(3) returns:",
+    "choices": [
+     "logical item 3",
+     "logical item 2",
+     "logical item 4",
+     "null"
+    ],
+    "answer": 1,
+    "why": "It is one slot before the correct index."
+   }
+  ]
+ },
+ "B-2|Design JUnit tests": {
+  "steps": [
+   "Say exactly when the bug shows up (only after a resize, only through get, only when front ≠ index 0…).",
+   "For each test, check: does it trigger that condition AND assert on something the bug changes?",
+   "size() and pure removeFirst/removeLast checks usually pass even with get or layout bugs.",
+   "A test fails only if both hold."
+  ],
+  "shortcut": "Filter fast: first discard every test with ≤ cap adds (no resize) or that never calls the buggy method; trace only the survivors.",
+  "check": "A test that fails must contain the trigger; one that never calls the buggy method must pass.",
+  "methods": [
+   {
+    "name": "Simulate every test",
+    "how": "Run each test against the buggy code.",
+    "when": "Slow."
+   },
+   {
+    "name": "Trigger filter",
+    "how": "Keep only tests that reach the bug’s trigger AND assert on affected output; trace those.",
+    "when": "Best."
+   },
+   {
+    "name": "Assume longer tests fail",
+    "how": "Pick tests with the most operations.",
+    "when": "Unreliable."
+   }
+  ],
+  "best": 1,
+  "why": "Most options can be dismissed by one property (no resize, never calls the buggy method), leaving one or two to trace.",
+  "quiz": [
+   {
+    "q": "The bug is in resize; a test does 6 adds on a cap-8 deque. Does it fail?",
+    "choices": [
+     "Yes",
+     "No, no resize happens",
+     "Only if it calls get",
+     "Only with addFirst"
+    ],
+    "answer": 1,
+    "why": "Fewer than 9 adds never trigger resize."
+   },
+   {
+    "q": "Bug is only in get. A test checks only size(). Result?",
+    "choices": [
+     "Fails",
+     "Passes",
+     "Throws",
+     "Depends on order"
+    ],
+    "answer": 1,
+    "why": "It never calls the buggy method."
+   }
+  ]
+ },
+ "B-3|Which method runs (overload vs override, with casts)": {
+  "steps": [
+   "Compile time: from the receiver’s STATIC type (cast included), pick the most specific signature that accepts the argument’s STATIC type; this signature is now locked.",
+   "Run time: start at the receiver’s DYNAMIC class and walk up to the first class that defines exactly that signature.",
+   "Inside a method, <code>this</code> has the static type of the class containing that code; <code>super.m()</code> starts the search at the parent.",
+   "Overloads the static type cannot see are never chosen, even if the object has them."
+  ],
+  "shortcut": "Two lookups, one table: column 1 = signature chosen by static types only, column 2 = lowest overriding class on the dynamic type’s chain for that exact signature. Never let the dynamic type influence column 1.",
+  "check": "The printed class must be the dynamic type or one of its ancestors, and the printed parameter type must be one the static receiver type declares.",
+  "methods": [
+   {
+    "name": "Two-step: static signature, then dynamic dispatch",
+    "how": "Pick signature from static types; find that exact signature from the dynamic class upward.",
+    "when": "Best and always correct."
+   },
+   {
+    "name": "Dynamic-type-only reasoning",
+    "how": "Pick the best overload for the runtime types.",
+    "when": "Wrong whenever overloads exist."
+   },
+   {
+    "name": "Run-through by intuition",
+    "how": "Guess the most specific method.",
+    "when": "Fails on casts."
+   }
+  ],
+  "best": 0,
+  "why": "Overloading is resolved at compile time and overriding at run time; doing them as two separate lookups is exactly how Java works, with no extra steps.",
+  "quiz": [
+   {
+    "q": "A has m(A); B extends A has m(A) and m(B). A x = new B(); x.m(new B()) prints?",
+    "choices": [
+     "B.m(B)",
+     "B.m(A)",
+     "A.m(A)",
+     "Compile error"
+    ],
+    "answer": 1,
+    "why": "Static type A only sees m(A); dynamic B overrides m(A)."
+   },
+   {
+    "q": "Same classes: ((B) x).m(new B()) prints?",
+    "choices": [
+     "B.m(B)",
+     "B.m(A)",
+     "A.m(A)",
+     "ClassCastException"
+    ],
+    "answer": 0,
+    "why": "The cast gives static type B, so m(B) is chosen."
+   }
+  ]
+ },
+ "B-3|Static vs dynamic type tables": {
+  "steps": [
+   "Write each variable’s static type and dynamic type once.",
+   "Fields and static methods: use the STATIC type of the expression (cast included); they hide, never override.",
+   "Instance methods: dispatch on the dynamic type.",
+   "Inside an inherited method, a field name means the field of the class where that code is written."
+  ],
+  "shortcut": "Sort each expression into one of two bins by syntax alone: <code>e.x</code> or static <code>e.s()</code> → static type; <code>e.m()</code> instance → dynamic type. For “which compile?”, only bin 1 matters: the static type must have the member, and casts must be between related types.",
+  "check": "A field read through a variable whose static type is the superclass always shows the superclass value, whatever the object.",
+  "methods": [
+   {
+    "name": "Syntax binning",
+    "how": "Fields/static methods → static type; instance methods → dynamic type.",
+    "when": "Best."
+   },
+   {
+    "name": "Full object diagram",
+    "how": "Draw both field copies inside each object.",
+    "when": "Correct but slower."
+   },
+   {
+    "name": "Dynamic everything",
+    "how": "Use dynamic type for all.",
+    "when": "Wrong for fields and static methods."
+   }
+  ],
+  "best": 0,
+  "why": "Classifying each expression by its syntax needs one lookup per expression, while drawing objects adds work without changing the answer.",
+  "quiz": [
+   {
+    "q": "Item a = new Book(); both declare int x. a.x reads:",
+    "choices": [
+     "Book’s x",
+     "Item’s x",
+     "0",
+     "Compile error"
+    ],
+    "answer": 1,
+    "why": "Fields use the static type."
+   },
+   {
+    "q": "Only Item defines getX(){return x;}. new Book().getX() returns:",
+    "choices": [
+     "Book’s x",
+     "Item’s x",
+     "0",
+     "Compile error"
+    ],
+    "answer": 1,
+    "why": "Inside Item’s code, x is Item’s field."
+   }
+  ]
+ },
+ "B-3|Compile error vs runtime ClassCastException": {
+  "steps": [
+   "Compile check (static types only): every called method exists in the expression’s static type; an assignment needs a subtype; a cast needs the two types to be related (one a subtype of the other).",
+   "If it compiles, runtime check: each cast succeeds iff the object’s DYNAMIC type is that type or a subclass.",
+   "If no cast fails, dispatch the method on the dynamic type.",
+   "Report compile error / CCE / printed output."
+  ],
+  "shortcut": "Downcast rule of thumb: a cast compiles if the classes are on one inheritance line, and throws iff the actual object is not that class or below it. Upcasts never throw; casts to sibling classes never compile.",
+  "check": "Every CCE answer must involve a downcast; every compile error must involve a missing method, bad assignment, or cast between unrelated classes.",
+  "methods": [
+   {
+    "name": "Compile check then runtime check",
+    "how": "Static types for compiling; dynamic type for cast success.",
+    "when": "Best."
+   },
+   {
+    "name": "Only runtime reasoning",
+    "how": "Ask whether the object really is that type.",
+    "when": "Misses compile errors."
+   },
+   {
+    "name": "Memorize patterns",
+    "how": "Downcast = CCE.",
+    "when": "Wrong: many downcasts succeed."
+   }
+  ],
+  "best": 0,
+  "why": "Two ordered checks cover every case with one question each; skipping the compile step mislabels compile errors as runtime outcomes.",
+  "quiz": [
+   {
+    "q": "Object o = new Item(); ((Book) o).fetch(); (Book extends Item)",
+    "choices": [
+     "Compile error",
+     "ClassCastException",
+     "Prints Book.fetch",
+     "Prints nothing"
+    ],
+    "answer": 1,
+    "why": "Compiles (related types) but o is an Item, not a Book."
+   },
+   {
+    "q": "Car b = new Taxi(); Bike v = b; (Bike and Car are siblings)",
+    "choices": [
+     "Compile error",
+     "ClassCastException",
+     "Runs",
+     "Prints Bike"
+    ],
+    "answer": 0,
+    "why": "Car is not assignable to Bike."
+   }
+  ]
+ },
+ "B-3|Default methods and super calls": {
+  "steps": [
+   "For each object, find its most specific <code>greet()</code> (walk up from the dynamic class).",
+   "Each <code>super.greet()</code>/<code>I.super.greet()</code> runs the body exactly one level up and prepends that prefix.",
+   "Any call to an overridable method (name(), show()) inside these bodies dispatches on the ORIGINAL object.",
+   "Constructors: superclass constructor runs first; subclass fields are still 0/null when it calls an overridden method."
+  ],
+  "shortcut": "Write the prefix chain from the dynamic class up to the interface default (e.g. <code>T:C:V:</code>) and append the dynamically dispatched name() of the original object; for constructor questions, any overridden call from a super-constructor sees default 0 fields.",
+  "check": "The name inside the string is always the original object’s most specific name(); fields printed during super-construction are 0.",
+  "methods": [
+   {
+    "name": "Prefix chain",
+    "how": "Write the super chain from the dynamic class up, then append dynamically dispatched name().",
+    "when": "Best."
+   },
+   {
+    "name": "Expand every call",
+    "how": "Trace each method body as a call stack.",
+    "when": "Correct but slower."
+   },
+   {
+    "name": "Static reading",
+    "how": "Treat name() inside the default as the interface’s/class’s own.",
+    "when": "Wrong: name() dispatches dynamically."
+   }
+  ],
+  "best": 0,
+  "why": "The output is a concatenation of fixed prefixes plus one dynamic call, so writing the chain once avoids nested tracing.",
+  "quiz": [
+   {
+    "q": "Taxi.greet = “T:”+super.greet(); Car.greet = “C:”+super.greet(); Vehicle.greet = “V:”+Speaker.super.greet(); default = “hi-”+name(); only Car defines name()=“car”. new Taxi().greet()?",
+    "choices": [
+     "T:C:V:hi-car",
+     "T:C:V:hi-taxi",
+     "T:hi-car",
+     "V:hi-vehicle"
+    ],
+    "answer": 0,
+    "why": "Prefix chain T:C:V: and name() resolves to Car’s."
+   },
+   {
+    "q": "A superclass constructor calls show(); the subclass overrides show() to print its field cv = 8. What prints during construction?",
+    "choices": [
+     "8",
+     "0",
+     "Compile error",
+     "The superclass version"
+    ],
+    "answer": 1,
+    "why": "Subclass field initializers have not run yet."
+   }
+  ]
+ },
+ "B-3|Higher-order functions via interfaces/lambdas": {
+  "steps": [
+   "Rewrite each lambda as a formula (e.g. f(x) = 4x + 2; adder(n): x + n; rep(times(k), 2): k²x).",
+   "compose(f, g)(x) = f(g(x)): the INNER one runs first.",
+   "Stateful objects (Counter): track the field; every call mutates it, in program order.",
+   "Captured array elements are read at CALL time; captured locals are frozen at creation."
+  ],
+  "shortcut": "Collapse affine maps algebraically before plugging in: compose/twice of ax + b functions is another ax + b, so compute it once instead of evaluating nested calls.",
+  "check": "A captured <code>box[0]</code> uses its LAST value before the call; each loop iteration’s captured j is that iteration’s value.",
+  "methods": [
+   {
+    "name": "Evaluate nested calls",
+    "how": "Plug numbers into each lambda step by step.",
+    "when": "Fine for one call."
+   },
+   {
+    "name": "Algebraic collapse",
+    "how": "Turn each lambda into ax+b and compose formulas first.",
+    "when": "Best for repeated composition."
+   },
+   {
+    "name": "Mental shortcut ignoring state",
+    "how": "Treat stateful objects as pure.",
+    "when": "Wrong for Counter-like objects."
+   }
+  ],
+  "best": 1,
+  "why": "Composing affine formulas once replaces many numeric evaluations, especially with twice/rep; for a single call direct evaluation is equally short.",
+  "quiz": [
+   {
+    "q": "f(x)=2x−4, g(x)=2x−8. twice(compose(g,f)) applied to 2?",
+    "choices": [
+     "−48",
+     "−16",
+     "0",
+     "−8"
+    ],
+    "answer": 0,
+    "why": "compose(g,f) = 4x−16; applied twice: 4(−8)−16 = −48."
+   },
+   {
+    "q": "k = x -> x + box[0]; box[0] changes from 5 to 8 before k.apply(2). Result?",
+    "choices": [
+     "7",
+     "10",
+     "13",
+     "Compile error"
+    ],
+    "answer": 1,
+    "why": "Array contents are read at call time."
+   }
+  ]
+ },
+ "B-4|Write iterators (hasNext/next), incl. filtering/skipping": {
+  "steps": [
+   "Read hasNext and next once and state the rule in words (e.g. “return an item, then skip following items ≤ it”).",
+   "Watch for side effects in hasNext (each call moves the cursor) and count how many times the loop calls it.",
+   "If the array is shared and mutated during iteration, apply each mutation before the next hasNext/next.",
+   "Apply the rule straight across the array."
+  ],
+  "shortcut": "Translate the iterator into a one-line rule and scan once: e.g. a “skip items ≤ last returned” iterator outputs exactly the left-to-right running maxima (records).",
+  "check": "The number of outputs ≤ array length; for skip-style iterators the output must be strictly increasing.",
+  "methods": [
+   {
+    "name": "Simulate hasNext/next calls",
+    "how": "Step through each call literally.",
+    "when": "Needed when hasNext has side effects."
+   },
+   {
+    "name": "One-line rule",
+    "how": "Describe the iterator in words and scan once.",
+    "when": "Best for pure iterators."
+   },
+   {
+    "name": "Assume standard iteration",
+    "how": "Treat it as a normal loop.",
+    "when": "Wrong for skipping or buggy iterators."
+   }
+  ],
+  "best": 1,
+  "why": "A rule like “running maxima” turns the trace into one scan; literal simulation is required only when hasNext changes state.",
+  "quiz": [
+   {
+    "q": "next() returns a[i] then skips following items ≤ it. Output on [7, 9, 2, 19, 29, 27]?",
+    "choices": [
+     "7 9 19 29",
+     "7 9 2 19 29 27",
+     "29",
+     "7 19 29"
+    ],
+    "answer": 0,
+    "why": "The output is the left-to-right records."
+   },
+   {
+    "q": "hasNext() increments i every call. Which method is required?",
+    "choices": [
+     "One-line rule",
+     "Literal simulation counting every hasNext call",
+     "Assume normal loop",
+     "Reverse the array"
+    ],
+    "answer": 1,
+    "why": "Side effects in hasNext must be counted call by call."
+   }
+  ]
+ },
+ "B-4|Iterable and enhanced for": {
+  "steps": [
+   "Ask: does <code>iterator()</code> return a NEW iterator or <code>this</code> (shared cursor)?",
+   "New iterator each time: nested for-each is an ordinary double loop.",
+   "Shared cursor: the inner loop resets and exhausts it; the outer loop then ends after its first item.",
+   "For skipping iterators (null slots, reverse order), list the yielded items once, then apply the loop body (break rules)."
+  ],
+  "shortcut": "Shared-cursor nested loop: count = (#items), total = x₁ × (sum of items). Fresh iterators: count = n², total = (sum)².",
+  "check": "With fresh iterators count is a perfect square; with a shared cursor count = number of items.",
+  "methods": [
+   {
+    "name": "Trace both loops",
+    "how": "Run the nested loop iteration by iteration.",
+    "when": "Slow."
+   },
+   {
+    "name": "Classify iterator()",
+    "how": "Fresh iterator ⇒ normal double loop; shared cursor ⇒ outer stops after one item.",
+    "when": "Best."
+   },
+   {
+    "name": "Assume independent loops",
+    "how": "Always treat as n² iterations.",
+    "when": "Wrong for shared cursors."
+   }
+  ],
+  "best": 1,
+  "why": "Whether iterator() returns this or a new object decides the whole structure, after which count and total are closed formulas.",
+  "quiz": [
+   {
+    "q": "iterator() resets cur and returns this. Nested for-each over 4 items: inner-body count?",
+    "choices": [
+     "16",
+     "4",
+     "1",
+     "8"
+    ],
+    "answer": 1,
+    "why": "The inner loop exhausts the shared cursor, ending the outer loop."
+   },
+   {
+    "q": "iterator() returns new RangeIter each time, 3 items {4,6,8}. Sum of x·y?",
+    "choices": [
+     "324",
+     "144",
+     "18",
+     "72"
+    ],
+    "answer": 0,
+    "why": "(4+6+8)² = 324."
+   }
+  ]
+ },
+ "B-4|Write equals (instanceof, cast, fields) + matching hashCode": {
+  "steps": [
+   "Write what equals compares and what hashCode uses.",
+   "A HashSet/HashMap finds an existing key only if the hash codes match AND (same object or equals true).",
+   "Group the inserted items by hash code; within a group, merge items that are equal.",
+   "Mutated keys: the stored hash is frozen at insert; a lookup uses the current hash."
+  ],
+  "shortcut": "Bucket by hash first: two items can only collide if their hashCode values are equal, so only items with equal hashes ever need an equals check; size = number of distinct (hash, equals-class) pairs.",
+  "check": "If hashCode uses a field equals ignores, “equal” objects can still both be stored; if the key was mutated after insert, contains on it is false unless its hash is unchanged.",
+  "methods": [
+   {
+    "name": "Simulate set operations",
+    "how": "Track the set with each add/contains.",
+    "when": "Fine but repeats checks."
+   },
+   {
+    "name": "Hash-first grouping",
+    "how": "Group by hash code, then apply equals inside groups.",
+    "when": "Best."
+   },
+   {
+    "name": "Equals-only reasoning",
+    "how": "Assume equal objects are always found.",
+    "when": "Wrong when hashCode disagrees with equals or keys mutate."
+   }
+  ],
+  "best": 1,
+  "why": "HashSet checks hash before equals, so grouping by hash matches the real algorithm and reduces equals checks to items in the same group.",
+  "quiz": [
+   {
+    "q": "equals compares x only; hashCode = 31x + y. add (2,3) then (2,4): size?",
+    "choices": [
+     "1",
+     "2",
+     "0",
+     "Exception"
+    ],
+    "answer": 1,
+    "why": "Different hashes, so equals is never called."
+   },
+   {
+    "q": "Key p added, then p.x changes (hash uses x). set.contains(p)?",
+    "choices": [
+     "true",
+     "false",
+     "Exception",
+     "Depends on M"
+    ],
+    "answer": 1,
+    "why": "The stored hash no longer matches the probe hash."
+   }
+  ]
+ },
+ "B-4|Comparable vs Comparator; write compare methods; sorting with them": {
+  "steps": [
+   "Write the comparator as a key tuple, e.g. (age%2 ↑, name ↓) or (rank%3 ↑).",
+   "Sort by the tuple; items equal on the whole tuple keep input order (stable sort).",
+   "<code>reversed()</code> applies to everything chained BEFORE it; <code>thenComparing</code> after it is not reversed.",
+   "Collections.max returns the FIRST maximal element in list order."
+  ],
+  "shortcut": "Bucket instead of comparing pairs: group items by the first key (in key order), keep input order inside each group, then sort each group only by the tie-break key.",
+  "check": "Within every group of equal keys the input order must be preserved (stability).",
+  "methods": [
+   {
+    "name": "Pairwise comparisons",
+    "how": "Compare items like a sort algorithm would.",
+    "when": "Slow."
+   },
+   {
+    "name": "Key tuple + stable grouping",
+    "how": "Write the comparator as a tuple; group and order.",
+    "when": "Best."
+   },
+   {
+    "name": "Ignore stability",
+    "how": "Order ties arbitrarily.",
+    "when": "Wrong: List.sort is stable."
+   }
+  ],
+  "best": 1,
+  "why": "A key tuple gives each item’s position directly; stability fixes tie order without any comparisons.",
+  "quiz": [
+   {
+    "q": "comparing(age).reversed().thenComparing(name): which part is descending?",
+    "choices": [
+     "Both",
+     "Only age",
+     "Only name",
+     "Neither"
+    ],
+    "answer": 1,
+    "why": "reversed applies to what precedes it."
+   },
+   {
+    "q": "compareTo uses rank % 3. Cards 8S, 7S, 2D in that order sorted:",
+    "choices": [
+     "7S 8S 2D",
+     "7S 2D 8S",
+     "2D 7S 8S",
+     "8S 7S 2D"
+    ],
+    "answer": 0,
+    "why": "Keys 2, 1, 2; ties keep input order: 7S, 8S, 2D."
+   }
+  ]
+ },
+ "B-5|Θ of nested loops with non-uniform bounds (i *= 2, j < i)": {
+  "steps": [
+   "For each loop write how many times it runs as a function of the outer variables (i *= 2 → log; j &lt; i → i; j &lt; n → n).",
+   "Write the total as a sum over the outer variable.",
+   "Geometric sums are dominated by the largest term; arithmetic sums Σ i^k ≈ n^(k+1)/(k+1); Σ log i ≈ n log n; Σ over i = 2^k of k ≈ log² n.",
+   "Drop constants and bases."
+  ],
+  "shortcut": "Check whether the inner bound depends on the outer variable: if not, just multiply; if the outer variable is geometric (i *= 2 or /= 3) and the inner work is i, the sum is Θ(final i) = Θ(n); if inner work is log i, it is Θ(log² n).",
+  "check": "Plug n = 16 and n = 64 mentally: the ratio should match (×4 for n, ×16 for n², ~×1.4 for log² n).",
+  "methods": [
+   {
+    "name": "Exact count",
+    "how": "Compute the exact sum.",
+    "when": "Unnecessary work."
+   },
+   {
+    "name": "Sum of per-iteration work, dominant term",
+    "how": "Write Σ over the outer variable and take the dominant term.",
+    "when": "Best."
+   },
+   {
+    "name": "Multiply loop lengths",
+    "how": "Outer count × inner max.",
+    "when": "Overestimates when bounds depend on i or are geometric."
+   }
+  ],
+  "best": 1,
+  "why": "The sum captures dependent bounds correctly while dropping constants; naive multiplication is wrong for geometric outer loops.",
+  "quiz": [
+   {
+    "q": "for (i=1; i<n; i*=2) for (j=0; j<i; j++)",
+    "choices": [
+     "Θ(n log n)",
+     "Θ(n)",
+     "Θ(log² n)",
+     "Θ(n²)"
+    ],
+    "answer": 1,
+    "why": "1 + 2 + 4 + … + n ≈ 2n."
+   },
+   {
+    "q": "for (i=n; i>1; i/=3) for (j=0; j<n; j++)",
+    "choices": [
+     "Θ(n)",
+     "Θ(n log n)",
+     "Θ(log n)",
+     "Θ(n²)"
+    ],
+    "answer": 1,
+    "why": "Inner uses n, not i: log n rounds of n."
+   }
+  ]
+ },
+ "B-5|Recursive runtimes via recursion trees": {
+  "steps": [
+   "Read off a = number of recursive calls, the shrink (n/b or n − c), and the work per call f(n).",
+   "Level k: a^k calls, each of size n/b^k; work per level = a^k · f(n/b^k).",
+   "If level work grows geometrically → leaves dominate: Θ(n^(log_b a)); shrinks → root dominates: Θ(f(n)); equal → Θ(f(n) · log n).",
+   "For n − 1 recursion: sum f over sizes n, n−1, …, 1 (times a^depth if a ≥ 2 → exponential)."
+  ],
+  "shortcut": "Compare a with b^d (where f(n) = n^d): a &gt; b^d → n^(log_b a); a = b^d → n^d log n; a &lt; b^d → n^d. One comparison replaces drawing the tree.",
+  "check": "Number of leaves a^(log_b n) = n^(log_b a): the answer is never smaller than that.",
+  "methods": [
+   {
+    "name": "Draw recursion tree",
+    "how": "Write calls and work per level, then sum.",
+    "when": "Always works, including n−1 recursion."
+   },
+   {
+    "name": "Compare a with b^d",
+    "how": "Leaves vs root dominance in one comparison.",
+    "when": "Best for n/b recursion with polynomial work."
+   },
+   {
+    "name": "Count calls only",
+    "how": "Ignore per-call work.",
+    "when": "Wrong when work per call is non-constant."
+   }
+  ],
+  "best": 1,
+  "why": "The comparison encodes the geometric sum of the tree in one step; the tree is still needed for n−1 recursion or non-polynomial work like n log n.",
+  "quiz": [
+   {
+    "q": "T(n) = 4T(n/2) + n",
+    "choices": [
+     "Θ(n log n)",
+     "Θ(n²)",
+     "Θ(n)",
+     "Θ(n² log n)"
+    ],
+    "answer": 1,
+    "why": "4 > 2¹, so leaves dominate: n^(log₂4) = n²."
+   },
+   {
+    "q": "T(n) = T(n−1) + n: which method?",
+    "choices": [
+     "a vs b^d",
+     "Recursion tree / sum n + (n−1) + …",
+     "Count calls only",
+     "Master theorem with b = 1"
+    ],
+    "answer": 1,
+    "why": "Subtractive recursion has no b; sum the levels: Θ(n²)."
+   }
+  ]
+ },
+ "B-5|Best vs worst case": {
+  "steps": [
+   "Find every early exit (return/break) and the condition that triggers it.",
+   "Best case: the cheapest input that hits the exit as early as possible.",
+   "Worst case: the input that never exits early; count the full loops.",
+   "If there is no early exit and the body is Θ(1), best = worst."
+  ],
+  "shortcut": "No early exit and no data-dependent loop bounds → best = worst; otherwise best is the cost up to the first possible exit check.",
+  "check": "Best ≤ worst, and both use the same loop structure.",
+  "methods": [
+   {
+    "name": "Find early exits",
+    "how": "Locate return/break conditions; best = earliest exit, worst = none.",
+    "when": "Best."
+   },
+   {
+    "name": "Try sample inputs",
+    "how": "Run small examples.",
+    "when": "May miss the extreme input."
+   },
+   {
+    "name": "Assume best = worst",
+    "how": "Ignore data dependence.",
+    "when": "Wrong with early exits."
+   }
+  ],
+  "best": 0,
+  "why": "Early exits are the only source of a best/worst gap, so locating them answers both cases directly.",
+  "quiz": [
+   {
+    "q": "Loop i *= 2 with “if (a[i] > a[0]) return;” then n work per round. Best case?",
+    "choices": [
+     "Θ(1)",
+     "Θ(n)",
+     "Θ(log n)",
+     "Θ(n log n)"
+    ],
+    "answer": 0,
+    "why": "It can return on the first check."
+   },
+   {
+    "q": "A loop with no exit and Θ(1) body over n items:",
+    "choices": [
+     "best Θ(1), worst Θ(n)",
+     "best = worst = Θ(n)",
+     "best Θ(log n)",
+     "worst Θ(n²)"
+    ],
+    "answer": 1,
+    "why": "Every input does n iterations."
+   }
+  ]
+ },
+ "B-5|Amortized analysis": {
+  "steps": [
+   "Identify the model: binary counter, resizing array, or a loop with persistent variables.",
+   "Binary counter: total flips for N increments = 2N − (number of 1 bits in N).",
+   "Resizing by factor r: total cost = N writes + sum of the sizes at which resizes fired (each a capacity below N).",
+   "Persistent-variable loops: write the variable after t iterations (e.g. 3t²/2) and solve for t at the stop condition."
+  ],
+  "shortcut": "Use closed forms, never simulate: counter = 2N − popcount(N); geometric array = N + (c + cr + cr² + … up to the last capacity &lt; N).",
+  "check": "Counter total is just under 2N; geometric total is under (1 + r/(r−1))·N.",
+  "methods": [
+   {
+    "name": "Simulate",
+    "how": "Add costs operation by operation.",
+    "when": "Long."
+   },
+   {
+    "name": "Closed forms",
+    "how": "Counter: 2N − popcount(N); resizing: N + sum of capacities reached.",
+    "when": "Best."
+   },
+   {
+    "name": "Accounting argument",
+    "how": "Charge a fixed amount per op.",
+    "when": "Gives bounds, not exact totals."
+   }
+  ],
+  "best": 1,
+  "why": "Closed forms reduce the count to a binary expansion or a short geometric list instead of N steps.",
+  "quiz": [
+   {
+    "q": "Binary counter, 100 increments from 0: total flips?",
+    "choices": [
+     "200",
+     "197",
+     "196",
+     "100"
+    ],
+    "answer": 1,
+    "why": "100 = 1100100₂ has 3 ones: 200 − 3."
+   },
+   {
+    "q": "Capacity 1, ×3 when full, 10 adds, cost 1 per write and per copy. Total?",
+    "choices": [
+     "10",
+     "23",
+     "14",
+     "30"
+    ],
+    "answer": 1,
+    "why": "Resizes at 1, 3, 9 copy 13; 10 + 13 = 23."
+   }
+  ]
+ },
+ "B-5|O/Ω/Θ true/false; compare growth rates": {
+  "steps": [
+   "Simplify each function to its dominant term (log(2ⁿ) = n, log(n³) = 3 log n, 2ⁿ⁺¹ = 2·2ⁿ, 2²ⁿ = 4ⁿ).",
+   "Rank using: log n &lt; n^c &lt; n log n &lt; n² &lt; n² log n &lt; n³ &lt; 2ⁿ &lt; 4ⁿ.",
+   "O = grows no faster, Ω = no slower, Θ = same dominant term (constants ignored).",
+   "Answer."
+  ],
+  "shortcut": "Rewrite the disguises first (log of an exponential is linear; a base change inside an exponent is NOT a constant: 2²ⁿ = 4ⁿ ≠ Θ(2ⁿ)); then each comparison is a one-glance lookup.",
+  "check": "Θ is true only if both O and Ω are true.",
+  "methods": [
+   {
+    "name": "Dominant-term rewrite",
+    "how": "Simplify each function to its leading term, then compare.",
+    "when": "Best."
+   },
+   {
+    "name": "Limit ratio",
+    "how": "Compute lim f/g.",
+    "when": "Correct but more algebra."
+   },
+   {
+    "name": "Plug numbers",
+    "how": "Evaluate at one n.",
+    "when": "Misleading for small n."
+   }
+  ],
+  "best": 0,
+  "why": "After rewriting disguises (log 2ⁿ = n) each comparison is a lookup in the standard ladder; limits give the same answer with more algebra.",
+  "quiz": [
+   {
+    "q": "Is 2²ⁿ ∈ Θ(2ⁿ)?",
+    "choices": [
+     "Yes",
+     "No",
+     "Only for n > 1",
+     "Only O"
+    ],
+    "answer": 1,
+    "why": "2²ⁿ = 4ⁿ; the ratio 2ⁿ grows."
+   },
+   {
+    "q": "Is log(2ⁿ) + 5 log n ∈ Θ(n)?",
+    "choices": [
+     "Yes",
+     "No",
+     "Only Ω",
+     "Only O"
+    ],
+    "answer": 0,
+    "why": "log(2ⁿ) = n dominates."
+   }
+  ]
+ },
+ "B-5|Runtime of given code that uses data structures": {
+  "steps": [
+   "Split the code into phases.",
+   "Cost per phase = (number of operations) × (cost per op): ArrayList add amortized Θ(1), HashSet Θ(1) average, TreeSet/PQ Θ(log n), sort Θ(n log n), LinkedList get(i) Θ(i).",
+   "Add the phases; the largest term wins.",
+   "Multiply if one phase is nested inside another."
+  ],
+  "shortcut": "Find the single most expensive phase and stop: Θ(n log n) from a sort or n log-time tree/heap ops beats every Θ(n) phase.",
+  "check": "Nested calls multiply, sequential phases add.",
+  "methods": [
+   {
+    "name": "Phase costs, keep the max",
+    "how": "Per phase: ops × cost; take the largest.",
+    "when": "Best."
+   },
+   {
+    "name": "Line-by-line counting",
+    "how": "Count every statement.",
+    "when": "Slow."
+   },
+   {
+    "name": "Assume all Θ(1)",
+    "how": "Ignore data-structure costs.",
+    "when": "Wrong for trees, sorts, linked-list get."
+   }
+  ],
+  "best": 0,
+  "why": "Only the dominant phase matters, so one product per phase is enough.",
+  "quiz": [
+   {
+    "q": "n HashSet adds then n contains:",
+    "choices": [
+     "Θ(n log n)",
+     "Θ(n)",
+     "Θ(n²)",
+     "Θ(1)"
+    ],
+    "answer": 1,
+    "why": "Each is Θ(1) average."
+   },
+   {
+    "q": "n LinkedList addFirst then Collections.sort:",
+    "choices": [
+     "Θ(n)",
+     "Θ(n log n)",
+     "Θ(n²)",
+     "Θ(n² log n)"
+    ],
+    "answer": 1,
+    "why": "Sort dominates."
+   }
+  ]
+ },
+ "B-6|Trace quick-find / quick-union / WQU / path compression arrays": {
+  "steps": [
+   "Quick-find: connect(p, q) relabels every entry equal to id[p] to id[q].",
+   "Quick-union: find both roots; parent[root(p)] = root(q).",
+   "WQU: smaller tree’s root under the larger; tie: p’s root under q’s; root stores −size.",
+   "Path compression: after each find, point every node on that path at the root."
+  ],
+  "shortcut": "Keep a side list of sets with their root and size; each connect then only edits one entry (the losing root), so you never re-scan the array. For a given-array path-compression question, only the nodes on the find path change.",
+  "check": "Root sizes (negated) must sum to N; in WQU no tree height exceeds log₂(size).",
+  "methods": [
+   {
+    "name": "Rescan the array per connect",
+    "how": "Recompute the whole array each time.",
+    "when": "Needed for quick-find only."
+   },
+   {
+    "name": "Set list with root and size",
+    "how": "Keep sets aside; each connect edits one parent entry.",
+    "when": "Best for QU/WQU."
+   },
+   {
+    "name": "Ignore tie rule",
+    "how": "Merge arbitrarily.",
+    "when": "Wrong arrays on ties."
+   }
+  ],
+  "best": 1,
+  "why": "In union-find only the losing root’s entry changes per connect, so tracking sets avoids re-deriving roots every time.",
+  "quiz": [
+   {
+    "q": "WQU, tie: p’s root under q’s. connect(3, 5) with both singletons. New parent[3]?",
+    "choices": [
+     "3",
+     "5",
+     "−2",
+     "−1"
+    ],
+    "answer": 1,
+    "why": "Tie: 3 goes under 5."
+   },
+   {
+    "q": "Path compression find(2) on path 2→4→1 (root 1). What changes?",
+    "choices": [
+     "Nothing",
+     "parent[2] = 1 (4 already points at 1)",
+     "parent[1] = 2",
+     "All nodes"
+    ],
+    "answer": 1,
+    "why": "Only nodes on the find path are re-pointed to the root."
+   }
+  ]
+ },
+ "B-6|Max height of WQU": {
+  "steps": [
+   "For the bound: max height = ⌊log₂ N⌋ (depth grows only when tree size at least doubles).",
+   "For a trace: track each set’s root, size and height; merging trees of heights h₁ (under) and h₂ gives max(h₂, h₁ + 1).",
+   "For unweighted QU: same, but the p-side root always goes under.",
+   "Report the tallest."
+  ],
+  "shortcut": "Track only (size, height) per set, not the array: under WQU the new height is max(h_big, h_small + 1), so the trace is a few number pairs.",
+  "check": "WQU height ≤ ⌊log₂(size of that tree)⌋.",
+  "methods": [
+   {
+    "name": "Bound formula",
+    "how": "⌊log₂ N⌋.",
+    "when": "Best for bound questions."
+   },
+   {
+    "name": "(size, height) pairs per set",
+    "how": "Track pairs; new height = max(h_big, h_small + 1).",
+    "when": "Best for traces."
+   },
+   {
+    "name": "Full parent array",
+    "how": "Trace the whole array then measure depth.",
+    "when": "Slow."
+   }
+  ],
+  "best": 1,
+  "why": "Height depends only on sizes and heights of merged trees, so the array is unnecessary for height questions.",
+  "quiz": [
+   {
+    "q": "Max WQU height on N = 1000?",
+    "choices": [
+     "10",
+     "9",
+     "999",
+     "log* N"
+    ],
+    "answer": 1,
+    "why": "2⁹ = 512 ≤ 1000 < 1024."
+   },
+   {
+    "q": "Merging trees (size 4, height 2) under (size 6, height 1) gives height:",
+    "choices": [
+     "2",
+     "3",
+     "1",
+     "4"
+    ],
+    "answer": 1,
+    "why": "max(1, 2 + 1) = 3."
+   }
+  ]
+ },
+ "B-6|Operation runtimes": {
+  "steps": [
+   "Quick-find: connect Θ(N), isConnected Θ(1).",
+   "Quick-union: both Θ(N) worst (tall trees).",
+   "WQU: both Θ(log N).",
+   "WQU + path compression: M ops cost Θ(N + M α(N)) total (essentially linear)."
+  ],
+  "shortcut": "Memorize the four-row table; nothing needs to be derived during the exam.",
+  "check": "Path compression never makes things worse than plain WQU.",
+  "methods": [
+   {
+    "name": "Memorized table",
+    "how": "QF, QU, WQU, WQU+PC costs.",
+    "when": "Best."
+   },
+   {
+    "name": "Derive from tree heights",
+    "how": "Reason about worst heights.",
+    "when": "Correct but slower."
+   },
+   {
+    "name": "Guess Θ(1)",
+    "how": "Assume fast.",
+    "when": "Wrong."
+   }
+  ],
+  "best": 0,
+  "why": "These are fixed facts; recall beats derivation.",
+  "quiz": [
+   {
+    "q": "Quick-find connect worst case:",
+    "choices": [
+     "Θ(1)",
+     "Θ(log N)",
+     "Θ(N)",
+     "Θ(α(N))"
+    ],
+    "answer": 2,
+    "why": "It relabels the whole array."
+   },
+   {
+    "q": "WQU (no PC) isConnected worst case:",
+    "choices": [
+     "Θ(1)",
+     "Θ(log N)",
+     "Θ(N)",
+     "Θ(N log N)"
+    ],
+    "answer": 1,
+    "why": "Height ≤ log N."
+   }
+  ]
+ },
+ "B-6|Use disjoint sets to solve connectivity problems": {
+  "steps": [
+   "Process edges in order, keeping sets as lists (merge on each new connection).",
+   "Redundant edge = endpoints already in the same set.",
+   "Components = N − (number of successful merges).",
+   "Largest component = biggest set at the end."
+  ],
+  "shortcut": "Components = N − (edges − redundant edges): count only redundant edges and subtract.",
+  "check": "Component sizes sum to N.",
+  "methods": [
+   {
+    "name": "Union trace",
+    "how": "Merge sets edge by edge.",
+    "when": "Best."
+   },
+   {
+    "name": "Draw graph and find components",
+    "how": "Draw edges, circle components.",
+    "when": "Fine for small graphs; no redundant count order."
+   },
+   {
+    "name": "Count edges",
+    "how": "Components = N − edges.",
+    "when": "Wrong when edges are redundant."
+   }
+  ],
+  "best": 0,
+  "why": "Processing in order gives components, sizes and redundant edges in one pass.",
+  "quiz": [
+   {
+    "q": "11 items, 8 edges, 1 redundant: components?",
+    "choices": [
+     "3",
+     "4",
+     "2",
+     "10"
+    ],
+    "answer": 1,
+    "why": "11 − (8 − 1) = 4."
+   },
+   {
+    "q": "An edge is redundant iff:",
+    "choices": [
+     "Its weight is large",
+     "Its endpoints are already connected",
+     "It is a self-loop only",
+     "It comes last"
+    ],
+    "answer": 1,
+    "why": "isConnected was already true."
+   }
+  ]
+ },
+ "B-7|BST insert & Hibbard delete traces; validate-BST code": {
+  "steps": [
+   "Build the tree by inserting keys in order.",
+   "Delete: leaf → remove; one child → splice child up; two children → replace with successor (go right once, then left as far as possible); the successor’s right child takes its old place.",
+   "Validate: inorder traversal must be strictly increasing.",
+   "For counting insert orders: ways = n! / (product of all subtree sizes)."
+  ],
+  "shortcut": "Validate a BST by its inorder sequence instead of checking windows node by node; count insertion orders with the hook formula n! / ∏ (subtree sizes).",
+  "check": "After any deletion, the inorder of the result = the old inorder with that key removed.",
+  "methods": [
+   {
+    "name": "Draw and edit tree",
+    "how": "Insert and delete by drawing.",
+    "when": "Standard; necessary for shapes."
+   },
+   {
+    "name": "Inorder check / hook formula",
+    "how": "Validate by inorder; count orders by n!/∏sizes.",
+    "when": "Best for validate and count questions."
+   },
+   {
+    "name": "Parent-child check",
+    "how": "Validate by comparing each node with its children.",
+    "when": "Wrong: misses ancestor violations."
+   }
+  ],
+  "best": 0,
+  "why": "Shape questions need the tree, but validation and counting have invariant shortcuts (inorder, hook formula) that avoid case analysis.",
+  "quiz": [
+   {
+    "q": "Is 21(6, 70(47(20, 61), 80)) a BST? Fastest check?",
+    "choices": [
+     "Compare each parent with children",
+     "Inorder 6 21 20 … is not sorted, so no",
+     "Count nodes",
+     "Check heights"
+    ],
+    "answer": 1,
+    "why": "Inorder must be increasing; 20 after 21 fails."
+   },
+   {
+    "q": "Number of insertion orders producing 2(1, 3):",
+    "choices": [
+     "1",
+     "2",
+     "6",
+     "3"
+    ],
+    "answer": 1,
+    "why": "3!/(3·1·1) = 2."
+   }
+  ]
+ },
+ "B-7|2-3 / 2-3-4 tree insertion with splits; heights": {
+  "steps": [
+   "Insert into the leaf; if a 2-3 node gets 3 keys, push the middle up; if a 2-3-4 node gets 4 keys, push the left-middle up (61B).",
+   "Repeat the split upward; a root split adds one level.",
+   "Count nodes/leaves at the end.",
+   "Number of splits = nodes − 1 − height (each split adds a node, a root split adds two)."
+  ],
+  "shortcut": "Use invariants instead of recounting: keys = (#2-nodes) + 2·(#3-nodes), and splits = nodes − 1 − height.",
+  "check": "All leaves at the same depth; inorder of the tree is sorted.",
+  "methods": [
+   {
+    "name": "Insert and split, drawing",
+    "how": "Standard trace.",
+    "when": "Needed for the shape."
+   },
+   {
+    "name": "Counting identities",
+    "how": "keys = n₂ + 2n₃; splits = nodes − 1 − height.",
+    "when": "Best for count questions."
+   },
+   {
+    "name": "Count splits during trace",
+    "how": "Tally every split.",
+    "when": "Correct; more bookkeeping."
+   }
+  ],
+  "best": 0,
+  "why": "The tree must be built once; counts then follow from identities rather than extra tallies.",
+  "quiz": [
+   {
+    "q": "A 2-3 tree has 9 nodes and height 2. How many splits happened?",
+    "choices": [
+     "6",
+     "7",
+     "9",
+     "2"
+    ],
+    "answer": 0,
+    "why": "9 − 1 − 2 = 6."
+   },
+   {
+    "q": "13 keys, 4 three-nodes: number of 2-nodes?",
+    "choices": [
+     "5",
+     "9",
+     "4",
+     "13"
+    ],
+    "answer": 0,
+    "why": "13 = n₂ + 8."
+   }
+  ]
+ },
+ "B-7|LLRB inserts with rotations & colour flips; map to 2-3 tree": {
+  "steps": [
+   "Build the corresponding 2-3 tree (much faster than tracking rotations).",
+   "Convert: each 3-node [a b] becomes b with a red left child a; a’s children are the two left subtrees.",
+   "Red links = number of 3-nodes; root = the 2-3 root’s larger key.",
+   "Op counts per 2-3 step: into a 2-node as the larger key → 1 rotateLeft; into a 3-node as smallest → rotR + flip; middle → rotL + rotR + flip; largest → flip; a promoted key repeats this at the parent."
+  ],
+  "shortcut": "Never trace LLRB rotations: build the 2-3 tree and translate it. Colour flips = 2-3 splits; rotations follow from where each key lands.",
+  "check": "No red right links and no two reds in a row; black height equals the 2-3 height on every path.",
+  "methods": [
+   {
+    "name": "Trace rotations and flips",
+    "how": "Apply LLRB fix-ups on each insert.",
+    "when": "Error-prone; needed only if asked step by step."
+   },
+   {
+    "name": "Build 2-3 tree and convert",
+    "how": "Red link per 3-node; larger key on top.",
+    "when": "Best."
+   },
+   {
+    "name": "Plain BST",
+    "how": "Insert without balancing.",
+    "when": "Wrong shape."
+   }
+  ],
+  "best": 1,
+  "why": "LLRBs correspond one-to-one with 2-3 trees, and 2-3 insertion has fewer cases than rotations; flips equal splits.",
+  "quiz": [
+   {
+    "q": "A 2-3 tree has 2 three-nodes. Number of red links in the LLRB?",
+    "choices": [
+     "2",
+     "4",
+     "0",
+     "1"
+    ],
+    "answer": 0,
+    "why": "Each 3-node gives one red link."
+   },
+   {
+    "q": "Inserting into a 2-node as the larger key causes:",
+    "choices": [
+     "one rotateLeft",
+     "one rotateRight",
+     "one flip",
+     "nothing"
+    ],
+    "answer": 0,
+    "why": "The new red link is right-leaning, so rotate left."
+   }
+  ]
+ },
+ "B-7|Max/min heights and runtimes": {
+  "steps": [
+   "BST: max height N − 1 (sorted input), min ⌊log₂ N⌋.",
+   "2-3 tree: min height = smallest h with 3^(h+1) − 1 ≥ N; max height = largest h with 2^(h+1) − 1 ≤ N.",
+   "LLRB height ≤ 2 × (2-3 height) + 1.",
+   "Building an unbalanced BST from sorted input: Θ(N²); balanced trees: Θ(N log N)."
+  ],
+  "shortcut": "Use powers instead of logs: list 3¹, 3², … (or 2^k) until you pass N + 1.",
+  "check": "Min height ≤ max height, and a balanced tree’s height is Θ(log N).",
+  "methods": [
+   {
+    "name": "Power listing",
+    "how": "List 2^k or 3^k until passing N+1.",
+    "when": "Best."
+   },
+   {
+    "name": "Logarithms",
+    "how": "Compute log values.",
+    "when": "Same answer, easier to misround."
+   },
+   {
+    "name": "Draw trees",
+    "how": "Build examples.",
+    "when": "Slow."
+   }
+  ],
+  "best": 0,
+  "why": "Listing powers gives the exact integer height with no rounding decisions.",
+  "quiz": [
+   {
+    "q": "Min height of a 2-3 tree with 100 keys?",
+    "choices": [
+     "3",
+     "4",
+     "6",
+     "5"
+    ],
+    "answer": 1,
+    "why": "3⁴ − 1 = 80 &lt; 100 ≤ 3⁵ − 1 = 242, so h = 4."
+   },
+   {
+    "q": "Max BST height with 50 keys:",
+    "choices": [
+     "49",
+     "50",
+     "5",
+     "6"
+    ],
+    "answer": 0,
+    "why": "A chain: N − 1."
+   }
+  ]
+ },
+ "B-8|Heap insert/removeMin array traces (swim/sink); heapify": {
+  "steps": [
+   "Insert: append, then swim (swap with parent i/2 while smaller).",
+   "removeMin: move the last item to the root, sink (swap with the SMALLER child while larger).",
+   "Heapify bottom-up: sink k = n/2 down to 1 (only internal nodes).",
+   "Heapsort step: swap root with the last heap item, shrink, sink."
+  ],
+  "shortcut": "Touch only one root-to-leaf path per operation: copy the array once and edit just the indices on that path (k, k/2, k/4… for swim; k, 2k or 2k+1… for sink).",
+  "check": "Each parent ≤ its children (scan i: a[i] ≥ a[i/2]) and the multiset is right.",
+  "methods": [
+   {
+    "name": "Draw tree each step",
+    "how": "Redraw the heap tree.",
+    "when": "Slow."
+   },
+   {
+    "name": "Path-only array edits",
+    "how": "Only change indices on the swim/sink path.",
+    "when": "Best."
+   },
+   {
+    "name": "Re-sort",
+    "how": "Sort the array.",
+    "when": "Wrong: heaps are not sorted."
+   }
+  ],
+  "best": 1,
+  "why": "Swim/sink only touch one path of length log n, so editing those indices is the minimal work.",
+  "quiz": [
+   {
+    "q": "Heap [5, 24, 29, 25]; add(8). Where does 8 end up (1-based)?",
+    "choices": [
+     "2",
+     "5",
+     "1",
+     "3"
+    ],
+    "answer": 0,
+    "why": "8 at 5 swaps with 24 at 2, stops under 5."
+   },
+   {
+    "q": "Bottom-up heapify of n items starts sinking at index:",
+    "choices": [
+     "n",
+     "n/2",
+     "1",
+     "2"
+    ],
+    "answer": 1,
+    "why": "Only internal nodes need sinking."
+   }
+  ]
+ },
+ "B-8|Check the heap property": {
+  "steps": [
+   "For each index i from 2 to n, compare a[i] with a[i/2] (1-based).",
+   "Min-heap: need a[i/2] ≤ a[i]; max-heap: ≥.",
+   "Stop at the first violation.",
+   "Answer."
+  ],
+  "shortcut": "Scan children left to right against their parent (one comparison each) and abort an option at its first violation; the root must be the global min (max), which kills many options in one glance.",
+  "check": "The root must be the smallest (largest) element.",
+  "methods": [
+   {
+    "name": "Parent check scan",
+    "how": "For i ≥ 2 compare a[i] with a[i/2]; stop at first violation.",
+    "when": "Best."
+   },
+   {
+    "name": "Draw each tree",
+    "how": "Draw and inspect.",
+    "when": "Slow."
+   },
+   {
+    "name": "Check sortedness",
+    "how": "Require sorted array.",
+    "when": "Wrong: heaps need not be sorted."
+   }
+  ],
+  "best": 0,
+  "why": "Each element has one parent, so n−1 comparisons decide validity.",
+  "quiz": [
+   {
+    "q": "Is [2, 7, 4, 23, 25, 20, 9, 15] a min-heap?",
+    "choices": [
+     "Yes",
+     "No, 23 at index 4 > 15 at index 8",
+     "No, 7 > 4",
+     "Yes, root is min"
+    ],
+    "answer": 1,
+    "why": "Index 8’s parent is index 4."
+   },
+   {
+    "q": "Fastest first test for a max-heap option?",
+    "choices": [
+     "Check the last element",
+     "Check the root is the maximum",
+     "Check sortedness",
+     "Count elements"
+    ],
+    "answer": 1,
+    "why": "A wrong root eliminates it immediately."
+   }
+  ]
+ },
+ "B-8|Priority-queue applications (top-k)": {
+  "steps": [
+   "Keep a min-heap of the k largest (max-heap for the k smallest).",
+   "Fill it with the first k items (swims).",
+   "For each later item: if it is smaller than the min-heap root (larger than the max-heap root), skip it; otherwise add then removeMin.",
+   "The root is the k-th largest (smallest)."
+  ],
+  "shortcut": "An item that loses to the current root leaves the heap array exactly unchanged (it swims to the root and is removed, restoring every swapped node), so only trace the items that beat the root.",
+  "check": "The final heap holds exactly the k largest (smallest) items and the root is the k-th.",
+  "methods": [
+   {
+    "name": "Trace every item",
+    "how": "Add and removeMin for each item.",
+    "when": "Correct; more steps."
+   },
+   {
+    "name": "Skip losers",
+    "how": "Items that lose to the root leave the heap unchanged; trace only winners.",
+    "when": "Best."
+   },
+   {
+    "name": "Sort the stream",
+    "how": "Sort and take k largest.",
+    "when": "Gives the set but not the heap array."
+   }
+  ],
+  "best": 1,
+  "why": "An item smaller than the root swims up and is immediately removed, restoring the exact previous array, so skipping it is exact and saves two full path traces each time.",
+  "quiz": [
+   {
+    "q": "Min-heap tracking the 4 largest is [25, 27, 49, 35]. Next item 13. New heap?",
+    "choices": [
+     "[13, 25, 49, 35]",
+     "Unchanged [25, 27, 49, 35]",
+     "[25, 35, 49, 27]",
+     "[27, 35, 49, 25]"
+    ],
+    "answer": 1,
+    "why": "13 < root 25, so the heap is unchanged."
+   },
+   {
+    "q": "Tracking the k smallest uses:",
+    "choices": [
+     "a min-heap",
+     "a max-heap of size k",
+     "a sorted list",
+     "a trie"
+    ],
+    "answer": 1,
+    "why": "The root is the largest of the k smallest."
+   }
+  ]
+ },
+ "B-8|Pre/in/post/level-order traversals; rebuild a tree from traversals; traversal code": {
+  "steps": [
+   "Traversals: preorder = node, left, right; inorder = left, node, right; postorder = left, right, node.",
+   "Rebuild: root = first of preorder (last of postorder); split the inorder at the root; recurse on each side.",
+   "For custom code, read the print order (e.g. node, right, left) and apply it recursively.",
+   "Level order: read the rebuilt tree row by row."
+  ],
+  "shortcut": "Contour trick: walk around the tree counter-clockwise; preorder lists a node when you pass its left side, inorder its bottom, postorder its right side. For pre+in → post, recurse by sizes without drawing: left size = position of root in inorder.",
+  "check": "Every traversal has the same letters; the root is first in preorder and last in postorder.",
+  "methods": [
+   {
+    "name": "Recursive definition",
+    "how": "Apply node/left/right order recursively.",
+    "when": "Standard."
+   },
+   {
+    "name": "Contour trick",
+    "how": "Walk around the tree; record at left/bottom/right side.",
+    "when": "Best for reading traversals."
+   },
+   {
+    "name": "Rebuild by drawing",
+    "how": "Draw the tree from pre/post + inorder.",
+    "when": "Needed for level order."
+   }
+  ],
+  "best": 1,
+  "why": "The contour walk reads any traversal in one pass without recursion bookkeeping.",
+  "quiz": [
+   {
+    "q": "Preorder C E D, inorder D E C. Root?",
+    "choices": [
+     "D",
+     "C",
+     "E",
+     "Cannot tell"
+    ],
+    "answer": 1,
+    "why": "First in preorder."
+   },
+   {
+    "q": "Postorder of C(E(D), G)?",
+    "choices": [
+     "D E G C",
+     "C E D G",
+     "D E C G",
+     "G D E C"
+    ],
+    "answer": 0,
+    "why": "Left, right, node."
+   }
+  ]
+ },
+ "B-9|DFS/BFS orders with tie rules; DFS pre/postorder": {
+  "steps": [
+   "Write sorted adjacency lists.",
+   "DFS: recursive; visit, then each unmarked neighbor in order; postorder = order of finishing.",
+   "BFS: mark when enqueued; dequeue order = output.",
+   "Directed full DFS: restart from the next unmarked vertex in numeric order."
+  ],
+  "shortcut": "Explicit stack DFS that pushes neighbors in increasing order and skips marked pops visits vertices exactly like recursive DFS with neighbors in DECREASING order, so do the easier recursive trace.",
+  "check": "Pre- and postorder are permutations of the same vertices; the start vertex is first in preorder and last in postorder.",
+  "methods": [
+   {
+    "name": "Recursive DFS / queue BFS",
+    "how": "Standard traces with adjacency lists.",
+    "when": "Best for recursive DFS and BFS."
+   },
+   {
+    "name": "Simulate explicit stack",
+    "how": "Push and pop each neighbor.",
+    "when": "Long stacks; error-prone."
+   },
+   {
+    "name": "Reversed recursive DFS",
+    "how": "Stack DFS equals recursive DFS with reversed neighbor order.",
+    "when": "Best for stack-based DFS."
+   }
+  ],
+  "best": 0,
+  "why": "Recursive DFS and level-wise BFS have the fewest bookkeeping items; for an explicit stack, the reversed-order recursion gives the identical visit order without a growing stack.",
+  "quiz": [
+   {
+    "q": "Stack DFS pushing neighbors ascending, skipping marked pops, visits like:",
+    "choices": [
+     "Recursive DFS ascending",
+     "Recursive DFS descending",
+     "BFS",
+     "Random"
+    ],
+    "answer": 1,
+    "why": "The last pushed (largest) neighbor is explored first."
+   },
+   {
+    "q": "BFS marks when:",
+    "choices": [
+     "dequeued",
+     "enqueued",
+     "both",
+     "finished"
+    ],
+    "answer": 1,
+    "why": "Marking on enqueue prevents duplicates."
+   }
+  ]
+ },
+ "B-9|BFS shortest paths in unweighted graphs": {
+  "steps": [
+   "Ring 0 = {s}; ring k+1 = unmarked neighbors of ring k.",
+   "distTo = ring number.",
+   "edgeTo[w] = the first vertex (in dequeue order, scanning its list) that reached w.",
+   "Path: follow edgeTo back from the target and reverse."
+  ],
+  "shortcut": "Do rings, not a queue: distances are just ring numbers; for edgeTo, the parent is the earliest-dequeued vertex of the previous ring adjacent to w.",
+  "check": "Each edge joins vertices whose distances differ by at most 1.",
+  "methods": [
+   {
+    "name": "Rings",
+    "how": "Ring k+1 = unmarked neighbors of ring k.",
+    "when": "Best for distances."
+   },
+   {
+    "name": "Queue simulation",
+    "how": "Full queue trace.",
+    "when": "Needed for exact order/edgeTo ties."
+   },
+   {
+    "name": "DFS",
+    "how": "Use DFS paths.",
+    "when": "Wrong: DFS paths are not shortest."
+   }
+  ],
+  "best": 0,
+  "why": "Distances are ring numbers, so the queue order only matters for edgeTo ties.",
+  "quiz": [
+   {
+    "q": "BFS distance equals:",
+    "choices": [
+     "DFS depth",
+     "ring number",
+     "edge weight",
+     "degree"
+    ],
+    "answer": 1,
+    "why": "Rings are BFS layers."
+   },
+   {
+    "q": "edgeTo[w] is:",
+    "choices": [
+     "any neighbor",
+     "the first dequeued vertex that reached w",
+     "the smallest neighbor",
+     "w itself"
+    ],
+    "answer": 1,
+    "why": "Set when w is enqueued."
+   }
+  ]
+ },
+ "B-9|Topological sort (reverse postorder); cycle detection": {
+  "steps": [
+   "Reverse postorder: run DFS (given order), record finish order, reverse it.",
+   "Validity of a given order: every edge must point left-to-right.",
+   "Cycle detection: a DAG iff repeatedly removing sources (in-degree 0) removes everything.",
+   "Counting orders: pick each possible source first and recurse on the rest."
+  ],
+  "shortcut": "Check validity per EDGE, not per vertex: write each vertex’s position once, then one scan of the edge list. For counting, a vertex with no edges multiplies the count by n (its position is free), and independent chains interleave by binomials.",
+  "check": "In any topological order every source can be first and every sink last.",
+  "methods": [
+   {
+    "name": "Reverse postorder",
+    "how": "DFS, reverse finishing order.",
+    "when": "Best for producing the specific order."
+   },
+   {
+    "name": "Edge scan for validity",
+    "how": "Position table, check each edge points forward.",
+    "when": "Best for checking options."
+   },
+   {
+    "name": "Source removal (Kahn)",
+    "how": "Repeatedly remove in-degree-0 vertices.",
+    "when": "Best for cycle detection and counting."
+   }
+  ],
+  "best": 1,
+  "why": "Checking validity per edge takes one comparison per edge, far fewer than recomputing orders.",
+  "quiz": [
+   {
+    "q": "To check if “3 2 1 0 6 5 4” is a valid topological order:",
+    "choices": [
+     "Run DFS",
+     "Check each edge u→v has u earlier",
+     "Count sources",
+     "Reverse it"
+    ],
+    "answer": 1,
+    "why": "One pass over edges."
+   },
+   {
+    "q": "A DAG on 7 vertices has one isolated vertex; the other 6 have 3 orders. Total orders?",
+    "choices": [
+     "3",
+     "21",
+     "9",
+     "18"
+    ],
+    "answer": 1,
+    "why": "The isolated vertex goes in any of 7 positions: 21."
+   }
+  ]
+ },
+ "B-9|Design with BFS/DFS (bipartite check, components)": {
+  "steps": [
+   "Bipartite: BFS 2-colouring; any edge between same colours → not bipartite.",
+   "Look for a triangle or other odd cycle first: it immediately proves non-bipartite.",
+   "Components: run union/DFS over the edge list; count roots.",
+   "Largest component = biggest group."
+  ],
+  "shortcut": "Spot an odd cycle (a triangle among listed edges) before colouring: one odd cycle ⇒ false, no colouring needed. For components, count isolated vertices first.",
+  "check": "Component sizes sum to V.",
+  "methods": [
+   {
+    "name": "BFS 2-colouring",
+    "how": "Colour layers, check edges.",
+    "when": "Always works."
+   },
+   {
+    "name": "Find an odd cycle",
+    "how": "Spot a triangle.",
+    "when": "Best for disproving bipartiteness."
+   },
+   {
+    "name": "Count edges",
+    "how": "Use edge parity.",
+    "when": "Meaningless."
+   }
+  ],
+  "best": 1,
+  "why": "One odd cycle proves non-bipartite with no colouring; colouring is still needed to prove bipartite.",
+  "quiz": [
+   {
+    "q": "Edges include 1–2, 2–6, 1–6. Bipartite?",
+    "choices": [
+     "Yes",
+     "No, triangle",
+     "Depends on others",
+     "Yes if connected"
+    ],
+    "answer": 1,
+    "why": "An odd cycle cannot be 2-coloured."
+   },
+   {
+    "q": "Components of 11 vertices where edges touch 10 of them, all connected:",
+    "choices": [
+     "1",
+     "2",
+     "10",
+     "11"
+    ],
+    "answer": 1,
+    "why": "Isolated vertex makes 2."
+   }
+  ]
+ },
+ "B-9|Adjacency list vs matrix trade-offs and runtimes": {
+  "steps": [
+   "Matrix: edge check Θ(1), add edge Θ(1), iterate neighbors Θ(V), iterate all edges / DFS Θ(V²), space Θ(V²).",
+   "List: edge check Θ(deg), add Θ(1), neighbors Θ(deg), all edges / DFS Θ(V + E), space Θ(V + E).",
+   "Counting slots: V headers + 2E entries (undirected).",
+   "Plug in numbers."
+  ],
+  "shortcut": "Memorize one table; for counts, “V + 2E” for undirected lists (V + E directed).",
+  "check": "Undirected list entries = 2E.",
+  "methods": [
+   {
+    "name": "Memorized table",
+    "how": "Costs for each representation.",
+    "when": "Best."
+   },
+   {
+    "name": "Derive",
+    "how": "Reason from structure.",
+    "when": "Slower."
+   },
+   {
+    "name": "Same for both",
+    "how": "Assume equal.",
+    "when": "Wrong."
+   }
+  ],
+  "best": 0,
+  "why": "Fixed facts; recall is minimal work.",
+  "quiz": [
+   {
+    "q": "Iterate all edges with a matrix:",
+    "choices": [
+     "Θ(E)",
+     "Θ(V²)",
+     "Θ(V+E)",
+     "Θ(1)"
+    ],
+    "answer": 1,
+    "why": "Every cell is checked."
+   },
+   {
+    "q": "Undirected list, V=10, E=20: slots + entries?",
+    "choices": [
+     "30",
+     "50",
+     "40",
+     "200"
+    ],
+    "answer": 1,
+    "why": "V + 2E = 50."
+   }
+  ]
+ },
+ "B-10|Dijkstra trace: distTo/edgeTo/PQ every step; negative edges": {
+  "steps": [
+   "Table with columns distTo and edgeTo; mark the source 0.",
+   "Pop the smallest unvisited distTo (ties → smaller vertex); relax its out-edges only if strictly better.",
+   "Repeat until all popped; pop order is the order of final distances.",
+   "With negative edges: Dijkstra’s value for a vertex is frozen when popped; compute the true distance separately."
+  ],
+  "shortcut": "One table, updated in place: per pop, only scan the popped vertex’s out-edges and overwrite cells that improve, never rewriting the PQ.",
+  "check": "Pop order distances are non-decreasing; every distTo[v] = distTo[edgeTo[v]] + w(edgeTo[v] → v).",
+  "methods": [
+   {
+    "name": "Single distTo/edgeTo table",
+    "how": "Update in place per pop.",
+    "when": "Best."
+   },
+   {
+    "name": "Full PQ listing per step",
+    "how": "Write PQ contents every step.",
+    "when": "Slow; same result."
+   },
+   {
+    "name": "Greedy by edges",
+    "how": "Pick shortest edges.",
+    "when": "Wrong."
+   }
+  ],
+  "best": 0,
+  "why": "Only distTo changes matter; PQ contents are implied by the table.",
+  "quiz": [
+   {
+    "q": "Two vertices tie at distTo 2 (vertices 1 and 7). Tie rule smaller first pops:",
+    "choices": [
+     "7",
+     "1",
+     "either",
+     "both"
+    ],
+    "answer": 1,
+    "why": "Smaller vertex number."
+   },
+   {
+    "q": "With a negative edge into a popped vertex, Dijkstra:",
+    "choices": [
+     "fixes it",
+     "keeps the frozen value",
+     "throws",
+     "reruns"
+    ],
+    "answer": 1,
+    "why": "Popped vertices are final."
+   }
+  ]
+ },
+ "B-10|A*: admissible/consistent heuristics; which vertices get visited": {
+  "steps": [
+   "Priority = distTo + h; pop smallest (ties → smaller vertex), relax, stop when the goal is popped.",
+   "Consistency: check h(u) ≤ w(u,v) + h(v) on every edge (both directions if undirected), and h(goal) = 0.",
+   "If consistent → admissible too, answer “both”.",
+   "If not consistent: run Dijkstra from the goal and check h(v) ≤ true dist(v) for admissibility."
+  ],
+  "shortcut": "Check consistency first: it needs only the edge list, and consistent (with h(goal) = 0) implies admissible, so “consistent but not admissible” is never right. Only if consistency fails do you compute true distances.",
+  "check": "With a consistent h, the goal’s popped distance equals the Dijkstra distance.",
+  "methods": [
+   {
+    "name": "Consistency first",
+    "how": "Check each edge; consistent ⇒ admissible.",
+    "when": "Best for classification."
+   },
+   {
+    "name": "Dijkstra from goal + admissibility",
+    "how": "Compute true distances, compare h.",
+    "when": "Needed when not consistent."
+   },
+   {
+    "name": "Trace A*",
+    "how": "Run A* and judge.",
+    "when": "Does not classify h."
+   }
+  ],
+  "best": 0,
+  "why": "Consistency needs only the edge list; since consistent implies admissible (h(goal)=0), half the cases end without a shortest-path run.",
+  "quiz": [
+   {
+    "q": "h is consistent with h(goal)=0. Is it admissible?",
+    "choices": [
+     "Yes",
+     "No",
+     "Maybe",
+     "Only on DAGs"
+    ],
+    "answer": 0,
+    "why": "Consistency implies admissibility."
+   },
+   {
+    "q": "Option “consistent, not admissible” is:",
+    "choices": [
+     "Often right",
+     "Never right (with h(goal)=0)",
+     "Right for undirected graphs",
+     "Right when h>0"
+    ],
+    "answer": 1,
+    "why": "Consistent heuristics are always admissible."
+   }
+  ]
+ },
+ "B-10|Prim and Kruskal traces (Kruskal with WQU)": {
+  "steps": [
+   "Kruskal: sort edges by weight; accept an edge iff its endpoints are in different components.",
+   "Prim (distinct weights): get the MST from Kruskal, then from the start repeatedly add the lightest MST edge touching the tree.",
+   "With ties, trace eager Prim with distTo and the tie rule.",
+   "For WQU arrays in Kruskal: union(u, v) on each accepted edge using the given tie rule."
+  ],
+  "shortcut": "With distinct weights, Prim’s output is a reordering of Kruskal’s edge set: grow along MST edges only, always taking the lightest one at the frontier, so you never scan non-tree edges.",
+  "check": "MST has V − 1 edges, and the totals from Prim and Kruskal agree.",
+  "methods": [
+   {
+    "name": "Kruskal by sorted edges",
+    "how": "Accept if endpoints disconnected.",
+    "when": "Best for MST set."
+   },
+   {
+    "name": "Prim from MST edges",
+    "how": "Grow along MST edges, lightest at frontier.",
+    "when": "Best for Prim order with distinct weights."
+   },
+   {
+    "name": "Eager Prim trace",
+    "how": "Maintain distTo for all vertices.",
+    "when": "Required when ties exist."
+   }
+  ],
+  "best": 1,
+  "why": "With distinct weights, Prim adds exactly MST edges, so restricting to them avoids scanning non-tree edges.",
+  "quiz": [
+   {
+    "q": "With distinct weights, does Prim’s edge set equal Kruskal’s?",
+    "choices": [
+     "Yes",
+     "No",
+     "Only from vertex 0",
+     "Only on DAGs"
+    ],
+    "answer": 0,
+    "why": "The MST is unique."
+   },
+   {
+    "q": "With tied weights and a vertex-number tie rule, Prim order is safest by:",
+    "choices": [
+     "MST shortcut",
+     "Eager Prim trace",
+     "Kruskal order",
+     "Guess"
+    ],
+    "answer": 1,
+    "why": "Ties can change which edge is chosen first."
+   }
+  ]
+ },
+ "B-10|Cut property proofs; MST uniqueness T/F": {
+  "steps": [
+   "Edge e = (u, v, w) is in SOME MST iff u and v are not connected using only edges lighter than w.",
+   "e is in EVERY MST iff u and v are not connected using all other edges of weight ≤ w.",
+   "Unique MST iff no non-tree edge ties the heaviest edge on the tree path it closes.",
+   "All weights distinct ⇒ unique MST immediately."
+  ],
+  "shortcut": "Answer with a single connectivity check on the lighter edges (cycle/cut property) instead of building MSTs; uniqueness only needs checking among tied weights.",
+  "check": "An edge that is the strict maximum on some cycle is in no MST.",
+  "methods": [
+   {
+    "name": "Lighter-edge connectivity",
+    "how": "Check if endpoints connect using lighter edges.",
+    "when": "Best."
+   },
+   {
+    "name": "Build all MSTs",
+    "how": "Enumerate.",
+    "when": "Slow."
+   },
+   {
+    "name": "Smallest edge rule",
+    "how": "Only smallest edges are in MSTs.",
+    "when": "Wrong."
+   }
+  ],
+  "best": 0,
+  "why": "One connectivity check decides membership by the cut/cycle properties.",
+  "quiz": [
+   {
+    "q": "Edge 2–4 (4); 2 and 4 connected by 3,1,1 edges. In some MST?",
+    "choices": [
+     "Yes",
+     "No",
+     "Only unique MST",
+     "Depends on start"
+    ],
+    "answer": 1,
+    "why": "It is the strict max on a cycle."
+   },
+   {
+    "q": "All weights distinct ⇒ MST:",
+    "choices": [
+     "unique",
+     "not unique",
+     "may vary",
+     "doesn’t exist"
+    ],
+    "answer": 0,
+    "why": "Distinct weights give a unique MST."
+   }
+  ]
+ },
+ "B-10|DAG shortest paths via topological order; reductions": {
+  "steps": [
+   "Find a topological order (reverse DFS postorder or source-removal).",
+   "Initialize dist[s] = 0, others ∞ (−∞ for longest).",
+   "Relax each vertex’s out-edges in topological order, keeping the smaller (larger for longest) value.",
+   "Read off distances."
+  ],
+  "shortcut": "Each edge is relaxed exactly once, in one pass, so negative weights are fine; longest paths are the same pass with max instead of min.",
+  "check": "For every edge u→v: dist[v] ≤ dist[u] + w (≥ for longest).",
+  "methods": [
+   {
+    "name": "Topological relaxation",
+    "how": "Relax in topological order once.",
+    "when": "Best; handles negative weights."
+   },
+   {
+    "name": "Dijkstra",
+    "how": "Standard Dijkstra.",
+    "when": "Wrong with negative edges."
+   },
+   {
+    "name": "Bellman–Ford",
+    "how": "Relax all edges V−1 times.",
+    "when": "Correct but many more relaxations."
+   }
+  ],
+  "best": 0,
+  "why": "Each edge is relaxed exactly once, versus V−1 rounds for Bellman–Ford, and negative edges are fine.",
+  "quiz": [
+   {
+    "q": "DAG with negative edges; fewest relaxations:",
+    "choices": [
+     "Dijkstra",
+     "Topological relaxation",
+     "Bellman–Ford",
+     "BFS"
+    ],
+    "answer": 1,
+    "why": "E relaxations total."
+   },
+   {
+    "q": "Longest paths in a DAG:",
+    "choices": [
+     "Impossible",
+     "Same pass with max",
+     "Need Dijkstra",
+     "Need negation and Dijkstra"
+    ],
+    "answer": 1,
+    "why": "Topological order allows max."
+   }
+  ]
+ },
+ "B-11|Hash table insert & resize traces": {
+  "steps": [
+   "Find the resize points: resize right after the insert that makes N/M exceed the load factor; list M’s values.",
+   "Final M decides everything: bucket = floorMod(key, final M).",
+   "Each chain holds its keys in INSERTION order (doubling-rehash preserves it).",
+   "For strings: Horner mod M: h = (h·(31 mod M) + c) mod M."
+  ],
+  "shortcut": "Skip the intermediate tables: with doubling and in-order rehashing, the final table equals inserting every key directly into the final M in the original order. For string hashes, reduce mod M at every Horner step (exact for short strings and for any power-of-two M).",
+  "check": "Final N/M must be ≤ the load factor; every key in bucket b satisfies key mod M = b.",
+  "methods": [
+   {
+    "name": "Full rehash trace",
+    "how": "Rebuild tables at each resize.",
+    "when": "Slow."
+   },
+   {
+    "name": "Final-M direct",
+    "how": "Find final M, bucket keys in insertion order.",
+    "when": "Best."
+   },
+   {
+    "name": "Horner mod M",
+    "how": "For strings, reduce mod M each step.",
+    "when": "Best for string buckets."
+   }
+  ],
+  "best": 1,
+  "why": "Doubling with in-order rehash keeps chains in insertion order, so the final table equals inserting directly into the final M.",
+  "quiz": [
+   {
+    "q": "Start M=4, resize when N/M > 1 (doubling), 10 inserts. Final M?",
+    "choices": [
+     "8",
+     "16",
+     "32",
+     "4"
+    ],
+    "answer": 1,
+    "why": "Resize at N=5 (→8) and N=9 (→16)."
+   },
+   {
+    "q": "Bucket of “ab” with M = 8 (hash = 97·31 + 98):",
+    "choices": [
+     "1",
+     "2",
+     "0",
+     "3"
+    ],
+    "answer": 0,
+    "why": "3105 mod 8 = 1."
+   }
+  ]
+ },
+ "B-11|Separate chaining runtime; load factor": {
+  "steps": [
+   "Load factor α = N/M; with a good hash, average chain length ≈ α.",
+   "Resizing keeps α bounded ⇒ get/put Θ(1) average.",
+   "All keys in one bucket: chain ops cost Θ(N) each (list) or Θ(log N) (balanced tree).",
+   "For a load factor number: double M while N &gt; LF·M; answer N / final M."
+  ],
+  "shortcut": "Final M = smallest power-of-two multiple of the start with N ≤ LF·M, computed directly.",
+  "check": "N/M ≤ load-factor limit at the end.",
+  "methods": [
+   {
+    "name": "Load-factor reasoning",
+    "how": "Chain length ≈ N/M.",
+    "when": "Best."
+   },
+   {
+    "name": "Simulate inserts",
+    "how": "Track M per insert.",
+    "when": "Slow."
+   },
+   {
+    "name": "Assume Θ(1) always",
+    "how": "Ignore bad hashes.",
+    "when": "Wrong for all-colliding keys."
+   }
+  ],
+  "best": 0,
+  "why": "N/M decides average cost; final M is found by doubling directly.",
+  "quiz": [
+   {
+    "q": "M starts 16, doubles when N/M > 2; N = 66. Load factor?",
+    "choices": [
+     "66/32",
+     "33/32",
+     "66/128",
+     "2"
+    ],
+    "answer": 1,
+    "why": "M = 64."
+   },
+   {
+    "q": "All keys collide, chains are linked lists: N puts total:",
+    "choices": [
+     "Θ(N)",
+     "Θ(N²)",
+     "Θ(N log N)",
+     "Θ(1)"
+    ],
+    "answer": 1,
+    "why": "Each put scans the chain."
+   }
+  ]
+ },
+ "B-11|Good vs bad hashCode": {
+  "steps": [
+   "Valid iff equal objects always get equal hashes: use only fields equals compares, deterministic, no identity hash.",
+   "Good = spreads typical keys: avoid constants, symmetric formulas (x + y, x·y), or ignoring fields.",
+   "For bucket counts: compute each hash mod M and tally.",
+   "Largest tally = biggest bucket."
+  ],
+  "shortcut": "For validity, ask one question per option: does it use anything equals ignores (other fields, randomness, identity)? If not, it is valid, however bad.",
+  "check": "<code>return 0</code> is always valid (but terrible).",
+  "methods": [
+   {
+    "name": "Field-usage check",
+    "how": "Valid iff uses only equals fields, deterministic.",
+    "when": "Best for validity."
+   },
+   {
+    "name": "Compute buckets",
+    "how": "Tally hash mod M.",
+    "when": "Needed for bucket sizes."
+   },
+   {
+    "name": "Judge by spread",
+    "how": "Call good hashes valid.",
+    "when": "Confuses good with valid."
+   }
+  ],
+  "best": 0,
+  "why": "Validity is one property per option; quality only matters for bucket-count questions.",
+  "quiz": [
+   {
+    "q": "equals uses x, y. Is return 0 valid?",
+    "choices": [
+     "Yes",
+     "No",
+     "Only for small N",
+     "Throws"
+    ],
+    "answer": 0,
+    "why": "Equal objects get equal hashes."
+   },
+   {
+    "q": "equals uses x, y. return x + y + z is:",
+    "choices": [
+     "valid",
+     "invalid, uses z",
+     "valid but slow",
+     "valid if z = 0"
+    ],
+    "answer": 1,
+    "why": "Equal objects may differ in z."
+   }
+  ]
+ },
+ "B-11|equals/hashCode contract bugs; mutating keys": {
+  "steps": [
+   "Note the hash at insertion time for each stored key (stored with the entry).",
+   "A lookup succeeds iff the probe’s current hash equals a stored hash AND (same object or equals true).",
+   "Mutating a key that affects hashCode strands it: neither the object nor an equal-to-old copy is found.",
+   "If hashCode is constant (or unaffected), only equals matters."
+  ],
+  "shortcut": "Two-column check per lookup: hash match? then ==/equals match? Mutation changes the object’s current hash but never its stored hash.",
+  "check": "Size only grows when add fails to find a match; a stranded key can be added twice.",
+  "methods": [
+   {
+    "name": "Stored vs current hash table",
+    "how": "Record hash at insert; compare per lookup.",
+    "when": "Best."
+   },
+   {
+    "name": "Equals only",
+    "how": "Assume equal objects are found.",
+    "when": "Wrong after mutation."
+   },
+   {
+    "name": "Run full HashMap mentally",
+    "how": "Simulate buckets.",
+    "when": "Slow."
+   }
+  ],
+  "best": 0,
+  "why": "Lookup = hash match then equals, so two columns decide every query.",
+  "quiz": [
+   {
+    "q": "hashCode constant 7, equals not overridden. get(new K(3,4)) after put(k1(3,4)):",
+    "choices": [
+     "value",
+     "null",
+     "exception",
+     "7"
+    ],
+    "answer": 1,
+    "why": "Identity equals fails."
+   },
+   {
+    "q": "Mutated key, hash changed. s.add(key) again → size:",
+    "choices": [
+     "unchanged",
+     "+1",
+     "−1",
+     "0"
+    ],
+    "answer": 1,
+    "why": "It is not found, so added again."
+   }
+  ]
+ },
+ "B-11|Choose the right data structure (design questions)": {
+  "steps": [
+   "Underline the required operations and their target costs.",
+   "Match: index + append → ArrayList; both ends Θ(1) → deque; min/max/top-k → heap; ordered/range → balanced BST; membership Θ(1) → hash set; prefix → trie; connectivity → disjoint sets; splice at iterator → linked list.",
+   "Eliminate options failing any one requirement.",
+   "Pick the survivor."
+  ],
+  "shortcut": "Find the ONE requirement only one structure meets (e.g. prefix queries ⇒ trie, connected groups ⇒ WQU) and answer from it.",
+  "check": "Every listed operation meets its bound for the chosen structure.",
+  "methods": [
+   {
+    "name": "Unique-requirement match",
+    "how": "Find the requirement only one structure meets.",
+    "when": "Best."
+   },
+   {
+    "name": "Elimination",
+    "how": "Strike options failing any requirement.",
+    "when": "Reliable, slightly longer."
+   },
+   {
+    "name": "Familiarity",
+    "how": "Pick the most common structure.",
+    "when": "Often wrong."
+   }
+  ],
+  "best": 0,
+  "why": "One distinctive requirement usually identifies the answer immediately; elimination is the fallback.",
+  "quiz": [
+   {
+    "q": "Autocomplete by prefix:",
+    "choices": [
+     "HashSet",
+     "Trie",
+     "Heap",
+     "WQU"
+    ],
+    "answer": 1,
+    "why": "Prefix traversal."
+   },
+   {
+    "q": "k largest from a stream with O(k) memory:",
+    "choices": [
+     "Heap",
+     "Trie",
+     "ArrayList",
+     "LinkedList"
+    ],
+    "answer": 0,
+    "why": "Min-heap of size k."
+   }
+  ]
+ },
+ "B-12|Trie insert/contains/prefix traces": {
+  "steps": [
+   "Node count = 1 + (number of distinct non-empty prefixes of the keys).",
+   "contains(s) is true iff s is one of the inserted keys (reaching a node is not enough).",
+   "Prefix stats: subtree size of “no” = number of distinct prefixes starting with “no”.",
+   "Keys that are prefixes of other keys = marked nodes with children."
+  ],
+  "shortcut": "Count nodes without drawing: sort the keys; each key adds (its length − longest common prefix with the previous key in sorted order); add 1 for the root.",
+  "check": "Nodes ≤ 1 + total characters.",
+  "methods": [
+   {
+    "name": "Draw trie",
+    "how": "Insert each key.",
+    "when": "Standard."
+   },
+   {
+    "name": "Sorted LCP count",
+    "how": "Sort keys; add length − LCP with previous.",
+    "when": "Best for node counts."
+   },
+   {
+    "name": "Total characters",
+    "how": "Count all characters.",
+    "when": "Overcounts shared prefixes."
+   }
+  ],
+  "best": 1,
+  "why": "Sorted adjacent LCPs count shared prefixes exactly without drawing.",
+  "quiz": [
+   {
+    "q": "Trie nodes (with root) for a, ab, b:",
+    "choices": [
+     "4",
+     "5",
+     "3",
+     "6"
+    ],
+    "answer": 0,
+    "why": "Prefixes a, ab, b plus root."
+   },
+   {
+    "q": "Inserted “ntoet”, not “ntoe”. contains(“ntoe”)?",
+    "choices": [
+     "true",
+     "false",
+     "exception",
+     "depends"
+    ],
+    "answer": 1,
+    "why": "Node not marked."
+   }
+  ]
+ },
+ "B-12|keysWithPrefix, longestPrefixOf": {
+  "steps": [
+   "keysWithPrefix(p): all stored keys starting with p, in alphabetical (DFS) order, shorter key before its extensions.",
+   "longestPrefixOf(q): the longest stored key that is a prefix of q.",
+   "Check stored keys against q directly.",
+   "Report."
+  ],
+  "shortcut": "Skip the trie: filter the key list by “starts with p” and sort it; for longestPrefixOf, test only keys that start with q’s first letter.",
+  "check": "keysWithPrefix output is sorted; longestPrefixOf result is a stored key and a prefix of q.",
+  "methods": [
+   {
+    "name": "Filter list and sort",
+    "how": "Select keys starting with p, sort.",
+    "when": "Best."
+   },
+   {
+    "name": "Trie DFS",
+    "how": "Walk the trie.",
+    "when": "Same result, more drawing."
+   },
+   {
+    "name": "Unsorted output",
+    "how": "List in insertion order.",
+    "when": "Wrong order."
+   }
+  ],
+  "best": 0,
+  "why": "Same answer as DFS with alphabetical children, but without building the trie.",
+  "quiz": [
+   {
+    "q": "Keys gdo, gdood, gg. keysWithPrefix(“gd”):",
+    "choices": [
+     "gdo gdood",
+     "gdood gdo",
+     "gg",
+     "gdo"
+    ],
+    "answer": 0,
+    "why": "Shorter key first."
+   },
+   {
+    "q": "longestPrefixOf(“ttonne”) with keys t, tt, tto:",
+    "choices": [
+     "t",
+     "tt",
+     "tto",
+     "ttonne"
+    ],
+    "answer": 2,
+    "why": "Longest stored prefix."
+   }
+  ]
+ },
+ "B-12|Trie runtime vs hash map / BST": {
+  "steps": [
+   "Trie contains/insert: Θ(L) (independent of N).",
+   "Hash map: Θ(L) to hash + compare (average).",
+   "Balanced BST: Θ(log N) comparisons × up to L chars = Θ(L log N).",
+   "Unsorted list with long shared prefixes: Θ(N L)."
+  ],
+  "shortcut": "Multiply (number of string comparisons) × (characters per comparison); for tries it is one character per level.",
+  "check": "Only the trie and hash table are independent of N.",
+  "methods": [
+   {
+    "name": "Comparisons × chars",
+    "how": "Multiply.",
+    "when": "Best."
+   },
+   {
+    "name": "Ignore L",
+    "how": "Count comparisons only.",
+    "when": "Wrong for strings."
+   },
+   {
+    "name": "Simulate",
+    "how": "Count on example.",
+    "when": "Slow."
+   }
+  ],
+  "best": 0,
+  "why": "String cost is comparisons times characters read.",
+  "quiz": [
+   {
+    "q": "Balanced BST of strings, contains:",
+    "choices": [
+     "Θ(log N)",
+     "Θ(L log N)",
+     "Θ(L)",
+     "Θ(N)"
+    ],
+    "answer": 1,
+    "why": "log N comparisons of L chars."
+   },
+   {
+    "q": "Trie contains:",
+    "choices": [
+     "Θ(L)",
+     "Θ(log N)",
+     "Θ(N)",
+     "Θ(LN)"
+    ],
+    "answer": 0,
+    "why": "One node per character."
+   }
+  ]
+ },
+ "B-12|Node representations (array vs map); TST basics": {
+  "steps": [
+   "R-way array trie: slots = nodes × R, non-null links = nodes − 1.",
+   "TST nodes = number of distinct non-empty prefixes (same as trie nodes minus root).",
+   "TST search: at each node compare; smaller → left, larger → right (same char position), equal → middle (next char).",
+   "Count every node compared until a match ends or you fall off."
+  ],
+  "shortcut": "No drawing for counts: nodes from distinct prefixes, slots = nodes × R. For TST search cost, only build the BST of first characters (in insertion order) along the search path.",
+  "check": "Non-null links in a trie = nodes − 1.",
+  "methods": [
+   {
+    "name": "Prefix counts",
+    "how": "Nodes = distinct prefixes; slots = nodes × R.",
+    "when": "Best."
+   },
+   {
+    "name": "Draw nodes",
+    "how": "Draw arrays.",
+    "when": "Slow."
+   },
+   {
+    "name": "Count keys",
+    "how": "Use number of keys.",
+    "when": "Wrong."
+   }
+  ],
+  "best": 0,
+  "why": "Counts follow from distinct prefixes without drawing arrays.",
+  "quiz": [
+   {
+    "q": "13 nodes, R = 26: slots?",
+    "choices": [
+     "338",
+     "312",
+     "26",
+     "13"
+    ],
+    "answer": 0,
+    "why": "13 × 26."
+   },
+   {
+    "q": "Non-null links in a 12-node trie:",
+    "choices": [
+     "11",
+     "12",
+     "13",
+     "0"
+    ],
+    "answer": 0,
+    "why": "Every node but the root has a parent link."
+   }
+  ]
+ },
+ "B-13|Identify the sort from intermediate arrays": {
+  "steps": [
+   "Selection: prefix = the k smallest in final order; suffix otherwise almost untouched (only swaps).",
+   "Insertion: prefix sorted (not necessarily smallest overall), suffix exactly as in the input.",
+   "Mergesort (top-down): sorted blocks aligned with the recursive halves; other blocks untouched.",
+   "Heapsort: suffix = largest items in final order; prefix is a max-heap."
+  ],
+  "shortcut": "Test invariants, not simulations: check the suffix (unchanged input → insertion; largest sorted → heapsort), then the prefix (global smallest → selection; block-aligned sorted runs → merge).",
+  "check": "The matched sort’s invariant must hold over the entire snapshot, not just a part.",
+  "methods": [
+   {
+    "name": "Simulate all sorts",
+    "how": "Run each candidate.",
+    "when": "Slow."
+   },
+   {
+    "name": "Invariant tests",
+    "how": "Check prefix/suffix invariants.",
+    "when": "Best."
+   },
+   {
+    "name": "Look for sortedness",
+    "how": "Pick the most sorted-looking.",
+    "when": "Unreliable."
+   }
+  ],
+  "best": 1,
+  "why": "Each sort leaves a distinctive invariant that is checked by scanning the snapshot once.",
+  "quiz": [
+   {
+    "q": "Suffix equals the original input exactly; prefix sorted:",
+    "choices": [
+     "Selection",
+     "Insertion",
+     "Merge",
+     "Heap"
+    ],
+    "answer": 1,
+    "why": "Insertion leaves the suffix untouched."
+   },
+   {
+    "q": "Largest items sorted at the end; prefix is a max-heap:",
+    "choices": [
+     "Heapsort",
+     "Selection",
+     "Merge",
+     "Insertion"
+    ],
+    "answer": 0,
+    "why": "Sort-down phase."
+   }
+  ]
+ },
+ "B-13|Stability": {
+  "steps": [
+   "Stable: insertion, merge, counting, LSD radix, 3-list quicksort.",
+   "Not stable: selection, heapsort, Hoare-partition quicksort.",
+   "For a trace: follow only the long-distance swaps (selection) or root/last swaps (heap); tags of equal keys get reordered there.",
+   "Write the final order."
+  ],
+  "shortcut": "A sort is unstable iff it moves items in long jumps over others (swap-based selection/heap/Hoare); adjacent-swap and queue/merge-based sorts are stable.",
+  "check": "A stable sort’s output lists equal keys in their original tag order.",
+  "methods": [
+   {
+    "name": "Long-jump rule",
+    "how": "Long-distance swaps ⇒ unstable.",
+    "when": "Best for classification."
+   },
+   {
+    "name": "Trace tags",
+    "how": "Simulate with tagged items.",
+    "when": "Needed for final order."
+   },
+   {
+    "name": "Assume stable",
+    "how": "Treat all as stable.",
+    "when": "Wrong."
+   }
+  ],
+  "best": 0,
+  "why": "Stability follows from how items move; tracing is only needed for the exact output.",
+  "quiz": [
+   {
+    "q": "Stable:",
+    "choices": [
+     "Heapsort",
+     "Mergesort",
+     "Selection",
+     "Hoare quicksort"
+    ],
+    "answer": 1,
+    "why": "Merge takes left on ties."
+   },
+   {
+    "q": "Selection on 3a 3b 1c:",
+    "choices": [
+     "1c 3a 3b",
+     "1c 3b 3a",
+     "3a 3b 1c",
+     "3b 1c 3a"
+    ],
+    "answer": 1,
+    "why": "Swap of 1c with 3a puts 3a last."
+   }
+  ]
+ },
+ "B-13|Best/worst runtimes for selection, insertion, heap, merge": {
+  "steps": [
+   "Selection: Θ(n²) always.",
+   "Insertion: Θ(n + inversions): best Θ(n) sorted, worst Θ(n²) reversed.",
+   "Merge: Θ(n log n) always.",
+   "Heap: Θ(n log n) (best Θ(n) only when all keys equal)."
+  ],
+  "shortcut": "Only insertion sort is input-sensitive among these four: answer the others from memory.",
+  "check": "No comparison sort beats Θ(n log n) worst case.",
+  "methods": [
+   {
+    "name": "Table recall",
+    "how": "Only insertion is input-sensitive.",
+    "when": "Best."
+   },
+   {
+    "name": "Derive",
+    "how": "Analyze per input.",
+    "when": "Slower."
+   },
+   {
+    "name": "Assume Θ(n log n)",
+    "how": "For all.",
+    "when": "Wrong for selection/insertion."
+   }
+  ],
+  "best": 0,
+  "why": "Fixed facts.",
+  "quiz": [
+   {
+    "q": "Insertion sort on sorted input:",
+    "choices": [
+     "Θ(n)",
+     "Θ(n²)",
+     "Θ(n log n)",
+     "Θ(1)"
+    ],
+    "answer": 0,
+    "why": "No inversions."
+   },
+   {
+    "q": "Selection sort best case:",
+    "choices": [
+     "Θ(n)",
+     "Θ(n²)",
+     "Θ(n log n)",
+     "Θ(1)"
+    ],
+    "answer": 1,
+    "why": "Always scans the rest."
+   }
+  ]
+ },
+ "B-13|Inversions and insertion sort; in-place or not; which sort when": {
+  "steps": [
+   "Inversions: for each item, count smaller items to its right; sum.",
+   "Insertion-sort swaps = inversions.",
+   "Comparisons = inversions + (n − 1) − (number of new prefix minima at positions 1…n−1).",
+   "Swaps during the first k iterations = inversions inside the first k+1 items."
+  ],
+  "shortcut": "Comparisons follow from the inversion count: each iteration makes one failing comparison except when the item becomes a new minimum (it runs to index 0).",
+  "check": "Inversions ≤ n(n−1)/2; comparisons ≥ swaps.",
+  "methods": [
+   {
+    "name": "Inversion count + formulas",
+    "how": "Swaps = inversions; comparisons = inv + n−1 − prefix minima.",
+    "when": "Best."
+   },
+   {
+    "name": "Simulate insertion sort",
+    "how": "Count each comparison.",
+    "when": "Slow."
+   },
+   {
+    "name": "Comparisons = swaps",
+    "how": "Equate them.",
+    "when": "Wrong."
+   }
+  ],
+  "best": 0,
+  "why": "Counts follow from inversions without simulating each comparison.",
+  "quiz": [
+   {
+    "q": "[2,1,3]: comparisons?",
+    "choices": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "answer": 1,
+    "why": "1 + 2 − 1 = 2."
+   },
+   {
+    "q": "Swaps in insertion sort equal:",
+    "choices": [
+     "n",
+     "inversions",
+     "n²",
+     "comparisons"
+    ],
+    "answer": 1,
+    "why": "Each swap removes one inversion."
+   }
+  ]
+ },
+ "B-14|Quicksort partition traces (given scheme)": {
+  "steps": [
+   "Hoare (61B): L moves right while item &lt; pivot, G moves left while item &gt; pivot; if L &lt; G swap and step both, else swap pivot with a[G].",
+   "3-way: smaller (in arrival order), equal, larger, concatenated.",
+   "For multi-level questions, partition each side with its own leftmost pivot.",
+   "Write the array."
+  ],
+  "shortcut": "For 3-way, write the three lists in one left-to-right scan. For Hoare, list only the “wrong-side” items: from the left those ≥ pivot, from the right those ≤ pivot, and pair them up; the swaps are exactly those pairs until they cross.",
+  "check": "After a partition, everything left of the pivot ≤ pivot ≤ everything right of it.",
+  "methods": [
+   {
+    "name": "Pointer trace",
+    "how": "Move L/G step by step.",
+    "when": "Standard."
+   },
+   {
+    "name": "Wrong-side pairing",
+    "how": "Pair left items ≥ pivot with right items ≤ pivot.",
+    "when": "Best."
+   },
+   {
+    "name": "Sort subarrays",
+    "how": "Sort around pivot.",
+    "when": "Wrong order."
+   }
+  ],
+  "best": 1,
+  "why": "Swaps are exactly the paired wrong-side items, so listing them avoids pointer stepping.",
+  "quiz": [
+   {
+    "q": "3-way partition of [2, 6, 1, 3, 2]:",
+    "choices": [
+     "[1, 2, 2, 6, 3]",
+     "[1, 2, 2, 3, 6]",
+     "[2, 2, 1, 6, 3]",
+     "[6, 3, 1, 2, 2]"
+    ],
+    "answer": 0,
+    "why": "smaller [1], equal [2, 2], larger [6, 3]."
+   },
+   {
+    "q": "After a partition:",
+    "choices": [
+     "array sorted",
+     "left ≤ pivot ≤ right",
+     "pivot at index 0",
+     "pivot at end"
+    ],
+    "answer": 1,
+    "why": "Partition invariant."
+   }
+  ]
+ },
+ "B-14|Worst-case inputs; quickselect runtimes": {
+  "steps": [
+   "Leftmost-pivot quicksort with 3-list partition hits the maximum n(n−1)/2 iff every pivot is the min or max of its subarray.",
+   "Since partitioning keeps arrival order: each element must be the min or max of itself and everything after it.",
+   "Quickselect: partition, recurse only into the side holding the wanted index (adjust it by the left size), count calls.",
+   "Expected Θ(n), worst Θ(n²)."
+  ],
+  "shortcut": "Scan left to right and check each element is an extreme of its remaining suffix; the first failure eliminates the input.",
+  "check": "Sorted and reverse-sorted inputs are always worst cases.",
+  "methods": [
+   {
+    "name": "Suffix-extreme check",
+    "how": "Each element is min or max of its suffix.",
+    "when": "Best."
+   },
+   {
+    "name": "Simulate quicksort",
+    "how": "Count comparisons.",
+    "when": "Slow."
+   },
+   {
+    "name": "Only sorted inputs",
+    "how": "Assume only sorted/reversed.",
+    "when": "Misses others."
+   }
+  ],
+  "best": 0,
+  "why": "A single scan decides each option.",
+  "quiz": [
+   {
+    "q": "[1, 3, 2, 4] worst case?",
+    "choices": [
+     "Yes",
+     "No, 3 is not extreme of {3, 2, 4}",
+     "Yes, starts sorted",
+     "Only reversed"
+    ],
+    "answer": 1,
+    "why": "3 splits {2, 4}."
+   },
+   {
+    "q": "Quickselect expected runtime:",
+    "choices": [
+     "Θ(n)",
+     "Θ(n log n)",
+     "Θ(n²)",
+     "Θ(log n)"
+    ],
+    "answer": 0,
+    "why": "Geometric shrink."
+   }
+  ]
+ },
+ "B-14|Comparison-sort lower bound (log n!)": {
+  "steps": [
+   "Need 2^c ≥ n! (leaves of the decision tree).",
+   "Answer = ⌈log₂ n!⌉ = ⌈Σ log₂ k⌉.",
+   "For a claim with c comparisons: impossible iff 2^c &lt; n!.",
+   "Compare."
+  ],
+  "shortcut": "Convert via powers of 10: log₂(n!) ≈ 3.32 × log₁₀(n!) (e.g. 12! ≈ 4.79×10⁸ → 8.68 × 3.32 ≈ 28.8 → 29); 2¹⁰ ≈ 10³.",
+  "check": "log₂ n! is a bit below n log₂ n − 1.44n.",
+  "methods": [
+   {
+    "name": "Powers of 10",
+    "how": "log₂ n! ≈ 3.32 log₁₀ n!.",
+    "when": "Best."
+   },
+   {
+    "name": "Sum logs",
+    "how": "Σ log₂ k.",
+    "when": "Exact but long."
+   },
+   {
+    "name": "n log n",
+    "how": "Use n log₂ n.",
+    "when": "Overestimates."
+   }
+  ],
+  "best": 0,
+  "why": "Few multiplications give the exact ceiling.",
+  "quiz": [
+   {
+    "q": "⌈log₂ 10!⌉ (10! = 3628800)?",
+    "choices": [
+     "21",
+     "22",
+     "33",
+     "20"
+    ],
+    "answer": 1,
+    "why": "log₂ ≈ 21.79."
+   },
+   {
+    "q": "Can 12 items be sorted with 30 comparisons (12! ≈ 4.79×10⁸)?",
+    "choices": [
+     "Ruled out",
+     "Not ruled out",
+     "Impossible",
+     "Only with radix"
+    ],
+    "answer": 1,
+    "why": "2³⁰ ≈ 1.07×10⁹ ≥ 12!."
+   }
+  ]
+ },
+ "B-14|Counting sort and LSD/MSD radix traces and runtimes": {
+  "steps": [
+   "Counting sort: counts → starts (running sums); item goes to starts[key] + (number of earlier items with the same key).",
+   "LSD after pass k = input sorted stably by its last k digits (characters).",
+   "MSD level 1: stable sort by first character; level 2: within each group by second character (ended strings first).",
+   "Runtime: counting Θ(N + R); LSD Θ(W(N + R))."
+  ],
+  "shortcut": "Jump to pass k directly: sort the input by (number mod 10^k) — or the last k characters — keeping input order for ties, instead of doing passes 1…k.",
+  "check": "After the final pass the array is fully sorted; after pass k, the last k digits are non-decreasing.",
+  "methods": [
+   {
+    "name": "Pass-by-pass",
+    "how": "Do each pass.",
+    "when": "Slow."
+   },
+   {
+    "name": "Mod 10^k jump",
+    "how": "Stable sort by last k digits.",
+    "when": "Best."
+   },
+   {
+    "name": "Full sort",
+    "how": "Sort completely.",
+    "when": "Wrong for intermediate passes."
+   }
+  ],
+  "best": 1,
+  "why": "LSD after k passes equals stable sort by the last k digits, so one sort replaces k passes.",
+  "quiz": [
+   {
+    "q": "LSD after 2 passes on 123, 321, 213:",
+    "choices": [
+     "213 321 123",
+     "123 213 321",
+     "321 213 123",
+     "213 123 321"
+    ],
+    "answer": 0,
+    "why": "Last two digits 13, 21, 23."
+   },
+   {
+    "q": "Counting sort runtime:",
+    "choices": [
+     "Θ(N + R)",
+     "Θ(N log N)",
+     "Θ(R log N)",
+     "Θ(N²)"
+    ],
+    "answer": 0,
+    "why": "Counts plus placement."
+   }
+  ]
+ },
+ "B-14|Choose a sort under constraints; sorting T/F": {
+  "steps": [
+   "Fast in practice, no stability: quicksort.",
+   "Stable + guaranteed N log N: mergesort; in place + guaranteed: heapsort.",
+   "Fixed-width integer/string keys: LSD radix; small key range: counting sort.",
+   "Nearly sorted/tiny: insertion; minimize writes: selection."
+  ],
+  "shortcut": "Match the single strongest constraint (stable? in place? guaranteed? key type?) to the one sort that satisfies it.",
+  "check": "The chosen sort meets every stated constraint.",
+  "methods": [
+   {
+    "name": "Strongest constraint",
+    "how": "Match it to one sort.",
+    "when": "Best."
+   },
+   {
+    "name": "Elimination",
+    "how": "Strike unsuitable options.",
+    "when": "Reliable."
+   },
+   {
+    "name": "Default quicksort",
+    "how": "Always pick quicksort.",
+    "when": "Wrong for stability."
+   }
+  ],
+  "best": 0,
+  "why": "One constraint usually identifies a unique sort.",
+  "quiz": [
+   {
+    "q": "Stable, guaranteed N log N:",
+    "choices": [
+     "Mergesort",
+     "Heapsort",
+     "Quicksort",
+     "Selection"
+    ],
+    "answer": 0,
+    "why": "Mergesort."
+   },
+   {
+    "q": "In place, guaranteed N log N:",
+    "choices": [
+     "Heapsort",
+     "Mergesort",
+     "Insertion",
+     "Radix"
+    ],
+    "answer": 0,
+    "why": "Heapsort."
+   }
+  ]
+ },
+ "B-15|Build a Huffman tree and code from frequencies": {
+  "steps": [
+   "Repeatedly merge the two smallest weights (write the merged weight).",
+   "Code length of a symbol = number of merges above it (its depth).",
+   "Total bits = sum of all merged weights.",
+   "For codes: lighter subtree = 0, heavier = 1 (as stated)."
+  ],
+  "shortcut": "Total encoded bits = the sum of the merged (internal) weights — no code lengths needed. For lengths, count how many merges each symbol takes part in.",
+  "check": "Total = Σ freq × length; Huffman total ≤ fixed-length total (⌈log₂ k⌉ × N).",
+  "methods": [
+   {
+    "name": "Merge and sum",
+    "how": "Total = sum of merged weights.",
+    "when": "Best for totals."
+   },
+   {
+    "name": "Lengths × freq",
+    "how": "Compute code lengths.",
+    "when": "Needed for lengths."
+   },
+   {
+    "name": "Fixed-length",
+    "how": "Use ⌈log₂ k⌉ bits.",
+    "when": "Not Huffman."
+   }
+  ],
+  "best": 0,
+  "why": "Every merge adds one bit to each symbol below it, so the sum of merged weights is the total.",
+  "quiz": [
+   {
+    "q": "Frequencies 1, 2, 3, 4: Huffman total bits?",
+    "choices": [
+     "19",
+     "20",
+     "10",
+     "16"
+    ],
+    "answer": 0,
+    "why": "Merges 3, 6, 10."
+   },
+   {
+    "q": "Code length of a symbol equals:",
+    "choices": [
+     "its frequency",
+     "its depth",
+     "number of symbols",
+     "log₂ freq"
+    ],
+    "answer": 1,
+    "why": "Number of merges above it."
+   }
+  ]
+ },
+ "B-15|Decode prefix-free codes": {
+  "steps": [
+   "Read bits left to right; the moment the buffer equals a codeword, output it and clear.",
+   "Prefix-free check: sort codewords; a violation can only be a codeword followed by its extension in sorted order.",
+   "For Huffman decode, build the codes first (see Huffman), then decode.",
+   "Report."
+  ],
+  "shortcut": "Greedy decoding is safe because the code is prefix-free; for the prefix-free test, compare only alphabetically adjacent codewords.",
+  "check": "Total bits used = length of the string; re-encode to confirm.",
+  "methods": [
+   {
+    "name": "Greedy decode",
+    "how": "Emit when buffer matches.",
+    "when": "Best."
+   },
+   {
+    "name": "Tree walk",
+    "how": "Walk Huffman tree.",
+    "when": "Equivalent."
+   },
+   {
+    "name": "Backtracking",
+    "how": "Try splits.",
+    "when": "Unnecessary."
+   }
+  ],
+  "best": 0,
+  "why": "Prefix-free codes decode uniquely and greedily.",
+  "quiz": [
+   {
+    "q": "{00, 1, 111} prefix-free?",
+    "choices": [
+     "Yes",
+     "No",
+     "Only for 00",
+     "Depends"
+    ],
+    "answer": 1,
+    "why": "1 prefixes 111."
+   },
+   {
+    "q": "Code O=100, E=11, R=0. Decode 110:",
+    "choices": [
+     "ER",
+     "RE",
+     "O",
+     "EO"
+    ],
+    "answer": 0,
+    "why": "11 → E, 0 → R."
+   }
+  ]
+ },
+ "B-15|Limits of compression": {
+  "steps": [
+   "Number of bitstrings of length ≤ k = 2^(k+1) − 1.",
+   "A lossless compressor maps distinct inputs to distinct outputs (pigeonhole).",
+   "Compare the claimed number of inputs with that count.",
+   "Answer."
+  ],
+  "shortcut": "Answer = 2^(k+1) − 1 in one line; any claim above it is false.",
+  "check": "Fewer than 1 in 2^(n−k−1) of n-bit inputs can shrink to ≤ k bits.",
+  "methods": [
+   {
+    "name": "Pigeonhole count",
+    "how": "2^(k+1) − 1 outputs.",
+    "when": "Best."
+   },
+   {
+    "name": "Guess",
+    "how": "Assume compressors exist.",
+    "when": "Wrong."
+   },
+   {
+    "name": "Entropy",
+    "how": "Estimate entropy.",
+    "when": "Overkill."
+   }
+  ],
+  "best": 0,
+  "why": "Counting outputs bounds inputs directly.",
+  "quiz": [
+   {
+    "q": "Max inputs compressed to ≤ 13 bits:",
+    "choices": [
+     "16383",
+     "8192",
+     "16384",
+     "13"
+    ],
+    "answer": 0,
+    "why": "2¹⁴ − 1."
+   },
+   {
+    "q": "Can every 20-bit file shrink to ≤ 19 bits?",
+    "choices": [
+     "Yes",
+     "No",
+     "Only random files",
+     "Only text"
+    ],
+    "answer": 1,
+    "why": "2²⁰ − 1 < 2²⁰."
+   }
+  ]
+ },
+ "B-15|Software-engineering facts: complexity, deep vs shallow modules": {
+  "steps": [
+   "Complexity = what makes a system hard to understand and modify (not speed).",
+   "Symptoms: change amplification (one change → many edits), cognitive load (much to know), unknown unknowns (worst: you can’t tell what to change).",
+   "Deep module = simple interface, much hidden; shallow = pass-throughs.",
+   "Strategic vs tactical: invest in design vs just make it work."
+  ],
+  "shortcut": "Map each statement to one definition; “no symptom” when a decision lives in exactly one place behind one method.",
+  "check": "Unknown unknowns are always the worst symptom; pass-through methods are always shallow.",
+  "methods": [
+   {
+    "name": "Definition matching",
+    "how": "Map to definitions.",
+    "when": "Best."
+   },
+   {
+    "name": "Intuition",
+    "how": "Judge by feel.",
+    "when": "Unreliable."
+   },
+   {
+    "name": "Speed-based",
+    "how": "Equate complexity with runtime.",
+    "when": "Wrong."
+   }
+  ],
+  "best": 0,
+  "why": "Each statement matches one definition.",
+  "quiz": [
+   {
+    "q": "Date format literal in 22 files:",
+    "choices": [
+     "Change amplification",
+     "Cognitive load",
+     "Unknown unknowns",
+     "None"
+    ],
+    "answer": 0,
+    "why": "One change, many edits."
+   },
+   {
+    "q": "Pass-through methods form:",
+    "choices": [
+     "Deep module",
+     "Shallow module",
+     "Information hiding",
+     "Strategic code"
+    ],
+    "answer": 1,
+    "why": "Interface without hidden work."
+   }
+  ]
+ }
+}
