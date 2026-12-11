@@ -8,6 +8,8 @@
 <meta name="theme-color" content="#0f1318" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2315773a'/%3E%3Ctext x='32' y='45' font-size='36' text-anchor='middle' fill='white' font-family='Georgia,serif'%3EA%3C/text%3E%3C/svg%3E">
 <title>Finals Prep</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f5f6f8;--surface:#fff;--ink:#16202c;--muted:#5b6677;--rule:#dfe3ea;--accent:#1f4cc9;--accent-bg:#ecf1ff;--on-accent:#fff;--ok:#127a3a;--ok-bg:#e9f7ee;--on-ok:#fff;--bad:#b42323;--bad-bg:#fff0ef;--warn:#9a4c08;--warn-bg:#fff5e8;
 --c54:#7a3fb8;--c54-bg:#f3ecfc;--c55:#1f4cc9;--c55-bg:#ecf1ff;--cB:#127a3a;--cB-bg:#e9f7ee;--cA:#5b6677;--cA-bg:#eef0f4;--code:#f2f4f8;
@@ -154,6 +156,46 @@ aside.toc .trow{font-size:.84rem;min-height:34px}
 .modebar button small{font-size:12px;opacity:.75}
 .modebar button.on{background:var(--accent);color:var(--on-accent)}
 .backtest{position:sticky;top:6px;z-index:6;width:100%;margin-bottom:10px}
+
+/* ===== minimal modern layer ===== */
+:root{--bg:#f7f7f8;--surface:#fff;--ink:#101318;--muted:#6b7280;--rule:#e8e8ec;--accent:#2f5ae0;--accent-bg:#eef2fe;--sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c0d10;--surface:#15171b;--ink:#eceef2;--muted:#9aa1ad;--rule:#25282e;--accent:#8ea8ff;--accent-bg:#1a2036}}
+:root[data-theme="dark"]{--bg:#0c0d10;--surface:#15171b;--ink:#eceef2;--muted:#9aa1ad;--rule:#25282e;--accent:#8ea8ff;--accent-bg:#1a2036}
+body{font-family:var(--sans);font-feature-settings:"cv11","ss01";letter-spacing:-.006em;-webkit-font-smoothing:antialiased}
+.bar{background:color-mix(in srgb,var(--surface) 80%,transparent);-webkit-backdrop-filter:saturate(180%) blur(16px);backdrop-filter:saturate(180%) blur(16px);border-bottom:1px solid var(--rule)}
+.brand{font-weight:700;letter-spacing:-.02em}
+.bar nav button{border-radius:8px;font-weight:500}.bar nav button.on{background:var(--accent-bg);color:var(--accent)}
+.card,.tile{border:1px solid var(--rule);border-radius:20px;padding:22px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.tile{border-top:1px solid var(--rule);position:relative;overflow:hidden}.tile::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--cc)}
+h1{font-size:1.55rem;font-weight:700;letter-spacing:-.022em}h2{font-weight:650;letter-spacing:-.015em}h3{font-weight:600}
+.kicker{font-size:.68rem;font-weight:600;letter-spacing:.07em}
+.btn{border-radius:12px;min-height:48px;font-weight:600;font-size:.97rem;transition:transform .06s,opacity .15s}.btn:active{transform:scale(.99)}
+.btn.ghost{background:transparent;border:1px solid var(--rule);color:var(--ink)}.btn.ghost:hover{background:var(--bg)}
+.cta{border-radius:14px;padding:14px 16px;font-weight:600;box-shadow:0 1px 2px rgba(16,24,40,.08)}
+.ghostlink{font-family:var(--sans);font-weight:500}
+.lesson{font-family:var(--sans);font-size:1.02rem;line-height:1.75}
+.b-def,.b-thm,.b-formula,.b-steps,.b-warn,.b-tip{font-family:var(--sans);border-radius:0 12px 12px 0;border-left:3px solid var(--rule);background:color-mix(in srgb,var(--bg) 70%,var(--surface));padding:12px 16px}
+.b-def{border-left-color:var(--accent)}.b-thm{border-left-color:var(--c54)}.b-steps{border-left-color:var(--ink)}.b-warn{border-left-color:var(--bad)}.b-tip{border-left-color:var(--ok)}
+.b-formula{border-left:0;border-radius:12px;background:var(--code)}
+.b-example{font-family:var(--sans);border:1px solid var(--rule);border-radius:14px;background:var(--surface);padding:14px 16px}
+.lab{font-size:.66rem;font-weight:600;letter-spacing:.08em}
+.note{border-radius:12px}.fb{border-radius:12px}
+.choice{border-radius:12px;transition:border-color .12s,background .12s}.choice:hover{border-color:color-mix(in srgb,var(--accent) 40%,var(--rule))}
+.choice:has(input:checked){border-color:var(--accent);background:var(--accent-bg)}
+input.in,textarea.in{border-radius:12px;background:var(--surface)}input.in:focus,textarea.in:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-bg)}
+.meter{height:6px}.meter i{background:var(--accent)}
+details.fold{background:var(--surface);border-radius:14px}details.fold>summary{list-style:none;font-weight:500}details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::before{content:"›";display:inline-block;width:14px;color:var(--muted);transition:transform .15s}details.fold[open]>summary::before{transform:rotate(90deg)}
+.srow{border-radius:10px;border-top:0;padding:10px 8px;margin:1px 0}.srow .num{font-weight:600}
+.ring{width:66px;height:66px}.ring b{width:54px;height:54px;font-weight:600}
+.modebar{top:calc(var(--barh,60px) + 8px);border-radius:12px;padding:4px;gap:4px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.modebar button{flex-direction:row;justify-content:center;gap:8px;min-height:40px;border-radius:9px;font-weight:500}
+.modebar button b{font-weight:600}.modebar button small{font-size:.78rem}
+.modebar button.on{background:var(--ink);color:var(--surface)}
+.backtest{top:calc(var(--barh,60px) + 60px)}
+.tag{border-radius:6px;font-weight:600;background:var(--bg);color:var(--muted)}
+.step2{font-family:var(--sans);font-weight:500}
+.q{font-size:1.05rem;line-height:1.65}
 </style>
 </head>
 <body>
@@ -235,6 +277,7 @@ function goDead(){ if(DEAD) return; DEAD=true; CUR=null; document.body.innerHTML
 try{ const bc=new BroadcastChannel('finals-prep-'+KEY); bc.onmessage=e=>{ if(e.data&&e.data.hello&&e.data.tab!==TAB) goDead(); }; bc.postMessage({hello:1,tab:TAB}); }catch(e){}
 addEventListener('storage',e=>{ if(e.key!==KEY||!e.newValue) return; try{ const o=JSON.parse(e.newValue); if(o.tab!==TAB0&&o.savedAt>LOADED+1000) goDead(); }catch(x){} });
 const $=id=>document.getElementById(id);
+const setBarH=()=>{ const b=document.querySelector('.bar'); if(b) document.documentElement.style.setProperty('--barh',b.offsetHeight+'px'); }; addEventListener('resize',setBarH); addEventListener('load',setBarH); setTimeout(setBarH,0);
 const unent=x=>String(x).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&');
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const CN={'54':'Math 54','55':'Math 55','B':'CS 61B','A':'All courses'};
@@ -350,7 +393,7 @@ function synQ(sp){ const D=CONTENT[sp.u]; const it=synPool(sp.u,sp.k)[sp.j]; if(
 const MQP='Best method: ';
 function secOf(Q){ if(!Q) return -1; if(Q.sec!=null) return Q.sec; const ty=String(Q.type||'').replace(MQP,''); return (SECMAP[Q.unit]||[]).findIndex(a=>a.includes(ty)); }
 function whereHTML(Q){ if(!Q||!Q.unit) return ''; const k=secOf(Q), D=CONTENT[Q.unit], ti=D&&k>=0&&D.lesson[k]?plain(D.lesson[k].title):'';
-  return `<div class="small muted" style="margin-bottom:6px">📍 ${esc(uname(Q.unit))}${k>=0?` › ${(()=>{ const cc=Q.unit[0]==='B'?'B':Q.unit.slice(0,2), ci=unitsOf(cc).indexOf(Q.unit)+1; return ci+'.'+(k+1); })()}${ti?' '+esc(ti):''}`:(Q.kind==='pz'?' › chapter build':'')}${Q.type?` · <b>${esc(Q.type)}</b>`:''}</div>`; }
+  return `<div class="small muted" style="margin-bottom:6px">${esc(uname(Q.unit))}${k>=0?` › ${(()=>{ const cc=Q.unit[0]==='B'?'B':Q.unit.slice(0,2), ci=unitsOf(cc).indexOf(Q.unit)+1; return ci+'.'+(k+1); })()}${ti?' '+esc(ti):''}`:(Q.kind==='pz'?' › chapter build':'')}${Q.type?` · <b>${esc(Q.type)}</b>`:''}</div>`; }
 function mqSpec(u,ty,qi){ const f=FASTD[u+'|'+ty]; if(!f||!(f.quiz||[]).length) return null; return {mq:1,u,ty,i:qi!=null&&f.quiz[qi]?qi:makeRng(seed()).int(0,f.quiz.length-1),s1:seed()}; }
 function mqQ(sp){ const f=FASTD[sp.u+'|'+sp.ty], qz=f&&(f.quiz||[])[sp.i]; if(!qz) return null;
   return {kind:'mc',prompt:`<p class="small muted">Method choice · ${esc(sp.ty)}</p>${qz.q}`,choices:qz.choices,answer:qz.answer,order:makeRng(sp.s1).shuffle(qz.choices.map((c,i)=>i)),solution:`${qz.why}${methodsHTML(f)}`,unit:sp.u,type:MQP+sp.ty,gen:null,mq:1}; }
@@ -496,8 +539,8 @@ function home(){ chrome('',false); const td=today(), fin={}; exams.forEach(k=>fi
   $('main').innerHTML=`<div class="tiles">${COURSES.map(c=>{ const st=cstats(c), d=cdetail(c), t=resumeTask(c), k=fin[c], days=k?Math.max(0,daysBetween(td,k.d)):null;
       return `<section class="tile c${c}"><div><div class="kicker">${k?fmt(k.d)+' · '+esc(k.title.replace(/^.*FINAL · /,'')):''}</div><h2>${CN[c]}</h2></div>
         <div class="ringrow"><div class="ring" style="--p:${testPct(c)}"><b>${testPct(c)}%</b></div><div class="stats"><b>${testCleared(c)}/${runFlat(c).length}</b> sub-chapters cleared in the Test${(S.gx||{})[c]&&S.gx[c].fin?`<br>final round ${S.gx[c].fin.n}/${S.gx[c].fin.need}`:''}${days!=null?`<br><b>${days}</b> day${days===1?'':'s'} to the final`:''}</div></div>
-        ${(S.gx||{})[c]&&S.gx[c].complete?`<div class="note ok"><b>Course complete ✓</b></div>`:''}<button class="cta" data-run="${c}">🎯 ${(S.gx||{})[c]?'Continue the Test':'Start the Test'} →<small>${(()=>{ const g=(S.gx||{})[c], f=runFlat(c), x=g&&g.i<f.length?f[g.redo&&g.redo.length?g.redo[0]:g.i]:f[0]; return g&&g.i>=f.length?'Final round':(x?esc(chapLabel(c,x.u,x.k)):''); })()}</small></button>
-        ${t?`<button class="btn ghost" data-c="${c}" style="width:100%;margin-top:8px">📖 Learn</button>`:''}
+        ${(S.gx||{})[c]&&S.gx[c].complete?`<div class="note ok"><b>Course complete ✓</b></div>`:''}<button class="cta" data-run="${c}">${(S.gx||{})[c]?'Continue the Test':'Start the Test'} →<small>${(()=>{ const g=(S.gx||{})[c], f=runFlat(c), x=g&&g.i<f.length?f[g.redo&&g.redo.length?g.redo[0]:g.i]:f[0]; return g&&g.i>=f.length?'Final round':(x?esc(chapLabel(c,x.u,x.k)):''); })()}</small></button>
+        ${t?`<button class="btn ghost" data-c="${c}" style="width:100%;margin-top:8px">Learn</button>`:''}
         <button class="ghostlink" data-open="${c}">See every sub-chapter</button></section>`; }).join('')}</div>
     <div class="narrow"><button class="btn ghost" id="rdy">See where you’re short (Readiness) →</button><p class="small muted" id="bkline" style="margin-top:10px">${bkStatus()}</p></div>
     <div class="narrow"><details class="fold"><summary><b>Use another device</b> <span class="small muted">· your progress is saved in this browser</span></summary><p class="small muted">Copy your progress code here and paste it on the other device.</p><div class="row"><button class="btn ghost" id="ex">Copy progress code</button><button class="btn ghost" id="im">Paste a code</button></div></details></div>`;
@@ -516,7 +559,7 @@ async function courseView(){ const c=S.course||'54'; VIEW='course'; chrome('',fa
   const g=(S.gx||{})[c], flat=runFlat(c), tp=testPct(c), curT=g&&g.i<flat.length?flat[g.redo&&g.redo.length?g.redo[0]:g.i]:(g?null:flat[0]);
   $('main').innerHTML=`<div class="narrow c${c}">${modeBar(c,'test')}<div class="card"><div class="kicker">${k?fmt(k.d)+' · '+esc(k.title.replace(/^.*FINAL · /,''))+' · '+Math.max(0,daysBetween(td,k.d))+' days':''}</div>
       <div class="ringrow"><div class="ring" style="--p:${tp}"><b>${tp}%</b></div><div><h1 style="margin:0">${CN[c]}</h1><div class="stats"><b>${testCleared(c)}/${flat.length}</b> sub-chapters cleared in the Test${g&&g.fin?` · final round ${g.fin.n}/${g.fin.need}`:''}${g&&g.complete?' · <b>complete ✓</b>':''}<br><span class="muted">Progress counts only what the Test has verified.</span></div></div></div>
-      <button class="cta" id="runb" style="margin-top:14px">🎯 ${g?'Continue the Test':'Start the Test'} →<small>${curT?esc(chapLabel(c,curT.u,curT.k)):(g&&g.complete?'Complete · endless review':'Final round: 40 in a row')}</small></button>
+      <button class="cta" id="runb" style="margin-top:14px">${g?'Continue the Test':'Start the Test'} →<small>${curT?esc(chapLabel(c,curT.u,curT.k)):(g&&g.complete?'Complete · endless review':'Final round: 40 in a row')}</small></button>
        ${dueErr(c).length||dueHard(c).length?`<button class="btn" id="fixm" style="margin-top:10px;width:100%;background:var(--bad);color:var(--on-ok)">Fix ${dueErr(c).length+dueHard(c).length} due mistake${dueErr(c).length+dueHard(c).length>1?'s':''} first →</button>`:''}</div>
     <div class="card"><div class="kicker">Chapters → sub-chapters · ✓ cleared in the Test · tap one to read it</div>
       ${us.map((u,ci)=>{ const D=CONTENT[u]||{lesson:[]}, n=D.lesson.length, dn=D.lesson.filter((x,k)=>tokOf(u,k)).length;
@@ -641,7 +684,7 @@ async function runView(c){ VIEW='run'; chrome('',false); const g=runState(c), fl
     ${g.i<flat.length&&secNeed?`<div class="crow" style="grid-template-columns:1fr auto;margin-top:4px"><span class="meter"><i style="width:${Math.round(100*secHave/secNeed)}%"></i></span><span class="small muted">this sub-chapter ${Math.round(100*secHave/secNeed)}%</span></div>`:''}
     ${g.focus?`<div class="note warn small" style="margin-top:10px"><b>Proving a weak spot:</b> ${esc(g.focus.r.type)} · ${g.focus.got}/${g.focus.need} in a row. It keeps coming back until you get it right ${g.focus.need} times running.</div>`:''}
     ${g.redo.length?`<div class="note warn small" style="margin-top:6px">Re-clearing an earlier section you missed: ${esc(plain(CONTENT[flat[g.redo[0]].u].lesson[flat[g.redo[0]].k].title))}</div>`:''}
-    <div style="margin-top:10px">${g.q.focus?'<span class="tag" style="background:var(--warn-bg)">Weak spot</span> ':(g.q.review?'<span class="tag">Review from earlier</span> ':'')}${whereHTML(Q)}<button class="ghostlink" id="gstudy" style="padding:0">📖 Study this sub-chapter</button></div>
+    <div style="margin-top:10px">${g.q.focus?'<span class="tag" style="background:var(--warn-bg)">Weak spot</span> ':(g.q.review?'<span class="tag">Review from earlier</span> ':'')}${whereHTML(Q)}<button class="ghostlink" id="gstudy" style="padding:0">Study this sub-chapter</button></div>
     <form id="gf"><div class="q">${Q.prompt}</div>${Q.kind==='pz'?(()=>{ const pick=g.q.pick||[]; return `<p class="small muted">Tap the lines in order; leave the wrong ones out. Tap a chosen line to remove it.</p><div class="pz ans ${Q.code?'code':''}" id="gpa">${pick.map((k,i)=>`<button type="button" data-j="${i}">${Q.code?esc(unent(Q.all[k])):Q.all[k]}</button>`).join('')||'<span class="small muted" style="padding:8px">Nothing yet.</span>'}</div><div class="pz ${Q.code?'code':''}" id="gpl">${Q.order.filter(k=>!pick.includes(k)).map((k,pp)=>`<button type="button" data-p="${pp}">${Q.code?esc(unent(Q.all[k])):Q.all[k]}</button>`).join('')}</div>`; })():inputHTML(Q,'ga',g.q.answered?g.q.v:g.q.draft)}<button class="btn" id="gsub" type="submit">Submit</button></form><div id="gfb"></div>
     <details class="fold"><summary><b>Scratch work</b></summary><textarea class="in" id="gscr" style="min-height:120px">${esc(g.q.scr||'')}</textarea></details></div></div>`;
   $('gstudy').onclick=()=>studySection(c,fx.u,fx.k);
@@ -653,7 +696,7 @@ async function runView(c){ VIEW='run'; chrome('',false); const g=runState(c), fl
     if(ok){ $('gfb').innerHTML=`<div class="fb ok"><b>Correct ✓</b>${g.q.focus&&!g.focus?' <b>Weak spot proven ✓</b>':''}<div style="margin-top:8px"><b>Solution:</b> ${Q.solution||''}</div></div>${fastHTML(Q)}<button class="btn go" id="gn">Next →</button>`; }
     else { $('gfb').innerHTML=`<div class="fb bad"><b>Found a weak spot ✗</b> ${g.q.review?'This was from a section you had cleared, so it’s un-passed and gets re-cleared next.':'This type now keeps coming back until you get it right 3 times running.'}<div style="margin-top:8px"><b>Solution:</b> ${Q.solution||''}</div></div>${fastHTML(Q)}
         <div id="gfix">${g.q.fixed?'<p class="small">✓ Corrected.</p>':`<p class="small"><b>Enter the correct answer</b> (from the solution) to continue:</p>${inputHTML(Q,'gx',null)}<button class="btn ghost" id="gfx" type="button">Confirm</button><p class="small muted" id="gfm" role="status"></p>`}</div>
-        <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn go" id="gn" ${g.q.fixed?'':'disabled'}>Keep testing →</button><button class="btn ghost" id="gst2" ${g.q.fixed?'':'disabled'}>📖 Study this sub-chapter first</button></div>`;
+        <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn go" id="gn" ${g.q.fixed?'':'disabled'}>Keep testing →</button><button class="btn ghost" id="gst2" ${g.q.fixed?'':'disabled'}>Study this sub-chapter first</button></div>`;
       if($('gfx')) $('gfx').onclick=()=>{ const v=readInput(Q,'gx'); if(v!=null&&grade(Q,v)){ g.q.fixed=true; save(); $('gfix').innerHTML='<p class="small">✓ Corrected.</p>'; $('gn').disabled=false; $('gst2').disabled=false; $('gn').focus(); } else $('gfm').textContent='Not yet — read the solution again.'; };
       $('gst2').onclick=()=>{ const x=g.q.review||flat[g.q.seg]; g.q=null; save(); studySection(c,x.u,x.k); }; }
     $('gn').onclick=()=>{ g.q=null; save(); runView(c); window.scrollTo(0,0); }; if(ok) $('gn').focus(); };
@@ -680,7 +723,7 @@ const tokOf=(u,k)=>!!(S.tok||{})[u+'|'+k];
 function testCleared(c){ return runFlat(c).filter(x=>tokOf(x.u,x.k)).length; }
 function testPct(c){ const g=(S.gx||{})[c], n=runFlat(c).length; if(!g) return 0; if(g.complete) return 100; return Math.min(99,Math.floor(95*testCleared(c)/Math.max(1,n)+(g.fin?5*g.fin.n/g.fin.need:0))); }
 function chapLabel(c,u,k){ const ci=unitsOf(c).indexOf(u), D=CONTENT[u]; return `Chapter ${ci+1}, sub-chapter ${ci+1}.${k+1}${D&&D.lesson[k]?': '+plain(D.lesson[k].title):''}`; }
-function modeBar(c,on){ return `<div class="modebar" role="tablist"><button role="tab" aria-selected="${on==='learn'}" class="${on==='learn'?'on':''}" data-mode="learn"><b>📖 Learn</b><small>read any sub-chapter</small></button><button role="tab" aria-selected="${on==='test'}" class="${on==='test'?'on':''}" data-mode="test"><b>🎯 Test</b><small>${testPct(c)}% · pass it all to finish</small></button></div>`; }
+function modeBar(c,on){ return `<div class="modebar" role="tablist"><button role="tab" aria-selected="${on==='learn'}" class="${on==='learn'?'on':''}" data-mode="learn"><b>Learn</b><small>read any sub-chapter</small></button><button role="tab" aria-selected="${on==='test'}" class="${on==='test'?'on':''}" data-mode="test"><b>Test</b><small>${testPct(c)}% · pass it all to finish</small></button></div>`; }
 document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('#rtt')){ go('run'); return; } const b=e.target.closest&&e.target.closest('[data-mode]'); if(!b) return; const c=S.course||'54';
   if(b.dataset.mode==='test'){ S.ret=c; save(); go('run'); return; }
   const g=(S.gx||{})[c], flat=runFlat(c), x=g&&g.q?(g.q.review||flat[Math.min(g.q.seg,flat.length-1)]):null;
@@ -794,7 +837,7 @@ async function learnView(t,nx){ const D=await loadOr(t,t.u); if(!D||VIEW!=='task
   S.seen[key+'|'+i]=1; save();
   const nextLabel=subOK(i)?(i<n-1?'Next sub-chapter →':'On to the chapter check →'):(cards.length?`Flashcards for this sub-chapter (${cards.length}) →`:(hasCheck?'Check this sub-chapter →':(i<n-1?'Next sub-chapter →':'On to the chapter check →')));
   const H=byKey['H:'+t.u]; const side=sideFor(t);
-  $('main').innerHTML=`${modeBar(t.c,'learn')}${S.ret===t.c&&(S.gx||{})[t.c]?`<button class="btn go backtest" id="rtt">🎯 Back to the test →</button>`:''}<div class="tasklayout">${side}<div class="card">${head(t,nx)}<div class="narrowonly">${toc}</div>
+  $('main').innerHTML=`${modeBar(t.c,'learn')}${S.ret===t.c&&(S.gx||{})[t.c]?`<button class="btn go backtest" id="rtt">Back to the test →</button>`:''}<div class="tasklayout">${side}<div class="card">${head(t,nx)}<div class="narrowonly">${toc}</div>
     ${i===0?`<div class="note info">${D.summary}</div>`:''}
     ${subHead}
     ${types.some(ty=>FASTD[t.u+'|'+ty])?`<details class="fold"><summary><b>Every way to solve this sub-chapter’s problems, and which is optimal</b> <span class="small muted">· ${types.filter(ty=>FASTD[t.u+'|'+ty]).length} question types</span></summary>${types.filter(ty=>FASTD[t.u+'|'+ty]).map(ty=>`<h3 style="margin-top:12px">${esc(ty)}</h3>${methodsHTML(FASTD[t.u+'|'+ty])}`).join('')}</details>`:''}
