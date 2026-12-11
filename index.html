@@ -714,6 +714,17 @@ async function runJava(program){ program=program.replace(/\bpublic\s+(final\s+)?
   cheerpOSAddStringFile('/str/S'+id+'.java',program);
   await cheerpjRunMain('Grader','/app'+BASE+'cj/grader.jar:/app'+BASE+'cj/ecj.jar','/str/S'+id+'.java','/files/g'+id,'/files/r'+id+'.txt');
   const txt=await (await cjFileBlob('/files/r'+id+'.txt')).text(); const nl=txt.indexOf('\n'); return {status:txt.slice(0,nl<0?txt.length:nl).trim(),out:nl<0?'':txt.slice(nl+1)}; }
+// bound every loop in student code so an infinite loop ends as TIMEOUT instead of freezing the page
+function guardLoops(src){ let out='', i=0; const n=src.length;
+  const close=k=>{ let d=0; for(let x=k;x<n;x++){ const c=src[x]; if(c==='"'||c==="'"){ x++; while(x<n&&src[x]!==c){ if(src[x]==='\\') x++; x++; } continue; } if(c==='(') d++; else if(c===')'){ d--; if(!d) return x; } } return -1; };
+  while(i<n){ const m=/\b(while|for)\s*\(/g; m.lastIndex=i; const r=m.exec(src); if(!r){ out+=src.slice(i); break; }
+    const open=r.index+r[0].length-1, end=close(open); if(end<0){ out+=src.slice(i); break; }
+    const inner=src.slice(open+1,end); out+=src.slice(i,r.index);
+    if(r[1]==='while') out+='while (__G.t() && ('+guardLoops(inner)+'))';
+    else { const parts=inner.split(';'); if(parts.length===3) out+='for ('+parts[0]+'; __G.t() && ('+(parts[1].trim()||'true')+');'+parts[2]+')'; else out+='for ('+inner+')'; }
+    i=end+1; }
+  return out; }
+const GUARD='\nclass __G { static long n; static boolean t(){ if(++n>30000000L) throw new Error("__TIMEOUT__"); return true; } }\n';
 const normOut=x=>String(x).replace(/\r/g,'').split('\n').map(l=>l.replace(/\s+$/,'')).join('\n').replace(/\n+$/,'');
 function writeIt(t,nx,PZ,stages,on,done,P,p){ const K=t.key+'|w'+P.i; S.ws=S.ws||{}; if(S.ws[K]==null) S.ws[K]=unent(p.test.starter);
   $('main').innerHTML=`<div class="card">${head(t,nx,stages,on)}<div class="kicker">Write ${P.i+1} of ${PZ.length} · graded by compiling and running hidden tests</div><h2>${p.title}</h2><p>${p.goal}</p>
@@ -725,7 +736,7 @@ function writeIt(t,nx,PZ,stages,on,done,P,p){ const K=t.key+'|w'+P.i; S.ws=S.ws|
   $('run').onclick=async()=>{ const b=$('run'); b.disabled=true; b.textContent=CJREADY?'Compiling and running…':'Loading Java (first time can take ~30 s)…';
     const bad=$('code').value.match(/System\s*\.\s*(setOut|setErr|setIn|exit)|Runtime\b|\bstatic\s*\{|java\s*\.\s*lang\s*\.\s*reflect|getDeclared|setAccessible|ProcessBuilder|\bThread\b|class\s+Main\b|PrintStream|FileDescriptor/);
     if(bad){ b.disabled=false; b.textContent='Run the tests'; $('ro').innerHTML=`<div class="fb bad"><b>Not allowed here:</b> <code>${esc(bad[0])}</code>. Write only the method; the tests must see your real output.</div>`; return; }
-    let r; try{ r=await runJava(unent(p.test.harness).replace('//@@STUDENT@@',$('code').value)); }catch(e){ $('ro').innerHTML=`<div class="fb bad">Couldn’t start Java in this browser (${esc(e.message||e)}). Use “Build from lines” for now.</div>`; b.disabled=false; b.textContent='Run the tests'; return; }
+    let r; try{ r=await runJava(unent(p.test.harness).replace('//@@STUDENT@@',guardLoops($('code').value))+GUARD); if(/__TIMEOUT__/.test(r.out)) r.status='TIMEOUT'; }catch(e){ $('ro').innerHTML=`<div class="fb bad">Couldn’t start Java in this browser (${esc(e.message||e)}). Use “Build from lines” for now.</div>`; b.disabled=false; b.textContent='Run the tests'; return; }
     b.disabled=false; b.textContent='Run the tests';
     const pass=r.status==='OUTPUT'&&normOut(r.out)===normOut(p.test.expected);
     logAns({ctx:'code:'+t.key,u:t.u,ty:'write code',q:plain(p.title),a:$('code').value.slice(0,4000),ok:pass,status:r.status});
