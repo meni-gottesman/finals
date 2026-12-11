@@ -1,0 +1,5076 @@
+{
+ "55-A|Truth tables; tautology / contradiction / contingency": {
+  "steps": [
+   "Classify: hunt the single falsifying (or satisfying) assignment instead of writing all rows.",
+   "For an implication X → Y, force X = T and Y = F and see if it is consistent; if impossible → tautology.",
+   "For a ∧ / ∨ formula, pin the variables each conjunct forces; one forced row → count is tiny.",
+   "Row counting: count FALSE rows by forcing (usually fewer), answer = 2ⁿ − #false. ‘Between H and F’: if H ⇒ F, answer = 2<sup>#F-true − #H-true</sup>."
+  ],
+  "shortcut": "Never write 8 or 16 full rows: solve for the rows that make the main connective false (→ false only when T→F, ∨ false only when all disjuncts false). Each forced literal halves the search.",
+  "check": "Plug the found assignment back in once; for counts, #true + #false must equal 2ⁿ.",
+  "methods": [
+   {
+    "name": "Full truth table",
+    "how": "Write all 2ⁿ rows and every subformula column.",
+    "when": "Safe for 2 variables; slow and error-prone at 3–4 variables (dozens of cells)."
+   },
+   {
+    "name": "Falsifying-row hunt",
+    "how": "Assume the formula is F, propagate forced values; contradiction ⇒ tautology, success ⇒ not a tautology (one witness row).",
+    "when": "Best for → and ∨ at top level; also gives the satisfying row for ‘contingency’."
+   },
+   {
+    "name": "Laws then classify",
+    "how": "Simplify with implication/De Morgan/absorption to a short form, then read off.",
+    "when": "Good when the formula collapses (e.g. q ∨ ¬q appears); slower if it doesn't."
+   },
+   {
+    "name": "Count by forcing (row counts)",
+    "how": "Count rows where the main connective fails: e.g. X → Y false rows = #(X true and Y false), counted by cases on the few variables involved.",
+    "when": "Best for ‘how many rows are true’ with 4 variables."
+   }
+  ],
+  "best": 1,
+  "why": "The falsifying-row hunt touches only the variables the main connective forces, so it typically needs 1–3 case checks instead of 8–16 rows × many columns, and each check is one consistent assignment you can verify. A full table wins only for 2 variables or when you need every row anyway (e.g. listing them).",
+  "quiz": [
+   {
+    "q": "To classify ((p → q) ∧ (q → r)) → (p → r), which approach needs the fewest evaluations?",
+    "choices": [
+     "Write all 8 rows",
+     "Assume it is false: p = T, r = F forces q to fail one premise — contradiction",
+     "Convert to CNF",
+     "Test only p = q = r = T"
+    ],
+    "answer": 1,
+    "why": "False needs p→r false (p = T, r = F); then q = T breaks q→r and q = F breaks p→q, so no falsifying row: tautology in one chain."
+   },
+   {
+    "q": "Over p, q, r, s, how many rows make (p ∧ q) → (r ∨ s) FALSE?",
+    "choices": [
+     "1",
+     "3",
+     "4",
+     "12"
+    ],
+    "answer": 0,
+    "why": "False only when p = q = T and r = s = F: exactly one row (so it is true in 15). Counting the false side is one case."
+   }
+  ]
+ },
+ "55-A|Prove equivalences with logical laws (no truth table)": {
+  "steps": [
+   "Rewrite every → as ¬A ∨ B (and ↔ as two implications).",
+   "Push ¬ in with De Morgan; then distribute or factor to match the target.",
+   "For multiple-choice: test one candidate row that makes the original false and eliminate choices that are true there."
+  ],
+  "shortcut": "Memorize the four factorings: (p→r)∧(q→r) ≡ (p∨q)→r, (p→q)∧(p→r) ≡ p→(q∧r), (p→r)∨(q→r) ≡ (p∧q)→r, (p→q)∨(p→r) ≡ p→(q∨r). Many ‘equivalent?’ items are one of these.",
+  "check": "Pick one assignment that makes the original false; the claimed equivalent must also be false there.",
+  "methods": [
+   {
+    "name": "Chain of laws",
+    "how": "Implication law, De Morgan, distributive, contrapositive, step by step.",
+    "when": "Required when the question says ‘prove with laws’; fastest when the target form is known."
+   },
+   {
+    "name": "Truth table both sides",
+    "how": "Compare columns over all rows.",
+    "when": "Certain but slow; only use to check, not when laws are required."
+   },
+   {
+    "name": "Counterexample row (for ‘not equivalent’)",
+    "how": "Find one row where the two sides differ.",
+    "when": "Fastest to show NON-equivalence; useless to prove equivalence."
+   },
+   {
+    "name": "Normal-form comparison",
+    "how": "Reduce both sides to DNF/CNF and compare.",
+    "when": "Systematic but long for 3+ variables."
+   }
+  ],
+  "best": 0,
+  "why": "A law chain uses 2–4 rewrites and is what the grader wants; truth tables need 8 rows × several columns. When the claim is likely false, one differing row ends it faster than any derivation.",
+  "quiz": [
+   {
+    "q": "Is ¬r → (¬q ∧ p) equivalent to (¬r ∧ ¬q) → p? Fastest decision?",
+    "choices": [
+     "Full truth table",
+     "Find one row where they differ: r = F, q = T, p = T",
+     "Distribute everything to CNF",
+     "They are contrapositives, so yes"
+    ],
+    "answer": 1,
+    "why": "At r = F, q = T: the left side needs ¬q true → false; the right side has a false premise → true. One row shows non-equivalence."
+   },
+   {
+    "q": "(p ∨ ¬q) → r is equivalent to which, by one factoring law?",
+    "choices": [
+     "(p → r) ∧ (¬q → r)",
+     "(p → r) ∨ (¬q → r)",
+     "p → (¬q ∨ r)",
+     "(p ∧ ¬q) → r"
+    ],
+    "answer": 0,
+    "why": "(A ∨ B) → r ≡ (A → r) ∧ (B → r)."
+   }
+  ]
+ },
+ "55-A|Translate English ↔ logic: only if, unless, necessary, sufficient": {
+  "steps": [
+   "Find the condition word: ‘if/whenever/sufficient’ marks the HYPOTHESIS; ‘only if/necessary’ marks the CONCLUSION.",
+   "‘p unless q’ ≡ ¬q → p ≡ p ∨ q.",
+   "Write it as A → B, then match the choice (also accept its contrapositive ¬B → ¬A)."
+  ],
+  "shortcut": "One rule covers all: ‘only if’ and ‘necessary’ point AT the consequent; everything else (if, when, whenever, sufficient, provided) introduces the antecedent. ‘Unless’ = ‘or’.",
+  "check": "Plug the row hypothesis T / conclusion F: the English sentence must be violated exactly there.",
+  "methods": [
+   {
+    "name": "Keyword rule",
+    "how": "Classify the connective word and place the clause as antecedent or consequent.",
+    "when": "Fastest and reliable for all standard phrasings."
+   },
+   {
+    "name": "Rewrite in ‘if … then …’ English first",
+    "how": "Paraphrase the sentence, then symbolize.",
+    "when": "Fine but slower; risk of paraphrasing wrong for ‘only if’."
+   },
+   {
+    "name": "Falsifying-scenario test",
+    "how": "Ask: in which situation is the sentence a lie? That is the T→F row.",
+    "when": "Best tie-breaker for ‘unless’ and ‘necessary’ items."
+   }
+  ],
+  "best": 0,
+  "why": "The keyword rule is one lookup per sentence; paraphrasing adds a step where ‘only if’ is commonly reversed. Use the lie-scenario test when two choices look alike.",
+  "quiz": [
+   {
+    "q": "“q is necessary for p” translates to:",
+    "choices": [
+     "q → p",
+     "p → q",
+     "p ↔ q",
+     "¬p → ¬q"
+    ],
+    "answer": 1,
+    "why": "Necessary marks the conclusion: p → q."
+   },
+   {
+    "q": "“p unless q” is equivalent to:",
+    "choices": [
+     "p ∧ ¬q",
+     "q → p",
+     "¬q → p",
+     "p → ¬q"
+    ],
+    "answer": 2,
+    "why": "‘Unless’ means ‘if not’: ¬q → p ≡ p ∨ q."
+   }
+  ]
+ },
+ "55-A|Negate nested quantifiers and push ¬ all the way in": {
+  "steps": [
+   "Flip every quantifier left to right (∀ ↔ ∃), keeping order.",
+   "Negate the matrix: ¬(A → B) ≡ A ∧ ¬B, ¬(A ∧ B) ≡ ¬A ∨ ¬B, ¬(A ∨ B) ≡ ¬A ∧ ¬B.",
+   "Match the choice; reject any with quantifier order changed."
+  ],
+  "shortcut": "Negation = flip all quantifiers + negate the inside once. The only real work is ¬(A → B) ≡ A ∧ ¬B (not ¬A → ¬B).",
+  "check": "Count: same number of quantifiers, same order, every one flipped; ¬ only directly before predicates.",
+  "methods": [
+   {
+    "name": "Flip-and-negate",
+    "how": "Swap each ∀/∃, then negate the quantifier-free part with De Morgan / implication rule.",
+    "when": "Always works; 2 mechanical steps."
+   },
+   {
+    "name": "Peel one quantifier at a time",
+    "how": "Move ¬ past each quantifier individually.",
+    "when": "Same result, more writing; useful only to justify each step."
+   },
+   {
+    "name": "Translate to English and negate",
+    "how": "Reason about meaning.",
+    "when": "Error-prone with 3 quantifiers; avoid."
+   }
+  ],
+  "best": 0,
+  "why": "Flip-and-negate is two mechanical passes with no judgment calls; English reasoning invites order mistakes. Peeling one at a time is only needed if asked to show steps.",
+  "quiz": [
+   {
+    "q": "¬∀x ∃y (P(x,y) → Q(y)) equals:",
+    "choices": [
+     "∃x ∀y (P(x,y) ∧ ¬Q(y))",
+     "∃x ∀y (¬P(x,y) → ¬Q(y))",
+     "∀x ∃y (P(x,y) ∧ ¬Q(y))",
+     "∃x ∃y (P(x,y) ∧ ¬Q(y))"
+    ],
+    "answer": 0,
+    "why": "Flip ∀→∃, ∃→∀; ¬(A → B) ≡ A ∧ ¬B."
+   },
+   {
+    "q": "Most common error when negating ∀x ∃y (A → B)?",
+    "choices": [
+     "Flipping quantifiers",
+     "Writing ¬A → ¬B for the inside",
+     "Keeping the order of x and y",
+     "Using De Morgan"
+    ],
+    "answer": 1,
+    "why": "¬(A → B) is A ∧ ¬B, never ¬A → ¬B."
+   }
+  ]
+ },
+ "55-A|Truth value of quantified statements over a given domain": {
+  "steps": [
+   "Read the outer quantifier: ∀ needs one counterexample to be false; ∃ needs one witness to be true.",
+   "For ∃y ∀x: try the most extreme y first (largest y for ‘≤ y’ conditions).",
+   "For ∀x ∃y: check the hardest x (the extreme one) first.",
+   "For ‘list all x’: solve the inner condition algebraically (e.g. z = 2x − y must lie in D for every y)."
+  ],
+  "shortcut": "Test the extreme element: if the extreme case passes/fails, the whole statement does. E.g. ∃y ∀x (x² ≤ y) over {0..5}: only y = 5 can work, and x = 5 breaks it.",
+  "check": "Name the witness or counterexample explicitly; it must be inside the stated domain.",
+  "methods": [
+   {
+    "name": "Extreme-case test",
+    "how": "Check only the boundary element(s) that are hardest to satisfy.",
+    "when": "Fastest when the predicate is monotone (≤, &lt;, sums)."
+   },
+   {
+    "name": "Full grid",
+    "how": "Tabulate the predicate for all (x, y) pairs.",
+    "when": "Needed when the predicate is not monotone (≠, divisibility); slow for 6×6 domains."
+   },
+   {
+    "name": "Algebraic solve",
+    "how": "Solve the inner equation for the bound variable and check it lies in D.",
+    "when": "Best for linear equations like x + y + z = 3x."
+   }
+  ],
+  "best": 0,
+  "why": "Monotone predicates reduce a 36-cell grid to 1–2 cells; the grid is only worth it when no ordering helps. Algebraic solving wins for equations in three variables.",
+  "quiz": [
+   {
+    "q": "Domain {0,…,5}. ∃y ∀x (x² ≤ y + 3)? Best first check:",
+    "choices": [
+     "y = 0",
+     "y = 5 against x = 5",
+     "All 36 pairs",
+     "x = 0"
+    ],
+    "answer": 1,
+    "why": "Largest y is the only hope; x = 5 gives 25 ≤ 8, false, so the statement is false."
+   },
+   {
+    "q": "D = {−2,…,2}. For which x is ∀y ∃z (x + y + z = 3x) true?",
+    "choices": [
+     "Every x",
+     "x = 0 only",
+     "x = ±2",
+     "No x"
+    ],
+    "answer": 1,
+    "why": "z = 2x − y must be in D for all y ∈ D; the range of 2x − y is 2x−2 … 2x+2, inside D only when x = 0."
+   }
+  ]
+ },
+ "55-A|Valid argument forms, rules of inference chains, spotting fallacies": {
+  "steps": [
+   "Validity: try to make all premises T and the conclusion F (one row hunt).",
+   "Set the conclusion false, propagate forced values through the premises.",
+   "If you reach a contradiction → valid; if a consistent assignment exists → invalid (that is the counterexample).",
+   "‘Which conclusion follows’: chain modus ponens/tollens and hypothetical syllogism from the atomic premises."
+  ],
+  "shortcut": "Validity is a single-row search: conclusion F + premises T. Atomic premises (like ¬r) fix variables immediately, so propagation is usually 2–3 steps. Name fallacies: affirming the consequent (q, p→q ⊢ p) and denying the antecedent.",
+  "check": "Your counterexample row must make EVERY premise true and the conclusion false.",
+  "methods": [
+   {
+    "name": "Counterexample-row hunt",
+    "how": "Assume conclusion false and premises true; propagate.",
+    "when": "Fastest for yes/no validity; at most a couple of branches."
+   },
+   {
+    "name": "Rules-of-inference chain",
+    "how": "Apply MP, MT, HS, DS, resolution in sequence.",
+    "when": "Best for ‘derive the conclusion’ and for spotting a bad step."
+   },
+   {
+    "name": "Truth table of (∧premises) → conclusion",
+    "how": "Check tautology over all rows.",
+    "when": "Reliable but long with 3–4 variables."
+   }
+  ],
+  "best": 0,
+  "why": "The row hunt uses the atomic premises to fix values at once, so it needs a few forced steps instead of 8–16 rows. For ‘which line does not follow’, check each step against the rule it cites instead.",
+  "quiz": [
+   {
+    "q": "Premises (p ∧ ¬q) → r, p, ¬r. Does q follow?",
+    "choices": [
+     "Yes: MT gives ¬(p ∧ ¬q), then with p, q",
+     "No",
+     "Only if r",
+     "Cannot tell without a table"
+    ],
+    "answer": 0,
+    "why": "¬r and MT give ¬p ∨ q; p then forces q (disjunctive syllogism). Valid."
+   },
+   {
+    "q": "A derivation goes from s → ¬q and q to ¬s. Which rule is that?",
+    "choices": [
+     "Modus ponens",
+     "Modus tollens",
+     "Affirming the consequent",
+     "Hypothetical syllogism"
+    ],
+    "answer": 1,
+    "why": "q means ¬(¬q), so modus tollens gives ¬s."
+   }
+  ]
+ },
+ "55-A|State it exactly: tautology and related definitions": {
+  "steps": [
+   "Recall the definition word for word: tautology = true for EVERY assignment; contradiction = false for every one; contingency = neither.",
+   "p ≡ q means p ↔ q is a tautology (not ‘p → q is true’).",
+   "Eliminate choices that say ‘some’, ‘is true’ (for one row), or reverse the direction."
+  ],
+  "shortcut": "Definitions quantify over ALL truth assignments; any choice that mentions a single row or only one direction is wrong.",
+  "check": "Does the choice quantify over every assignment? If not, discard it.",
+  "methods": [
+   {
+    "name": "Recall exact definition",
+    "how": "Match the wording to the memorized definition.",
+    "when": "Fastest if memorized."
+   },
+   {
+    "name": "Eliminate by quantifier/direction",
+    "how": "Reject choices with ‘some row’, one-way implication, or ‘true’ instead of ‘tautology’.",
+    "when": "Best when unsure of the exact wording."
+   },
+   {
+    "name": "Test with an example",
+    "how": "Check each choice against p ∨ ¬p style examples.",
+    "when": "Slow; last resort."
+   }
+  ],
+  "best": 1,
+  "why": "Elimination needs only spotting two error patterns and is robust even with imperfect recall; testing examples takes far more steps.",
+  "quiz": [
+   {
+    "q": "Which says p and q are logically equivalent?",
+    "choices": [
+     "p → q is a tautology",
+     "p ↔ q is a tautology",
+     "p and q are both true",
+     "p ↔ q is satisfiable"
+    ],
+    "answer": 1,
+    "why": "Equivalence = biconditional true in every row."
+   },
+   {
+    "q": "A contingency is a proposition that is…",
+    "choices": [
+     "true in some row",
+     "neither a tautology nor a contradiction",
+     "false in some row",
+     "always false"
+    ],
+    "answer": 1,
+    "why": "Contingency = at least one true row AND at least one false row."
+   }
+  ]
+ },
+ "55-B|Direct proof": {
+  "steps": [
+   "Substitute n = 2k (or 2k + 1) or n ≡ r (mod m).",
+   "Reduce mod 2 (or mod m) BEFORE expanding: replace n by its residue.",
+   "If coefficients are asked for, expand and pull out a 2: e.g. 5(2k+1)² = 20k² + 20k + 5."
+  ],
+  "shortcut": "Work mod m with the residue directly: n ≡ 8 (mod 12) ⇒ n³ − n − 2 ≡ 8³ − 8 − 2; reduce 8² = 64 ≡ 4 first, so 8³ ≡ 32 ≡ 8. Never expand (12k + 8)³.",
+  "check": "Test the smallest value of n in the class (e.g. n = 8): compute the expression and reduce; must match.",
+  "methods": [
+   {
+    "name": "Residue substitution",
+    "how": "Replace n by r and reduce powers step by step mod m.",
+    "when": "Fastest for ‘find r’ items."
+   },
+   {
+    "name": "Expand n = mk + r",
+    "how": "Expand the polynomial in k and collect multiples of m.",
+    "when": "Needed for ‘enter A, B, C, D’ coefficient items or a written proof."
+   },
+   {
+    "name": "Plug an example",
+    "how": "Evaluate at one n in the class.",
+    "when": "Good as a check; not a proof."
+   }
+  ],
+  "best": 0,
+  "why": "Residue substitution needs a few small multiplications mod m; expanding (mk + r)³ creates many terms. When the question asks for the expanded coefficients, expansion is the only way.",
+  "quiz": [
+   {
+    "q": "n ≡ 9 (mod 13). n³ − 2n + 3 ≡ ? (mod 13)",
+    "choices": [
+     "12",
+     "3",
+     "0",
+     "9"
+    ],
+    "answer": 0,
+    "why": "9² = 81 ≡ 3, 9³ ≡ 27 ≡ 1; 1 − 18 + 3 = −14 ≡ 12."
+   },
+   {
+    "q": "Fastest way to see 4n² + 4n + 3 is odd for every n?",
+    "choices": [
+     "Cases n even / n odd",
+     "Reduce mod 2: 0 + 0 + 1",
+     "Induction",
+     "Expand with n = 2k"
+    ],
+    "answer": 1,
+    "why": "Every term except 3 has an even coefficient, so it is ≡ 1 (mod 2) for all n."
+   }
+  ]
+ },
+ "55-B|Proof by cases (parity, mod 3)": {
+  "steps": [
+   "Reduce the coefficients mod m first (4 ≡ 1 mod 3, etc.).",
+   "Evaluate at each residue 0, 1, …, m − 1 (use r and m − r ≡ −r pairs: even powers agree).",
+   "For x⁴ + y⁴ ≡ c type: list the set of possible x⁴ residues, then all pairwise sums."
+  ],
+  "shortcut": "Use symmetry r ↔ −r: for even powers only residues 0…⌊m/2⌋ are needed, halving the work. For ‘largest k dividing f(n) for all n’: gcd(f(2), f(3)) is an <b>upper bound</b> (k must divide every value); then prove each prime-power factor divides f(n) for all n: a prime p works iff (p − 1) | (a − b) when b ≥ 1 (Fermat), and powers like 4, 8, 9 are checked by residues mod that power.",
+  "check": "Count: the cases must cover all m residues; recheck the largest residue numerically.",
+  "methods": [
+   {
+    "name": "Residue table",
+    "how": "Plug each residue class into the expression mod m.",
+    "when": "Standard; cost m evaluations."
+   },
+   {
+    "name": "Symmetry halving",
+    "how": "Even functions: r and −r give the same value, so check 0…m/2.",
+    "when": "Halves the table for x², x⁴ problems."
+   },
+   {
+    "name": "Fermat / Euler structure",
+    "how": "nᵖ ≡ n (mod p) etc. to read off residues without computing.",
+    "when": "Fastest for nᵃ − nᵇ divisibility questions."
+   },
+   {
+    "name": "Expand mk + r",
+    "how": "Algebra per case.",
+    "when": "Only for written proofs; slower."
+   }
+  ],
+  "best": 1,
+  "why": "With symmetry you evaluate about half as many residues, and each is a small power mod m. For divisibility-by-all-n questions, Fermat's criterion skips residue tables entirely.",
+  "quiz": [
+   {
+    "q": "Possible values of x² mod 8?",
+    "choices": [
+     "0,1,4",
+     "0,1,2,4",
+     "0,1,4,7",
+     "all"
+    ],
+    "answer": 0,
+    "why": "Check 0,1,2,3,4 only (symmetry): 0,1,4,1,0."
+   },
+   {
+    "q": "Largest k with k | n¹³ − n³ for all n?",
+    "choices": [
+     "24",
+     "264",
+     "120",
+     "8"
+    ],
+    "answer": 1,
+    "why": "gcd(f(2), f(3)) = 264 = 8·3·11; primes p with (p−1) | 10 are 2, 3, 11."
+   }
+  ]
+ },
+ "55-B|Contrapositive proof": {
+  "steps": [
+   "Write the statement as P → Q.",
+   "Contrapositive = ¬Q → ¬P; negate with De Morgan (‘or’ ↔ ‘and’, > ↔ ≤).",
+   "Reject the converse (Q → P) and inverse (¬P → ¬Q)."
+  ],
+  "shortcut": "Negating Q flips ‘or’ to ‘and’ and strict to non-strict: ‘x > 11 or y > 11’ becomes ‘x ≤ 11 and y ≤ 11’.",
+  "check": "The contrapositive keeps the SAME two parts, both negated, and swapped.",
+  "methods": [
+   {
+    "name": "Swap and negate",
+    "how": "¬Q → ¬P with De Morgan.",
+    "when": "Always."
+   },
+   {
+    "name": "Proof by contradiction instead",
+    "how": "Assume P and ¬Q, derive a contradiction.",
+    "when": "Equivalent but longer to write; use only if ¬Q → ¬P is awkward."
+   }
+  ],
+  "best": 0,
+  "why": "Swap-and-negate is one mechanical rewrite; contradiction carries an extra assumption and is easier to botch.",
+  "quiz": [
+   {
+    "q": "Contrapositive of “If x + y > 6 then x > 3 or y > 3”:",
+    "choices": [
+     "If x + y ≤ 6 then x ≤ 3 and y ≤ 3",
+     "If x ≤ 3 and y ≤ 3 then x + y ≤ 6",
+     "If x ≤ 3 or y ≤ 3 then x + y ≤ 6",
+     "If x > 3 or y > 3 then x + y > 6"
+    ],
+    "answer": 1,
+    "why": "¬Q → ¬P: (x ≤ 3 ∧ y ≤ 3) → x + y ≤ 6. The first choice is the inverse."
+   },
+   {
+    "q": "Why prove “if n² is odd then n is odd” by contraposition?",
+    "choices": [
+     "Contrapositive starts from n even, a concrete form",
+     "It is shorter to state",
+     "The direct proof is false",
+     "Contradiction is not allowed"
+    ],
+    "answer": 0,
+    "why": "n = 2k ⇒ n² = 4k² is even: the hypothesis gives a usable form."
+   }
+  ]
+ },
+ "55-B|Contradiction (√2 irrational, infinitely many primes style)": {
+  "steps": [
+   "Irrational test: √a is rational iff a is a perfect square (of a rational); sums/products of a nonzero rational and an irrational are irrational.",
+   "log<sub>b</sub> a rational ⇔ a and b are powers of a common base.",
+   "Euclid's N = ∏pᵢ + 1: test primes NOT in the product, smallest first, by reducing N mod p."
+  ],
+  "shortcut": "For N = p₁⋯pₖ + 1, reduce mod a candidate prime using the factors (product mod p step by step) rather than dividing the large N.",
+  "check": "A factor found must not be any pᵢ (N ≡ 1 mod each pᵢ).",
+  "methods": [
+   {
+    "name": "Known-classification rules",
+    "how": "Perfect-square test, rational ± irrational, log rule.",
+    "when": "Fastest for ‘select all irrationals’."
+   },
+   {
+    "name": "Assume rational p/q and derive contradiction",
+    "how": "Full proof.",
+    "when": "Needed for written proofs; slow for MC."
+   },
+   {
+    "name": "Trial division of N",
+    "how": "Divide N by primes in order using modular product.",
+    "when": "Standard for the Euclid item; use the product mod p."
+   }
+  ],
+  "best": 0,
+  "why": "Classification rules decide each number in one step; a contradiction proof per item is many lines. For Euclid's N, reducing the product mod p avoids long division.",
+  "quiz": [
+   {
+    "q": "Which is irrational?",
+    "choices": [
+     "√(49/4)",
+     "√8 · √2",
+     "√2 + 1/3",
+     "log₂ 8"
+    ],
+    "answer": 2,
+    "why": "Rational + irrational is irrational; the others equal 7/2, 4, 3."
+   },
+   {
+    "q": "N = 2·3·5·7·11·13 + 1 = 30031. Fastest test for 59 | N?",
+    "choices": [
+     "Long-divide 30031",
+     "Reduce the product mod 59 factor by factor",
+     "Check all primes below 173",
+     "Fermat test"
+    ],
+    "answer": 1,
+    "why": "2·3·5·7 = 210 ≡ 33, ·11 = 363 ≡ 9, ·13 = 117 ≡ −1, so N ≡ 0: 59 divides it."
+   }
+  ]
+ },
+ "55-B|If-and-only-if proofs (both directions)": {
+  "steps": [
+   "Split into ⇒ and ⇐; test each separately.",
+   "For divisibility ‘m | xy ⇔ m | x or m | y’: true only if m is prime (or 1); composite m fails with x, y splitting the factors.",
+   "For ‘m | n² ⇔ m | n’: true iff m is squarefree."
+  ],
+  "shortcut": "One counterexample kills an iff. Build it from the factorization of m: 28 = 4·7 → x = 4, y = 7; 16 | n² with n = 4.",
+  "check": "Write your counterexample explicitly and check both sides numerically.",
+  "methods": [
+   {
+    "name": "Factorization criterion",
+    "how": "Squarefree / prime tests decide which direction fails.",
+    "when": "Fastest for divisibility iff's."
+   },
+   {
+    "name": "Search small examples",
+    "how": "Try small x, y, n.",
+    "when": "Works but may miss with unlucky choices."
+   },
+   {
+    "name": "Prove both directions formally",
+    "how": "Two proofs.",
+    "when": "Required when the statement is true."
+   }
+  ],
+  "best": 0,
+  "why": "The criterion gives the answer and the counterexample in one step; blind search may need many trials.",
+  "quiz": [
+   {
+    "q": "For every integer n: 12 | n² ⇔ 12 | n?",
+    "choices": [
+     "True",
+     "False: n = 6",
+     "False: n = 12",
+     "False: n = 2"
+    ],
+    "answer": 1,
+    "why": "12 is not squarefree; 6² = 36 is divisible by 12 but 6 is not."
+   },
+   {
+    "q": "‘15 | xy ⇔ 15 | x or 15 | y’ fails because:",
+    "choices": [
+     "15 is odd",
+     "x = 3, y = 5 satisfies the left side only",
+     "15 is squarefree",
+     "⇐ fails"
+    ],
+    "answer": 1,
+    "why": "15 is composite: 15 | 15 but neither 3 nor 5 is a multiple of 15."
+   }
+  ]
+ },
+ "55-B|Existence (constructive / non-constructive) & uniqueness; disprove by counterexample; find the flaw": {
+  "steps": [
+   "Counterexample search: try values that make terms share a factor (n = constant term, or n making it a multiple of a small prime).",
+   "Uniqueness ‘ax ≡ b (mod m)’: solutions repeat every m/gcd(a,m), so count them in the interval.",
+   "Find the flaw: look for division by zero, multiplying an inequality by a negative, or taking square roots (x² = y² ⇏ x = y)."
+  ],
+  "shortcut": "For n² + bn + c to be composite: try n = c (then c divides it) or n making it ≡ 0 mod a small prime. For ‘find the flaw’, scan for the three classic illegal steps first.",
+  "check": "Factor or reduce your counterexample value to confirm it is composite.",
+  "methods": [
+   {
+    "name": "Targeted counterexample",
+    "how": "Choose n so the expression has an obvious factor.",
+    "when": "Finds a counterexample fast, but the SMALLEST one still needs a check of smaller n."
+   },
+   {
+    "name": "Sequential search",
+    "how": "Evaluate n = 1, 2, 3 … until composite.",
+    "when": "Required for ‘smallest’ answers; use mod-small-prime tests to speed each check."
+   },
+   {
+    "name": "Classic-flaw scan",
+    "how": "Check each step for ÷0, ×negative in inequality, √ of both sides.",
+    "when": "Fastest for find-the-flaw."
+   }
+  ],
+  "best": 1,
+  "why": "When the smallest counterexample is asked, you must certify every smaller n anyway, so a sequential scan with quick mod-3/5/7 tests is the efficient complete method; targeted choices only give an upper bound.",
+  "quiz": [
+   {
+    "q": "Smallest n ≥ 1 making n² + n + 41 composite?",
+    "choices": [
+     "41",
+     "40",
+     "39",
+     "1"
+    ],
+    "answer": 1,
+    "why": "n = 40 gives 1681 = 41²; all n &lt; 40 give primes (Euler's polynomial)."
+   },
+   {
+    "q": "“c &lt; c + 1 ⇒ ct &lt; (c+1)t” with t = −5. The flaw?",
+    "choices": [
+     "Adding c",
+     "Multiplying an inequality by a negative",
+     "Squaring",
+     "Nothing"
+    ],
+    "answer": 1,
+    "why": "Multiplying by negative t reverses the inequality."
+   }
+  ]
+ },
+ "55-C|Set identities by element-chasing or membership tables": {
+  "steps": [
+   "Turn each set operation into logic: ∪ = ∨, ∩ = ∧, ᶜ = ¬, A − B = A ∧ ¬B.",
+   "Simplify the logic (absorption, De Morgan) to a short form.",
+   "For counts with explicit sets: simplify the expression FIRST, then count."
+  ],
+  "shortcut": "Simplify before counting: e.g. ((A ∪ A) ∪ (Cᶜ ∪ A)) ∩ B = (A ∪ Cᶜ) ∩ B. A − B = A ∩ Bᶜ.",
+  "check": "Spot-check one element from each region (or a 3-variable membership row).",
+  "methods": [
+   {
+    "name": "Logic translation + laws",
+    "how": "Rewrite with logical laws.",
+    "when": "Fastest for ‘which set equals’."
+   },
+   {
+    "name": "Membership table",
+    "how": "8 rows for A, B, C.",
+    "when": "Bulletproof check; slower."
+   },
+   {
+    "name": "Venn shading",
+    "how": "Shade regions.",
+    "when": "Good visually for 2–3 sets."
+   },
+   {
+    "name": "Element-by-element (counts)",
+    "how": "Go through U and test membership.",
+    "when": "Only after simplifying."
+   }
+  ],
+  "best": 0,
+  "why": "Laws collapse the expression in a few rewrites; a membership table is 8 rows × several columns. For numeric counts, simplification then one pass through U avoids evaluating nested parts.",
+  "quiz": [
+   {
+    "q": "A ∪ (B − A) equals:",
+    "choices": [
+     "B",
+     "A ∪ B",
+     "A ∩ B",
+     "A"
+    ],
+    "answer": 1,
+    "why": "B − A = B ∩ Aᶜ; A ∪ (Aᶜ ∩ B) = A ∪ B."
+   },
+   {
+    "q": "(C − A) ∩ (B − A) equals:",
+    "choices": [
+     "(B ∩ C) − A",
+     "B ∩ C",
+     "(B ∪ C) − A",
+     "C − B"
+    ],
+    "answer": 0,
+    "why": "Both remove A; intersect the rest."
+   }
+  ]
+ },
+ "55-C|Sizes of power sets and Cartesian products": {
+  "steps": [
+   "|𝒫(S)| = 2<sup>|S|</sup>; |A × B| = |A|·|B|.",
+   "Pairs/triples of subsets with constraints: decide each element's ‘state’ independently and multiply.",
+   "X ⊆ Y: each element is in neither, Y only, or both → 3ⁿ.",
+   "|(A × B) − (B × A)| = |A||B| − |A ∩ B|²."
+  ],
+  "shortcut": "Element-wise state counting: per element, count allowed membership patterns (e.g. |A ∩ B| = 1, |A ∪ B| = k: choose the 1 shared, choose the rest of the union, each gets 2 states).",
+  "check": "Small case: n = 1 or 2 by listing.",
+  "methods": [
+   {
+    "name": "Per-element states",
+    "how": "Multiply the number of allowed patterns per element (with binomials for fixed sizes).",
+    "when": "Fastest for pair/triple counts."
+   },
+   {
+    "name": "Sum over sizes",
+    "how": "Σ C(n,k)·(…) over |Y| = k etc.",
+    "when": "Correct but needs the binomial theorem to collapse."
+   },
+   {
+    "name": "List",
+    "how": "Enumerate.",
+    "when": "Only for tiny sets."
+   }
+  ],
+  "best": 0,
+  "why": "Per-element counting is one product; summing over sizes gives the same answer only after an extra binomial-theorem step.",
+  "quiz": [
+   {
+    "q": "|S| = 5. Number of pairs (X, Y) with X ∩ Y = ∅?",
+    "choices": [
+     "2⁵",
+     "3⁵",
+     "4⁵",
+     "5!"
+    ],
+    "answer": 1,
+    "why": "Each element: in X, in Y, or neither: 3 choices."
+   },
+   {
+    "q": "|𝒫(𝒫(A))| with |A| = 2?",
+    "choices": [
+     "4",
+     "8",
+     "16",
+     "256"
+    ],
+    "answer": 2,
+    "why": "|𝒫(A)| = 4, so 2⁴ = 16."
+   }
+  ]
+ },
+ "55-C|Prove injective / surjective / bijective; inverses and compositions": {
+  "steps": [
+   "Injective: no repeated value in the table (or f(a) = f(b) ⇒ a = b).",
+   "Surjective: every codomain value appears; if |domain| &lt; |codomain| it cannot be onto; if > , not one-to-one.",
+   "Affine maps on ℤₘ: f⁻¹(y) solves az + b ≡ y; compute (f⁻¹ ∘ g)(x) by solving f(z) = g(x).",
+   "Counting f with f∘f∘f = id: sum over number k of 3-cycles: n!/(k!·3ᵏ·(n − 3k)!)."
+  ],
+  "shortcut": "For f⁻¹(y) on ℤₘ, don't find a⁻¹ formally: solve az ≡ y − b by trying y − b + jm until divisible by a.",
+  "check": "Apply f to your f⁻¹ value: must return the input.",
+  "methods": [
+   {
+    "name": "Size argument first",
+    "how": "Compare |domain| and |codomain|.",
+    "when": "Instant elimination."
+   },
+   {
+    "name": "Table scan",
+    "how": "Check repeats and missing values.",
+    "when": "Finite tables."
+   },
+   {
+    "name": "Algebraic inverse",
+    "how": "Solve y = f(x) for x.",
+    "when": "Formulas, ℤₘ maps."
+   },
+   {
+    "name": "Cycle-type counting",
+    "how": "Count permutations by cycle structure.",
+    "when": "For f∘f∘f = id type counts."
+   }
+  ],
+  "best": 0,
+  "why": "The size comparison settles half the options in one step; scan or invert only what remains.",
+  "quiz": [
+   {
+    "q": "f: {1..5} → {1..4}. Can f be injective?",
+    "choices": [
+     "Yes",
+     "No, by pigeonhole",
+     "Only if onto",
+     "Depends on the table"
+    ],
+    "answer": 1,
+    "why": "5 inputs into 4 outputs force a repeat."
+   },
+   {
+    "q": "On ℤ₁₄, f(x) = 5x + 1. Fastest way to get f⁻¹(9)?",
+    "choices": [
+     "Find 5⁻¹ mod 14 by extended Euclid",
+     "Solve 5z ≡ 8 by scanning 8, 22, 36, 50 for a multiple of 5 → z = 10",
+     "Tabulate f on all 14 inputs",
+     "Guess and check z = 0, 1, 2, …"
+    ],
+    "answer": 1,
+    "why": "Adding 14 until divisible by 5 takes at most 5 tries: 50 = 5·10, and f(10) = 51 ≡ 9."
+   }
+  ]
+ },
+ "55-C|Floor/ceiling facts": {
+  "steps": [
+   "⌊x + n⌋ = ⌊x⌋ + n for integer n; test identities with one fractional counterexample.",
+   "∑<sub>k=1</sub><sup>N</sup> ⌊√k⌋: block j (k = j² … (j+1)² − 1) has 2j + 1 terms of value j.",
+   "With m = ⌊√N⌋: sum = ∑ j(2j + 1) over j = 1…m − 1 + m(N − m² + 1).",
+   "‘⌊√n⌋ divides n’: each full block j has exactly 3 such n (j², j² + j, j² + 2j); handle the last partial block."
+  ],
+  "shortcut": "Block counting turns N terms into m ≈ √N terms; the ‘divides’ count is 3 per complete block.",
+  "check": "Check the last partial block by listing its members.",
+  "methods": [
+   {
+    "name": "Block (level-set) counting",
+    "how": "Group k by the value of ⌊√k⌋.",
+    "when": "Fastest for sums/counts with √."
+   },
+   {
+    "name": "Term-by-term",
+    "how": "Write all N terms.",
+    "when": "Only for N &lt; 15."
+   },
+   {
+    "name": "Counterexample test (identities)",
+    "how": "Try x = 0.5, y = 0.5 or negatives.",
+    "when": "For true/false identities."
+   }
+  ],
+  "best": 0,
+  "why": "Blocks give about √N operations instead of N; each block has a closed count.",
+  "quiz": [
+   {
+    "q": "How many n in 1…80 have ⌊√n⌋ | n?",
+    "choices": [
+     "24",
+     "20",
+     "27",
+     "16"
+    ],
+    "answer": 0,
+    "why": "Blocks 1…8 are all complete (64 … 80 = 8² + 2·8): 8 × 3 = 24."
+   },
+   {
+    "q": "x = −2.5, y = 0.5: is ⌊x + y⌋ = ⌊x⌋ + ⌊y⌋?",
+    "choices": [
+     "Yes",
+     "No: −2 vs −3",
+     "No: −3 vs −2",
+     "Undefined"
+    ],
+    "answer": 1,
+    "why": "⌊−2⌋ = −2 but ⌊−2.5⌋ + ⌊0.5⌋ = −3 + 0 = −3."
+   }
+  ]
+ },
+ "55-C|Countability: explicit listing/bijection, countable unions": {
+  "steps": [
+   "Rationals listed by p + q (lowest terms): diagonal s has φ(s) entries.",
+   "Position of p/q = ∑<sub>s=2</sub><sup>p+q−1</sup> φ(s) + (rank of p among numbers coprime to p + q).",
+   "ℤ ↔ ℕ: g(z) = 2z (z ≥ 0), −2z − 1 (z &lt; 0); invert by parity."
+  ],
+  "shortcut": "Use φ(s) per diagonal instead of listing fractions: φ(2..10) = 1,2,2,4,2,6,4,6,4 (running sums 1,3,5,9,11,17,21,27,31).",
+  "check": "Verify with the given start of the list (1/1, 1/2, 2/1, 1/3, …).",
+  "methods": [
+   {
+    "name": "φ-sum per diagonal",
+    "how": "Add φ(s) for earlier diagonals, then rank inside.",
+    "when": "Fastest for positions."
+   },
+   {
+    "name": "Write out the list",
+    "how": "List fractions in order, skipping non-reduced.",
+    "when": "Fine up to position ~15; error-prone after."
+   },
+   {
+    "name": "Parity inversion (ℤ ↔ ℕ)",
+    "how": "Even n → n/2; odd n → −(n + 1)/2.",
+    "when": "Direct."
+   }
+  ],
+  "best": 0,
+  "why": "Each earlier diagonal costs one φ value instead of s − 1 gcd checks.",
+  "quiz": [
+   {
+    "q": "Position of 6/5 in the reduced p+q listing?",
+    "choices": [
+     "37",
+     "31",
+     "42",
+     "35"
+    ],
+    "answer": 0,
+    "why": "∑<sub>s=2</sub><sup>10</sup> φ(s) = 31; on s = 11 all p are coprime, p = 6 is 6th: 37."
+   },
+   {
+    "q": "g(z) = 2z (z ≥ 0), −2z − 1 (z &lt; 0). g⁻¹(13)?",
+    "choices": [
+     "−7",
+     "6",
+     "−6",
+     "7"
+    ],
+    "answer": 0,
+    "why": "13 odd ⇒ z = −(13 + 1)/2 = −7."
+   }
+  ]
+ },
+ "55-C|Uncountability by diagonalization; comparing cardinalities": {
+  "steps": [
+   "Countable: finite sets, ℕ, ℤ, ℚ, finite strings over a finite alphabet, finite unions/products of countable sets, algebraic numbers.",
+   "Uncountable: ℝ, any interval, 𝒫(ℕ), infinite bit strings, functions ℕ → {0,1}, irrationals.",
+   "Diagonal: change digit i of number i by the given rule."
+  ],
+  "shortcut": "Classify by the ‘finite description’ test: if each element is a finite string over a finite alphabet, the set is countable; if each element is an infinite sequence of free choices, uncountable.",
+  "check": "Diagonal answer must differ from row i in position i — check each.",
+  "methods": [
+   {
+    "name": "Finite-description test",
+    "how": "Ask whether each element has a finite code.",
+    "when": "Fast classification for ‘select all’."
+   },
+   {
+    "name": "Explicit bijection / injection",
+    "how": "Build f into ℕ or from (0,1).",
+    "when": "Needed for proofs."
+   },
+   {
+    "name": "Diagonalization",
+    "how": "Construct an element not in the list.",
+    "when": "For uncountability proofs."
+   }
+  ],
+  "best": 0,
+  "why": "One question per set decides it, versus constructing an explicit map for each.",
+  "quiz": [
+   {
+    "q": "Which set is uncountable?",
+    "choices": [
+     "Finite bit strings",
+     "Infinite bit strings",
+     "ℚ × ℚ",
+     "Polynomials with integer coefficients"
+    ],
+    "answer": 1,
+    "why": "Infinite sequences of free bits ↔ 𝒫(ℕ)."
+   },
+   {
+    "q": "Diagonal rule ‘4 unless digit is 4, then 5’ on diagonal digits 5,6,4,4,1: new number?",
+    "choices": [
+     "0.44554",
+     "0.44455",
+     "0.55445",
+     "0.45544"
+    ],
+    "answer": 0,
+    "why": "5→4, 6→4, 4→5, 4→5, 1→4."
+   }
+  ]
+ },
+ "55-C|State it exactly: functions and cardinality": {
+  "steps": [
+   "Composition (f ∘ g)(x) = f(g(x)): g first.",
+   "|A| = |B| iff there is a bijection A → B; |A| ≤ |B| iff an injection A → B exists.",
+   "Eliminate choices with the wrong order or ‘surjection’ for equal cardinality."
+  ],
+  "shortcut": "Two traps only: composition order and the type of map defining cardinality comparisons.",
+  "check": "Re-read with a concrete pair f(x) = x + 1, g(x) = 2x.",
+  "methods": [
+   {
+    "name": "Exact recall",
+    "how": "Match to memorized definitions.",
+    "when": "Fastest if known."
+   },
+   {
+    "name": "Elimination by traps",
+    "how": "Reject wrong order / wrong map type.",
+    "when": "Robust."
+   },
+   {
+    "name": "Example test",
+    "how": "Plug concrete f, g.",
+    "when": "Slow fallback."
+   }
+  ],
+  "best": 1,
+  "why": "Checking the two known traps is quicker and more reliable than testing examples.",
+  "quiz": [
+   {
+    "q": "(f ∘ g)(x) equals:",
+    "choices": [
+     "g(f(x))",
+     "f(g(x))",
+     "f(x)g(x)",
+     "f(x) + g(x)"
+    ],
+    "answer": 1,
+    "why": "Apply g first."
+   },
+   {
+    "q": "|A| = |B| means there is:",
+    "choices": [
+     "an injection A → B",
+     "a surjection A → B",
+     "a bijection A → B",
+     "a function A → B"
+    ],
+    "answer": 2,
+    "why": "Same cardinality = bijection."
+   }
+  ]
+ },
+ "55-D|Division algorithm with negative numbers": {
+  "steps": [
+   "For a = −N: divide N = dq′ + r′.",
+   "If r′ = 0: q = −q′, r = 0. Otherwise q = −(q′ + 1), r = d − r′.",
+   "Congruent-to-a test: c ≡ a (mod m) iff m | (c − a); reduce everything to 0…m − 1 first."
+  ],
+  "shortcut": "Never divide a negative directly: divide |a|, then flip: q = −(q′ + 1), r = d − r′ (r must be in 0…d − 1).",
+  "check": "Recompute dq + r and confirm it equals a and 0 ≤ r &lt; d.",
+  "methods": [
+   {
+    "name": "Positive-then-flip",
+    "how": "Divide |a|, then q = −(q′+1), r = d − r′.",
+    "when": "Always; two subtractions."
+   },
+   {
+    "name": "Truncating division",
+    "how": "Use calculator-style −N/d rounded toward 0.",
+    "when": "WRONG for negatives: gives r &lt; 0. Common error."
+   },
+   {
+    "name": "Add multiples of d",
+    "how": "Add d to a until in range, counting.",
+    "when": "Fine for small |a|/d, slow otherwise."
+   }
+  ],
+  "best": 0,
+  "why": "One positive division plus a fixed correction; truncation (calculator default) silently gives a negative remainder.",
+  "quiz": [
+   {
+    "q": "−47 div 6 and −47 mod 6?",
+    "choices": [
+     "−7, −5",
+     "−8, 1",
+     "−7, 5",
+     "−8, −1"
+    ],
+    "answer": 1,
+    "why": "47 = 6·7 + 5 ⇒ q = −8, r = 6 − 5 = 1; check 6(−8) + 1 = −47."
+   },
+   {
+    "q": "Which is congruent to −34 mod 17?",
+    "choices": [
+     "17",
+     "1",
+     "−1",
+     "16"
+    ],
+    "answer": 0,
+    "why": "−34 ≡ 0 (mod 17); 17 ≡ 0."
+   }
+  ]
+ },
+ "55-D|Congruence arithmetic and last-digit problems": {
+  "steps": [
+   "Reduce every factor mod m before multiplying.",
+   "Last digit (mod 10): last digit of the base, exponent mod 4 (use 4 if ≡ 0).",
+   "Powers mod small m: find the cycle of a, a², a³ … mod m, or use Fermat/Euler to cut the exponent.",
+   "Use negative residues (e.g. 25 ≡ −1 mod 26) to shrink numbers."
+  ],
+  "shortcut": "Last digits cycle with period dividing 4: only the last digit of the base and the exponent mod 4 matter. Negative residues ±1 make powers trivial.",
+  "check": "Re-reduce the final answer into 0…m − 1; for last digits, sanity-check parity and 5-divisibility.",
+  "methods": [
+   {
+    "name": "Reduce-first + cycles",
+    "how": "Shrink each operand, exponent mod cycle length.",
+    "when": "Fastest."
+   },
+   {
+    "name": "Multiply out then reduce",
+    "how": "Compute the full product.",
+    "when": "Huge numbers; avoid."
+   },
+   {
+    "name": "Repeated squaring",
+    "how": "Binary exponent.",
+    "when": "Use when no short cycle is visible."
+   }
+  ],
+  "best": 0,
+  "why": "Reducing first keeps every number below m², and the last-digit cycle cuts any exponent to at most 4 multiplications.",
+  "quiz": [
+   {
+    "q": "Last digit of 7²⁰²⁶?",
+    "choices": [
+     "7",
+     "9",
+     "3",
+     "1"
+    ],
+    "answer": 1,
+    "why": "2026 ≡ 2 (mod 4): 7² = 49 → 9."
+   },
+   {
+    "q": "(82941 · 69460) mod 26: first step?",
+    "choices": [
+     "Multiply the numbers",
+     "Reduce each factor mod 26",
+     "Factor both",
+     "Euclid on both"
+    ],
+    "answer": 1,
+    "why": "82941 ≡ 1, 69460 ≡ 14 (mod 26), so the product ≡ 14."
+   }
+  ]
+ },
+ "55-D|Fast modular exponentiation (successive squaring)": {
+  "steps": [
+   "Write the exponent in binary.",
+   "Square repeatedly: a, a², a⁴, a⁸ … mod m (reduce each, use negatives when near m).",
+   "Multiply the squares for the 1-bits, reducing after each product.",
+   "If m is prime / φ(m) known and gcd(a, m) = 1, first cut the exponent mod φ(m)."
+  ],
+  "shortcut": "Cut the exponent with Fermat/Euler first when gcd(a, m) = 1 (e.g. mod a prime p, exponent mod p − 1), then square-and-multiply. Use residues in −m/2…m/2 to keep products small.",
+  "check": "The number of squarings = bit length − 1; the last listed square should be a<sup>2<sup>k</sup></sup> with 2<sup>k</sup> ≤ exponent.",
+  "methods": [
+   {
+    "name": "Square-and-multiply",
+    "how": "Binary expansion with repeated squaring.",
+    "when": "Standard; about 2·log₂(e) multiplications."
+   },
+   {
+    "name": "Euler/Fermat exponent cut",
+    "how": "Reduce e mod φ(m) first.",
+    "when": "Only when gcd(a, m) = 1 and φ(m) known; big savings."
+   },
+   {
+    "name": "CRT split",
+    "how": "Compute mod each prime factor, recombine.",
+    "when": "When m = pq is factored; smaller numbers."
+   },
+   {
+    "name": "Naive repeated multiplication",
+    "how": "Multiply a e times.",
+    "when": "Never for e > 10."
+   }
+  ],
+  "best": 0,
+  "why": "Square-and-multiply needs about 2·log₂ e reductions (e.g. ~20 for e ≈ 1400) versus e for naive multiplication; combine with an exponent cut when φ(m) is easy.",
+  "quiz": [
+   {
+    "q": "To compute 663¹³⁹⁹ mod 801, how many squarings?",
+    "choices": [
+     "10",
+     "1399",
+     "11",
+     "7"
+    ],
+    "answer": 0,
+    "why": "1399 &lt; 2¹¹ = 2048, so squares up to a<sup>2¹⁰</sup>: 10 squarings."
+   },
+   {
+    "q": "Fastest for 5¹⁰⁰⁰ mod 7?",
+    "choices": [
+     "Square-and-multiply on 1000",
+     "1000 mod 6 = 4, then 5⁴ mod 7",
+     "Multiply 1000 times",
+     "CRT"
+    ],
+    "answer": 1,
+    "why": "Fermat: exponent mod 6 → 5⁴ = 625 ≡ 2."
+   }
+  ]
+ },
+ "55-D|Base conversion": {
+  "steps": [
+   "Binary ↔ hex/octal: group bits in 4s (hex) or 3s (octal) from the right.",
+   "Decimal → base b: repeated division, remainders read bottom-up.",
+   "Decimal → base 8 or 16 can go via binary only if the binary is already known; otherwise divide."
+  ],
+  "shortcut": "Never go through decimal for binary ↔ hex/octal; grouping is digit-by-digit with no arithmetic.",
+  "check": "Convert back the leading digit: leading digit × bᵏ should be ≤ N &lt; (digit + 1)·bᵏ.",
+  "methods": [
+   {
+    "name": "Bit grouping",
+    "how": "4 bits ↔ 1 hex digit, 3 bits ↔ 1 octal digit.",
+    "when": "Binary ↔ powers of 2 bases."
+   },
+   {
+    "name": "Repeated division",
+    "how": "Divide by b, collect remainders.",
+    "when": "Decimal → any base."
+   },
+   {
+    "name": "Subtract largest powers",
+    "how": "Greedy with powers of b.",
+    "when": "Fine for small numbers."
+   },
+   {
+    "name": "Via decimal",
+    "how": "Binary → decimal → hex.",
+    "when": "Slow and error-prone."
+   }
+  ],
+  "best": 0,
+  "why": "Grouping is pure lookup; going through decimal adds two long conversions.",
+  "quiz": [
+   {
+    "q": "(11100000110100)₂ in hex?",
+    "choices": [
+     "3834",
+     "E0D4",
+     "3833",
+     "1C1A"
+    ],
+    "answer": 0,
+    "why": "Group from right: 11 1000 0011 0100 → 3 8 3 4."
+   },
+   {
+    "q": "Best for 16589 (decimal) → base 8?",
+    "choices": [
+     "Bit grouping",
+     "Repeated division by 8",
+     "Via base 16",
+     "Guess"
+    ],
+    "answer": 1,
+    "why": "No binary at hand; divide by 8: remainders give 40315."
+   }
+  ]
+ },
+ "55-D|Divisibility proofs (a|b ∧ a|c ⇒ a|(mb+nc))": {
+  "steps": [
+   "a | b and a | c ⇒ a | mb + nc for any integers m, n.",
+   "Expression in x, y divisible by d: every term must have a factor divisible by d (or a combination of such terms).",
+   "Counting n ≤ N with m | P(n): find the roots of P mod m in one period 0…m − 1, then count = (#roots)·⌊N/m⌋ + roots in the leftover."
+  ],
+  "shortcut": "Periodicity: P(n) mod m depends only on n mod m. Solve once per period; for composite moduli use CRT (roots mod 2 and mod 9 for 18, then multiply counts).",
+  "check": "Roots per period × number of periods should be close to N·(#roots)/m.",
+  "methods": [
+   {
+    "name": "Period counting",
+    "how": "Roots mod m, then full periods + remainder.",
+    "when": "Fastest for counts."
+   },
+   {
+    "name": "CRT on factors",
+    "how": "Roots mod each prime power, multiply counts.",
+    "when": "When m composite; fewer evaluations."
+   },
+   {
+    "name": "Linear-combination test",
+    "how": "Check each candidate is mx + ny.",
+    "when": "For ‘which are guaranteed’ items."
+   },
+   {
+    "name": "Check n one by one",
+    "how": "Test every n ≤ N.",
+    "when": "Never."
+   }
+  ],
+  "best": 0,
+  "why": "You evaluate at most m residues once instead of N values; CRT reduces m further when it factors.",
+  "quiz": [
+   {
+    "q": "How many n ≤ 541 satisfy 18 | n² + 6n + 8?",
+    "choices": [
+     "60",
+     "54",
+     "30",
+     "61"
+    ],
+    "answer": 0,
+    "why": "n² + 6n + 8 = (n+2)(n+4); per period of 18 the roots are n ≡ 14, 16; 541 = 30·18 + 1 → 60."
+   },
+   {
+    "q": "10 | x and 10 | y. Is x² − 3y guaranteed divisible by 10?",
+    "choices": [
+     "Yes",
+     "No",
+     "Only if x = y",
+     "Only if 10 | 3"
+    ],
+    "answer": 0,
+    "why": "Both terms are multiples of 10 (x² = x·x, 3y = 3·y)."
+   }
+  ]
+ },
+ "55-D|State it exactly: divisibility, mod and congruence": {
+  "steps": [
+   "a ≡ b (mod m) ⇔ m | a − b ⇔ a mod m = b mod m.",
+   "a mod m is the remainder in 0…m − 1 (a function); ≡ is a relation.",
+   "Reject choices with ‘a mod m = b’ (only valid when 0 ≤ b &lt; m) or wrong sign conventions."
+  ],
+  "shortcut": "Three equivalent forms of congruence; the classic wrong option equates a mod m with b without restricting b.",
+  "check": "Test the choice with a = 13, b = 1, m = 6 and with a = 13, b = 7.",
+  "methods": [
+   {
+    "name": "Recall the equivalences",
+    "how": "Match wording.",
+    "when": "Fastest."
+   },
+   {
+    "name": "Counterexample test",
+    "how": "Use small numbers to falsify choices.",
+    "when": "Robust when two options look similar."
+   }
+  ],
+  "best": 0,
+  "why": "Recall is a single match; one numeric test settles doubts.",
+  "quiz": [
+   {
+    "q": "Which is equivalent to a ≡ b (mod m)?",
+    "choices": [
+     "a mod m = b",
+     "m | a − b",
+     "a | b − m",
+     "a = mb"
+    ],
+    "answer": 1,
+    "why": "Definition."
+   },
+   {
+    "q": "Is 13 mod 6 = 7?",
+    "choices": [
+     "Yes, 13 ≡ 7",
+     "No, 13 mod 6 = 1",
+     "Yes by definition",
+     "Only for m > 7"
+    ],
+    "answer": 1,
+    "why": "mod returns the least nonnegative remainder."
+   }
+  ]
+ },
+ "55-E|Prime factorization; gcd/lcm by factoring and by Euclid": {
+  "steps": [
+   "gcd/lcm by factoring: min/max exponents.",
+   "If factoring is hard, Euclid: gcd(a, b) = gcd(b, a mod b); then lcm = ab/gcd.",
+   "Euclid step count: count division lines until remainder 0.",
+   "Triples with lcm = n = ∏pᵉ: ∏ ((e+1)³ − e³)."
+  ],
+  "shortcut": "Use Euclid when either number has a large prime factor; factor only when small primes divide quickly. lcm = ab / gcd avoids factoring the second number.",
+  "check": "gcd·lcm = a·b.",
+  "methods": [
+   {
+    "name": "Factor both",
+    "how": "Prime factorizations, min/max exponents.",
+    "when": "Best when factors are small primes."
+   },
+   {
+    "name": "Euclidean algorithm",
+    "how": "Repeated remainders.",
+    "when": "Best when numbers are large or have big primes."
+   },
+   {
+    "name": "Binary gcd / subtract",
+    "how": "Repeated subtraction.",
+    "when": "Slow when quotients are big."
+   }
+  ],
+  "best": 1,
+  "why": "Euclid needs O(log) divisions regardless of factor sizes; factoring may require trial division up to √n. Factoring wins when both numbers are visibly smooth.",
+  "quiz": [
+   {
+    "q": "gcd(8013, 6649)?",
+    "choices": [
+     "1",
+     "13",
+     "7",
+     "3"
+    ],
+    "answer": 0,
+    "why": "Euclid: 8013 − 6649 = 1364, … ends at 1 after 8 lines."
+   },
+   {
+    "q": "Number of ordered triples with lcm(a, b, c) = 12?",
+    "choices": [
+     "133",
+     "64",
+     "27",
+     "19"
+    ],
+    "answer": 0,
+    "why": "12 = 2²·3: (27 − 8)·(8 − 1) = 19·7."
+   }
+  ]
+ },
+ "55-E|Extended Euclid → Bézout coefficients": {
+  "steps": [
+   "Run Euclid, recording quotients q₁, q₂, …",
+   "Table method: s and t rows with sᵢ = sᵢ₋₂ − qᵢ₋₁sᵢ₋₁ (start s: 1, 0; t: 0, 1).",
+   "The last nonzero row gives gcd = as + bt.",
+   "Normalize: shift s by b/g (and t by a/g) into the requested range."
+  ],
+  "shortcut": "Carry the (s, t) columns forward during Euclid instead of back-substituting; no rewriting of equations.",
+  "check": "Compute a·s + b·t and confirm it equals gcd.",
+  "methods": [
+   {
+    "name": "Forward table",
+    "how": "Maintain s, t alongside remainders.",
+    "when": "Fastest, fewest rewrites."
+   },
+   {
+    "name": "Back-substitution",
+    "how": "Run Euclid, then substitute upward.",
+    "when": "Standard textbook; more algebra and sign errors."
+   },
+   {
+    "name": "Inspection",
+    "how": "Guess small coefficients.",
+    "when": "Only for tiny numbers."
+   }
+  ],
+  "best": 0,
+  "why": "Both use the same quotients, but the table has one subtraction per line; back-substitution re-expands expressions, doubling the sign-error points.",
+  "quiz": [
+   {
+    "q": "532s + 1253t = 7 with 0 ≤ s &lt; 179. s?",
+    "choices": [
+     "106",
+     "73",
+     "45",
+     "179"
+    ],
+    "answer": 0,
+    "why": "Table gives s = 106, t = −45; check 532·106 − 1253·45 = 7."
+   },
+   {
+    "q": "After finding one solution (s, t), the general solution is:",
+    "choices": [
+     "s + k·b, t − k·a",
+     "s + k·b/g, t − k·a/g",
+     "s + k, t − k",
+     "s·k, t·k"
+    ],
+    "answer": 1,
+    "why": "Shift by b/g and a/g."
+   }
+  ]
+ },
+ "55-E|Inverse mod m (and when it doesn’t exist)": {
+  "steps": [
+   "Inverse exists iff gcd(a, m) = 1.",
+   "Small a: solve a·x = 1 + km by scanning k (add m to 1 until divisible by a).",
+   "Otherwise extended Euclid; for prime m Fermat x = a<sup>m−2</sup> is slower by hand."
+  ],
+  "shortcut": "Scan 1, 1 + m, 1 + 2m … for a multiple of a: at most a tries, and with a small a it is the fastest. For large a, use the Euclid table.",
+  "check": "a·x mod m = 1.",
+  "methods": [
+   {
+    "name": "Scan 1 + km",
+    "how": "Find k with a | 1 + km.",
+    "when": "a small (≤ ~10)."
+   },
+   {
+    "name": "Extended Euclid",
+    "how": "Bézout for a and m.",
+    "when": "General; best for large a and m."
+   },
+   {
+    "name": "Fermat a<sup>p−2</sup>",
+    "how": "Exponentiation mod prime.",
+    "when": "Rarely faster; only if told to."
+   },
+   {
+    "name": "Coprimality test only",
+    "how": "gcd(a, m) ≠ 1 ⇒ no inverse.",
+    "when": "For ‘which have an inverse’."
+   }
+  ],
+  "best": 1,
+  "why": "Euclid's table needs about log(m) lines for any size; scanning is faster only when a is small. Fermat needs ~2·log₂ m modular multiplications.",
+  "quiz": [
+   {
+    "q": "Inverse of 7 mod 26?",
+    "choices": [
+     "15",
+     "11",
+     "4",
+     "none"
+    ],
+    "answer": 0,
+    "why": "1 + 4·26 = 105 = 7·15."
+   },
+   {
+    "q": "Modulo 36, which has an inverse?",
+    "choices": [
+     "6",
+     "9",
+     "25",
+     "30"
+    ],
+    "answer": 2,
+    "why": "Only 25 is coprime to 36."
+   }
+  ]
+ },
+ "55-E|Solve ax ≡ b (mod m) incl. gcd > 1 (how many solutions)": {
+  "steps": [
+   "g = gcd(a, m). If g ∤ b: no solution. Else exactly g solutions mod m.",
+   "Divide: (a/g)x ≡ b/g (mod m/g); solve with one inverse.",
+   "List x₀, x₀ + m/g, …, x₀ + (g − 1)m/g.",
+   "Nonnegative solutions of ax + by = c: x ≡ c·a⁻¹ (mod b) smallest x₀; count = ⌊(c − ax₀)/(ab)⌋ + 1 (if c ≥ ax₀)."
+  ],
+  "shortcut": "Count first with g | b; you never need more than one inverse modulo the reduced modulus.",
+  "check": "Plug x₀ back: a·x₀ − b must be a multiple of m.",
+  "methods": [
+   {
+    "name": "Reduce by gcd, one inverse",
+    "how": "Divide by g, invert mod m/g, list g solutions.",
+    "when": "Always."
+   },
+   {
+    "name": "Trial over 0…m − 1",
+    "how": "Test every x.",
+    "when": "Only for m ≤ 12."
+   },
+   {
+    "name": "Euclid on a and m",
+    "how": "Bézout, scale by b/g.",
+    "when": "Same as method 1, more writing."
+   }
+  ],
+  "best": 0,
+  "why": "One inverse mod m/g plus listing is a handful of operations; trial testing costs m checks.",
+  "quiz": [
+   {
+    "q": "How many solutions in 0…35 does 20x ≡ 8 (mod 36) have?",
+    "choices": [
+     "4",
+     "0",
+     "1",
+     "36"
+    ],
+    "answer": 0,
+    "why": "gcd(20, 36) = 4 divides 8."
+   },
+   {
+    "q": "Nonnegative solutions of 5x + 7y = 271?",
+    "choices": [
+     "8",
+     "7",
+     "9",
+     "38"
+    ],
+    "answer": 0,
+    "why": "x ≡ 1 (mod 7); (271 − 5)/35 = 7.6 → 7 + 1 = 8."
+   }
+  ]
+ },
+ "55-E|Proofs with gcd (Euclid’s lemma) and primes": {
+  "steps": [
+   "gcd of linear expressions: eliminate n with integer combinations: gcd(n − 1, 2n − 7) = gcd(n − 1, −5).",
+   "For polynomials: reduce one by the other (Euclid on polynomials) until a constant c remains; answer divides c.",
+   "Check which divisors of c are attainable by solving for n.",
+   "Euclid's lemma: p | ab ⇒ p | a or p | b (only for prime p)."
+  ],
+  "shortcut": "Euclidean elimination on the expressions themselves gives a constant bound in 1–2 steps; then test which divisors actually occur.",
+  "check": "Plug the n you found: both expressions must be multiples of the claimed gcd.",
+  "methods": [
+   {
+    "name": "Euclid on expressions",
+    "how": "Subtract multiples to kill n.",
+    "when": "Fastest."
+   },
+   {
+    "name": "Try many n",
+    "how": "Compute gcds numerically.",
+    "when": "Can miss rare large values."
+   },
+   {
+    "name": "Prime-by-prime",
+    "how": "Find primes dividing both.",
+    "when": "Slower."
+   }
+  ],
+  "best": 0,
+  "why": "Elimination proves an upper bound in a couple of rewrites, then 1–2 checks; numerical trials can miss values that need large n.",
+  "quiz": [
+   {
+    "q": "Max of gcd(n² + 10, (n + 1)² + 10)?",
+    "choices": [
+     "41",
+     "11",
+     "1",
+     "10"
+    ],
+    "answer": 0,
+    "why": "Reduces to gcd(n² + 10, 2n + 1) | 41; n = 20 attains it."
+   },
+   {
+    "q": "For every n, if 12 | n³ then 12 | n?",
+    "choices": [
+     "True",
+     "False: n = 6",
+     "False: n = 2",
+     "True since 12 | n³"
+    ],
+    "answer": 1,
+    "why": "6³ = 216 = 12·18 but 12 ∤ 6 (12 not squarefree)."
+   }
+  ]
+ },
+ "55-E|State it exactly: primes, gcd/lcm, inverses, Bézout": {
+  "steps": [
+   "Inverse of a mod m: an integer b with ab ≡ 1 (mod m).",
+   "Bézout: for a, b not both 0, ∃ s, t ∈ ℤ with gcd(a, b) = sa + tb.",
+   "Eliminate options with ‘positive s, t’, ‘unique s, t’, or missing ‘≡ 1’."
+  ],
+  "shortcut": "Bézout coefficients are integers, not unique, and may be negative.",
+  "check": "Check with a = 4, b = 6: gcd 2 = (−1)·4 + 1·6.",
+  "methods": [
+   {
+    "name": "Recall",
+    "how": "Match wording.",
+    "when": "Fastest."
+   },
+   {
+    "name": "Trap elimination",
+    "how": "Reject ‘unique’, ‘positive’, ‘a·b = 1’.",
+    "when": "Robust."
+   }
+  ],
+  "best": 1,
+  "why": "Knowing the three traps removes wrong options even under imperfect recall.",
+  "quiz": [
+   {
+    "q": "Bézout coefficients are…",
+    "choices": [
+     "unique",
+     "integers, possibly negative",
+     "positive",
+     "only defined for primes"
+    ],
+    "answer": 1,
+    "why": "e.g. 2 = (−1)·4 + 6."
+   },
+   {
+    "q": "b is an inverse of a mod m if…",
+    "choices": [
+     "ab = 1",
+     "ab ≡ 1 (mod m)",
+     "a + b ≡ 0",
+     "a | b"
+    ],
+    "answer": 1,
+    "why": "Definition."
+   }
+  ]
+ },
+ "55-F|CRT systems with 2–3 congruences; check coprimality": {
+  "steps": [
+   "Check pairwise gcds: if gcd(mᵢ, mⱼ) = d, need aᵢ ≡ aⱼ (mod d), else no solution.",
+   "Spot equal remainders: x ≡ r mod each ⇒ x ≡ r mod lcm.",
+   "Sieve: list a, a + M, a + 2M … for the LARGEST modulus M and test the others.",
+   "For large moduli: back-substitution x = a₁ + m₁k, solve for k."
+  ],
+  "shortcut": "Sieve from the largest modulus (at most m<sub>other</sub> candidates), and look for shared remainders first (x ≡ 2 mod 6, 7, 13 ⇒ x = 2).",
+  "check": "Plug the answer into every congruence.",
+  "methods": [
+   {
+    "name": "Sieving",
+    "how": "Step through the largest modulus' class.",
+    "when": "Fastest when the other moduli are small."
+   },
+   {
+    "name": "Back-substitution",
+    "how": "x = a₁ + m₁k, solve for k in the next congruence.",
+    "when": "Best for large moduli."
+   },
+   {
+    "name": "Formula ∑ aᵢMᵢyᵢ",
+    "how": "Constructive CRT.",
+    "when": "Textbook; needs n inverses; slowest."
+   },
+   {
+    "name": "Inspection of equal remainders",
+    "how": "Same r for all.",
+    "when": "Instant when it applies."
+   }
+  ],
+  "best": 0,
+  "why": "Sieving needs at most (product of smaller moduli) quick checks with no inverses; the formula needs one inverse per congruence. For big moduli back-substitution wins.",
+  "quiz": [
+   {
+    "q": "x ≡ 2 (mod 3), x ≡ 3 (mod 5), x ≡ 2 (mod 7). Smallest x ≥ 0?",
+    "choices": [
+     "23",
+     "8",
+     "38",
+     "53"
+    ],
+    "answer": 0,
+    "why": "Sieve 2, 9, 16, 23 (mod 7 class): 23 ≡ 2 mod 3 and 3 mod 5."
+   },
+   {
+    "q": "x ≡ 1 (mod 20), x ≡ 5 (mod 12). Solvable?",
+    "choices": [
+     "No, moduli not coprime",
+     "Yes, since 1 ≡ 5 mod 4",
+     "No, since 1 ≢ 5 mod 12",
+     "Only mod 240"
+    ],
+    "answer": 1,
+    "why": "gcd = 4 and 1 ≡ 5 (mod 4); solution 41 mod 60."
+   }
+  ]
+ },
+ "55-F|Fermat’s little theorem to reduce huge powers; inverses via Fermat": {
+  "steps": [
+   "Check p prime and p ∤ a.",
+   "Reduce the base mod p and the exponent mod p − 1.",
+   "Huge exponents like 10¹² + c: compute 10¹² mod (p − 1) by squaring (or by CRT on the factors of p − 1).",
+   "Inverse mod p: a<sup>p−2</sup> only if asked; otherwise extended Euclid is fewer steps."
+  ],
+  "shortcut": "Exponent goes mod p − 1, base mod p. For a tower exponent, reduce the tower mod p − 1 first (itself a smaller modular power).",
+  "check": "Final result between 0 and p − 1; a<sup>p−1</sup> must equal 1 in your computation chain.",
+  "methods": [
+   {
+    "name": "Fermat exponent cut + squaring",
+    "how": "e mod (p − 1), then repeated squaring.",
+    "when": "Standard."
+   },
+   {
+    "name": "Find the order of a",
+    "how": "Smallest k with aᵏ ≡ 1; reduce e mod k.",
+    "when": "Faster if the order is visibly small (e.g. a ≡ −1)."
+   },
+   {
+    "name": "Repeated squaring on full exponent",
+    "how": "No cut.",
+    "when": "Many more steps."
+   },
+   {
+    "name": "Euclid for inverses",
+    "how": "Instead of a<sup>p−2</sup>.",
+    "when": "Fewer multiplications for inverses."
+   }
+  ],
+  "best": 0,
+  "why": "Cutting the exponent to below p − 1 bounds the work at ~2 log₂ p multiplications, independent of the original exponent.",
+  "quiz": [
+   {
+    "q": "2¹⁰⁰ mod 13?",
+    "choices": [
+     "3",
+     "9",
+     "1",
+     "12"
+    ],
+    "answer": 0,
+    "why": "100 mod 12 = 4: 2⁴ = 16 ≡ 3."
+   },
+   {
+    "q": "Inverse of 60 mod 73, fewest operations?",
+    "choices": [
+     "60⁷¹ by squaring",
+     "Extended Euclid on 73, 60",
+     "Try all 72 values",
+     "CRT"
+    ],
+    "answer": 1,
+    "why": "Euclid needs a few lines; 60⁷¹ needs ~10 multiplications mod 73."
+   }
+  ]
+ },
+ "55-F|RSA: n, φ(n), d from e; encrypt/decrypt small numbers; why decryption works": {
+  "steps": [
+   "φ(n) = (p − 1)(q − 1).",
+   "d = e⁻¹ mod φ: find k with kφ + 1 ≡ 0 (mod e) (k ≡ −φ⁻¹ mod e), then d = (kφ + 1)/e.",
+   "Encrypt/decrypt with repeated squaring; if p, q known, do it mod p and mod q and CRT.",
+   "Given φ(n): p + q = n − φ + 1, so p, q are roots of x² − (p+q)x + n."
+  ],
+  "shortcut": "Since e is small, solve kφ ≡ −1 (mod e) with k &lt; e: one tiny inverse mod e instead of a full Euclid on φ.",
+  "check": "e·d mod φ = 1; decrypt(encrypt(M)) = M on a small test.",
+  "methods": [
+   {
+    "name": "k-trick for d",
+    "how": "d = (kφ + 1)/e, k &lt; e.",
+    "when": "Best when e is small."
+   },
+   {
+    "name": "Extended Euclid on (e, φ)",
+    "how": "Standard Bézout.",
+    "when": "General; fine for any e."
+   },
+   {
+    "name": "CRT decryption",
+    "how": "Compute mod p and q separately.",
+    "when": "When factors known; smaller exponents."
+   },
+   {
+    "name": "Direct c<sup>d</sup> mod n",
+    "how": "Square-and-multiply on n.",
+    "when": "Default when factors unknown."
+   }
+  ],
+  "best": 0,
+  "why": "For e ≤ 20, the k-trick needs at most e trial values (or one inverse mod e) and one division; Euclid on φ needs ~log φ lines with back-substitution.",
+  "quiz": [
+   {
+    "q": "p = 5, q = 11, e = 3. d?",
+    "choices": [
+     "27",
+     "7",
+     "13",
+     "37"
+    ],
+    "answer": 0,
+    "why": "φ = 40; k = 2 gives (80 + 1)/3 = 27."
+   },
+   {
+    "q": "n = 611, φ = 552: fastest to factor n?",
+    "choices": [
+     "Trial division",
+     "p + q = 611 − 552 + 1 = 60, solve x² − 60x + 611",
+     "Fermat test",
+     "Guess"
+    ],
+    "answer": 1,
+    "why": "Roots 13 and 47."
+   }
+  ]
+ },
+ "55-F|Fermat test / pseudoprime concepts": {
+  "steps": [
+   "n passes base b iff b<sup>n−1</sup> ≡ 1 (mod n); compute by squaring or by CRT on n's factors.",
+   "Carmichael numbers (561, 1105, 1729, 2465, 2821, 6601, 8911): pass every coprime base; smallest witness = smallest prime factor.",
+   "Number of passing bases for n = ∏ pᵢ<sup>kᵢ</sup> (odd): ∏ gcd(n − 1, pᵢ − 1) (pᵢ never divides n − 1)."
+  ],
+  "shortcut": "Work mod each prime factor: b<sup>n−1</sup> ≡ 1 mod p iff ord<sub>p</sub>(b) | n − 1; reduce n − 1 mod p − 1 first. Liar count = ∏ gcd(n − 1, pᵢ − 1).",
+  "check": "Liar count must include b = 1 and n − 1 (since n − 1 even); it divides φ(n).",
+  "methods": [
+   {
+    "name": "CRT on factors",
+    "how": "Check b<sup>n−1</sup> mod each prime factor with exponent mod p − 1.",
+    "when": "Fastest when n is factored."
+   },
+   {
+    "name": "Square-and-multiply mod n",
+    "how": "Direct.",
+    "when": "Default when factorization unknown."
+   },
+   {
+    "name": "Carmichael recognition / Korselt",
+    "how": "Squarefree and (p−1) | (n−1) for all p | n.",
+    "when": "Instant for liar/witness questions."
+   }
+  ],
+  "best": 0,
+  "why": "Mod small primes the exponent shrinks below p − 1, so each check is a few multiplications versus ~2 log₂ n multiplications mod n.",
+  "quiz": [
+   {
+    "q": "Smallest Fermat witness for 1729 = 7·13·19?",
+    "choices": [
+     "2",
+     "3",
+     "7",
+     "13"
+    ],
+    "answer": 2,
+    "why": "1729 is Carmichael: every coprime base passes; first non-coprime base is 7."
+   },
+   {
+    "q": "How many b in 1…792 have b⁷⁹² ≡ 1 (mod 793 = 13·61)?",
+    "choices": [
+     "144",
+     "792",
+     "12",
+     "60"
+    ],
+    "answer": 0,
+    "why": "gcd(792, 12)·gcd(792, 60) = 12·12."
+   }
+  ]
+ },
+ "55-F|State it exactly: Chinese remainder theorem and Fermat": {
+  "steps": [
+   "CRT: moduli pairwise relatively prime ⇒ a unique solution modulo m₁m₂⋯mₙ.",
+   "Fermat: p prime, p ∤ a ⇒ a<sup>p−1</sup> ≡ 1 (mod p); and aᵖ ≡ a for all a.",
+   "Reject ‘moduli prime’, ‘moduli distinct’, or ‘gcd of all is 1’ (needs PAIRWISE)."
+  ],
+  "shortcut": "The trap is ‘gcd(m₁, …, mₙ) = 1’ instead of pairwise coprime.",
+  "check": "Test with 2, 4, 3: gcd of all = 1, but CRT fails (2 and 4 share 2).",
+  "methods": [
+   {
+    "name": "Recall",
+    "how": "Exact hypothesis.",
+    "when": "Fastest."
+   },
+   {
+    "name": "Counterexample test",
+    "how": "Moduli 2, 4, 3.",
+    "when": "Robust."
+   }
+  ],
+  "best": 0,
+  "why": "Direct recall; the one counterexample confirms if unsure.",
+  "quiz": [
+   {
+    "q": "CRT requires the moduli to be:",
+    "choices": [
+     "prime",
+     "pairwise relatively prime",
+     "with overall gcd 1",
+     "odd"
+    ],
+    "answer": 1,
+    "why": "Pairwise."
+   },
+   {
+    "q": "Fermat's little theorem requires:",
+    "choices": [
+     "p prime and p ∤ a",
+     "a prime",
+     "p odd",
+     "a &lt; p"
+    ],
+    "answer": 0,
+    "why": "Exactly that."
+   }
+  ]
+ },
+ "55-G|Induction for sums, inequalities, divisibility": {
+  "steps": [
+   "Closed form of ∑(ai² + bi): n(n+1)(2a·n + a + 3b)/6.",
+   "Inductive step term: the (k+1)-st summand, expanded.",
+   "Divisibility aⁿ + c·bⁿ: a<sup>k+1</sup> + c·b<sup>k+1</sup> = a(aᵏ + c·bᵏ) + c(b − a)bᵏ, so M = c(b − a).",
+   "Inequality base: test n upward until it holds and stays (check that the growth ratio then dominates)."
+  ],
+  "shortcut": "Use the template formulas: ∑i² = n(n+1)(2n+1)/6 and ∑i = n(n+1)/2 combine to n(n+1)(2an + a + 3b)/6; the M in divisibility steps is always c(b − a).",
+  "check": "Plug n = 1 into the closed form: must equal the first term.",
+  "methods": [
+   {
+    "name": "Template formulas",
+    "how": "Combine standard sums.",
+    "when": "Fastest."
+   },
+   {
+    "name": "Solve for A, B with n = 1, 2",
+    "how": "Two equations.",
+    "when": "Good check."
+   },
+   {
+    "name": "Full induction proof",
+    "how": "Base + step.",
+    "when": "Required for written proofs."
+   }
+  ],
+  "best": 0,
+  "why": "Templates give the constants in one line; solving the system with n = 1, 2 needs two evaluations and a 2×2 solve.",
+  "quiz": [
+   {
+    "q": "∑(8i² + 6i) = n(n+1)(An + B)/6. A, B?",
+    "choices": [
+     "16, 26",
+     "16, 8",
+     "8, 6",
+     "16, 18"
+    ],
+    "answer": 0,
+    "why": "2a = 16, a + 3b = 8 + 18 = 26."
+   },
+   {
+    "q": "In 11<sup>k+1</sup> − 4<sup>k+1</sup> = 11(11ᵏ − 4ᵏ) + M·4ᵏ, M?",
+    "choices": [
+     "7",
+     "−7",
+     "4",
+     "11"
+    ],
+    "answer": 0,
+    "why": "M = c(b − a) with c = −1, b = 4, a = 11: 7."
+   }
+  ]
+ },
+ "55-G|Choosing the right base cases": {
+  "steps": [
+   "Base cases needed = how far back the step reaches: using P(k) and P(k−1) ⇒ 2 bases; using only P(k + 1 − j) ⇒ j bases.",
+   "Bases start at the claimed start n₀ and cover n₀ … n₀ + j − 1.",
+   "Weakest IH: P(k), …, P(k − j + 1) for the indices the recurrence uses."
+  ],
+  "shortcut": "Count the largest backward jump j in the step; you need exactly j consecutive base cases starting at n₀.",
+  "check": "With these bases, can the step reach n₀ + j without referring below n₀? If yes, correct.",
+  "methods": [
+   {
+    "name": "Jump-size rule",
+    "how": "Bases = largest backward offset.",
+    "when": "Fastest."
+   },
+   {
+    "name": "Trace small cases",
+    "how": "Check which n the step would need.",
+    "when": "Good confirmation."
+   },
+   {
+    "name": "Over-provide bases",
+    "how": "Prove many bases.",
+    "when": "Correct but wasteful; MC asks for ‘needed and enough’."
+   }
+  ],
+  "best": 0,
+  "why": "The rule is one read of the recurrence; tracing confirms the start index.",
+  "quiz": [
+   {
+    "q": "Step for P(k+1) uses P(k) and P(k−1); claim for n ≥ 4. Bases?",
+    "choices": [
+     "P(4)",
+     "P(4), P(5)",
+     "P(3), P(4)",
+     "P(4), P(5), P(6)"
+    ],
+    "answer": 1,
+    "why": "Offset 2 ⇒ two bases at the start."
+   },
+   {
+    "q": "aₙ = 4aₙ₋₁ + aₙ₋₂ + 2aₙ₋₃. Weakest IH for P(k+1)?",
+    "choices": [
+     "P(k)",
+     "P(k), P(k−1), P(k−2)",
+     "P(j) for all j ≤ k",
+     "P(k−2)"
+    ],
+    "answer": 1,
+    "why": "Exactly the indices used."
+   }
+  ]
+ },
+ "55-G|Strong induction (postage, prime factorization, games)": {
+  "steps": [
+   "Two stamps a, b (coprime): largest impossible = ab − a − b; every amount ≥ (a−1)(b−1) works.",
+   "Strong-induction base: n₀ = ab − a − b + 1 and a base cases (n₀ … n₀ + a − 1) when the step adds a.",
+   "Three stamps: for each residue r mod the smallest stamp s, find the least representable amount ≡ r; answer = max − s.",
+   "Subtraction games: list W/L positions; the pattern is periodic, count losers per period."
+  ],
+  "shortcut": "Frobenius formula for two coprime stamps; for three, the residue table mod the smallest stamp (s entries) replaces trying every amount.",
+  "check": "The claimed largest impossible value must be unreachable AND the next s values must all be reachable.",
+  "methods": [
+   {
+    "name": "Frobenius formula",
+    "how": "ab − a − b.",
+    "when": "Two coprime stamps."
+   },
+   {
+    "name": "Residue table mod smallest stamp",
+    "how": "Least representable per residue.",
+    "when": "Three or more stamps."
+   },
+   {
+    "name": "List amounts upward",
+    "how": "Mark representable amounts until s in a row.",
+    "when": "Works always; longer."
+   },
+   {
+    "name": "Periodic W/L table",
+    "how": "Games: compute until it repeats.",
+    "when": "Take-away games."
+   }
+  ],
+  "best": 1,
+  "why": "For three stamps the residue table needs s entries, each the min over a few combos; listing upward can take dozens of amounts. Two stamps: the formula is one line.",
+  "quiz": [
+   {
+    "q": "Largest amount NOT payable with 5¢ and 8¢?",
+    "choices": [
+     "27",
+     "28",
+     "13",
+     "40"
+    ],
+    "answer": 0,
+    "why": "5·8 − 5 − 8 = 27."
+   },
+   {
+    "q": "Stamps 5, 6, 19. Largest impossible?",
+    "choices": [
+     "14",
+     "19",
+     "9",
+     "24"
+    ],
+    "answer": 0,
+    "why": "Least per residue mod 5: 0, 6, 12, 18, 19; max 19 − 5 = 14."
+   }
+  ]
+ },
+ "55-G|Well-ordering proofs": {
+  "steps": [
+   "Least element of {as + bt + cu > 0} is gcd(a, b, c).",
+   "Least counterexample: build up from small n; for ‘sum of ≤ k powers of 2’ it is 2<sup>k+1</sup> − 1 (binary popcount).",
+   "For Fibonacci sums use greedy (Zeckendorf) representation counts."
+  ],
+  "shortcut": "Turn ‘least counterexample’ into ‘smallest n whose greedy representation needs k + 1 parts’: greedy is optimal for powers of 2 (popcount) and Fibonacci numbers (Zeckendorf).",
+  "check": "Verify the found n really needs k + 1 parts and every smaller n doesn't.",
+  "methods": [
+   {
+    "name": "Structural formula",
+    "how": "gcd, popcount, Zeckendorf.",
+    "when": "Fastest."
+   },
+   {
+    "name": "Scan upward",
+    "how": "Check each n.",
+    "when": "Slow; use only for irregular sets."
+   },
+   {
+    "name": "Proof by WOP",
+    "how": "Assume least counterexample, contradict.",
+    "when": "Written proofs."
+   }
+  ],
+  "best": 0,
+  "why": "A formula identifies the answer directly; scanning could take hundreds of checks.",
+  "quiz": [
+   {
+    "q": "Least positive integer NOT a sum of at most 7 powers of 2?",
+    "choices": [
+     "255",
+     "128",
+     "127",
+     "256"
+    ],
+    "answer": 0,
+    "why": "Popcount 8 first occurs at 2⁸ − 1."
+   },
+   {
+    "q": "Least element of {74s + 18t + 36u > 0}?",
+    "choices": [
+     "2",
+     "18",
+     "1",
+     "6"
+    ],
+    "answer": 0,
+    "why": "gcd(74, 18, 36) = 2."
+   }
+  ]
+ },
+ "55-G|Find the flaw in a bogus induction": {
+  "steps": [
+   "Check the base: is it actually true (compute it)?",
+   "Check the step covers the first transition: does it use values below the base (e.g. needs P(k−1) when k = n₀)?",
+   "Check for set-overlap arguments that fail at small n (the ‘all horses’ n = 1 → 2 step)."
+  ],
+  "shortcut": "Most bogus inductions fail at the first step: compute the base and test the step at k = n₀. The answer is usually the smallest n where the claim breaks.",
+  "check": "Compute the sequence directly for the first few n; the first wrong value pinpoints the failure.",
+  "methods": [
+   {
+    "name": "Compute first terms",
+    "how": "Evaluate the actual sequence/claim for small n.",
+    "when": "Fastest to locate the failure."
+   },
+   {
+    "name": "Audit base and first step",
+    "how": "Check what the step uses.",
+    "when": "Identifies the logical error."
+   },
+   {
+    "name": "Re-prove",
+    "how": "Attempt a correct proof.",
+    "when": "Slow."
+   }
+  ],
+  "best": 0,
+  "why": "Direct computation of a few terms exposes the first false case immediately and confirms which proof step is invalid.",
+  "quiz": [
+   {
+    "q": "a₂ = 10, a₃ = 7, aₙ = −2aₙ₋₁ + 3aₙ₋₂. ‘aₙ = 7 for n ≥ 3’ first fails at:",
+    "choices": [
+     "n = 4",
+     "n = 5",
+     "n = 3",
+     "never"
+    ],
+    "answer": 0,
+    "why": "a₄ = −14 + 30 = 16 ≠ 7; the step at k = 3 used a₂, which isn't 7."
+   },
+   {
+    "q": "Proof shows 5 | f(k) ⇒ 5 | f(k+1), and f(1) = 14. Verdict?",
+    "choices": [
+     "Proof valid",
+     "Base fails: claim false",
+     "Step fails",
+     "Needs strong induction"
+    ],
+    "answer": 1,
+    "why": "A correct step with a false base proves nothing."
+   }
+  ]
+ },
+ "55-H|Compute recursive values; Hanoi-type counts": {
+  "steps": [
+   "Linear recurrences: iterate a table (n up to ~10 is quick).",
+   "f(n) = c·f(⌊n/2⌋) + g(n): follow the binary chain n, ⌊n/2⌋, ⌊n/4⌋ … 1, then evaluate upward (≈ log₂ n values).",
+   "Hanoi: H(n) = 2ⁿ − 1; double Hanoi (2 disks per size): 2<sup>n+1</sup> − 2."
+  ],
+  "shortcut": "Only compute the values on the chain you need: f(108) needs f(54), f(27), f(13), f(6), f(3), f(1) — 7 values, not 108.",
+  "check": "Recompute one step forward from the last value with the recurrence.",
+  "methods": [
+   {
+    "name": "Top-down chain",
+    "how": "List only needed arguments, evaluate bottom-up.",
+    "when": "Halving recurrences."
+   },
+   {
+    "name": "Full table",
+    "how": "Compute every value up to n.",
+    "when": "Linear recurrences with small n."
+   },
+   {
+    "name": "Closed form",
+    "how": "Solve the recurrence.",
+    "when": "Only if n is very large; costs a solve."
+   }
+  ],
+  "best": 0,
+  "why": "The chain has ⌊log₂ n⌋ + 1 values versus n for a full table; closed forms pay off only for huge n.",
+  "quiz": [
+   {
+    "q": "f(1) = 2, f(n) = 3f(⌊n/2⌋) + 1. Values needed for f(28)?",
+    "choices": [
+     "all of f(1…27)",
+     "f(14), f(7), f(3), f(1)",
+     "f(27), f(26), …",
+     "only f(1)"
+    ],
+    "answer": 1,
+    "why": "Chain 28 → 14 → 7 → 3 → 1: 2, 7, 22, 67, 202."
+   },
+   {
+    "q": "Tower of Hanoi, 10 disks?",
+    "choices": [
+     "1023",
+     "1024",
+     "512",
+     "2047"
+    ],
+    "answer": 0,
+    "why": "2¹⁰ − 1."
+   }
+  ]
+ },
+ "55-H|Recursive definitions of sequences, sets, strings": {
+  "steps": [
+   "Find an invariant of all generated elements (residue mod a step, parity, length mod 2).",
+   "Elements = invariant-respecting values reachable from the base; check reachability for each candidate.",
+   "Count strings of length n: set up a recurrence on length (rules add fixed lengths) and sum."
+  ],
+  "shortcut": "Invariant mod the additive step (e.g. x + 8 ⇒ look mod 8) rules out most candidates instantly; then reach the rest by hand.",
+  "check": "For counts, list the smallest lengths explicitly and compare to your recurrence.",
+  "methods": [
+   {
+    "name": "Invariant + reachability",
+    "how": "Mod-step invariant, then build.",
+    "when": "Membership questions."
+   },
+   {
+    "name": "Length recurrence",
+    "how": "Count via rule lengths.",
+    "when": "String-count questions."
+   },
+   {
+    "name": "Generate all",
+    "how": "Apply rules exhaustively.",
+    "when": "Small lengths only; duplicates are a trap."
+   }
+  ],
+  "best": 0,
+  "why": "The invariant eliminates candidates without building; generation produces duplicates that must be removed.",
+  "quiz": [
+   {
+    "q": "5 ∈ S; x ∈ S ⇒ x + 8, x² ∈ S. Is 17 ∈ S?",
+    "choices": [
+     "No: elements ≡ 1 (mod 8) start at 25",
+     "Yes: 5 + 8 + 4",
+     "Yes: 17 ≡ 1 mod 8 and 9 ∈ S",
+     "No: 17 is prime"
+    ],
+    "answer": 0,
+    "why": "Elements ≡ 1 (mod 8) come only from squares (smallest 25) plus 8s, so 17 ∉ S."
+   },
+   {
+    "q": "6 ∈ S; x ⇒ x + 4, 3x. Which is in S?",
+    "choices": [
+     "25",
+     "14",
+     "7",
+     "9"
+    ],
+    "answer": 1,
+    "why": "6 + 4 + 4 = 14; S is all even."
+   }
+  ]
+ },
+ "55-H|Structural induction on strings and trees": {
+  "steps": [
+   "Full binary tree: n = 2i + 1 vertices, leaves = i + 1.",
+   "Multiplicative tree functions g(T) = g(T₁)g(T₂), g(leaf) = c ⇒ g(T) = c<sup>#leaves</sup>.",
+   "String functions: evaluate left to right (f(wa) uses f(w))."
+  ],
+  "shortcut": "Convert to leaf counts: everything is determined by i (internal) via n = 2i + 1, l = i + 1.",
+  "check": "Check with the 1-vertex tree (i = 0) or the 3-vertex tree.",
+  "methods": [
+   {
+    "name": "Leaf/internal formulas",
+    "how": "Use n = 2i + 1, l = i + 1.",
+    "when": "Fastest."
+   },
+   {
+    "name": "Draw a tree",
+    "how": "Count by hand.",
+    "when": "Only for tiny trees."
+   },
+   {
+    "name": "Structural induction proof",
+    "how": "Prove the formula.",
+    "when": "Written answers."
+   }
+  ],
+  "best": 0,
+  "why": "Formulas answer in one line; drawing a 51-internal-vertex tree is infeasible.",
+  "quiz": [
+   {
+    "q": "Full binary tree with 15 vertices; g(leaf) = 2, g(T) = g(T₁)g(T₂). g(T)?",
+    "choices": [
+     "256",
+     "2¹⁵",
+     "128",
+     "2¹⁴"
+    ],
+    "answer": 0,
+    "why": "15 = 2i + 1 ⇒ i = 7, leaves 8 ⇒ 2⁸."
+   },
+   {
+    "q": "Full binary tree with 51 internal vertices has how many vertices?",
+    "choices": [
+     "103",
+     "102",
+     "52",
+     "101"
+    ],
+    "answer": 0,
+    "why": "2·51 + 1."
+   }
+  ]
+ },
+ "55-H|Correctness of recursive algorithms by induction": {
+  "steps": [
+   "Calls for power(a, n) (halve if even, subtract 1 if odd): ⌊log₂ n⌋ + popcount(n) + 1.",
+   "Call count with several sub-calls: memoize C(n) = 1 + ∑ C(subargs), C(base) = 1, along the needed chain.",
+   "Value of a mystery recursion: trace the argument chain down, then evaluate up.",
+   "Correctness IH: assume correctness for exactly the smaller input(s) the algorithm calls."
+  ],
+  "shortcut": "Binary view: each 1-bit costs a ‘−1’ call and each bit after the first costs a halving call, plus the final n = 0 call.",
+  "check": "Small case n = 1: calls power(1), power(0) = 2 = 0 + 1 + 1.",
+  "methods": [
+   {
+    "name": "Binary formula",
+    "how": "⌊log₂ n⌋ + popcount + 1.",
+    "when": "power-type algorithms."
+   },
+   {
+    "name": "Trace the call chain",
+    "how": "List arguments.",
+    "when": "Always works; length ~2 log₂ n."
+   },
+   {
+    "name": "Memo table",
+    "how": "Count calls bottom-up.",
+    "when": "Branching recursions."
+   }
+  ],
+  "best": 0,
+  "why": "The formula needs only the binary expansion; tracing writes out the full chain.",
+  "quiz": [
+   {
+    "q": "Calls made by power(a, 100)?",
+    "choices": [
+     "10",
+     "9",
+     "8",
+     "7"
+    ],
+    "answer": 0,
+    "why": "100 = 1100100₂: ⌊log₂100⌋ = 6, popcount 3: 6 + 3 + 1."
+   },
+   {
+    "q": "half(n) calls half(n − 2). Weakest IH for input n?",
+    "choices": [
+     "half correct for n − 1",
+     "half correct for n − 2",
+     "for all m &lt; n",
+     "for n/2"
+    ],
+    "answer": 1,
+    "why": "Only n − 2 is called."
+   }
+  ]
+ },
+ "55-I|Product / sum / subtraction / division rules; tree diagrams": {
+  "steps": [
+   "Split ‘A or B’ with |A ∪ B| = |A| + |B| − |A ∩ B|.",
+   "Each set is a product of independent position choices (palindrome of length n: only ⌈n/2⌉ free positions).",
+   "Circular seatings: fix one person (or a glued block) to kill rotations: (k − 1)! for k units.",
+   "Glue adjacent people into one block (× internal orders)."
+  ],
+  "shortcut": "Count by free positions: a palindrome or a fixed first letter just removes free slots, and the intersection is the product of the constraints together.",
+  "check": "Check the answer is at most the total kⁿ (or n!).",
+  "methods": [
+   {
+    "name": "Inclusion–exclusion on 2 sets",
+    "how": "|A| + |B| − |A ∩ B|.",
+    "when": "‘or’ conditions."
+   },
+   {
+    "name": "Complement",
+    "how": "Total − neither.",
+    "when": "When ‘neither’ is a single product (e.g. start AND end with a non-vowel)."
+   },
+   {
+    "name": "Case split / tree",
+    "how": "Disjoint cases summed.",
+    "when": "When conditions interact irregularly."
+   },
+   {
+    "name": "Block gluing for seating",
+    "how": "Treat adjacent people as one unit.",
+    "when": "Adjacency constraints."
+   }
+  ],
+  "best": 1,
+  "why": "For ‘starts with X or ends with Y’, the complement ‘starts with non-X and ends with non-Y’ is one product, versus three products for inclusion–exclusion; both are exact. Use inclusion–exclusion when the complement is not a single product (e.g. palindromes).",
+  "quiz": [
+   {
+    "q": "Length-5 strings over 6 letters starting OR ending with A. Fastest?",
+    "choices": [
+     "6⁵ − 5²·6³",
+     "6⁴ + 6⁴ − 6³ only",
+     "List cases",
+     "5⁵"
+    ],
+    "answer": 0,
+    "why": "Complement: neither start nor end is A: 5·6³·5. 7776 − 5400 = 2376."
+   },
+   {
+    "q": "8 people round a table, A between B and C. Count?",
+    "choices": [
+     "240",
+     "720",
+     "1440",
+     "120"
+    ],
+    "answer": 0,
+    "why": "Block BAC/CAB (2 ways) + 5 others = 6 units: 5!·2."
+   }
+  ]
+ },
+ "55-I|Pigeonhole and generalized pigeonhole ⌈N/k⌉; choosing the pigeons cleverly": {
+  "steps": [
+   "Guarantee k of one kind with n boxes (unlimited supply): n(k − 1) + 1.",
+   "Limited supply (socks): ∑ min(cᵢ, k − 1) + 1.",
+   "Sums divisible by m: classes r and m − r conflict; take the larger of each pair, at most one from class 0 (and one from m/2 if m even); answer = that maximum + 1."
+  ],
+  "shortcut": "Compute the worst case (largest set avoiding the goal) and add 1. For capped colors, colors with fewer than k − 1 items contribute all their items.",
+  "check": "The worst case you built must actually avoid the goal; adding one more item must force it.",
+  "methods": [
+   {
+    "name": "Worst-case construction + 1",
+    "how": "Build the largest bad set.",
+    "when": "Always correct, especially with caps."
+   },
+   {
+    "name": "⌈N/k⌉ formula",
+    "how": "Generalized pigeonhole.",
+    "when": "Uniform unlimited boxes only; fails with capped colors."
+   },
+   {
+    "name": "Trial",
+    "how": "Guess and test.",
+    "when": "Unreliable."
+   }
+  ],
+  "best": 0,
+  "why": "The worst-case count handles caps and conflicting residue pairs; the plain formula overestimates when some colors run out.",
+  "quiz": [
+   {
+    "q": "Socks: 2 red, 6 blue, 1 green, 3 black, 5 white. Draws to guarantee 5 of one colour?",
+    "choices": [
+     "15",
+     "21",
+     "17",
+     "14"
+    ],
+    "answer": 0,
+    "why": "2 + 4 + 1 + 3 + 4 = 14 bad, +1."
+   },
+   {
+    "q": "Integers from 1…16: smallest k forcing two with sum divisible by 7?",
+    "choices": [
+     "10",
+     "8",
+     "9",
+     "7"
+    ],
+    "answer": 0,
+    "why": "Classes 0:2, 1:3, 2:3, 3:2, 4:2, 5:2, 6:2 → 1 + 3 + 3 + 2 = 9 bad, +1."
+   }
+  ]
+ },
+ "55-I|Permutations/combinations with restrictions (adjacent, not adjacent, at least one, committees)": {
+  "steps": [
+   "Together: glue as a block: (n − k + 1)!·k!.",
+   "Not adjacent: arrange the others, choose gaps: (n − k)!·P(n − k + 1, k) (or complement of together for k = 2).",
+   "Exactly j people between A and B: (n − j − 1) positions for the pair × 2 × (n − 2)!.",
+   "Committees ‘at least one of each’: total − all of one type − all of other; ‘A only if B’: total − (A in, B out)."
+  ],
+  "shortcut": "Complement is fastest whenever the bad case is a single block or single exclusion: ‘A only if B’ = C(n, k) − C(n − 2, k − 1).",
+  "check": "Answer ≤ total and adding back the complement gives the total.",
+  "methods": [
+   {
+    "name": "Complement",
+    "how": "Total − forbidden.",
+    "when": "Single forbidden pattern."
+   },
+   {
+    "name": "Gap method",
+    "how": "Place others, insert into gaps.",
+    "when": "Non-adjacency of several items."
+   },
+   {
+    "name": "Block gluing",
+    "how": "Treat as one unit.",
+    "when": "Togetherness."
+   },
+   {
+    "name": "Case sums",
+    "how": "Split by who is in.",
+    "when": "Mixed conditions; slower."
+   }
+  ],
+  "best": 0,
+  "why": "One subtraction of a single product beats summing several cases; for several mutually non-adjacent items, the gap method is a single product.",
+  "quiz": [
+   {
+    "q": "Committee of 5 from 13 people; Ann serves only if Bob serves. Count?",
+    "choices": [
+     "957",
+     "1287",
+     "330",
+     "792"
+    ],
+    "answer": 0,
+    "why": "1287 − C(11, 4) = 1287 − 330."
+   },
+   {
+    "q": "6 people in a row, A not next to B?",
+    "choices": [
+     "480",
+     "240",
+     "600",
+     "360"
+    ],
+    "answer": 0,
+    "why": "720 − 2·5!."
+   }
+  ]
+ },
+ "55-I|Complement counting": {
+  "steps": [
+   "‘At least k’: subtract the cases 0 … k − 1.",
+   "‘Not X and not Y’ for permutations: n! − |X| − |Y| + |X ∩ Y|.",
+   "Use the side with fewer terms."
+  ],
+  "shortcut": "‘At least 3 ones’ in length n: 2ⁿ − 1 − n − C(n, 2).",
+  "check": "Complement + answer = total.",
+  "methods": [
+   {
+    "name": "Complement",
+    "how": "Total − small side.",
+    "when": "When the bad side has fewer terms."
+   },
+   {
+    "name": "Direct sum",
+    "how": "Add all good cases.",
+    "when": "When good side is smaller."
+   },
+   {
+    "name": "Inclusion–exclusion",
+    "how": "Several conditions.",
+    "when": "Two or more ‘not’ conditions."
+   }
+  ],
+  "best": 0,
+  "why": "Fewer binomials to compute and add.",
+  "quiz": [
+   {
+    "q": "Bit strings of length 8 with at least 2 ones?",
+    "choices": [
+     "247",
+     "255",
+     "219",
+     "28"
+    ],
+    "answer": 0,
+    "why": "256 − 1 − 8."
+   },
+   {
+    "q": "Permutations of 1…5 with 1 not first and 5 not last?",
+    "choices": [
+     "78",
+     "96",
+     "72",
+     "66"
+    ],
+    "answer": 0,
+    "why": "120 − 24 − 24 + 6."
+   }
+  ]
+ },
+ "55-I|State it exactly: permutations, combinations, pigeonhole": {
+  "steps": [
+   "C(n, r) = n!/(r!(n − r)!); P(n, r) = n!/(n − r)!.",
+   "Pigeonhole: k + 1 or more objects into k boxes ⇒ some box has ≥ 2.",
+   "Generalized: N objects into k boxes ⇒ some box has ≥ ⌈N/k⌉."
+  ],
+  "shortcut": "Traps: ‘exactly 2’ instead of ‘at least 2’, floor instead of ceiling, P vs C.",
+  "check": "Test with N = 5, k = 2: some box has ≥ 3 = ⌈5/2⌉.",
+  "methods": [
+   {
+    "name": "Recall",
+    "how": "Exact statement.",
+    "when": "Fastest."
+   },
+   {
+    "name": "Small-case test",
+    "how": "Plug tiny numbers.",
+    "when": "Resolve doubt."
+   }
+  ],
+  "best": 1,
+  "why": "A tiny test immediately rejects the floor and ‘exactly’ traps.",
+  "quiz": [
+   {
+    "q": "Generalized pigeonhole: N objects in k boxes guarantee a box with at least…",
+    "choices": [
+     "⌊N/k⌋",
+     "⌈N/k⌉",
+     "N − k",
+     "⌈N/k⌉ + 1"
+    ],
+    "answer": 1,
+    "why": "Ceiling."
+   },
+   {
+    "q": "C(n, r) =",
+    "choices": [
+     "n!/(n − r)!",
+     "n!/(r!(n − r)!)",
+     "n<sup>r</sup>/r!",
+     "r!/(n!(n − r)!)"
+    ],
+    "answer": 1,
+    "why": "Definition."
+   }
+  ]
+ },
+ "55-J|Binomial coefficients; coefficient of xᵏ in an expansion": {
+  "steps": [
+   "Term of (ax + by)ⁿ with xᵏ: C(n, k)·aᵏ·b<sup>n−k</sup>.",
+   "Laurent (x<sup>p</sup> + c/x<sup>q</sup>)ⁿ: exponent of term j is p(n − j) − qj; solve for j.",
+   "Products like (x − 2/x)⁷(1 + x)⁷: sum over j from the first factor, take the matching coefficient from the second."
+  ],
+  "shortcut": "Solve the exponent equation first; compute only that single term, with the sign from (−)<sup>j</sup>.",
+  "check": "Sign check: odd power of a negative coefficient gives a negative term.",
+  "methods": [
+   {
+    "name": "General term",
+    "how": "Solve for the index, one binomial.",
+    "when": "Fastest."
+   },
+   {
+    "name": "Expand fully",
+    "how": "Multiply out.",
+    "when": "Never for n ≥ 5."
+   },
+   {
+    "name": "Pascal's triangle row",
+    "how": "Read coefficients.",
+    "when": "Small n only."
+   }
+  ],
+  "best": 0,
+  "why": "One binomial coefficient and one power versus n + 1 terms.",
+  "quiz": [
+   {
+    "q": "Coefficient of x³ in (2x − 1)⁵?",
+    "choices": [
+     "80",
+     "−80",
+     "40",
+     "10"
+    ],
+    "answer": 0,
+    "why": "C(5,3)·2³·(−1)² = 10·8."
+   },
+   {
+    "q": "Coefficient of x¹⁶ in (x³ + 1/x)⁸?",
+    "choices": [
+     "28",
+     "56",
+     "8",
+     "70"
+    ],
+    "answer": 0,
+    "why": "3(8 − j) − j = 16 ⇒ j = 2: C(8,2) = 28."
+   }
+  ]
+ },
+ "55-J|Identities (Pascal, Vandermonde, Σ k·C(n,k)) by combinatorial proof": {
+  "steps": [
+   "∑ C(n,k) = 2ⁿ; ∑ k·C(n,k) = n·2<sup>n−1</sup>; ∑ k(k−1)C(n,k) = n(n−1)2<sup>n−2</sup>.",
+   "Vandermonde: ∑ C(m,k)C(n,r−k) = C(m + n, r).",
+   "Combinatorial proof: identify what both sides count (choose committee then chair vs chair then rest)."
+  ],
+  "shortcut": "Recognize the shape and apply the closed form; k-weighted sums = ‘choose a set and a distinguished member’.",
+  "check": "Test n = 2 numerically.",
+  "methods": [
+   {
+    "name": "Closed-form identity",
+    "how": "Apply known identity.",
+    "when": "Fastest."
+   },
+   {
+    "name": "Differentiate (1+x)ⁿ",
+    "how": "Algebraic derivation.",
+    "when": "When the identity isn't memorized."
+   },
+   {
+    "name": "Term-by-term sum",
+    "how": "Add all terms.",
+    "when": "Forbidden/slow."
+   }
+  ],
+  "best": 0,
+  "why": "Closed form is one evaluation versus n + 1 terms.",
+  "quiz": [
+   {
+    "q": "∑ k·C(10, k) = ?",
+    "choices": [
+     "5120",
+     "1024",
+     "10240",
+     "2560"
+    ],
+    "answer": 0,
+    "why": "10·2⁹."
+   },
+   {
+    "q": "∑<sub>k=0</sub><sup>2</sup> C(4, k)C(7, 2 − k) = ?",
+    "choices": [
+     "55",
+     "28",
+     "21",
+     "45"
+    ],
+    "answer": 0,
+    "why": "Vandermonde: C(11, 2)."
+   }
+  ]
+ },
+ "55-J|Stars and bars with lower bounds": {
+  "steps": [
+   "Subtract lower bounds: n′ = n − ∑ lower bounds.",
+   "Count nonnegative solutions: C(n′ + k − 1, k − 1).",
+   "Parity condition (x even): substitute x = 2y and sum over y, or split cases.",
+   "Upper bounds: inclusion–exclusion (subtract u + 1 for each violated bound)."
+  ],
+  "shortcut": "Shift away all lower bounds in one subtraction; then a single binomial.",
+  "check": "Tiny case: k = 2 has n′ + 1 solutions.",
+  "methods": [
+   {
+    "name": "Shift + one binomial",
+    "how": "C(n′ + k − 1, k − 1).",
+    "when": "Lower bounds only."
+   },
+   {
+    "name": "Inclusion–exclusion on upper bounds",
+    "how": "Subtract violations.",
+    "when": "Upper bounds present."
+   },
+   {
+    "name": "Generating functions",
+    "how": "Coefficient extraction.",
+    "when": "Mixed parity/bounds; slower by hand."
+   },
+   {
+    "name": "Listing",
+    "how": "Enumerate.",
+    "when": "Only tiny n."
+   }
+  ],
+  "best": 0,
+  "why": "A single binomial after one subtraction.",
+  "quiz": [
+   {
+    "q": "x₁ + x₂ + x₃ = 10, all ≥ 1. Count?",
+    "choices": [
+     "36",
+     "66",
+     "45",
+     "28"
+    ],
+    "answer": 0,
+    "why": "n′ = 7, C(9, 2)."
+   },
+   {
+    "q": "14 coins to 5 children, each ≥ 1?",
+    "choices": [
+     "715",
+     "1001",
+     "3060",
+     "495"
+    ],
+    "answer": 0,
+    "why": "C(13, 4)."
+   }
+  ]
+ },
+ "55-J|Permutations with repeated letters": {
+  "steps": [
+   "All letters: n!/(n₁!n₂!⋯).",
+   "No two of a letter adjacent: arrange the others, choose gaps for that letter: (others' arrangements)·C(gaps, count).",
+   "Sub-length strings: case on repetition pattern of the letters used."
+  ],
+  "shortcut": "Gap method gives ‘no two adjacent’ in one product, avoiding inclusion–exclusion.",
+  "check": "Check total arrangements ≥ restricted count.",
+  "methods": [
+   {
+    "name": "Multinomial",
+    "how": "n!/∏nᵢ!.",
+    "when": "Unrestricted."
+   },
+   {
+    "name": "Gap method",
+    "how": "Place others, insert into gaps.",
+    "when": "No-two-adjacent for one letter."
+   },
+   {
+    "name": "Complement with gluing",
+    "how": "Total − together.",
+    "when": "When ‘not all together’ is asked."
+   },
+   {
+    "name": "Case split by pattern",
+    "how": "For substrings of length r.",
+    "when": "Sub-length questions."
+   }
+  ],
+  "best": 1,
+  "why": "Gap method is one product; complement needs inclusion–exclusion for 3+ copies.",
+  "quiz": [
+   {
+    "q": "MISSISSIPPI arrangements?",
+    "choices": [
+     "34650",
+     "39916800",
+     "9240",
+     "69300"
+    ],
+    "answer": 0,
+    "why": "11!/(4!4!2!)."
+   },
+   {
+    "q": "CANCEL with no two C adjacent?",
+    "choices": [
+     "240",
+     "360",
+     "120",
+     "180"
+    ],
+    "answer": 0,
+    "why": "Arrange A, N, E, L (24), choose 2 of 5 gaps (10)."
+   }
+  ]
+ },
+ "55-J|Distinguishable/indistinguishable objects into boxes; lattice paths": {
+  "steps": [
+   "Distinguishable objects → distinguishable boxes, none empty: kⁿ − C(k,1)(k−1)ⁿ + C(k,2)(k−2)ⁿ − ….",
+   "Indistinguishable boxes: divide onto count by k! (Stirling S(n,k)).",
+   "Lattice paths (a, b): C(a + b, a); through P: paths to P × paths from P.",
+   "Avoid points: inclusion–exclusion on the forbidden points."
+  ],
+  "shortcut": "Through a point = product of two binomials; avoid points = total − through each + through both.",
+  "check": "Paths through P ≤ total.",
+  "methods": [
+   {
+    "name": "Product of binomials",
+    "how": "Split at the point.",
+    "when": "Through-point paths."
+   },
+   {
+    "name": "Inclusion–exclusion",
+    "how": "Total − bad + overlap.",
+    "when": "Avoiding points; onto counts."
+   },
+   {
+    "name": "Pascal grid fill",
+    "how": "Add counts cell by cell.",
+    "when": "Many forbidden points."
+   }
+  ],
+  "best": 0,
+  "why": "Two binomials per point versus filling an entire grid.",
+  "quiz": [
+   {
+    "q": "Paths (0,0) → (4,3) through (2,1)?",
+    "choices": [
+     "18",
+     "35",
+     "6",
+     "12"
+    ],
+    "answer": 0,
+    "why": "C(3,1)·C(4,2) = 3·6."
+   },
+   {
+    "q": "4 distinguishable objects into 3 distinguishable boxes, none empty?",
+    "choices": [
+     "36",
+     "81",
+     "6",
+     "18"
+    ],
+    "answer": 0,
+    "why": "81 − 3·16 + 3."
+   }
+  ]
+ },
+ "55-J|State it exactly: the binomial theorem": {
+  "steps": [
+   "(x + y)ⁿ = ∑<sub>j=0</sub><sup>n</sup> C(n, j)x<sup>n−j</sup>yʲ.",
+   "Consequences: ∑ C(n,k) = 2ⁿ; ∑ (−1)ᵏC(n,k) = 0 for n ≥ 1.",
+   "Reject versions with wrong limits or n ≥ 0 for the alternating sum."
+  ],
+  "shortcut": "Check edge case n = 0 for alternating-sum statements: it equals 1, so the statement needs n ≥ 1.",
+  "check": "Plug n = 1 or n = 0.",
+  "methods": [
+   {
+    "name": "Recall",
+    "how": "Exact formula.",
+    "when": "Fastest."
+   },
+   {
+    "name": "Edge-case test",
+    "how": "n = 0, 1.",
+    "when": "Catches limit traps."
+   }
+  ],
+  "best": 1,
+  "why": "Edge cases reveal the typical traps instantly.",
+  "quiz": [
+   {
+    "q": "∑(−1)ᵏC(n,k) = 0 holds for:",
+    "choices": [
+     "all n ≥ 0",
+     "n ≥ 1",
+     "even n only",
+     "n ≥ 2"
+    ],
+    "answer": 1,
+    "why": "n = 0 gives 1."
+   },
+   {
+    "q": "∑ C(n,k) equals:",
+    "choices": [
+     "n!",
+     "2ⁿ",
+     "nⁿ",
+     "2ⁿ − 1"
+    ],
+    "answer": 1,
+    "why": "x = y = 1."
+   }
+  ]
+ },
+ "55-K|Equally-likely counting probabilities (cards, dice, committees)": {
+  "steps": [
+   "P = favorable / total with the SAME model (ordered vs unordered) for both.",
+   "‘All different’: falling product nPk/nᵏ.",
+   "‘Max exactly m’: (m/n)ᵏ − ((m−1)/n)ᵏ.",
+   "‘At least one’: 1 − P(none)."
+  ],
+  "shortcut": "Max/min exactly m: difference of two ‘all ≤’ powers; at least one: complement.",
+  "check": "Probability must lie in [0, 1]; simplify fraction.",
+  "methods": [
+   {
+    "name": "Complement / difference of powers",
+    "how": "Shortcuts for at least / max exactly.",
+    "when": "Fastest."
+   },
+   {
+    "name": "Direct count",
+    "how": "Count favorable outcomes.",
+    "when": "Simple events."
+   },
+   {
+    "name": "Sequential multiplication",
+    "how": "Multiply conditional probabilities.",
+    "when": "Without-replacement draws."
+   }
+  ],
+  "best": 0,
+  "why": "One or two powers instead of casework.",
+  "quiz": [
+   {
+    "q": "Four 4-sided dice; P(max = 2)?",
+    "choices": [
+     "15/256",
+     "1/16",
+     "1/4",
+     "1/256"
+    ],
+    "answer": 0,
+    "why": "(2/4)⁴ − (1/4)⁴ = 16/256 − 1/256."
+   },
+   {
+    "q": "P(sum of two dice = 7)?",
+    "choices": [
+     "1/6",
+     "7/36",
+     "1/12",
+     "5/36"
+    ],
+    "answer": 0,
+    "why": "6/36."
+   }
+  ]
+ },
+ "55-K|Complement and union rules": {
+  "steps": [
+   "P(A ∪ B) = P(A) + P(B) − P(A ∩ B).",
+   "Three events: + − + pattern; or complement: 1 − P(none).",
+   "For dice, count complement outcomes in the 6×6 grid when easier."
+  ],
+  "shortcut": "Choose between inclusion–exclusion and complement by which needs fewer counts: ‘none of three’ in a 36-grid is often one count.",
+  "check": "Check result ≤ 1 and ≥ max individual probability.",
+  "methods": [
+   {
+    "name": "Inclusion–exclusion",
+    "how": "Add/subtract.",
+    "when": "Independent-looking events with easy intersections."
+   },
+   {
+    "name": "Complement 1 − P(none)",
+    "how": "Count the none-set.",
+    "when": "When ‘none’ is a simple set."
+   },
+   {
+    "name": "Grid count",
+    "how": "Mark outcomes.",
+    "when": "Two dice."
+   }
+  ],
+  "best": 1,
+  "why": "Complement needs one count; inclusion–exclusion for 3 events needs 7.",
+  "quiz": [
+   {
+    "q": "Length-5 bit string: P(starts with 0 or ends with 01)?",
+    "choices": [
+     "5/8",
+     "3/4",
+     "1/2",
+     "7/8"
+    ],
+    "answer": 0,
+    "why": "1/2 + 1/4 − 1/8."
+   },
+   {
+    "q": "Two dice; P(product even or a 5 appears or difference ≥ 4)? Best method?",
+    "choices": [
+     "Seven-term inclusion–exclusion",
+     "Complement: both odd, no 5, difference ≤ 3",
+     "List 36 outcomes one by one",
+     "Multiply probabilities"
+    ],
+    "answer": 1,
+    "why": "Complement: dice in {1, 3}, all 4 pairs have difference ≤ 2 → P = 1 − 4/36 = 8/9."
+   }
+  ]
+ },
+ "55-K|Conditional probability; independence (pairwise vs mutual)": {
+  "steps": [
+   "P(A | B) = |A ∩ B| / |B| (equally likely).",
+   "Independence: P(A ∩ B) = P(A)P(B).",
+   "Mutual independence of 3: also P(A ∩ B ∩ C) = product; pairwise doesn't imply it."
+  ],
+  "shortcut": "Shrink the sample space to B and count; avoid computing P(B) separately as a fraction.",
+  "check": "P(A | B) ≤ 1; if A ⊇ B, it is 1.",
+  "methods": [
+   {
+    "name": "Restricted counting",
+    "how": "Count inside B.",
+    "when": "Equally likely spaces."
+   },
+   {
+    "name": "Formula with fractions",
+    "how": "P(A ∩ B)/P(B).",
+    "when": "Non-uniform."
+   },
+   {
+    "name": "Tree diagrams",
+    "how": "Sequential.",
+    "when": "Multi-stage experiments."
+   }
+  ],
+  "best": 0,
+  "why": "Counting within B is one ratio of integers.",
+  "quiz": [
+   {
+    "q": "Two dice; P(sum ≥ 6 → dice differ) i.e. P(differ | sum ≥ 6)?",
+    "choices": [
+     "11/13",
+     "5/6",
+     "13/18",
+     "2/3"
+    ],
+    "answer": 0,
+    "why": "|B| = 26, equal pairs with sum ≥ 6: (3,3), (4,4), (5,5), (6,6) → 22/26."
+   },
+   {
+    "q": "Two coin flips: E₁ first H, E₂ second H, E₃ flips agree. These are:",
+    "choices": [
+     "mutually independent",
+     "pairwise independent only",
+     "not pairwise independent",
+     "dependent"
+    ],
+    "answer": 1,
+    "why": "Each pair has P = 1/4 but triple has 1/4 ≠ 1/8."
+   }
+  ]
+ },
+ "55-K|Bernoulli trials / binomial probabilities": {
+  "steps": [
+   "P(exactly k) = C(n,k)pᵏ(1 − p)<sup>n−k</sup>.",
+   "At least one: 1 − (1 − p)ⁿ.",
+   "First success on trial k: (1 − p)<sup>k−1</sup>p.",
+   "Smallest n with P(≥1) ≥ t: (1 − p)ⁿ ≤ 1 − t."
+  ],
+  "shortcut": "Complement for ‘at least’; for conditionals like P(≥2 | ≥1) = (1 − P0 − P1)/(1 − P0).",
+  "check": "Probabilities over k sum to 1.",
+  "methods": [
+   {
+    "name": "Complement",
+    "how": "1 − P(0) or 1 − P(0) − P(1).",
+    "when": "At least."
+   },
+   {
+    "name": "Direct binomial sum",
+    "how": "Add terms.",
+    "when": "Exactly / at most few."
+   },
+   {
+    "name": "Normal approximation",
+    "how": "Not exact.",
+    "when": "Never for exact answers."
+   }
+  ],
+  "best": 0,
+  "why": "Complement needs 1–2 terms.",
+  "quiz": [
+   {
+    "q": "p = 4/5, 9 flips; P(at least 1 head)?",
+    "choices": [
+     "1 − (1/5)⁹",
+     "(4/5)⁹",
+     "9·(4/5)",
+     "1 − (4/5)⁹"
+    ],
+    "answer": 0,
+    "why": "Complement of all tails."
+   },
+   {
+    "q": "p = 1/8; smallest n with P(≥ 1 success) ≥ 2/3?",
+    "choices": [
+     "9",
+     "8",
+     "6",
+     "3"
+    ],
+    "answer": 0,
+    "why": "(7/8)⁸ ≈ 0.344 > 1/3, (7/8)⁹ ≈ 0.301."
+   }
+  ]
+ },
+ "55-K|Bayes with several causes": {
+  "steps": [
+   "Table: prior × likelihood for each cause.",
+   "Sum the column = P(evidence).",
+   "Posterior = that cause's product / sum.",
+   "Use common denominators (multiply priors by the LCD) to keep integers."
+  ],
+  "shortcut": "Scale everything to integers (e.g. per 10 000) and do it as ‘natural frequencies’: no fractions until the final ratio.",
+  "check": "Posteriors over all causes sum to 1.",
+  "methods": [
+   {
+    "name": "Natural frequencies table",
+    "how": "Integer counts per cause.",
+    "when": "Fastest, fewest fraction errors."
+   },
+   {
+    "name": "Bayes formula with fractions",
+    "how": "Direct.",
+    "when": "Same result, more fraction arithmetic."
+   },
+   {
+    "name": "Tree diagram",
+    "how": "Branch products.",
+    "when": "Visual, same arithmetic."
+   }
+  ],
+  "best": 0,
+  "why": "Integers avoid repeated common-denominator steps.",
+  "quiz": [
+   {
+    "q": "1% have a disease; test 99% sensitive, 1% false positive. P(disease | +)?",
+    "choices": [
+     "1/2",
+     "99/100",
+     "1/100",
+     "9/10"
+    ],
+    "answer": 0,
+    "why": "Per 10 000: 99 true +, 99 false +."
+   },
+   {
+    "q": "Machines A, B, C make 1/4, 5/8, 1/8 with defect 3%, 6%, 9%. P(B | defect)?",
+    "choices": [
+     "2/3",
+     "5/8",
+     "1/2",
+     "3/4"
+    ],
+    "answer": 0,
+    "why": "Products 3/4, 30/8 → per 800: 6, 30, 9; 30/45."
+   }
+  ]
+ },
+ "55-K|Birthday-type problems; probabilistic method existence proofs": {
+  "steps": [
+   "P(no match among k from n) = n(n−1)⋯(n−k+1)/nᵏ.",
+   "‘Someone matches person 1’: 1 − ((n − 1)/n)<sup>k−1</sup>.",
+   "Expected bichromatic edges with c colours: m(1 − 1/c); monochromatic: m/c.",
+   "Probabilistic method: if expectation > t, some outcome exceeds t."
+  ],
+  "shortcut": "Linearity: expected counts = (#objects) × (probability per object), no distribution needed.",
+  "check": "Expected value within [0, number of objects].",
+  "methods": [
+   {
+    "name": "Complement product",
+    "how": "No-match product.",
+    "when": "Matches."
+   },
+   {
+    "name": "Linearity of expectation",
+    "how": "Per-edge probability.",
+    "when": "Expected counts / existence."
+   },
+   {
+    "name": "Full enumeration",
+    "how": "All colourings.",
+    "when": "Never."
+   }
+  ],
+  "best": 1,
+  "why": "Linearity is one multiplication; enumeration is cⁿ colourings.",
+  "quiz": [
+   {
+    "q": "Graph with 11 edges, 3 colours; expected monochromatic edges?",
+    "choices": [
+     "11/3",
+     "22/3",
+     "11",
+     "1"
+    ],
+    "answer": 0,
+    "why": "Each edge monochromatic with probability 1/3."
+   },
+   {
+    "q": "5 people, 13 days; P(someone matches person 1)?",
+    "choices": [
+     "1 − (12/13)⁴",
+     "4/13",
+     "1 − (12/13)⁵",
+     "(1/13)⁴"
+    ],
+    "answer": 0,
+    "why": "Complement over the other 4."
+   }
+  ]
+ },
+ "55-K|State it exactly: union bound, independence, Bayes": {
+  "steps": [
+   "Union bound: P(∪Eᵢ) ≤ ∑P(Eᵢ).",
+   "Independence: P(E ∩ F) = P(E)P(F).",
+   "Bayes: P(F | E) = P(E | F)P(F) / (P(E | F)P(F) + P(E | F̄)P(F̄))."
+  ],
+  "shortcut": "Traps: ‘=’ in the union bound, swapping conditionals in Bayes.",
+  "check": "Test with E = F.",
+  "methods": [
+   {
+    "name": "Recall",
+    "how": "Exact formula.",
+    "when": "Fastest."
+   },
+   {
+    "name": "Edge-case test",
+    "how": "E = F or disjoint events.",
+    "when": "Catches traps."
+   }
+  ],
+  "best": 0,
+  "why": "Recall; one test case confirms.",
+  "quiz": [
+   {
+    "q": "Union bound states P(E₁ ∪ … ∪ Eₙ) …",
+    "choices": [
+     "= ∑P(Eᵢ)",
+     "≤ ∑P(Eᵢ)",
+     "≥ ∑P(Eᵢ)",
+     "= ∏P(Eᵢ)"
+    ],
+    "answer": 1,
+    "why": "Inequality."
+   },
+   {
+    "q": "P(E | F) is defined as:",
+    "choices": [
+     "P(E ∩ F)/P(F)",
+     "P(E ∩ F)/P(E)",
+     "P(E)P(F)",
+     "P(F | E)"
+    ],
+    "answer": 0,
+    "why": "Definition, P(F) > 0."
+   }
+  ]
+ },
+ "55-L|Distribution of a random variable": {
+  "steps": [
+   "List the values X takes; for each, count outcomes.",
+   "Use symmetry/complements (P(min = 1) = 1 − (5/6)²).",
+   "Without replacement: hypergeometric C(R, k)C(B, n − k)/C(R + B, n)."
+  ],
+  "shortcut": "Cumulative trick: P(min ≥ m) = ((7 − m)/6)², then P(min = m) = difference.",
+  "check": "Probabilities sum to 1.",
+  "methods": [
+   {
+    "name": "Cumulative difference",
+    "how": "P(X ≥ m) − P(X ≥ m + 1).",
+    "when": "Max/min."
+   },
+   {
+    "name": "Direct count",
+    "how": "Count outcomes per value.",
+    "when": "Small spaces."
+   },
+   {
+    "name": "Hypergeometric formula",
+    "how": "Combination ratio.",
+    "when": "Urn draws."
+   }
+  ],
+  "best": 0,
+  "why": "Two powers instead of counting a grid.",
+  "quiz": [
+   {
+    "q": "Two dice; P(min = 1)?",
+    "choices": [
+     "11/36",
+     "1/6",
+     "1/36",
+     "25/36"
+    ],
+    "answer": 0,
+    "why": "1 − (5/6)²."
+   },
+   {
+    "q": "6 red, 7 blue, draw 4; P(0 red)?",
+    "choices": [
+     "7/143",
+     "35/715",
+     "1/13",
+     "6/143"
+    ],
+    "answer": 0,
+    "why": "C(7,4)/C(13,4) = 35/715 = 7/143."
+   }
+  ]
+ },
+ "55-L|Expected value by definition and by linearity/indicators": {
+  "steps": [
+   "Write X as a sum of indicators.",
+   "E(X) = ∑ P(indicator = 1).",
+   "Records in a random permutation: ∑ 1/i; distinct faces in n rolls of m-sided die: m(1 − (1 − 1/m)ⁿ).",
+   "Definition ∑ x P(X = x) only for small explicit distributions."
+  ],
+  "shortcut": "Linearity with indicators needs no distribution and no independence.",
+  "check": "E(X) between min and max possible values.",
+  "methods": [
+   {
+    "name": "Indicators + linearity",
+    "how": "Sum probabilities.",
+    "when": "Counts of events."
+   },
+   {
+    "name": "Definition",
+    "how": "∑ x P(x).",
+    "when": "Explicit small distributions."
+   },
+   {
+    "name": "Conditioning",
+    "how": "Law of total expectation.",
+    "when": "Sequential processes."
+   }
+  ],
+  "best": 0,
+  "why": "Indicators replace the distribution (often impossible) by n simple probabilities.",
+  "quiz": [
+   {
+    "q": "Expected fixed points of a random permutation of n?",
+    "choices": [
+     "1",
+     "n/2",
+     "1/n",
+     "ln n"
+    ],
+    "answer": 0,
+    "why": "n · (1/n)."
+   },
+   {
+    "q": "Length 8, 4 letters; expected adjacent equal pairs?",
+    "choices": [
+     "7/4",
+     "2",
+     "8/4",
+     "7/16"
+    ],
+    "answer": 0,
+    "why": "7 positions × 1/4."
+   }
+  ]
+ },
+ "55-L|Independence of random variables; E(XY)": {
+  "steps": [
+   "Independent ⇒ E(XY) = E(X)E(Y).",
+   "To disprove independence: find x, y with P(X = x, Y = y) ≠ P(X = x)P(Y = y) (extreme values easiest).",
+   "Dependent: E(XY) = ∑ xy P(x, y) or via indicators."
+  ],
+  "shortcut": "Dependence check: use an extreme value (e.g. max = 1 forces both dice 1, first die odd), one cell suffices.",
+  "check": "Compare one joint probability with the product.",
+  "methods": [
+   {
+    "name": "One-cell counterexample",
+    "how": "Find one violating pair.",
+    "when": "Showing dependence."
+   },
+   {
+    "name": "Full joint table",
+    "how": "Check all cells.",
+    "when": "Showing independence."
+   },
+   {
+    "name": "Linearity with indicators",
+    "how": "E(XY) via pairs.",
+    "when": "Sums of indicators."
+   }
+  ],
+  "best": 0,
+  "why": "One cell suffices to show dependence, while proving independence needs all cells.",
+  "quiz": [
+   {
+    "q": "Two dice: X = first mod 2, Y = max. Independent?",
+    "choices": [
+     "No: P(X=0, Y=1) = 0",
+     "Yes",
+     "Only if fair",
+     "No: E(XY) = 0"
+    ],
+    "answer": 0,
+    "why": "Y = 1 forces first die 1 (odd)."
+   },
+   {
+    "q": "Two dice: X = first, Y = second. E(XY)?",
+    "choices": [
+     "49/4",
+     "91/6",
+     "12",
+     "7"
+    ],
+    "answer": 0,
+    "why": "Independent: (7/2)²."
+   }
+  ]
+ },
+ "55-L|Variance via E(X²) − E(X)²; Bienaymé": {
+  "steps": [
+   "V(X) = E(X²) − E(X)².",
+   "Sums of independent: V(∑Xᵢ) = ∑V(Xᵢ) (Bienaymé).",
+   "Fair n-sided die: V = (n² − 1)/12.",
+   "Indicator sums: V = ∑V(Iᵢ) + 2∑Cov(Iᵢ, Iⱼ)."
+  ],
+  "shortcut": "Shift values by a constant to make the arithmetic small (variance unchanged), and use (n² − 1)/12 for dice.",
+  "check": "V ≥ 0; V ≤ (max − min)²/4.",
+  "methods": [
+   {
+    "name": "E(X²) − E(X)²",
+    "how": "Two sums.",
+    "when": "Explicit distributions."
+   },
+   {
+    "name": "Bienaymé",
+    "how": "Add variances.",
+    "when": "Independent sums."
+   },
+   {
+    "name": "Definition ∑(x − μ)²P",
+    "how": "Deviation squares.",
+    "when": "When μ is an integer."
+   },
+   {
+    "name": "Indicator covariance",
+    "how": "For dependent indicators.",
+    "when": "Fixed points etc."
+   }
+  ],
+  "best": 1,
+  "why": "Adding known variances is one line; recomputing E(X²) for a sum requires its whole distribution.",
+  "quiz": [
+   {
+    "q": "Sum of 3 independent fair 4-sided dice; V?",
+    "choices": [
+     "15/4",
+     "5/4",
+     "45/4",
+     "35/12"
+    ],
+    "answer": 0,
+    "why": "3 · (16 − 1)/12."
+   },
+   {
+    "q": "V of a fair 6-sided die?",
+    "choices": [
+     "35/12",
+     "91/6",
+     "7/2",
+     "17.5"
+    ],
+    "answer": 0,
+    "why": "(36 − 1)/12."
+   }
+  ]
+ },
+ "55-L|Chebyshev bounds (and comparison with the exact value)": {
+  "steps": [
+   "P(|X − μ| ≥ a) ≤ V/a².",
+   "Lower bound: P(|X − μ| &lt; a) ≥ 1 − V/a².",
+   "Exact value: count tail outcomes (often symmetric: double one tail)."
+  ],
+  "shortcut": "Use Bienaymé for V first, then a² division; for exact tails use symmetry around μ.",
+  "check": "Chebyshev bound must be ≥ exact value.",
+  "methods": [
+   {
+    "name": "Chebyshev formula",
+    "how": "V/a².",
+    "when": "Bounds."
+   },
+   {
+    "name": "Exact tail count",
+    "how": "Sum binomial/dice probabilities.",
+    "when": "Exact comparisons."
+   },
+   {
+    "name": "Symmetry halving",
+    "how": "Compute one tail, double.",
+    "when": "Symmetric distributions."
+   }
+  ],
+  "best": 0,
+  "why": "One division; exact tails require summing several terms.",
+  "quiz": [
+   {
+    "q": "Binomial n = 16, p = 1/4; Chebyshev bound on P(|X − 4| ≥ 4)?",
+    "choices": [
+     "3/16",
+     "1/4",
+     "3/4",
+     "1/16"
+    ],
+    "answer": 0,
+    "why": "V = 3; 3/16."
+   },
+   {
+    "q": "Sum of 2 dice; lower bound on P(|X − 7| &lt; 4)?",
+    "choices": [
+     "61/96",
+     "35/96",
+     "1/2",
+     "5/6"
+    ],
+    "answer": 0,
+    "why": "V = 35/6; 1 − 35/96."
+   }
+  ]
+ },
+ "55-L|Binomial mean & variance": {
+  "steps": [
+   "E = np, V = np(1 − p).",
+   "E(X²) = V + E².",
+   "Given E and V: 1 − p = V/E, then n = E/p."
+  ],
+  "shortcut": "Inverse problem in two divisions: q = V/E, n = E/(1 − q).",
+  "check": "n must be a positive integer.",
+  "methods": [
+   {
+    "name": "Formulas",
+    "how": "np, npq.",
+    "when": "Always."
+   },
+   {
+    "name": "Definition sum",
+    "how": "∑k C(n,k)…",
+    "when": "Never by hand."
+   },
+   {
+    "name": "Indicator sum",
+    "how": "Derives the formulas.",
+    "when": "Proof only."
+   }
+  ],
+  "best": 0,
+  "why": "Formulas are one line.",
+  "quiz": [
+   {
+    "q": "E = 120/7, V = 600/49; n, p?",
+    "choices": [
+     "60, 2/7",
+     "40, 3/7",
+     "120, 1/7",
+     "30, 4/7"
+    ],
+    "answer": 0,
+    "why": "q = V/E = 5/7, p = 2/7, n = 60."
+   },
+   {
+    "q": "Binomial(40, 1/3); V?",
+    "choices": [
+     "80/9",
+     "40/3",
+     "40/9",
+     "20/3"
+    ],
+    "answer": 0,
+    "why": "40·(1/3)(2/3)."
+   }
+  ]
+ },
+ "55-L|State it exactly: random variables, expectation, Bienaymé": {
+  "steps": [
+   "Linearity: E(X + Y) = E(X) + E(Y) always (no independence).",
+   "Bienaymé: V(X + Y) = V(X) + V(Y) for independent (pairwise suffices).",
+   "Random variable: a function from the sample space to ℝ."
+  ],
+  "shortcut": "Traps: linearity requiring independence; Bienaymé without independence.",
+  "check": "Counterexample X = Y: V(2X) = 4V(X) ≠ 2V(X).",
+  "methods": [
+   {
+    "name": "Recall",
+    "how": "Exact statements.",
+    "when": "Fastest."
+   },
+   {
+    "name": "X = Y test",
+    "how": "Check variance additivity.",
+    "when": "Exposes traps."
+   }
+  ],
+  "best": 0,
+  "why": "Recall; one test.",
+  "quiz": [
+   {
+    "q": "Linearity of expectation needs:",
+    "choices": [
+     "independence",
+     "nothing extra",
+     "pairwise independence",
+     "finite variance"
+    ],
+    "answer": 1,
+    "why": "Always holds."
+   },
+   {
+    "q": "Bienaymé needs:",
+    "choices": [
+     "nothing",
+     "independence (pairwise)",
+     "identical distribution",
+     "normality"
+    ],
+    "answer": 1,
+    "why": "Required."
+   }
+  ]
+ },
+ "55-M|Set up recurrences from counting (bit strings, tilings, stairs, regions)": {
+  "steps": [
+   "Condition on the LAST move/tile/symbol: aₙ = ∑ (ways for that last piece) · a<sub>n − its length</sub>.",
+   "Coloured tiles: aₙ = c₁aₙ₋₁ + c₂aₙ₋₂ (c₁ square colours, c₂ domino colours).",
+   "Strings over k letters avoiding 00 and 11: aₙ = (k − 1)aₙ₋₁ + (k − 2)aₙ₋₂.",
+   "Then iterate the table up to n (a₀ = 1 for tilings/stairs)."
+  ],
+  "shortcut": "Last-piece conditioning gives the recurrence in one line; for numeric aₙ, iterating the table is faster than solving.",
+  "check": "Check a₁, a₂ by listing.",
+  "methods": [
+   {
+    "name": "Last-step conditioning + iterate",
+    "how": "Recurrence then table.",
+    "when": "Numeric aₙ for n ≤ ~15."
+   },
+   {
+    "name": "Closed form",
+    "how": "Solve characteristic equation.",
+    "when": "Huge n or asked for formula."
+   },
+   {
+    "name": "Direct enumeration",
+    "how": "List all objects.",
+    "when": "Tiny n only."
+   }
+  ],
+  "best": 0,
+  "why": "Table iteration is n additions; a closed form requires roots and constants first.",
+  "quiz": [
+   {
+    "q": "Stairs of 11 with steps 1 or 3. Ways?",
+    "choices": [
+     "41",
+     "89",
+     "60",
+     "28"
+    ],
+    "answer": 0,
+    "why": "aₙ = aₙ₋₁ + aₙ₋₃ from a₀ = a₁ = a₂ = 1: 1,1,1,2,3,4,6,9,13,19,28,41."
+   },
+   {
+    "q": "Strings over {0,1,2} avoiding 00 and 11, length 3?",
+    "choices": [
+     "17",
+     "19",
+     "21",
+     "15"
+    ],
+    "answer": 0,
+    "why": "aₙ = 2aₙ₋₁ + aₙ₋₂ with a₁ = 3, a₂ = 7."
+   }
+  ]
+ },
+ "55-M|Linear homogeneous: distinct, repeated, degree-3 roots": {
+  "steps": [
+   "Characteristic equation r² − c₁r − c₂ = 0 (sum of roots c₁, product −c₂).",
+   "Distinct roots: α = (a₁ − r₂a₀)/(r₁ − r₂), β = a₀ − α.",
+   "Repeated root r: α = a₀, β = a₁/r − a₀.",
+   "Degree 3: rational root test (divisors of the constant), factor out, solve the quadratic."
+  ],
+  "shortcut": "Read roots by sum/product (Vieta) and use the closed-form constants α = (a₁ − r₂a₀)/(r₁ − r₂) instead of solving a linear system.",
+  "check": "Reproduce a₀, a₁ (and a₂) from the closed form.",
+  "methods": [
+   {
+    "name": "Vieta + constant formulas",
+    "how": "Roots by inspection, α, β by formula.",
+    "when": "Fastest."
+   },
+   {
+    "name": "Quadratic formula + 2×2 system",
+    "how": "Standard.",
+    "when": "Always works; more arithmetic."
+   },
+   {
+    "name": "Iterate and fit",
+    "how": "Compute terms, guess.",
+    "when": "Never reliable."
+   }
+  ],
+  "best": 0,
+  "why": "Vieta avoids the discriminant; formulas skip elimination.",
+  "quiz": [
+   {
+    "q": "aₙ = 5aₙ₋₁ − 6aₙ₋₂. Roots?",
+    "choices": [
+     "3, 2",
+     "−3, −2",
+     "6, −1",
+     "5, 1"
+    ],
+    "answer": 0,
+    "why": "Sum 5, product 6."
+   },
+   {
+    "q": "aₙ = 10aₙ₋₁ − 25aₙ₋₂, a₀ = 4, a₁ = 30. β in (α + βn)5ⁿ?",
+    "choices": [
+     "2",
+     "6",
+     "4",
+     "−2"
+    ],
+    "answer": 0,
+    "why": "30/5 − 4."
+   }
+  ]
+ },
+ "55-M|Nonhomogeneous: particular solutions incl. the resonance case": {
+  "steps": [
+   "Particular for F·sⁿ (s not a root): A = F·s²/χ(s) (second order), where χ(r) = r² − c₁r − c₂.",
+   "Resonance (s a simple root): Aₙ = A·n·sⁿ with A = F·s/χ′(s).",
+   "Polynomial F(n) = pn + q (first order, c ≠ 1): A = p/(1 − c), B = (q − cA)/(1 − c).",
+   "Add homogeneous part and fit initial conditions."
+  ],
+  "shortcut": "Plugging Asⁿ gives A·χ(s)/s² = F, so A = F s²/χ(s); in resonance replace by F s/χ′(s).",
+  "check": "Plug the particular into the recurrence for one n.",
+  "methods": [
+   {
+    "name": "χ(s) formula",
+    "how": "A = F s²/χ(s).",
+    "when": "Exponential forcing."
+   },
+   {
+    "name": "Undetermined coefficients",
+    "how": "Substitute and solve.",
+    "when": "Standard; more algebra."
+   },
+   {
+    "name": "Iterate directly",
+    "how": "For a single value.",
+    "when": "Asked only for aₙ with small n."
+   }
+  ],
+  "best": 0,
+  "why": "The formula is one evaluation of χ; substitution re-derives it each time.",
+  "quiz": [
+   {
+    "q": "aₙ = 2aₙ₋₁ + 3ⁿ: particular?",
+    "choices": [
+     "3ⁿ⁺¹",
+     "3ⁿ",
+     "n3ⁿ",
+     "−3ⁿ"
+    ],
+    "answer": 0,
+    "why": "First order: A = s/(s − 2) = 3."
+   },
+   {
+    "q": "aₙ = 6aₙ₋₁ − 8aₙ₋₂ − 3·2ⁿ: particular form?",
+    "choices": [
+     "A·2ⁿ",
+     "A·n·2ⁿ",
+     "A·n²·2ⁿ",
+     "A·4ⁿ"
+    ],
+    "answer": 1,
+    "why": "2 is a root of r² − 6r + 8."
+   }
+  ]
+ },
+ "55-M|Use initial conditions; verify a closed form": {
+  "steps": [
+   "To verify: check the two initial values AND that the bases are roots of χ.",
+   "For a single aₙ with small n: iterate the recurrence (no solving).",
+   "For constants: substitute n = 0, 1 (and 2)."
+  ],
+  "shortcut": "Verification needs only: roots of χ and initial values; no full solve.",
+  "check": "Check one more term, e.g. a₂.",
+  "methods": [
+   {
+    "name": "Iterate",
+    "how": "Compute a few terms.",
+    "when": "Single value."
+   },
+   {
+    "name": "Roots + initial check",
+    "how": "Verify closed form.",
+    "when": "True/false verification."
+   },
+   {
+    "name": "Full solve",
+    "how": "Find constants.",
+    "when": "When closed form requested."
+   }
+  ],
+  "best": 0,
+  "why": "Iteration is n steps with no algebra.",
+  "quiz": [
+   {
+    "q": "aₙ = 3aₙ₋₁ + 5·4ⁿ, a₀ = 7. a₄?",
+    "choices": [
+     "4067",
+     "929",
+     "4000",
+     "1205"
+    ],
+    "answer": 0,
+    "why": "41, 203, 929, 4067."
+   },
+   {
+    "q": "Is 2·4ⁿ + 4·3ⁿ the solution of aₙ = 7aₙ₋₁ − 12aₙ₋₂, a₀ = 6, a₁ = 20?",
+    "choices": [
+     "Yes",
+     "No, a₁ wrong",
+     "No, roots wrong",
+     "No, a₀ wrong"
+    ],
+    "answer": 0,
+    "why": "Roots 4, 3; a₀ = 6, a₁ = 8 + 12 = 20."
+   }
+  ]
+ },
+ "55-M|State it exactly: the Fibonacci numbers (f₀ = f₁ = 1)": {
+  "steps": [
+   "Course convention f₀ = f₁ = 1, so f₂ = 2, f₃ = 3, f₄ = 5.",
+   "Test each identity at n = 0, 1, 2."
+  ],
+  "shortcut": "Index-shift traps: with f₀ = f₁ = 1, ∑<sub>k=0</sub><sup>n</sup> f<sub>k</sub> = f<sub>n+2</sub> − 1.",
+  "check": "Plug n = 0 and 1.",
+  "methods": [
+   {
+    "name": "Small-n test",
+    "how": "Check n = 0, 1, 2.",
+    "when": "Fastest."
+   },
+   {
+    "name": "Recall from standard Fibonacci",
+    "how": "Shift indices.",
+    "when": "Error-prone."
+   }
+  ],
+  "best": 0,
+  "why": "Testing two small cases detects the index shift.",
+  "quiz": [
+   {
+    "q": "With f₀ = f₁ = 1, ∑<sub>k=0</sub><sup>n</sup> f<sub>k</sub> = ?",
+    "choices": [
+     "f<sub>n+2</sub> − 1",
+     "f<sub>n+1</sub> − 1",
+     "f<sub>n+2</sub>",
+     "f<sub>n</sub> + 1"
+    ],
+    "answer": 0,
+    "why": "n = 0: 1 = f₂ − 1."
+   },
+   {
+    "q": "f₄ with f₀ = f₁ = 1?",
+    "choices": [
+     "5",
+     "3",
+     "8",
+     "4"
+    ],
+    "answer": 0,
+    "why": "1, 1, 2, 3, 5."
+   }
+  ]
+ },
+ "55-N|Two- and three-set inclusion–exclusion": {
+  "steps": [
+   "Write |A ∪ B ∪ C| = |A| + |B| + |C| − |A∩B| − |A∩C| − |B∩C| + |A∩B∩C|.",
+   "If the union is given and one term is unknown, solve the same equation for it.",
+   "For ‘only A’ or ‘exactly one’ regions: fill a Venn diagram from the centre outwards."
+  ],
+  "shortcut": "Everything is one linear equation; never draw a Venn diagram unless a single region is asked.",
+  "check": "The union is at least the largest set and at most the sum of the sets.",
+  "methods": [
+   {
+    "name": "Formula / solve for unknown",
+    "how": "Plug the seven terms into one equation.",
+    "when": "Union or one missing term."
+   },
+   {
+    "name": "Venn centre-out",
+    "how": "Triple, then pairs minus triple, then singles.",
+    "when": "Region questions (only A, exactly two)."
+   },
+   {
+    "name": "Complement",
+    "how": "N − |union|.",
+    "when": "‘Neither’ questions."
+   }
+  ],
+  "best": 0,
+  "why": "One equation with seven known numbers; the Venn fill needs seven subtractions and is only worth it when a specific region is asked.",
+  "quiz": [
+   {
+    "q": "|A| = 49, |B| = 61, |C| = 35, pairwise 29, 7, 18, triple 7. Union?",
+    "choices": [
+     "98",
+     "91",
+     "105",
+     "145"
+    ],
+    "answer": 0,
+    "why": "145 − 54 + 7."
+   },
+   {
+    "q": "Union 82, |A| = 51, |B| = 37, |C| = 50, pairs 20, 24, 30. Triple?",
+    "choices": [
+     "18",
+     "12",
+     "24",
+     "0"
+    ],
+    "answer": 0,
+    "why": "82 = 138 − 74 + x ⇒ x = 18."
+   }
+  ]
+ },
+ "55-N|‘None of’ counts; divisibility with lcm": {
+  "steps": [
+   "⌊N/d⌋ counts multiples; intersections use lcm (not the product when not coprime).",
+   "None = N − ∑⌊N/aᵢ⌋ + ∑⌊N/lcm(aᵢ,aⱼ)⌋ − ⌊N/lcm(all)⌋.",
+   "Exactly two = ∑pairs − 3·triple; at least two = ∑pairs − 2·triple; exactly one = ∑singles − 2∑pairs + 3·triple."
+  ],
+  "shortcut": "Use lcm for every intersection (8 and 14 → 56, not 112) and the coefficient rules for ‘exactly k’.",
+  "check": "For coprime divisors, ‘none’ ≈ N·∏(1 − 1/aᵢ).",
+  "methods": [
+   {
+    "name": "Inclusion–exclusion with lcm",
+    "how": "2ᵏ floor divisions.",
+    "when": "Always."
+   },
+   {
+    "name": "Periodic counting",
+    "how": "Count in one lcm period, multiply.",
+    "when": "When N is a multiple of the lcm."
+   },
+   {
+    "name": "Listing",
+    "how": "Enumerate n ≤ N.",
+    "when": "Never for N > 50."
+   }
+  ],
+  "best": 0,
+  "why": "2ᵏ floor divisions (8 for three divisors) versus scanning N numbers.",
+  "quiz": [
+   {
+    "q": "Multiples of both 8 and 14 up to 1950?",
+    "choices": [
+     "34",
+     "17",
+     "139",
+     "243"
+    ],
+    "answer": 0,
+    "why": "lcm 56: ⌊1950/56⌋ = 34."
+   },
+   {
+    "q": "‘Exactly two of A, B, C’ =",
+    "choices": [
+     "∑pairs − 3·triple",
+     "∑pairs − triple",
+     "∑pairs − 2·triple",
+     "∑pairs"
+    ],
+    "answer": 0,
+    "why": "Each element of the triple intersection lies in all 3 pairs."
+   }
+  ]
+ },
+ "55-N|Bounded integer solutions; dice sums": {
+  "steps": [
+   "Shift lower bounds: yᵢ = xᵢ − ℓᵢ, n′ = n − ∑ℓᵢ, new caps uᵢ − ℓᵢ.",
+   "Start from C(n′ + k − 1, k − 1); subtract C(n′ − (cᵢ + 1) + k − 1, k − 1) for each cap cᵢ; add back pairs.",
+   "Drop any term whose shifted total is negative.",
+   "Dice: k dice with f faces summing to s ⇒ yᵢ = xᵢ − 1 ≤ f − 1, total s − k."
+  ],
+  "shortcut": "Only violations with cᵢ + 1 ≤ n′ survive; pairs usually vanish, so it is 2–5 binomials.",
+  "check": "Answer ≤ unbounded count; for dice, symmetry s ↔ k(f + 1) − s.",
+  "methods": [
+   {
+    "name": "Inclusion–exclusion",
+    "how": "Total − violations + pairs.",
+    "when": "Few caps."
+   },
+   {
+    "name": "Generating functions",
+    "how": "Coefficient of xⁿ in a product of polynomials.",
+    "when": "Many tight caps."
+   },
+   {
+    "name": "Case split on the tightest variable",
+    "how": "Sum over its values, stars and bars inside.",
+    "when": "One very tight cap (e.g. x ≤ 2)."
+   }
+  ],
+  "best": 0,
+  "why": "Each surviving term is one binomial; a case split costs one binomial per value of the variable and polynomial multiplication costs more.",
+  "quiz": [
+   {
+    "q": "3 dice (1–6) sum to 6?",
+    "choices": [
+     "10",
+     "20",
+     "15",
+     "6"
+    ],
+    "answer": 0,
+    "why": "y sum 3 with y ≤ 5: no violations, C(5, 2)."
+   },
+   {
+    "q": "x₁ + … + x₄ = 9 with x₁ ≤ 3, x₂ ≤ 6, x₃ ≤ 2, x₄ ≤ 3. Starting term?",
+    "choices": [
+     "C(12, 3)",
+     "C(9, 3)",
+     "C(13, 4)",
+     "4⁹"
+    ],
+    "answer": 0,
+    "why": "Unbounded nonnegative count C(9 + 3, 3) = 220; then subtract violations."
+   }
+  ]
+ },
+ "55-N|Derangements; onto functions / surjective assignments": {
+  "steps": [
+   "Dₙ = nDₙ₋₁ + (−1)ⁿ: D₁…D₆ = 0, 1, 2, 9, 44, 265.",
+   "Onto m → n: ∑(−1)ᵏC(n,k)(n − k)<sup>m</sup>.",
+   "m forbidden positions among n: ∑(−1)ᵏC(m,k)(n − k)!.",
+   "Exactly j fixed points avoiding a set: choose the fixed points from allowed elements, derange the rest."
+  ],
+  "shortcut": "Use the recursion for Dₙ and the onto alternating sum; for ‘jobs i and j to different workers’ use onto(m, n) − onto(m − 1, n).",
+  "check": "Dₙ = round(n!/e); onto count ≤ nᵐ.",
+  "methods": [
+   {
+    "name": "Inclusion–exclusion",
+    "how": "Alternating sum.",
+    "when": "General forbidden-position counts."
+   },
+   {
+    "name": "Recursion Dₙ = nDₙ₋₁ + (−1)ⁿ",
+    "how": "Multiply and add.",
+    "when": "Full derangements."
+   },
+   {
+    "name": "Stirling numbers",
+    "how": "S(m, n)·n!.",
+    "when": "Onto counts when S(m, n) is known."
+   }
+  ],
+  "best": 1,
+  "why": "The recursion is n multiply-and-add steps; the alternating sum has n + 1 terms with factorials.",
+  "quiz": [
+   {
+    "q": "D₅?",
+    "choices": [
+     "44",
+     "53",
+     "40",
+     "120"
+    ],
+    "answer": 0,
+    "why": "5·9 − 1."
+   },
+   {
+    "q": "7 jobs onto 5 workers with jobs 1, 2 to different workers?",
+    "choices": [
+     "15000",
+     "16800",
+     "1800",
+     "12000"
+    ],
+    "answer": 0,
+    "why": "onto(7,5) − onto(6,5) = 16800 − 1800 (merge jobs 1 and 2)."
+   }
+  ]
+ },
+ "55-N|Euler φ via inclusion–exclusion": {
+  "steps": [
+   "φ(n) = n∏(1 − 1/p) over primes p | n.",
+   "Count coprime to n in 1…N: ⌊N/n⌋·φ(n) + coprime count in the leftover.",
+   "Inverse φ(n) = m: candidate primes p have (p − 1) | m; build n from them."
+  ],
+  "shortcut": "Periodicity mod n turns a count up to N into one φ(n) times the number of periods plus a short list.",
+  "check": "φ(n) is even for n > 2; φ(p) = p − 1.",
+  "methods": [
+   {
+    "name": "Product formula",
+    "how": "n∏(1 − 1/p).",
+    "when": "φ(n) itself."
+   },
+   {
+    "name": "Inclusion–exclusion",
+    "how": "N − ∑⌊N/p⌋ + ∑⌊N/pq⌋ − …",
+    "when": "Counts up to N that are not multiples of n."
+   },
+   {
+    "name": "Periodic counting",
+    "how": "Periods × φ(n) + leftover.",
+    "when": "N much larger than n."
+   }
+  ],
+  "best": 0,
+  "why": "The product formula is one multiplication per prime; inclusion–exclusion needs 2ᵏ terms.",
+  "quiz": [
+   {
+    "q": "φ(42)?",
+    "choices": [
+     "12",
+     "6",
+     "24",
+     "18"
+    ],
+    "answer": 0,
+    "why": "42·(1/2)(2/3)(6/7)."
+   },
+   {
+    "q": "All n with φ(n) = 10?",
+    "choices": [
+     "11, 22",
+     "11",
+     "10, 20",
+     "11, 22, 33"
+    ],
+    "answer": 0,
+    "why": "Primes with (p − 1) | 10: 2, 3, 11; only 11 and 22 work."
+   }
+  ]
+ },
+ "55-O|Decide reflexive/symmetric/antisymmetric/transitive (on ℤ, ℝ, sets, finite lists)": {
+  "steps": [
+   "Reflexive: every diagonal entry 1 (a R a for all a).",
+   "Symmetric: matrix = transpose. Antisymmetric: no off-diagonal pair with both (i, j) and (j, i).",
+   "Transitive: for each 1 at (i, j), row j's 1s must appear in row i (or Boolean M² ≤ M).",
+   "Formula relations: test the axiom with the extreme or a failing pair (e.g. a − b ∈ {0, 2}: 3 R 1, 1 R ? …)."
+  ],
+  "shortcut": "Transitivity check by rows: row i must contain the OR of rows j for each j in row i. Empty relation is symmetric, antisymmetric and transitive.",
+  "check": "A relation can be both symmetric and antisymmetric (only diagonal pairs).",
+  "methods": [
+   {
+    "name": "Matrix inspection",
+    "how": "Diagonal, transpose, row-OR test.",
+    "when": "Finite relations."
+   },
+   {
+    "name": "Counterexample per property",
+    "how": "Find one violating pair/triple.",
+    "when": "Formula relations."
+   },
+   {
+    "name": "Digraph",
+    "how": "Loops, two-way arrows, paths of length 2.",
+    "when": "Visual; same checks."
+   }
+  ],
+  "best": 0,
+  "why": "Reflexivity/symmetry are one glance each; the row-OR test checks transitivity in n row comparisons instead of n³ triples.",
+  "quiz": [
+   {
+    "q": "a &lt; b on {1…6} is:",
+    "choices": [
+     "irreflexive, antisymmetric, transitive",
+     "reflexive",
+     "symmetric",
+     "all four"
+    ],
+    "answer": 0,
+    "why": "Strict order."
+   },
+   {
+    "q": "The empty relation on {1, 2} is:",
+    "choices": [
+     "reflexive",
+     "symmetric, antisymmetric and transitive",
+     "none of the four",
+     "not antisymmetric"
+    ],
+    "answer": 1,
+    "why": "All three hold vacuously; reflexive fails."
+   }
+  ]
+ },
+ "55-O|Count relations with given properties": {
+  "steps": [
+   "Reflexive: diagonal forced, other n² − n cells free: 2<sup>n² − n</sup>.",
+   "Symmetric: choose diagonal and one per pair: 2<sup>n(n+1)/2</sup>. Reflexive and symmetric: 2<sup>n(n−1)/2</sup>.",
+   "Antisymmetric: 2ⁿ·3<sup>n(n−1)/2</sup> (each pair: none, one way, other way).",
+   "Memorize: partial orders on n = 1, 2, 3, 4: 1, 3, 19, 219; equivalence relations = Bell numbers 1, 2, 5, 15, 52, 203, 877, 4140, 21147."
+  ],
+  "shortcut": "Count per diagonal cell and per unordered pair independently and multiply.",
+  "check": "n = 1 check: relations on a 1-set number 2.",
+  "methods": [
+   {
+    "name": "Per-cell / per-pair counting",
+    "how": "Choices per cell or pair.",
+    "when": "All property counts."
+   },
+   {
+    "name": "Known sequences",
+    "how": "Bell numbers, partial-order counts.",
+    "when": "Equivalence relations, posets."
+   },
+   {
+    "name": "Enumeration",
+    "how": "List relations.",
+    "when": "n ≤ 2 only."
+   }
+  ],
+  "best": 0,
+  "why": "One power expression versus listing 2<sup>n²</sup> relations.",
+  "quiz": [
+   {
+    "q": "Reflexive AND symmetric relations on 4 elements?",
+    "choices": [
+     "64",
+     "4096",
+     "256",
+     "16"
+    ],
+    "answer": 0,
+    "why": "Only the 6 unordered pairs are free: 2⁶."
+   },
+   {
+    "q": "Antisymmetric relations on 3 elements?",
+    "choices": [
+     "216",
+     "64",
+     "27",
+     "512"
+    ],
+    "answer": 0,
+    "why": "2³·3³."
+   }
+  ]
+ },
+ "55-O|Composition and powers of relations": {
+  "steps": [
+   "S ∘ R = {(a, c) : a R b and b S c}: apply R first.",
+   "Boolean matrix: M(S ∘ R) = M<sub>R</sub> ⊙ M<sub>S</sub>.",
+   "R²: for each a, take the union of the R-rows of a's R-successors.",
+   "Count |R²| row by row."
+  ],
+  "shortcut": "Row-union method: row a of R² = OR of rows b for each b in row a of R; no full matrix multiplication.",
+  "check": "If R is transitive then R² ⊆ R.",
+  "methods": [
+   {
+    "name": "Row unions",
+    "how": "OR the successor rows.",
+    "when": "Fastest by hand."
+   },
+   {
+    "name": "Boolean matrix product",
+    "how": "Full product.",
+    "when": "Same work in matrix form."
+   },
+   {
+    "name": "Pair chase",
+    "how": "Match (a, b) with (b, c).",
+    "when": "Very sparse relations."
+   }
+  ],
+  "best": 0,
+  "why": "Each row of R² is an OR of a few rows, avoiding n² dot products.",
+  "quiz": [
+   {
+    "q": "Rosen: S ∘ R means:",
+    "choices": [
+     "apply R, then S",
+     "apply S, then R",
+     "R ∩ S",
+     "R ∪ S"
+    ],
+    "answer": 0,
+    "why": "(a, c) with a R b, b S c."
+   },
+   {
+    "q": "R = {(1,2), (2,3), (3,1)}. |R²|?",
+    "choices": [
+     "3",
+     "6",
+     "9",
+     "1"
+    ],
+    "answer": 0,
+    "why": "Row unions: 1→3, 2→1, 3→2."
+   }
+  ]
+ },
+ "55-O|Reflexive, symmetric and transitive closures (paths / Warshall)": {
+  "steps": [
+   "Reflexive closure: add all (a, a). Symmetric closure: add all reverses.",
+   "Transitive closure: for each vertex, all vertices reachable by a path (BFS/DFS).",
+   "Warshall Wₖ: for each row i with a 1 in column k, OR row k into row i.",
+   "Equivalence closure: connected components of the undirected graph; pairs = ∑(size)²."
+  ],
+  "shortcut": "Reachability per vertex beats repeated squaring; for Warshall's Wₖ just do k passes of the row-OR rule.",
+  "check": "Closure contains R; transitive closure is closed under paths of length 2.",
+  "methods": [
+   {
+    "name": "Reachability (BFS)",
+    "how": "Search from each vertex.",
+    "when": "Transitive closure of sparse relations."
+   },
+   {
+    "name": "Warshall",
+    "how": "n passes of row-OR.",
+    "when": "When W<sub>k</sub> is asked, or dense matrices."
+   },
+   {
+    "name": "R ∪ R² ∪ … ∪ Rⁿ",
+    "how": "Boolean powers.",
+    "when": "Textbook; most work."
+   }
+  ],
+  "best": 0,
+  "why": "A search touches each edge once per start vertex; computing n Boolean powers costs n matrix products.",
+  "quiz": [
+   {
+    "q": "Warshall step k:",
+    "choices": [
+     "OR row k into each row i with W[i][k] = 1",
+     "AND rows i and k",
+     "transpose",
+     "square the matrix"
+    ],
+    "answer": 0,
+    "why": "Paths through k."
+   },
+   {
+    "q": "R = {(1,2), (2,3), (3,4)} on {1,…,4}. Pairs added by the transitive closure?",
+    "choices": [
+     "3",
+     "6",
+     "2",
+     "4"
+    ],
+    "answer": 0,
+    "why": "(1,3), (1,4), (2,4)."
+   }
+  ]
+ },
+ "55-O|Equivalence relations: prove, list classes, count, partitions": {
+  "steps": [
+   "Prove: check reflexive, symmetric, transitive directly from the definition.",
+   "Classes: group elements by the invariant (same digit sum, same gcd, same residue).",
+   "Count equivalence relations on n = Bell number Bₙ; with no singleton classes: ∑(−1)ᵏC(n,k)B<sub>n−k</sub>.",
+   "Equivalence closure of R: components; number of pairs = ∑(class size)²."
+  ],
+  "shortcut": "Name the invariant f(a) with a ~ b ⇔ f(a) = f(b): then classes are the fibres of f and counting classes = counting values of f.",
+  "check": "Class sizes add up to |A|.",
+  "methods": [
+   {
+    "name": "Invariant / fibre counting",
+    "how": "Classes = values of f.",
+    "when": "Most class questions."
+   },
+   {
+    "name": "Bell numbers + inclusion–exclusion",
+    "how": "Counting partitions.",
+    "when": "Count equivalence relations."
+   },
+   {
+    "name": "Union-find on pairs",
+    "how": "Merge components.",
+    "when": "Closure of a given relation."
+   }
+  ],
+  "best": 0,
+  "why": "Counting values of an invariant replaces listing each class.",
+  "quiz": [
+   {
+    "q": "On {1, …, 35}, a ~ b ⇔ same digit sum. Number of classes?",
+    "choices": [
+     "11",
+     "10",
+     "35",
+     "9"
+    ],
+    "answer": 0,
+    "why": "Digit sums 1 … 11 all occur (29 → 11)."
+   },
+   {
+    "q": "Partitions of a 5-set with no singleton block?",
+    "choices": [
+     "11",
+     "10",
+     "15",
+     "52"
+    ],
+    "answer": 0,
+    "why": "52 − 5·15 + 10·5 − 10·2 + 5·1 − 1 = 11."
+   }
+  ]
+ },
+ "55-O|Partial orders: prove, Hasse diagrams, maximal/minimal/greatest/least, bounds, lub/glb, lattices, topological sort": {
+  "steps": [
+   "Hasse diagram of divisors of n = ∏pᵢ<sup>aᵢ</sup>: τ(n) = ∏(aᵢ + 1) vertices; edges = τ(n)·∑aᵢ/(aᵢ + 1).",
+   "Divisibility posets: lub = lcm, glb = gcd when they lie in the set (else check common bounds).",
+   "Least/greatest: an element dividing / divisible by all others. Minimal: nothing below it.",
+   "Linear extensions: components can be interleaved freely: multinomial × extensions of each component."
+  ],
+  "shortcut": "Edge count formula for divisor lattices; topological sorts of independent chains/components = (n!/∏ sizes!) × ∏(each component's count).",
+  "check": "Lattice test: every pair needs a unique least upper and greatest lower bound inside the set.",
+  "methods": [
+   {
+    "name": "Formulas (divisor lattice, multinomial)",
+    "how": "Direct count.",
+    "when": "Divisor posets and disconnected posets."
+   },
+   {
+    "name": "Draw the Hasse diagram",
+    "how": "Cover relations.",
+    "when": "Irregular sets."
+   },
+   {
+    "name": "Enumerate orders",
+    "how": "List topological sorts.",
+    "when": "Only tiny posets."
+   }
+  ],
+  "best": 0,
+  "why": "Formulas avoid drawing up to 16 vertices or listing hundreds of orders.",
+  "quiz": [
+   {
+    "q": "Edges in the Hasse diagram of the divisors of 96?",
+    "choices": [
+     "16",
+     "12",
+     "20",
+     "24"
+    ],
+    "answer": 0,
+    "why": "96 = 2⁵·3: 12·(5/6 + 1/2) = 16."
+   },
+   {
+    "q": "Linear extensions of ({2, 6, 7, 9, 22, 26, 29}, |)?",
+    "choices": [
+     "1260",
+     "5040",
+     "840",
+     "210"
+    ],
+    "answer": 0,
+    "why": "2 below 6, 22, 26 (3! orders) plus 3 isolated: 7!/4! · 6."
+   }
+  ]
+ },
+ "55-O|State it exactly: relations and equivalence relations": {
+  "steps": [
+   "Equivalence relation: reflexive, symmetric and transitive.",
+   "Equivalence class [a] = {b : a R b}.",
+   "Partial order: reflexive, antisymmetric, transitive."
+  ],
+  "shortcut": "The trap is swapping symmetric and antisymmetric between equivalence relations and partial orders.",
+  "check": "Test with = (both an equivalence relation and a partial order).",
+  "methods": [
+   {
+    "name": "Recall",
+    "how": "Exact definition.",
+    "when": "Fastest."
+   },
+   {
+    "name": "Example test",
+    "how": "Check with =, ≤, ≡ mod m.",
+    "when": "Resolve doubt."
+   }
+  ],
+  "best": 0,
+  "why": "Recall answers directly; a known example confirms.",
+  "quiz": [
+   {
+    "q": "An equivalence relation is:",
+    "choices": [
+     "reflexive, symmetric, transitive",
+     "reflexive, antisymmetric, transitive",
+     "symmetric and transitive only",
+     "reflexive and symmetric only"
+    ],
+    "answer": 0,
+    "why": "Definition."
+   },
+   {
+    "q": "[a] for an equivalence relation R is:",
+    "choices": [
+     "{b : a R b}",
+     "{a}",
+     "all of A",
+     "{b : b ≠ a}"
+    ],
+    "answer": 0,
+    "why": "Definition."
+   }
+  ]
+ },
+ "55-P|Degrees and handshaking; impossible degree sequences": {
+  "steps": [
+   "Handshake: ∑deg = 2|E|; number of odd-degree vertices is even.",
+   "Graphic test: parity first, then max degree ≤ n − 1 (and ≤ number of nonzero others), then Havel–Hakimi.",
+   "Unknown vertex count/degree: solve ∑deg = 2|E| linearly."
+  ],
+  "shortcut": "Kill most sequences with three quick checks (odd sum, degree ≥ n, a degree-(n−1) vertex alongside a degree-0 vertex) before running Havel–Hakimi.",
+  "check": "Recheck ∑deg = 2|E| with the found values.",
+  "methods": [
+   {
+    "name": "Quick necessary checks",
+    "how": "Parity, max degree, isolated vs full vertex.",
+    "when": "Often decide immediately."
+   },
+   {
+    "name": "Havel–Hakimi",
+    "how": "Remove the top degree d, subtract 1 from the next d.",
+    "when": "Definitive; when quick checks pass."
+   },
+   {
+    "name": "Construct a graph",
+    "how": "Draw it.",
+    "when": "When the answer is yes and you want proof."
+   }
+  ],
+  "best": 0,
+  "why": "The checks are one or two comparisons; Havel–Hakimi needs up to n rounds and is only needed if they pass.",
+  "quiz": [
+   {
+    "q": "Degree sequence 4, 4, 3, 3, 1 graphic?",
+    "choices": [
+     "No: sum is odd",
+     "Yes",
+     "No: 4 > n − 1",
+     "Need Havel–Hakimi"
+    ],
+    "answer": 0,
+    "why": "Sum 15 is odd."
+   },
+   {
+    "q": "29 edges; 11 vertices of degree 4, the rest degree 7. Vertices?",
+    "choices": [
+     "13",
+     "12",
+     "15",
+     "11"
+    ],
+    "answer": 0,
+    "why": "58 − 44 = 14 = 2·7."
+   }
+  ]
+ },
+ "55-P|Kₙ, Cₙ, Wₙ, Qₙ, Kₘ,ₙ: edge counts, bipartite or not": {
+  "steps": [
+   "Edges: Kₙ n(n−1)/2; Cₙ n; Wₙ 2n; Qₙ n·2<sup>n−1</sup>; K<sub>m,n</sub> mn.",
+   "Complement of G on v vertices: C(v, 2) − |E|.",
+   "Bipartite: Kₙ only n ≤ 2; Cₙ iff n even; Wₙ never; Qₙ and K<sub>m,n</sub> always."
+  ],
+  "shortcut": "Memorize the five edge formulas and the bipartite table; complement edges are one subtraction.",
+  "check": "Small case: Q₂ = C₄ has 4 edges; W₃ = K₄ has 6.",
+  "methods": [
+   {
+    "name": "Formulas",
+    "how": "Direct.",
+    "when": "All standard families."
+   },
+   {
+    "name": "Draw and count",
+    "how": "Sketch.",
+    "when": "Unfamiliar graphs."
+   },
+   {
+    "name": "Handshake",
+    "how": "n·degree/2.",
+    "when": "Regular graphs (Qₙ is n-regular)."
+   }
+  ],
+  "best": 0,
+  "why": "One formula per question.",
+  "quiz": [
+   {
+    "q": "Edges in the complement of K₃,₆?",
+    "choices": [
+     "18",
+     "36",
+     "9",
+     "27"
+    ],
+    "answer": 0,
+    "why": "C(9, 2) − 18 = 18."
+   },
+   {
+    "q": "Which is NOT bipartite?",
+    "choices": [
+     "Q₃",
+     "C₇",
+     "K₂,₅",
+     "C₈"
+    ],
+    "answer": 1,
+    "why": "Odd cycle."
+   }
+  ]
+ },
+ "55-P|Bipartite tests (2-colouring, odd cycles)": {
+  "steps": [
+   "2-colour by BFS from any vertex; alternate colours along edges.",
+   "A conflict (edge inside a colour) ⇔ an odd cycle ⇒ not bipartite.",
+   "Quick rejection: spot a triangle or any odd cycle.",
+   "Part sizes: count colours in each connected component (swap per component to maximize if asked)."
+  ],
+  "shortcut": "BFS colouring decides and gives the bipartition at once; a visible triangle ends it immediately.",
+  "check": "Every edge joins different colours.",
+  "methods": [
+   {
+    "name": "BFS 2-colouring",
+    "how": "Alternate colours.",
+    "when": "Always; linear."
+   },
+   {
+    "name": "Odd-cycle search",
+    "how": "Find a short odd cycle.",
+    "when": "Fast rejection when a triangle is visible."
+   },
+   {
+    "name": "Try partitions",
+    "how": "Guess sets.",
+    "when": "Never."
+   }
+  ],
+  "best": 0,
+  "why": "Colouring visits each edge once; guessing partitions is exponential.",
+  "quiz": [
+   {
+    "q": "Edges {1,4}, {3,4}, {3,5}, {4,5}, …: bipartite?",
+    "choices": [
+     "No: triangle 3–4–5",
+     "Yes",
+     "Only if connected",
+     "Need full BFS"
+    ],
+    "answer": 0,
+    "why": "Odd cycle."
+   },
+   {
+    "q": "Path 1–2–3–4–5: larger part size?",
+    "choices": [
+     "3",
+     "2",
+     "5",
+     "4"
+    ],
+    "answer": 0,
+    "why": "{1, 3, 5}."
+   }
+  ]
+ },
+ "55-P|Connectivity, components, cut vertices/edges; paths of length r via Aʳ; directed in/out-degree": {
+  "steps": [
+   "Components: union-find over the edge list; isolated vertices count as components.",
+   "Bridges: an edge is a bridge iff it lies on no cycle; leaf edges are always bridges.",
+   "Walks of length r from i to j: row vector eᵢ times A, r times (or (Aʳ)ᵢⱼ).",
+   "Directed: in-degree = column sums, out-degree = row sums."
+  ],
+  "shortcut": "For one entry of Aʳ, propagate a single row vector r times (n² work each) instead of forming full matrix powers.",
+  "check": "Walk counts have the parity property: in a bipartite graph, walks between parts need odd r.",
+  "methods": [
+   {
+    "name": "Row-vector propagation",
+    "how": "v ← vA, r times.",
+    "when": "One entry of Aʳ."
+   },
+   {
+    "name": "Matrix powers",
+    "how": "Compute Aʳ fully.",
+    "when": "Many entries needed."
+   },
+   {
+    "name": "Enumerate walks",
+    "how": "List sequences.",
+    "when": "Very small r only."
+   },
+   {
+    "name": "Union-find / cycle check",
+    "how": "Components and bridges.",
+    "when": "Connectivity questions."
+   }
+  ],
+  "best": 0,
+  "why": "Row propagation costs r·n² multiplications versus (r − 1)·n³ for full powers.",
+  "quiz": [
+   {
+    "q": "Graph on 1…11 with edges {3,4}, {3,11}, {4,9}. Components?",
+    "choices": [
+     "8",
+     "7",
+     "9",
+     "3"
+    ],
+    "answer": 0,
+    "why": "{3, 4, 9, 11} plus 7 isolated vertices."
+   },
+   {
+    "q": "Path 2–4–3–5: walks of length 5 from 5 to 2?",
+    "choices": [
+     "3",
+     "1",
+     "5",
+     "0"
+    ],
+    "answer": 0,
+    "why": "Row-vector propagation gives 3."
+   }
+  ]
+ },
+ "55-P|Adjacency and incidence matrices": {
+  "steps": [
+   "(A²)ᵢⱼ = number of common neighbours of i and j (i ≠ j); (A²)ᵢᵢ = deg i.",
+   "Triangles = trace(A³)/6 — or count common-neighbour edges directly.",
+   "Incidence matrix: each column has two 1s (simple graph); row sums = degrees."
+  ],
+  "shortcut": "Never compute A² or A³ fully: one entry of A² is a row-row dot product; triangles = (1/3)∑ over edges of common neighbours.",
+  "check": "Triangle count must be an integer; each triangle is counted 3 times in the edge sum.",
+  "methods": [
+   {
+    "name": "Common-neighbour counting",
+    "how": "Dot product of two rows.",
+    "when": "Single A² entry, triangles."
+   },
+   {
+    "name": "Full matrix power",
+    "how": "Compute A², A³.",
+    "when": "When many entries are needed."
+   },
+   {
+    "name": "Direct inspection",
+    "how": "Look for triangles in the drawing.",
+    "when": "Small graphs."
+   }
+  ],
+  "best": 0,
+  "why": "One dot product (n multiplications) per entry instead of n³ for a full product.",
+  "quiz": [
+   {
+    "q": "(A²)₅₆ for i ≠ j counts:",
+    "choices": [
+     "common neighbours of 5 and 6",
+     "edges between 5 and 6",
+     "walks of length 3",
+     "degree of 5"
+    ],
+    "answer": 0,
+    "why": "Walks of length 2."
+   },
+   {
+    "q": "Triangles from trace(A³) = 12?",
+    "choices": [
+     "2",
+     "4",
+     "12",
+     "6"
+    ],
+    "answer": 0,
+    "why": "Each triangle contributes 6."
+   }
+  ]
+ },
+ "55-P|Isomorphism: find a bijection or an invariant that differs": {
+  "steps": [
+   "Compare invariants: |V|, |E|, degree sequence, number of triangles/short cycles, bipartiteness, connectivity.",
+   "Then compare neighbour-degree patterns (degrees of each vertex's neighbours).",
+   "If all match, build the bijection by matching unique-degree vertices first, then check every edge.",
+   "Automorphisms: count positions for unique structures (e.g. one edge on 5 vertices: 2·3! = 12)."
+  ],
+  "shortcut": "Cheapest distinguishing invariants first: degree sequence, then cycles of length 3–4, then neighbours of special-degree vertices.",
+  "check": "A claimed isomorphism must map every edge to an edge (check all |E|).",
+  "methods": [
+   {
+    "name": "Invariant ladder",
+    "how": "Degree sequence → cycles → neighbour degrees.",
+    "when": "Proving non-isomorphism."
+   },
+   {
+    "name": "Anchored bijection",
+    "how": "Map unique vertices first, extend.",
+    "when": "Proving isomorphism."
+   },
+   {
+    "name": "Brute force",
+    "how": "Try all n! bijections.",
+    "when": "Never."
+   }
+  ],
+  "best": 0,
+  "why": "Invariants rule out most candidates in a few counts; anchored mapping keeps the search to a few branches instead of n!.",
+  "quiz": [
+   {
+    "q": "G and H have the same degree sequence. Next best test?",
+    "choices": [
+     "Count triangles / short cycles",
+     "Try all bijections",
+     "Compare vertex labels",
+     "Count edges"
+    ],
+    "answer": 0,
+    "why": "Cheap invariant beyond degrees."
+   },
+   {
+    "q": "Automorphisms of the graph on 1…4 with edges {1,3}, {2,4}?",
+    "choices": [
+     "8",
+     "4",
+     "2",
+     "24"
+    ],
+    "answer": 0,
+    "why": "Swap ends of each edge (2·2) and swap the two edges (2)."
+   }
+  ]
+ },
+ "55-P|Matchings: Hall’s theorem, complete and maximum matchings, vertex covers": {
+  "steps": [
+   "Hall: a complete matching from V₁ exists iff |N(A)| ≥ |A| for all A ⊆ V₁; to refute, find A with |N(A)| &lt; |A| (start with low-degree vertices sharing neighbours).",
+   "Maximum matching: greedy, then augment along alternating paths.",
+   "Kőnig: max matching = min vertex cover in bipartite graphs; max matching = |V₁| − max(|A| − |N(A)|).",
+   "A cover of the same size as your matching proves optimality."
+  ],
+  "shortcut": "Certify with a matching and a vertex cover of equal size: no search over subsets needed.",
+  "check": "Matching size = cover size (Kőnig); each matched edge needs its own cover vertex.",
+  "methods": [
+   {
+    "name": "Augmenting paths + Kőnig cover",
+    "how": "Grow a matching; exhibit an equal cover.",
+    "when": "Maximum matching / min cover."
+   },
+   {
+    "name": "Hall violator search",
+    "how": "Find A with |N(A)| &lt; |A|.",
+    "when": "Proving no complete matching."
+   },
+   {
+    "name": "Check all subsets for Hall",
+    "how": "2<sup>|V₁|</sup> subsets.",
+    "when": "Never in full."
+   }
+  ],
+  "best": 0,
+  "why": "A few augmentations plus one cover give a certified answer; checking all subsets is 2ⁿ work.",
+  "quiz": [
+   {
+    "q": "V₁ = {1,2,3}, edges {1,4}, {2,5}, {2,6}; complete matching from V₁?",
+    "choices": [
+     "No: 3 has no neighbour",
+     "Yes",
+     "Need augmenting paths",
+     "Only if |V₂| ≥ 3"
+    ],
+    "answer": 0,
+    "why": "A = {3}: N(A) = ∅."
+   },
+   {
+    "q": "Bipartite graph has a matching of size 5 and a vertex cover of size 5. Maximum matching?",
+    "choices": [
+     "5",
+     "6",
+     "4",
+     "Unknown"
+    ],
+    "answer": 0,
+    "why": "Kőnig: equal sizes certify optimality."
+   }
+  ]
+ },
+ "55-P|State it exactly: simple graphs, neighbourhoods, Hall": {
+  "steps": [
+   "Simple graph: undirected, no loops, no multiple edges.",
+   "N(v) = vertices adjacent to v (v itself not included); N(A) = ∪ N(v) over v ∈ A.",
+   "Hall: complete matching from V₁ iff |N(A)| ≥ |A| for every A ⊆ V₁; Kőnig: max matching = min vertex cover (bipartite)."
+  ],
+  "shortcut": "Traps: Hall's inequality direction and ‘for some A’ instead of ‘for all A’.",
+  "check": "Test Hall on A = V₁ and on singletons.",
+  "methods": [
+   {
+    "name": "Recall",
+    "how": "Exact statement.",
+    "when": "Fastest."
+   },
+   {
+    "name": "Small-example test",
+    "how": "Single vertex, single edge.",
+    "when": "Resolve doubt."
+   }
+  ],
+  "best": 0,
+  "why": "Recall; a one-edge example checks the direction.",
+  "quiz": [
+   {
+    "q": "Hall's condition:",
+    "choices": [
+     "|N(A)| ≥ |A| for all A ⊆ V₁",
+     "|N(A)| ≤ |A| for all A",
+     "|N(A)| ≥ |A| for some A",
+     "|V₁| = |V₂|"
+    ],
+    "answer": 0,
+    "why": "Definition."
+   },
+   {
+    "q": "Handshaking lemma:",
+    "choices": [
+     "∑ deg(v) = 2|E|",
+     "∑ deg(v) = |E|",
+     "every degree is even",
+     "|E| ≤ |V|"
+    ],
+    "answer": 0,
+    "why": "Each edge has two ends."
+   }
+  ]
+ }
+}
