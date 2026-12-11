@@ -623,10 +623,16 @@ function drill(u,ty){ chrome('',false); let q=null; try{ q=makeQ(u,ty); }catch(e
   if(!q){ $('main').innerHTML=`<div class="narrow"><div class="card"><h1>Drill unavailable</h1><p>That question type no longer exists.</p><button class="btn" onclick="go('ready')">Back to Readiness</button></div></div>`; return; }
   const draw=()=>{ $('main').innerHTML=`<div class="narrow"><div class="card"><div class="crumb"><a href="#" onclick="event.preventDefault();go('ready')">Readiness</a> › Drill</div><h1>${esc(ty)}</h1><p class="small muted">${esc(uname(u))} · fresh questions until you get 5 in a row · streak ${streak}/5</p>
     <form id="df">${whereHTML(q)}<div class="q">${q.prompt}</div>${inputHTML(q,'da',null)}<button class="btn" type="submit">Submit</button></form><div id="dfb"></div></div></div>`;
-    $('df').onsubmit=e=>{ e.preventDefault(); const v=readInput(q,'da'); if(v==null) return; const ok=grade(q,v); track(q,ok,v,'drill'); if(!ok) logMiss(q); streak=ok?streak+1:0; save();
-      $('dfb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Correct ✓':'Not quite ✗'}</b><div style="margin-top:8px"><b>Solution:</b> ${q.solution||''}</div></div>${fastHTML(q)}<button class="btn ${ok?'go':''}" id="dn">${streak>=5?'Done: 5 in a row ✓':'Next question'}</button>`;
-      document.querySelectorAll('#df input,#df button').forEach(x=>x.disabled=true);
-      $('dn').onclick=()=>{ if(streak>=5) return go('ready'); q=makeQ(u,ty); draw(); window.scrollTo(0,0); }; }; };
+    let tries=0;
+    const show=ok=>{ document.querySelectorAll('#df input,#df button').forEach(x=>x.disabled=true); if($('dff')) $('dff').remove();
+      $('dfb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Correct ✓':(tries>0?'Right on attempt '+tries+', but it counts as a miss':'Explanation · counted as missed')}</b><div style="margin-top:8px"><b>Solution:</b> ${q.solution||''}</div></div>${fastHTML(q)}<button class="btn ${ok?'go':''}" id="dn">${streak>=5?'Done: 5 in a row ✓':'Next question'}</button>`;
+      $('dn').onclick=()=>{ if(streak>=5) return go('ready'); q=makeQ(u,ty); draw(); window.scrollTo(0,0); }; };
+    $('df').insertAdjacentHTML('beforeend',`<button type="button" class="ghostlink" id="dff" style="display:block;margin-top:10px">I don’t know: show me the explanation (counts as missed)</button>`);
+    $('dff').onclick=()=>{ if(!tries){ track(q,false,null,'drill'); logMiss(q); streak=0; save(); } tries=-1; show(false); };
+    $('df').onsubmit=e=>{ e.preventDefault(); const v=readInput(q,'da'); if(v==null||tries<0) return; const ok=grade(q,v);
+      if(!tries){ track(q,ok,v,'drill'); if(!ok) logMiss(q); streak=ok?streak+1:0; save(); } tries++;
+      if(!ok){ $('dfb').innerHTML=`<div class="fb bad"><b>Not right.</b> Try again, or show the explanation. Streak reset.</div>`; return; }
+      show(tries===1); }; };
   draw(); }
 // ----- Mistake repair: every miss returns with new numbers (2 days, then 7; pulled in before the final) -----
 function finalOf(c){ const k=exams.find(x=>x.c===c); return k?k.d:null; }
@@ -640,11 +646,18 @@ function repair(c){ chrome('',false); const due=dueErr(c);
   const q=qFrom(S.rq.sp); if(!q){ e.cleared=true; S.rq=null; save(); return repair(c); }
   $('main').innerHTML=`<div class="narrow"><div class="card"><div class="crumb"><a href="#/course/${c}">${CN[c]}</a> › Mistakes due</div><div class="kicker">${due.length} due · new numbers · get it right to clear it</div><h2>${esc(q.type||'')}</h2><p class="small muted">${esc(uname(e.unit))}</p>
     <form id="rf">${whereHTML(q)}<div class="q">${q.prompt}</div>${inputHTML(q,'ra',null)}<button class="btn" type="submit">Submit</button></form><div id="rfb"></div></div></div>`;
-  $('rf').onsubmit=ev=>{ ev.preventDefault(); const v=readInput(q,'ra'); if(v==null||S.rq.answered) return; const ok=grade(q,v); track(q,ok,v,'repair'); S.rq.answered=true;
-    if(ok){ e.hits=(e.hits||0)+1; e.cleared=true; } else { e.hits=0; e.due=addDays(today(),1); }
-    save(); document.querySelectorAll('#rf input,#rf button,#rf select,#rf textarea').forEach(x=>x.disabled=true);
-    $('rfb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Correct ✓ cleared':'Not yet ✗ — it comes back tomorrow with new numbers'}</b><div style="margin-top:8px"><b>Solution:</b> ${q.solution||''}</div></div>${fastHTML(q)}<button class="btn go" id="rn">Next →</button>`;
+  const showR=()=>{ const ok=S.rq.firstOk; document.querySelectorAll('#rf input,#rf button,#rf select,#rf textarea').forEach(x=>x.disabled=true); if($('rff')) $('rff').remove();
+    $('rfb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Correct ✓ cleared':(S.rq.forfeit?'Explanation':'Right on attempt '+S.rq.tries)+' · not cleared: it comes back tomorrow with new numbers'}</b><div style="margin-top:8px"><b>Solution:</b> ${q.solution||''}</div></div>${fastHTML(q)}<button class="btn go" id="rn">Next →</button>`;
     $('rn').onclick=()=>{ S.rq=null; save(); repair(c); window.scrollTo(0,0); }; };
+  const scoreR=(ok,v)=>{ track(q,ok,v,'repair'); S.rq.firstOk=ok; if(ok){ e.hits=(e.hits||0)+1; e.cleared=true; } else { e.hits=0; e.due=addDays(today(),1); } };
+  if(S.rq.answered) return showR();
+  $('rf').insertAdjacentHTML('beforeend',`<button type="button" class="ghostlink" id="rff" style="display:block;margin-top:10px">I don’t know: show me the explanation</button>`);
+  $('rff').onclick=()=>{ if(!S.rq.tries) scoreR(false,null); S.rq.forfeit=true; S.rq.answered=true; save(); showR(); };
+  if(S.rq.tries) $('rfb').innerHTML='<div class="fb bad"><b>Not right.</b> Try again, or show the explanation.</div>';
+  $('rf').onsubmit=ev=>{ ev.preventDefault(); const v=readInput(q,'ra'); if(v==null||S.rq.answered) return; const ok=grade(q,v);
+    if(!S.rq.tries) scoreR(ok,v); S.rq.tries=(S.rq.tries||0)+1; save();
+    if(!ok){ $('rfb').innerHTML='<div class="fb bad"><b>Not right.</b> Try again, or show the explanation.</div>'; return; }
+    S.rq.answered=true; save(); showR(); };
   focusMain(); }
 function redoHard(h){ const t=byKey['H:'+h.unit]; if(!t) return; const k=t.key+'|'+h.idx; delete S.hrev[k]; delete S.hans[k]; h.redo=true;
   if(S.done[t.key]){ S.redoH=S.redoH||{}; S.redoH[t.key]=1; } S.stage[t.key]='work'; S.hp[t.key]=h.idx; S.open=t.key; S.course=t.c; save(); VIEW='task'; render(); }
@@ -695,16 +708,17 @@ async function runView(c){ VIEW='run'; chrome('',false); const g=runState(c), fl
   if(Q.kind==='pz'&&!g.q.answered){ document.querySelectorAll('#gpl button').forEach(b=>b.onclick=()=>{ const pk=g.q.pick=g.q.pick||[]; pk.push(Q.order.filter(k=>!pk.includes(k))[+b.dataset.p]); save(); runView(c); });
     document.querySelectorAll('#gpa button').forEach(b=>b.onclick=()=>{ g.q.pick.splice(+b.dataset.j,1); save(); runView(c); }); }
   const inp=$('ga'); if(inp&&!g.q.answered){ inp.oninput=()=>{ g.q.draft=inp.value; save(); }; inp.focus(); }
-  const after=ok=>{ document.querySelectorAll('#gf input,#gf button,#gf select,#gf textarea').forEach(x=>x.disabled=true);
-    if(ok){ $('gfb').innerHTML=`<div class="fb ok"><b>Correct ✓</b>${g.q.focus&&!g.focus?' <b>Weak spot proven ✓</b>':''}<div style="margin-top:8px"><b>Solution:</b> ${Q.solution||''}</div></div>${fastHTML(Q)}<button class="btn go" id="gn">Next →</button>`; }
-    else { $('gfb').innerHTML=`<div class="fb bad"><b>Found a weak spot ✗</b> ${g.q.review?'This was from a section you had cleared, so it’s un-passed and gets re-cleared next.':'This type now keeps coming back until you get it right 3 times running.'}<div style="margin-top:8px"><b>Solution:</b> ${Q.solution||''}</div></div>${fastHTML(Q)}
-        <div id="gfix">${g.q.fixed?'<p class="small">✓ Corrected.</p>':`<p class="small"><b>Enter the correct answer</b> (from the solution) to continue:</p>${inputHTML(Q,'gx',null)}<button class="btn ghost" id="gfx" type="button">Confirm</button><p class="small muted" id="gfm" role="status"></p>`}</div>
-        <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn go" id="gn" ${g.q.fixed?'':'disabled'}>Keep testing →</button><button class="btn ghost" id="gst2" ${g.q.fixed?'':'disabled'}>Study this sub-chapter first</button></div>`;
-      if($('gfx')) $('gfx').onclick=()=>{ const v=readInput(Q,'gx'); if(v!=null&&grade(Q,v)){ g.q.fixed=true; save(); $('gfix').innerHTML='<p class="small">✓ Corrected.</p>'; $('gn').disabled=false; $('gst2').disabled=false; $('gn').focus(); } else $('gfm').textContent='Not yet — read the solution again.'; };
-      $('gst2').onclick=()=>{ const x=g.q.review||flat[g.q.seg]; g.q=null; save(); studySection(c,x.u,x.k); }; }
-    $('gn').onclick=()=>{ g.q=null; save(); runView(c); window.scrollTo(0,0); }; if(ok) $('gn').focus(); };
-  if(g.q.answered) return after(g.q.ok);
-  $('gf').onsubmit=e=>{ e.preventDefault(); const v=Q.kind==='pz'?(g.q.pick||[]):readInput(Q,'ga'); if(v==null||g.q.answered||(Q.kind==='pz'&&!v.length)) return; const ok=Q.kind==='pz'?(v.length===Q.lines.length&&v.every((k,i)=>k===i)):grade(Q,v); if(Q.kind==='pz'){ logAns({ctx:'run',u:Q.unit,ty:Q.type,q:plain(Q.prompt).slice(0,300),a:ansStr(v.map(k=>plain(unent(Q.all[k])))),ok}); if(!ok) g.q.fixed=true; } else track(Q,ok,v,'run'); g.q.answered=true; g.q.v=v; g.q.ok=ok; g.n++;
+  const missNote=()=>g.q.review?'This was from a sub-chapter you had cleared, so it’s un-passed and gets re-cleared next.':'This type now keeps coming back until you get it right 3 times running.';
+  const after=()=>{ document.querySelectorAll('#gf input,#gf button,#gf select,#gf textarea').forEach(x=>x.disabled=true); if($('gff')) $('gff').remove();
+    const head=g.q.forfeit?`<b>Explanation</b> · counted as missed. ${missNote()}`:(g.q.firstOk?`<b>Correct ✓</b>${g.q.focus&&!g.focus?' <b>Weak spot proven ✓</b>':''}`:`<b>Right on attempt ${g.q.tries}.</b> It still counts as a miss. ${missNote()}`);
+    $('gfb').innerHTML=`<div class="fb ${g.q.firstOk?'ok':'bad'}">${head}<div style="margin-top:8px"><b>Solution:</b> ${Q.solution||''}</div></div>${fastHTML(Q)}
+      ${g.q.forfeit&&!g.q.fixed?`<div id="gfix"><p class="small"><b>Now enter the correct answer</b> to continue:</p>${inputHTML(Q,'gx',null)}<button class="btn ghost" id="gfx" type="button">Confirm</button><p class="small muted" id="gfm" role="status"></p></div>`:''}
+      <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn go" id="gn" ${g.q.forfeit&&!g.q.fixed?'disabled':''}>Next →</button>${g.q.firstOk?'':`<button class="btn ghost" id="gst2" ${g.q.forfeit&&!g.q.fixed?'disabled':''}>Study this sub-chapter first</button>`}</div>`;
+    if($('gfx')) $('gfx').onclick=()=>{ const v=readInput(Q,'gx'); if(v!=null&&grade(Q,v)){ g.q.fixed=true; save(); after(); $('gn').focus(); } else $('gfm').textContent='Not yet — read the solution again.'; };
+    if($('gst2')) $('gst2').onclick=()=>{ const x=g.q.review||flat[g.q.seg]; g.q=null; save(); studySection(c,x.u,x.k); };
+    $('gn').onclick=()=>{ g.q=null; save(); runView(c); window.scrollTo(0,0); }; if(!$('gn').disabled) $('gn').focus(); };
+  // first attempt decides credit; later attempts only unlock the explanation
+  const score=(ok,v)=>{ g.q.firstOk=ok; g.n++;
     if(g.q.focus&&g.focus){ if(ok){ g.focus.got+=guessable(Q)&&!Q.mq?0.5:1; if(g.focus.got>=g.focus.need) g.focus=null; } else g.focus.got=0; }
     if(g.fin&&!g.complete){ if(ok&&!g.q.focus){ g.fin.n++; if(g.fin.n>=g.fin.need&&!g.focus) g.complete=today(); } else if(!ok) g.fin.n=0; }
     if(ok){ g.run++; g.best=Math.max(g.best,g.run);
@@ -718,7 +732,20 @@ async function runView(c){ VIEW='run'; chrome('',false); const g=runState(c), fl
       g.focus={r:rq,review:g.q.review,got:0,need:Q.kind==='pz'?2:3};
       if(g.q.review){ delete (S.subok||{})['L:'+x.u+'|'+x.k]; delete (S.tok||{})[x.u+'|'+x.k]; if(S.done['L:'+x.u]){ delete S.done['L:'+x.u]; } const fi=flat.findIndex(y=>y.u===x.u&&y.k===x.k); if(fi>=0&&!g.redo.includes(fi)) g.redo.unshift(fi); }
       if(!g.q.review&&g.streak[g.q.rk]) g.streak[g.q.rk]=0; }
-    save(); after(ok); };
+  };
+  if(g.q.answered) return after();
+  // forfeit: show me the explanation (counts as a miss)
+  $('gf').insertAdjacentHTML('beforeend',`<button type="button" class="ghostlink" id="gff" style="display:block;margin-top:10px">I don’t know: show me the explanation (counts as missed)</button>`);
+  $('gff').onclick=()=>{ if(!g.q.tries) score(false,null); g.q.forfeit=true; g.q.answered=true; if(Q.kind==='pz') g.q.fixed=true; save(); after(); };
+  if(g.q.tries&&!g.q.answered) $('gfb').innerHTML=`<div class="fb bad"><b>Not right.</b> Try again, or show the explanation. No credit for this one now: it already counts as a miss.</div>`;
+  $('gf').onsubmit=e=>{ e.preventDefault(); const v=Q.kind==='pz'?(g.q.pick||[]):readInput(Q,'ga'); if(v==null||g.q.answered||(Q.kind==='pz'&&!v.length)) return;
+    const ok=Q.kind==='pz'?(v.length===Q.lines.length&&v.every((k,i)=>k===i)):grade(Q,v);
+    if(Q.kind==='pz') logAns({ctx:'run'+(g.q.tries?' retry':''),u:Q.unit,ty:Q.type,q:plain(Q.prompt).slice(0,300),a:ansStr(v.map(k=>plain(unent(Q.all[k])))),ok});
+    else if(!g.q.tries) track(Q,ok,v,'run'); else logAns({ctx:'run retry',u:Q.unit,ty:Q.type||'',q:plain(Q.prompt).slice(0,300),a:ansStr(v),ok});
+    if(!g.q.tries) score(ok,v); g.q.tries=(g.q.tries||0)+1; g.q.v=v;
+    if(ok){ g.q.answered=true; save(); return after(); }
+    if(Q.kind==='pz') g.q.pick=[]; save(); if(Q.kind==='pz') return runView(c);
+    $('gfb').innerHTML=`<div class="fb bad"><b>Not right.</b> Try again, or show the explanation. No credit for this one now: it already counts as a miss.</div>`; };
   focusMain(); }
 function studySection(c,u,k){ S.ret=c; const key='L:'+u; leaveCheck(key); S.open=key; S.course=c; S.stage[key]='lesson'; S.sec[key]=k; S.ss=S.ss||{}; S.ss[key+'|'+k]='read'; save(); VIEW='task'; render(); window.scrollTo(0,0); }
 function learnPct(c){ const ss=subStats(c); return Math.round(100*ss.k/Math.max(1,ss.n)); }
@@ -1043,7 +1070,8 @@ function checkView(t,nx){ const C=S.check[t.key], reqs=C.reqs||[];
     ${t.t==='L'?`<button class="ghostlink" id="lv2">${C.testout?'← Give up the test-out (counts as failed: you\'ll learn this sub-chapter normally)':'← Back to the lesson (this check is paused; you\'ll resume the same question)'}</button>`:''}</div></div>`; wireSide(t);
   if($('lv2')) $('lv2').onclick=()=>{ const k=C.sub!=null?C.sub:(S.sec[t.key]||0); leaveCheck(t.key); S.stage[t.key]='lesson'; S.sec[t.key]=Math.max(0,k); save(); render(); window.scrollTo(0,0); };
   const showFb=()=>{ const ok=S.q.ok, wait=0;
-    $('fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Correct ✓':'Not quite ✗'}</b>${ok?'':' This type starts over, and comes back in 2 and 7 days.'}${!ok&&Q.hint?'<p><b>Hint:</b> '+Q.hint+'</p>':''}<div style="margin-top:8px"><b>Solution:</b> ${Q.solution||''}</div></div>${fastHTML(Q)}
+    if($('qff')) $('qff').remove();
+    $('fb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Correct ✓':(S.q.retryOk?'Right on attempt '+S.q.tries+', but it counts as a miss.':'Explanation · counted as missed.')}</b>${ok?'':' This type starts over, and comes back in 2 and 7 days.'}${!ok&&Q.hint?'<p><b>Hint:</b> '+Q.hint+'</p>':''}<div style="margin-top:8px"><b>Solution:</b> ${Q.solution||''}</div></div>${fastHTML(Q)}
       ${ok?'':`<div id="fix"><p class="small"><b>Now enter the correct answer</b> (from the solution) to continue:</p>${inputHTML(Q,'qx',null)}<button class="btn ghost" id="fx2" type="button">Confirm</button><p class="small muted" id="fxm" role="status"></p></div>`}
       <button class="btn ${ok?'go':''}" id="nq" ${ok||S.q.fixed?'':'disabled'}>Next question</button>`;
     document.querySelectorAll('#qf input,#qsub').forEach(x=>x.disabled=true);
@@ -1053,10 +1081,17 @@ function checkView(t,nx){ const C=S.check[t.key], reqs=C.reqs||[];
   if($('scr')){ $('scr').oninput=()=>{ S.q.scr=$('scr').value; save(); }; if(t.c==='B') codeEditor($('scr')); }
   if(S.q.answered){ showFb(); return; }
   const inp=$('qa'); if(inp){ inp.oninput=()=>{ S.q.draft=inp.value; save(); }; inp.focus(); }
-  $('qf').onsubmit=e=>{ e.preventDefault(); const v=readInput(Q,'qa'); if(v==null||S.q.answered) return;
-    const ok=grade(Q,v); track(Q,ok,v,'check:'+(S.open||'')); S.q.answered=true; S.q.v=v; S.q.ok=ok; S.q.at=Date.now(); C.asked++; C.ra++; const key=S.q.req;
+  const scoreC=(ok,v)=>{ track(Q,ok,v,'check:'+(S.open||'')); S.q.ok=ok; S.q.at=Date.now(); C.asked++; C.ra++; const key=S.q.req;
     if(ok){ C.streak[key]=(C.streak[key]||0)+(guessable(Q)?0.5:1); const r=reqs.find(x=>rk(x)===key); if(r&&r.err){ const e=S.err.find(x=>x.id===r.err); if(e&&(!e.lastHit||daysBetween(e.lastHit,today())>=2)){ e.hits++; e.lastHit=today(); if(e.hits>=2) e.cleared=true; else e.due=addDays(today(),5); } } }
     else { C.streak[key]=0; C.wrong++; C.rw++; logMiss(Q); if(C.testout) C.failedOut=true; C.missedTypes=[...new Set([...(C.missedTypes||[]),Q.type])]; }
+  };
+  $('qf').insertAdjacentHTML('beforeend',`<button type="button" class="ghostlink" id="qff" style="display:block;margin-top:10px">I don’t know: show me the explanation (counts as missed)</button>`);
+  $('qff').onclick=()=>{ if(!S.q.tries) scoreC(false,null); S.q.answered=true; S.q.ok=false; save(); showFb(); };
+  if(S.q.tries) $('fb').innerHTML=`<div class="fb bad"><b>Not right.</b> Try again, or show the explanation. This one already counts as a miss.</div>`;
+  $('qf').onsubmit=e=>{ e.preventDefault(); const v=readInput(Q,'qa'); if(v==null||S.q.answered) return;
+    const ok=grade(Q,v); if(!S.q.tries) scoreC(ok,v); else logAns({ctx:'check retry',u:Q.unit,ty:Q.type||'',q:plain(Q.prompt).slice(0,300),a:ansStr(v),ok}); S.q.tries=(S.q.tries||0)+1; S.q.v=v;
+    if(!ok){ save(); $('fb').innerHTML=`<div class="fb bad"><b>Not right.</b> Try again, or show the explanation. This one already counts as a miss.</div>`; return; }
+    S.q.answered=true; if(!S.q.ok) S.q.fixed=true; S.q.retryOk=!S.q.ok;
     save(); showFb(); }; }
 function finish(t,nx){ markDone(t); delete S.check[t.key]; S.q=null; const ct=courseTasks(t.c), ix=ct.indexOf(t), after=ct.slice(ix+1).find(x=>!isDone(x)); S.open=after?after.key:null; save();
   const nn=after?{t:after}:nextTask(t.c), st=cstats(t.c);
