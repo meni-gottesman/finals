@@ -374,6 +374,7 @@ function hashFor(){ if(VIEW==='home') return '#/';
   if(VIEW==='course'||VIEW==='plan') return '#/course/'+(S.course||'54');
   if(VIEW==='mist') return '#/mistakes';
   if(VIEW==='ready') return '#/readiness';
+  if(VIEW==='drill'&&S.drill) return '#/drill/'+encodeURIComponent(S.drill.u)+'/'+encodeURIComponent(S.drill.ty);
   if(VIEW==='review') return '#/review/'+encodeURIComponent(S.review||'')+(S.review&&S.review[0]==='L'?'/'+((S.reviewSec||0)+1):'');
   if(VIEW==='task'){ const k=S.open&&byKey[S.open]?S.open:(nextTask(S.course).t||{}).key; if(!k) return '#/course/'+(S.course||'54');
     const t=byKey[k]; let h='#/task/'+encodeURIComponent(k); if(t.t==='L'&&(S.stage[k]||'lesson')==='lesson') h+='/'+((S.sec[k]||0)+1); return h; }
@@ -382,6 +383,7 @@ function applyHash(){ const h=decodeURIComponent(location.hash||'#/'); let m;
   if((m=h.match(/^#\/course\/(54|55|B)$/))){ S.course=m[1]; VIEW='course'; }
   else if(h==='#/mistakes') VIEW='mist';
   else if(h==='#/readiness') VIEW='ready';
+  else if((m=h.match(/^#\/drill\/([^/]+)\/(.+)$/))){ S.drill={u:m[1],ty:m[2]}; VIEW='drill'; }
   else if((m=h.match(/^#\/review\/([^/]+)(?:\/(\d+))?$/))&&byKey[m[1]]){ S.review=m[1]; S.reviewSec=m[2]?(+m[2])-1:0; S.course=byKey[m[1]].c; VIEW='review'; }
   else if((m=h.match(/^#\/task\/([^/]+)(?:\/(\d+))?$/))&&byKey[m[1]]){ const t=byKey[m[1]]; S.course=t.c; if(isDone(t)){ S.review=t.key; VIEW='review'; } else { S.open=t.key; VIEW='task'; if(m[2]&&t.t==='L'){ leaveCheck(t.key); S.stage[t.key]='lesson'; S.sec[t.key]=(+m[2])-1; } } }
   else VIEW='home'; }
@@ -389,7 +391,7 @@ addEventListener('popstate',()=>{ ROUTING=true; applyHash(); render(); ROUTING=f
 function render(){ { const h=hashFor(); if(!ROUTING&&h!==location.hash){ if(location.hash) history.pushState(null,'',h); else history.replaceState(null,'',h); } }
   document.getElementById('main').classList.toggle('narrowmain',VIEW==='task'||VIEW==='review'||VIEW==='mist'); clearInterval(TICK); CUR=null; SUB=null; tickUI=()=>{};
   if(VIEW==='review') return reviewPassed();
-  if(VIEW==='home') home(); else if(VIEW==='plan'||VIEW==='course') courseView(); else if(VIEW==='mist') mistakes(); else if(VIEW==='ready') readiness(); else task(); }
+  if(VIEW==='home') home(); else if(VIEW==='plan'||VIEW==='course') courseView(); else if(VIEW==='mist') mistakes(); else if(VIEW==='ready') readiness(); else if(VIEW==='drill') drill(S.drill.u,S.drill.ty); else task(); }
 
 // ----- home -----
 function stats(){ const all=TASKS.filter(real), o={};
@@ -449,7 +451,7 @@ function readiness(){ chrome('',false); const td=today(); const fin={}; exams.fo
     const weak=Object.entries(S.stat||{}).filter(([k2,e])=>inCourse(c,k2.split('|')[0])&&e.a>=3).map(([k2,e])=>{ const r=e.recent.length?e.recent.reduce((a,b)=>a+b,0)/e.recent.length:e.c/e.a; return {u:k2.split('|')[0],type:k2.split('|')[1],acc:e.c/e.a,recent:r,n:e.a}; }).filter(x=>x.recent<0.9||x.acc<0.85).sort((a,b)=>a.recent-b.recent).slice(0,12);
     const openErr=S.err.filter(e=>!e.cleared&&e.id[0]==='e'&&inCourse(c,e.unit));
     const dem=us.filter(u=>(S.demoted||{})[u]&&!S.done['H:'+u]);
-    const exNotes=S.notes.filter(n=>n.tot&&byKey[n.key]&&byKey[n.key].c===c&&byKey[n.key].t==='M'); const lastEx=exNotes[exNotes.length-1];
+    const exNotes=S.notes.filter(n=>n.tot&&byKey[n.key]&&byKey[n.key].c===c&&byKey[n.key].t==='K'&&/FINAL/.test(byKey[n.key].title)); const lastEx=exNotes[exNotes.length-1];
     const notPassedPractice=us.filter(u=>!S.done['H:'+u]);
     const reasons=[]; if(ss.k<ss.n) reasons.push(`${ss.n-ss.k} sub-chapters not passed yet`); if(notPassedPractice.length) reasons.push(`${notPassedPractice.length} practice sets not passed`); if(weak.length) reasons.push(`${weak.length} weak question types (below 90% recently)`); if(openErr.length) reasons.push(`${openErr.length} open mistakes`); if(dem.length) reasons.push(`${dem.length} chapters un-passed by later misses`); if(!lastEx) reasons.push('no full exam taken yet'); else if(lastEx.pts/lastEx.tot<0.95) reasons.push(`last exam ${Math.round(100*lastEx.pts/lastEx.tot)}% (< 95%)`);
     const ready=!reasons.length;
@@ -461,10 +463,10 @@ function readiness(){ chrome('',false); const td=today(); const fin={}; exams.fo
       ${notPassedPractice.length?`<details class="fold"><summary><b>Not passed yet</b> <span class="small muted">· ${notPassedPractice.length} practice sets</span></summary>${notPassedPractice.map(u=>`<div class="trow"><span class="ic">○</span><span>${esc(uname(u))} <small class="muted">· ${subsDone(u)}/${nSubs(u)} sub-chapters</small></span></div>`).join('')}</details>`:''}
       ${exNotes.length?`<h3>Exam scores</h3>${exNotes.slice(-5).map(n=>`<div class="trow"><span>${fmt(n.d)}</span><span style="margin-left:auto"><b style="color:${n.pts/n.tot>=0.95?'var(--ok)':'var(--bad)'}">${Math.round(100*n.pts/n.tot)}%</b></span></div>`).join('')}`:''}</section>`; };
   $('main').innerHTML=`<div class="narrow"><div class="card"><h1>Readiness</h1><p class="muted">Measured only from what you’ve answered in the app. A course is “A+ ready” only when every sub-chapter and practice set is passed at full difficulty, no question type is below 90% recently, there are no open mistakes or un-passed chapters, and your last full exam was at least 95%.</p></div>${COURSES.map(card).join('')}</div>`;
-  document.querySelectorAll('[data-drill]').forEach(b=>b.onclick=()=>{ const [u,ty]=b.dataset.drill.split('|'); drill(u,ty); });
+  document.querySelectorAll('[data-drill]').forEach(b=>b.onclick=()=>{ const [u,ty]=b.dataset.drill.split('|'); S.drill={u,ty}; go('drill'); });
   focusMain(); }
 // Drill: an untracked-gate practice round on one weak question type (counts toward accuracy stats, nothing else)
-function drill(u,ty){ VIEW='drill'; chrome('',false); let q=makeQ(u,ty), streak=0;
+function drill(u,ty){ chrome('',false); let q=makeQ(u,ty), streak=0;
   const draw=()=>{ $('main').innerHTML=`<div class="narrow"><div class="card"><div class="crumb"><a href="#" onclick="event.preventDefault();go('ready')">Readiness</a> › Drill</div><h1>${esc(ty)}</h1><p class="small muted">${esc(uname(u))} · fresh questions until you get 5 in a row · streak ${streak}/5</p>
     <form id="df"><div class="q">${q.prompt}</div>${inputHTML(q,'da',null)}<button class="btn" type="submit">Submit</button></form><div id="dfb"></div></div></div>`;
     $('df').onsubmit=e=>{ e.preventDefault(); const v=readInput(q,'da'); if(v==null) return; const ok=grade(q,v); track(q,ok); if(!ok) logMiss(q); streak=ok?streak+1:0; save();
