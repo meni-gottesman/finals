@@ -1,0 +1,635 @@
+{
+ "B-1": [
+  {
+   "sec": 0,
+   "type": "Textbook: Java List and Map API (translate from Python)",
+   "kind": "text",
+   "prompt": "Java’s <code>List</code> works like a Python list: <code>add(x)</code> appends, <code>set(i, x)</code> replaces index i, <code>remove(x)</code> (with an object argument) deletes the <i>first</i> element equal to x, <code>contains(x)</code> tests membership, and printing a list shows it like <code>[p, q]</code>. What does this print?<br><code>List&lt;String> lst = new ArrayList&lt;>();<br>lst.add(\"a\"); lst.add(\"b\"); lst.add(\"a\");<br>lst.set(1, \"c\");<br>lst.remove(\"a\");<br>System.out.println(lst + \" \" + lst.size() + \" \" + lst.contains(\"a\"));</code>",
+   "answer": [
+    "[c, a] 2 true",
+    "[c, a], 2, true",
+    "[c,a] 2 true"
+   ],
+   "why": "After the adds: [a, b, a]. set(1, \"c\") gives [a, c, a]. remove(\"a\") deletes only the first \"a\": [c, a]. Size 2, and an \"a\" is still there. (Verified by running.)"
+  },
+  {
+   "sec": 3,
+   "type": "Textbook: Java List and Map API (translate from Python)",
+   "kind": "text",
+   "prompt": "A Java <code>Map</code> is a Python dict: <code>put(k, v)</code> sets (or overwrites) the value for k, <code>get(k)</code> returns it (or <code>null</code> if k is absent), <code>containsKey(k)</code> tests for a key, <code>size()</code> counts keys. What does this print?<br><code>Map&lt;String, Integer> m = new HashMap&lt;>();<br>String[] words = {\"to\", \"be\", \"or\", \"not\", \"to\", \"be\", \"to\"};<br>for (String w : words) {<br>    if (!m.containsKey(w)) { m.put(w, 0); }<br>    m.put(w, m.get(w) + 1);<br>}<br>System.out.println(m.size() + \" \" + m.get(\"to\") + \" \" + m.get(\"xyz\"));</code>",
+   "answer": [
+    "4 3 null",
+    "4, 3, null"
+   ],
+   "why": "Distinct keys: to, be, or, not → size 4. \"to\" occurs 3 times. get on a missing key returns null (it does not throw like Python’s d[\"xyz\"]). (Verified by running.)"
+  },
+  {
+   "sec": 3,
+   "type": "Textbook: Java List and Map API (translate from Python)",
+   "kind": "mc",
+   "prompt": "Python: <code>return [x for x in L if x > 0]</code>. We want the Java version <code>static int[] filterPositive(List&lt;Integer> L)</code> returning an <b>array</b> of exactly the positive items. Version P counts the positives first, makes <code>new int[count]</code>, then fills it. Version Q makes <code>new int[L.size()]</code> and fills it from the front. For <code>L = [3, -1, 0, 5, -2]</code>, what do they return?",
+   "choices": [
+    "Both return [3, 5]",
+    "P returns [3, 5]; Q returns [3, 5, 0, 0, 0]",
+    "P returns [3, 5]; Q throws ArrayIndexOutOfBoundsException",
+    "P returns [3, 5, 0, 0, 0]; Q returns [3, 5]",
+    "Neither compiles: a List cannot be looped over with for-each"
+   ],
+   "answer": 1,
+   "why": "A Java array has a fixed length chosen at creation and unused slots keep the default 0, so Q’s array still has length 5. Unlike a Python list, you must know the final size first (or build a List and convert). (Verified by running both.)"
+  }
+ ],
+ "B-2": [
+  {
+   "sec": 3,
+   "type": "Textbook: Which list runs these calls faster?",
+   "kind": "mc",
+   "prompt": "Each list already holds 1000 items. The SLList is the lecture version (sentinel, <i>no</i> last pointer); the AList is a resizing array list. Which block finishes faster, and why?<br>(1) <code>for (int i = 0; i &lt; 900; i += 1) { alist.removeLast(); }</code><br>(2) <code>for (int i = 0; i &lt; 200; i += 1) { sllist.removeLast(); }</code>",
+   "choices": [
+    "(1): each AList removeLast is Θ(1), while each SLList removeLast walks the whole list (Θ(n))",
+    "(2): it makes fewer calls",
+    "About the same: both are Θ(1) per call",
+    "(2): linked lists never need to resize"
+   ],
+   "answer": 0,
+   "why": "AList removeLast just decrements size (Θ(1)), so 900 calls are ~900 steps. The SLList has to find the second-to-last node every time: ~1000, 999, … steps per call, roughly 200 × 900 ≈ 180,000 steps."
+  },
+  {
+   "sec": 3,
+   "type": "Textbook: Which list runs these calls faster?",
+   "kind": "mc",
+   "prompt": "Each list holds 1000 items. The DLList is a circular-sentinel doubly linked list whose <code>get(i)</code> walks from the front; the AList is an array list. Which block is faster?<br>(1) <code>for (int i = 0; i &lt; 300; i += 1) { dllist.get(i); }</code><br>(2) <code>for (int i = 0; i &lt; 300; i += 1) { alist.get(i); }</code>",
+   "choices": [
+    "(1): linked lists are faster at everything near the front",
+    "(2): AList get(i) is a single array access, Θ(1), while DLList get(i) follows i links",
+    "About the same: both are Θ(i)",
+    "(1): the DLList has a sentinel"
+   ],
+   "answer": 1,
+   "why": "AList get is items[i], Θ(1). The DLList must follow i arrows, so the loop costs 0 + 1 + … + 299 ≈ 45,000 steps versus 300."
+  },
+  {
+   "sec": 3,
+   "type": "Textbook: Which list runs these calls faster?",
+   "kind": "tf",
+   "prompt": "True or false: adding a <code>last</code> pointer to the sentinel SLList (and keeping it updated) makes both <code>addLast</code> and <code>removeLast</code> Θ(1).",
+   "answer": false,
+   "why": "addLast becomes Θ(1), but after removing the last node you must set last to the node before it, and a singly linked list can only find that node by walking from the front: removeLast stays Θ(n). This is why the DLList adds prev pointers."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Static nested classes",
+   "kind": "mc",
+   "prompt": "What happens when this is compiled?<br><code>public class SLList {<br>    private int size;<br>    private static class IntNode {<br>        int item; IntNode next;<br>        IntNode(int i, IntNode n) { item = i; next = n; size += 1; }<br>    }<br>}</code>",
+   "choices": [
+    "Compiles; every new node increments the list’s size",
+    "Compiles, but size stays 0",
+    "Compile error: a static nested class has no outer SLList object, so it cannot use the instance variable size",
+    "Runtime NullPointerException the first time a node is made"
+   ],
+   "answer": 2,
+   "why": "javac: “non-static variable size cannot be referenced from a static context”. A static nested class is not tied to any SLList instance, so there is no size to update. Make it static only if it never uses the outer object’s instance members. (Verified by compiling.)"
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Static nested classes",
+   "kind": "mc",
+   "prompt": "Here <code>IntNode</code> is declared <b>without</b> <code>static</code>. What happens when this is compiled and run?<br><code>public class SLList {<br>    private class IntNode {<br>        int item; IntNode next;<br>        IntNode(int i, IntNode n) { item = i; next = n; }<br>    }<br>    public static void main(String[] args) {<br>        IntNode n = new IntNode(5, null);<br>        System.out.println(n.item);<br>    }<br>}</code>",
+   "choices": [
+    "Prints 5",
+    "Compile error: a non-static (inner) class needs an enclosing SLList object, and static main has none",
+    "Compile error: IntNode is private",
+    "Runtime error: n.item is null"
+   ],
+   "answer": 1,
+   "why": "javac: “non-static variable this cannot be referenced from a static context”. An inner class instance is created through an outer instance (this). Adding static to IntNode makes the same program print 5. (Both versions verified by compiling and running.)"
+  }
+ ],
+ "B-3": [
+  {
+   "sec": 2,
+   "type": "Textbook: Static type of a method call",
+   "kind": "mc",
+   "prompt": "<code>class Animal { }<br>class Dog extends Animal { }<br>class Cat extends Animal { }<br>// in class Main:<br>static Animal pick(Animal a, Animal b) { return a; }<br>// in main:<br>Dog d1 = new Dog(), d2 = new Dog();</code><br>Each line below is added to main on its own. Which one fails to compile?",
+   "choices": [
+    "<code>Animal x = pick(d1, d2);</code>",
+    "<code>Object o = pick(d1, d2);</code>",
+    "<code>Dog y = pick(d1, d2);</code>",
+    "<code>Dog z = (Dog) pick(d1, d2);</code>"
+   ],
+   "answer": 2,
+   "why": "The static type of a call expression is the method’s declared return type, Animal, even though the object returned is a Dog. Assigning an Animal expression to a Dog variable needs a cast: “incompatible types: Animal cannot be converted to Dog”. (Verified by compiling.)"
+  },
+  {
+   "sec": 2,
+   "type": "Textbook: Static type of a method call",
+   "kind": "mc",
+   "prompt": "<code>class Animal { }<br>class Dog extends Animal { }<br>class Cat extends Animal { }<br>// in class Main:<br>static Animal pick(Animal a, Animal b) { return a; }<br>// in main:<br>Dog d1 = new Dog(), d2 = new Dog();</code><br>What happens with <code>Dog w = (Dog) pick(new Cat(), d1);</code>?",
+   "choices": [
+    "Compile error: a Cat can never be cast to Dog",
+    "Compiles and runs; w refers to the Cat",
+    "Compiles; throws ClassCastException at runtime",
+    "Compiles; w is null"
+   ],
+   "answer": 2,
+   "why": "The compiler only sees the static type Animal, and casting Animal to Dog is allowed. At runtime the returned object is a Cat, so the cast fails with ClassCastException. (Verified by running.)"
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: extends vs implements rules",
+   "kind": "tf",
+   "prompt": "True or false: a Java interface may extend a class, e.g. <code>interface Barker extends Dog { }</code> where Dog is a class.",
+   "answer": false,
+   "why": "An interface can only extend other interfaces (javac: “interface expected here”). A class would bring implementation and state that an interface cannot hold. (Verified by compiling.)"
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: extends vs implements rules",
+   "kind": "tf",
+   "prompt": "True or false: <code>class Lab extends Dog implements Barker, Fetcher { … }</code> is legal Java (Dog a class, Barker and Fetcher interfaces), and Lab can be stored in variables of all four types Lab, Dog, Barker and Fetcher.",
+   "answer": true,
+   "why": "A class extends at most one class but may implement any number of interfaces; it is-a each of them. (Verified by compiling and running.)"
+  }
+ ],
+ "B-4": [
+  {
+   "sec": 3,
+   "type": "Textbook: Java List, Set and Iterable facts",
+   "kind": "text",
+   "prompt": "Arrays use the default <code>equals</code> (same object) and <code>hashCode</code>. What does this print?<br><code>Set&lt;int[]> s = new HashSet&lt;>();<br>List&lt;int[]> l = new ArrayList&lt;>();<br>int[] p = {1, 2};<br>int[] q = {1, 2};<br>s.add(p); s.add(q); s.add(p);<br>l.add(p); l.add(q); l.add(p);<br>System.out.println(s.size() + \" \" + l.size());</code>",
+   "answer": [
+    "2 3",
+    "2, 3"
+   ],
+   "why": "p and q are different objects, so the set treats them as different (adding p again changes nothing): size 2. A List keeps duplicates: size 3. A set can never be larger than a list given the same additions. (Verified by running.)"
+  },
+  {
+   "sec": 0,
+   "type": "Textbook: Java List, Set and Iterable facts",
+   "kind": "tf",
+   "prompt": "True or false: <code>java.util.List</code> and <code>java.util.Set</code> extend the <code>Iterator</code> interface, which is what lets them appear in a for-each loop.",
+   "answer": false,
+   "why": "They extend Iterable (through Collection). The for-each loop needs an Iterable, which hands out a fresh Iterator via iterator(); a collection is not itself an Iterator."
+  },
+  {
+   "sec": 4,
+   "type": "Textbook: Spotting subtype polymorphism",
+   "kind": "mc",
+   "prompt": "Which of these is an example of <b>subtype polymorphism</b>?",
+   "choices": [
+    "A class with two methods <code>area(int side)</code> and <code>area(double radius)</code>",
+    "<code>Collections.sort(list)</code> on a <code>List&lt;Pt></code>, where each Pt’s own <code>compareTo</code> (Pt implements <code>Comparable&lt;Pt></code>) is called through the Comparable type",
+    "A static helper <code>max(int a, int b)</code>",
+    "Declaring a field <code>final</code>"
+   ],
+   "answer": 1,
+   "why": "Subtype polymorphism = one piece of code calls a method through a supertype (Comparable) and each object’s dynamic type supplies its own version. Two methods with the same name and different parameters are overloading, decided at compile time."
+  },
+  {
+   "sec": 4,
+   "type": "Textbook: Spotting subtype polymorphism",
+   "kind": "tf",
+   "prompt": "True or false: a <code>Dog</code> class overriding the <code>makeNoise()</code> method it inherits from <code>Animal</code>, so that <code>Animal a = new Dog(); a.makeNoise();</code> runs Dog’s version, is subtype polymorphism.",
+   "answer": true,
+   "why": "The call is written against the supertype Animal and dynamic method selection picks the Dog override at runtime: exactly subtype polymorphism."
+  }
+ ],
+ "B-5": [
+  {
+   "sec": 0,
+   "type": "Textbook: Predicting runtime from the order of growth",
+   "kind": "num",
+   "prompt": "An algorithm runs in Θ(N²) and takes 3 seconds on an input of size N = 10⁶ (large enough that lower-order terms no longer matter). About how many seconds should it take for N = 3·10⁶?",
+   "answer": 27,
+   "why": "Tripling N multiplies N² by 3² = 9: 3 s × 9 = 27 s."
+  },
+  {
+   "sec": 0,
+   "type": "Textbook: Predicting runtime from the order of growth",
+   "kind": "num",
+   "prompt": "A Θ(N³) method takes 2 seconds for N = 5000 (large N). Estimate its time in seconds for N = 10000.",
+   "answer": 16,
+   "why": "Doubling N multiplies N³ by 2³ = 8: 2 s × 8 = 16 s."
+  },
+  {
+   "sec": 0,
+   "type": "Textbook: Predicting runtime from the order of growth",
+   "kind": "tf",
+   "prompt": "True or false: if a method’s runtime is in Θ(N²), then running it on N = 100 and then on N = 200 is guaranteed to take about 4 times as long.",
+   "answer": false,
+   "why": "Θ describes behaviour for large N. At N = 100 the constant and lower-order terms (e.g. 10⁶ + N²) can still dominate, so the ratio can be far from 4. The 4× prediction is only reliable once N is large."
+  },
+  {
+   "sec": 2,
+   "type": "Textbook: Choose the loop update for a target runtime",
+   "kind": "mc",
+   "prompt": "Fill the blank so the method runs in Θ(log N):<br><code>for (int i = 1; i &lt; N; ______) {<br>    System.out.println(\"hi\");<br>}</code>",
+   "choices": [
+    "<code>i += 1</code>",
+    "<code>i += 2</code>",
+    "<code>i *= 2</code>",
+    "<code>i += N / 2</code>"
+   ],
+   "answer": 2,
+   "why": "Doubling i reaches N after log₂ N steps. i += 1 and i += 2 are Θ(N); i += N/2 is Θ(1) (about 2 iterations for large N)."
+  },
+  {
+   "sec": 2,
+   "type": "Textbook: Choose the loop update for a target runtime",
+   "kind": "mc",
+   "prompt": "Fill the blank so the method runs in Θ(2ᴺ):<br><code>for (int i = 1; i &lt; ______; i *= 2) {<br>    for (int j = 0; j &lt; i; j += 1) {<br>        System.out.println(\"x\");<br>    }<br>}</code>",
+   "choices": [
+    "<code>N</code>",
+    "<code>N * N</code>",
+    "<code>Math.pow(2, N)</code>",
+    "<code>Math.pow(N, 2)</code>"
+   ],
+   "answer": 2,
+   "why": "The inner loop does i steps, so the total is 1 + 2 + 4 + … up to the last power of two below the bound, which is Θ(bound). Bound 2ᴺ gives Θ(2ᴺ) (2¹⁰ gives 1023 prints); bound N or N² gives Θ(N) or Θ(N²). (Counted with a script.)"
+  },
+  {
+   "sec": 2,
+   "type": "Textbook: Choose the loop update for a target runtime",
+   "kind": "mc",
+   "prompt": "Fill the blank so the method runs in Θ(1) no matter how large N is:<br><code>for (int i = 1; ______; i += 1) {<br>    System.out.println(\"x\");<br>}</code>",
+   "choices": [
+    "<code>i &lt; N</code>",
+    "<code>i &lt; N / 1000</code>",
+    "<code>i &lt; 1000</code>",
+    "<code>i * i &lt; N</code>"
+   ],
+   "answer": 2,
+   "why": "A bound that does not depend on N gives a constant number of iterations. N/1000 is still Θ(N), and i * i &lt; N gives Θ(√N)."
+  },
+  {
+   "sec": 3,
+   "type": "Textbook: Memoized recursion",
+   "kind": "num",
+   "prompt": "This Fibonacci method saves each answer in an array so it is computed only once.<br><code>static long[] memo;      // memo = new long[n + 1] before the first call<br>static int calls = 0;<br>static long f(int n) {<br>    calls++;<br>    if (n &lt;= 1) return n;<br>    if (memo[n] != 0) return memo[n];<br>    memo[n] = f(n - 1) + f(n - 2);<br>    return memo[n];<br>}</code><br>Starting with <code>calls = 0</code> and a fresh all-zero <code>memo</code> of length 21, how many times is f called in total by <code>f(20)</code>?",
+   "answer": 39,
+   "why": "The first chain f(20) → f(19) → … → f(1) makes 20 calls; each f(n) with n ≥ 2 then calls f(n − 2), which is either a base case or already memoized, adding 19 more calls: 2n − 1 = 39. Without the memo the same call makes 21,891 calls. (Verified by running.)"
+  },
+  {
+   "sec": 3,
+   "type": "Textbook: Memoized recursion",
+   "kind": "mc",
+   "prompt": "Same memoized f as before (fresh memo for each top-level call). What is the runtime of f(N)?<br><code>static long[] memo;      // memo = new long[n + 1] before the first call<br>static int calls = 0;<br>static long f(int n) {<br>    calls++;<br>    if (n &lt;= 1) return n;<br>    if (memo[n] != 0) return memo[n];<br>    memo[n] = f(n - 1) + f(n - 2);<br>    return memo[n];<br>}</code>",
+   "choices": [
+    "Θ(log N)",
+    "Θ(N)",
+    "Θ(N²)",
+    "Θ(2ᴺ)",
+    "Θ(φᴺ) like plain recursive Fibonacci"
+   ],
+   "answer": 1,
+   "why": "Each value f(k) is computed once with constant work, and every other call returns immediately: 2N − 1 calls of Θ(1) work each, so Θ(N). The recursion tree collapses from exponential to a path."
+  }
+ ],
+ "B-6": [
+  {
+   "sec": 2,
+   "type": "Textbook: Counting with weighted quick union",
+   "kind": "num",
+   "prompt": "In Weighted Quick Union (union by size, no path compression), what is the <b>minimum</b> number of items the structure must contain for some tree to have height 5? (A single node has height 0.)",
+   "answer": 32,
+   "why": "Height grows only when a tree is hung under a tree at least as large, which at least doubles the size of the deeper tree’s set. So height H needs at least 2ᴴ items: 2⁵ = 32 (pairing 16 + 16 equal trees repeatedly achieves it)."
+  },
+  {
+   "sec": 2,
+   "type": "Textbook: Counting with weighted quick union",
+   "kind": "list",
+   "prompt": "Call a connect a <i>matching-size connection</i> if it joins two different sets of exactly equal size. 16 items start separate and are connected (WQU) until they form one set; connects of items already in the same set do nothing and are not counted. Give the minimum and the maximum possible number of matching-size connections, as two numbers.",
+   "answer": [
+    1,
+    15
+   ],
+   "why": "Exactly 15 effective connects happen. The very first one always joins two singletons, so at least 1 matches; after that you can attach singletons to the growing set (sizes k ≥ 2 and 1), so the minimum is 1. The maximum is all 15: pair 8 + 4 + 2 + 1 equal-size merges, tournament style."
+  }
+ ],
+ "B-7": [
+  {
+   "sec": 0,
+   "type": "Textbook: Possible BST search paths",
+   "kind": "mc",
+   "prompt": "A BST holds distinct integer keys between 1 and 100. A search for 50 examines keys in which of these orders (the search succeeds at 50)?",
+   "choices": [
+    "90, 20, 85, 30, 95, 50",
+    "40, 60, 45, 70, 50",
+    "10, 80, 20, 70, 60, 30, 50",
+    "60, 30, 55, 56, 50"
+   ],
+   "answer": 2,
+   "why": "Every step narrows an interval: going right after k means all later keys exceed k; going left means all later keys are below k. Option 3: (10,∞) → (10,80) → (20,80) → (20,70) → (20,60) → (30,60) → 50 ✓. Option 1 breaks at 95 (must be &lt; 85), option 2 at 70 (must be &lt; 60), option 4 at 56 (must be &lt; 55). (Checked with a script.)"
+  },
+  {
+   "sec": 0,
+   "type": "Textbook: Possible BST search paths",
+   "kind": "mc",
+   "prompt": "A BST holds the keys 1–10. Which sequence could be the keys examined while searching for 7?",
+   "choices": [
+    "5, 9, 6, 4, 7",
+    "8, 2, 9, 7",
+    "1, 10, 8, 6, 9, 7",
+    "2, 9, 3, 8, 7"
+   ],
+   "answer": 3,
+   "why": "2 (go right: >2), 9 (left: &lt;9), 3 (right: >3), 8 (left: &lt;8), 7 ✓. The others break the interval: in 5, 9, 6, 4, 7 the key 4 is below 6 after going right at 6; in 8, 2, 9, 7 the key 9 is above 8 after going left at 8; in 1, 10, 8, 6, 9, 7 the key 9 is again above 8 after going left at 8. (Checked with a script.)"
+  },
+  {
+   "sec": 3,
+   "type": "Textbook: Facts about rotations",
+   "kind": "mc",
+   "prompt": "In a BST, <code>rotateLeft(h)</code> makes h’s right child x the new root of that subtree. Which single operation always restores the original subtree?",
+   "choices": [
+    "rotateLeft(x)",
+    "rotateRight(x)",
+    "rotateRight(h)",
+    "rotateLeft(h) again"
+   ],
+   "answer": 1,
+   "why": "After rotateLeft(h), h is x’s left child and h’s new right subtree is x’s old left subtree. rotateRight(x) lifts h back up and gives that subtree back to x: the two rotations are inverses."
+  },
+  {
+   "sec": 3,
+   "type": "Textbook: Facts about rotations",
+   "kind": "tf",
+   "prompt": "True or false: a single rotation can change the height of the tree, and can change which node is the root, but it can never make a valid BST invalid.",
+   "answer": true,
+   "why": "Rotations only re-hang three subtrees in an order-preserving way, so the inorder sequence (and the BST property) is unchanged. Depending on where the deep leaves are, the height can go up, down or stay; rotating at the root changes the root."
+  },
+  {
+   "sec": 4,
+   "type": "Textbook: LLRB insert ranges",
+   "kind": "mc",
+   "prompt": "LLRB (written key(left, right), * = the link from the parent is red): <code>50(30*(20, 40), 70)</code>, i.e. the 2-3 tree [30 50]([20], [40], [70]). Insert one new integer x (not already present) with the standard 61B fix-ups (rotateLeft if right red and left black; rotateRight if left and left-left red; colorFlip if both children red). Which values of x cause exactly one rotateLeft and no other operation?",
+   "choices": [
+    "x &lt; 20 only",
+    "21 ≤ x ≤ 29, 41 ≤ x ≤ 49 and x > 70",
+    "31 ≤ x ≤ 39 only",
+    "Every x: a new red node is always a right child"
+   ],
+   "answer": 1,
+   "why": "A new key that lands as the right child of a black leaf with no red left child (20, 40 or 70) makes a right-leaning red link: one rotateLeft fixes it. Keys left of those leaves (x &lt; 20, 31–39, 51–69) just become red left children: nothing to do. (Every x from 0 to 90 simulated.)"
+  },
+  {
+   "sec": 4,
+   "type": "Textbook: LLRB insert ranges",
+   "kind": "mc",
+   "prompt": "LLRB <code>30(20(10*, ·), 50(40*, ·))</code> (* = red link), i.e. the 2-3 tree [30]([10 20], [40 50]). Insert one new integer x with the standard 61B fix-ups. For which x is the <b>first</b> balancing operation a rotateRight?",
+   "choices": [
+    "x &lt; 10 and 31 ≤ x ≤ 39",
+    "11 ≤ x ≤ 19 only",
+    "21 ≤ x ≤ 29",
+    "x > 50 only"
+   ],
+   "answer": 0,
+   "why": "rotateRight comes first when x becomes the red left child of an already-red left child: left of 10 (x &lt; 10, then a colorFlip) or left of 40 (31–39, then colorFlip and a rotateLeft at the root). 11–19 starts with rotateLeft at 10; 21–29 needs only a colorFlip; x > 50 is colorFlip then rotateLeft. (Every x from 0 to 70 simulated.)"
+  },
+  {
+   "sec": 4,
+   "type": "Textbook: LLRB insert ranges",
+   "kind": "mc",
+   "prompt": "LLRB <code>30(20(10*, ·), 50(40*, ·))</code> (* = red link), i.e. the 2-3 tree [30]([10 20], [40 50]). Insert one new integer x with the standard 61B fix-ups. For which x is a single colorFlip the <b>only</b> operation?",
+   "choices": [
+    "x &lt; 10",
+    "21 ≤ x ≤ 29",
+    "41 ≤ x ≤ 49",
+    "x > 50"
+   ],
+   "answer": 1,
+   "why": "21–29 becomes the red right child of 20, which already has red left child 10: flip at 20 (a 2-3 split pushing 20 up). 20 then becomes a red LEFT child of black 30, so nothing else is needed. x > 50 also flips, but then 50 is a red right child of 30 and needs rotateLeft. (Simulated.)"
+  }
+ ],
+ "B-8": [
+  {
+   "sec": 1,
+   "type": "Textbook: Heap insertions with unknown keys",
+   "kind": "mc",
+   "prompt": "Min-heap (index 1 = root): [3, 8, 5, 10, 9, 7]. We insert one new value x (distinct from the keys present). Which x make insert do the <b>most</b> swaps?",
+   "choices": [
+    "x &lt; 3",
+    "3 &lt; x &lt; 5",
+    "5 &lt; x &lt; 8",
+    "x > 10"
+   ],
+   "answer": 0,
+   "why": "x goes to index 7, whose parent is index 3 (key 5) and grandparent index 1 (key 3). x &lt; 3 swims all the way: 2 swaps. 3 &lt; x &lt; 5 gives 1 swap; x > 5 gives 0. (Checked by inserting many values.)"
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Heap insertions with unknown keys",
+   "kind": "mc",
+   "prompt": "Min-heap (index 1 = root): [1, 4, 9, 6, 5]. Two distinct unknown keys A and B (not equal to any key present) are inserted, A first. The resulting array is [1, 4, B, 6, 5, A, 9]. Which statement is only <b>sometimes</b> true?",
+   "choices": [
+    "A > B",
+    "A > 9",
+    "B > 1",
+    "B &lt; 4"
+   ],
+   "answer": 3,
+   "why": "A stayed at index 6 under 9, so A > 9. B entered at index 7, swapped with 9 (B &lt; 9) and stopped under 1 (B > 1). So A > 9 > B always; B &lt; 4 holds for B = 2 but not for B = 7. (All consistent A, B enumerated.)"
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Heap insertions with unknown keys",
+   "kind": "mc",
+   "prompt": "Min-heap (index 1 = root): [1, 4, 9, 6, 5]. Two distinct unknown keys A and B (not equal to any key present) are inserted, A first. The resulting array is [1, 4, B, 6, 5, A, 9]. Which statement is <b>never</b> true?",
+   "choices": [
+    "B > 5",
+    "A &lt; B",
+    "B &lt; 4",
+    "A > 12"
+   ],
+   "answer": 1,
+   "why": "From the final positions A > 9 and B &lt; 9, so A &lt; B is impossible. B > 5, B &lt; 4 and A > 12 are each possible. (All consistent A, B enumerated.)"
+  },
+  {
+   "sec": 3,
+   "type": "Textbook: Other ADTs from a priority queue",
+   "kind": "mc",
+   "prompt": "You only have a <b>min</b>-priority queue (add(item, priority), removeSmallest()) and an int counter that increases by 1 on every add. How do you make it behave like a <b>stack</b> (last in, first out)?",
+   "choices": [
+    "Use priority = counter",
+    "Use priority = −counter",
+    "Use priority = the item’s value",
+    "Impossible: a priority queue cannot give LIFO order"
+   ],
+   "answer": 1,
+   "why": "The newest item has the largest counter, hence the smallest −counter, so removeSmallest returns it first: LIFO. priority = counter gives a queue (FIFO)."
+  },
+  {
+   "sec": 3,
+   "type": "Textbook: Other ADTs from a priority queue",
+   "kind": "mc",
+   "prompt": "Same tools (min-PQ plus an increasing counter). Which priority makes it behave like a <b>queue</b> (first in, first out), and what is the cost per operation with a binary heap?",
+   "choices": [
+    "priority = counter; Θ(log N)",
+    "priority = −counter; Θ(log N)",
+    "priority = counter; Θ(1)",
+    "priority = item; Θ(log N)"
+   ],
+   "answer": 0,
+   "why": "The oldest item has the smallest counter, so it leaves first. Heap add and removeSmallest are Θ(log N), so this is slower than a real queue’s Θ(1), but correct."
+  }
+ ],
+ "B-10": [
+  {
+   "sec": 0,
+   "type": "Textbook: Counting Dijkstra’s PQ operations",
+   "kind": "mc",
+   "prompt": "Dijkstra’s version that first adds <b>every</b> vertex to the PQ (source with priority 0, the rest ∞), then repeatedly pops the smallest and relaxes its outgoing edges, calling changePriority whenever a distance improves. On a directed graph with V vertices (all reachable) and E edges, how many add, pop and changePriority calls happen?",
+   "choices": [
+    "V adds, V pops, at most E changePriority calls",
+    "V adds, E pops, at most V changePriority calls",
+    "E adds, V pops, exactly E changePriority calls",
+    "V adds, V pops, exactly V − 1 changePriority calls"
+   ],
+   "answer": 0,
+   "why": "Each vertex is added once and popped once. Each edge is relaxed once (when its tail is popped) and can trigger at most one changePriority, so at most E. With O(log V) per operation: O((V + E) log V) = O(E log V) when E > V."
+  },
+  {
+   "sec": 0,
+   "type": "Textbook: Counting Dijkstra’s PQ operations",
+   "kind": "num",
+   "prompt": "Run that version of Dijkstra from 0 on the directed graph 0→1 (2), 0→2 (6), 1→2 (3), 1→3 (9), 2→3 (1), 2→4 (7), 3→4 (2), 4→1 (1), 3→0 (4), 4→5 (3), 1→5 (12). Count the changePriority calls (every relaxation that strictly lowers distTo, including the first finite value for a vertex).",
+   "answer": 9,
+   "why": "Pops in order 0, 1, 2, 3, 4, 5. Improvements: from 0: 1, 2 (2); from 1: 2 (6→5), 3, 5 (3); from 2: 3 (11→6), 4 (2); from 3: 4 (12→8) (1; 3→0 fails); from 4: 5 (14→11) (1; 4→1 fails). Total 9 of the 11 edges. (Simulated.)"
+  },
+  {
+   "sec": 6,
+   "type": "Textbook: MSTs under weight changes",
+   "kind": "tf",
+   "prompt": "True or false: in a connected undirected graph, adding the same constant c to every edge weight never changes which spanning trees are minimum — but it can change the shortest path between two vertices.",
+   "answer": true,
+   "why": "Every spanning tree has exactly V − 1 edges, so each tree’s weight rises by (V − 1)c and their order is unchanged. Paths have different numbers of edges: s–a–t with weights 1, 1 (total 2) beats s–t with weight 3, but after adding 2 it is 3 + 3 = 6 versus 5."
+  },
+  {
+   "sec": 6,
+   "type": "Textbook: MSTs under weight changes",
+   "kind": "mc",
+   "prompt": "All edge weights are > 1. You want the spanning tree whose edge weights have the smallest <b>product</b>. What works?",
+   "choices": [
+    "Impossible with MST algorithms: they minimize sums",
+    "Run Kruskal or Prim on the original weights: minimizing Σ log w is the same as minimizing Π w, and log keeps the order of the weights, which is all Kruskal/Prim use",
+    "Run Dijkstra from any vertex",
+    "Run Kruskal on the reciprocals 1/w of the weights"
+   ],
+   "answer": 1,
+   "why": "log(Π w) = Σ log w and log is increasing, so the min-sum tree under log-weights is the min-product tree; since MST algorithms only compare weights, running them on the original weights picks the same tree. Reciprocals reverse the order of the weights, so that would find the maximum-product tree instead."
+  },
+  {
+   "sec": 2,
+   "type": "Textbook: Reductions",
+   "kind": "tf",
+   "prompt": "Problem A <i>reduces to</i> problem B if you can solve A by transforming its input, calling a solver for B, and transforming the answer. True or false: longest paths in a DAG reduce to shortest paths in a DAG.",
+   "answer": true,
+   "why": "Negate every weight, run DAG shortest paths (topological-order relaxation handles negative weights), then negate the distances. Total Θ(V + E)."
+  },
+  {
+   "sec": 2,
+   "type": "Textbook: Reductions",
+   "kind": "tf",
+   "prompt": "True or false: longest simple paths in a <b>general</b> graph (cycles allowed) reduce the same way: negate all weights and run Dijkstra.",
+   "answer": false,
+   "why": "Negated weights are negative, and Dijkstra is only correct for non-negative weights; worse, a positive cycle becomes a negative cycle, so “shortest” is not even defined. The reduction works in DAGs because the topological-order algorithm does not care about signs."
+  }
+ ],
+ "B-11": [
+  {
+   "sec": 2,
+   "type": "Textbook: Linear probing",
+   "kind": "list",
+   "prompt": "Open addressing with linear probing: 10 slots (indices 0–9), slot = key % 10, and on a collision try the next slot (wrapping from 9 to 0). Insert 22, 31, 42, 12, 59, 9, 39 in that order. Give the slot indices where 12, 9 and 39 end up.",
+   "answer": [
+    4,
+    0,
+    5
+   ],
+   "why": "22→2, 31→1, 42→3 (2 taken), 12→4 (2, 3 taken), 59→9, 9→0 (9 taken, wrap), 39→5 (9, 0, 1, 2, 3, 4 taken). Final: [9, 31, 22, 42, 12, 39, –, –, –, 59]. (Simulated.)"
+  },
+  {
+   "sec": 2,
+   "type": "Textbook: Linear probing",
+   "kind": "num",
+   "prompt": "Same final table [9, 31, 22, 42, 12, 39, –, –, –, 59] (indices 0–9, – = empty). How many slots does <code>contains(52)</code> examine, counting the empty slot that ends the search?",
+   "answer": 5,
+   "why": "Start at 52 % 10 = 2: 22, 42, 12, 39 do not match, slot 6 is empty → 52 is absent after 5 slots. (Simulated.)"
+  },
+  {
+   "sec": 2,
+   "type": "Textbook: Linear probing",
+   "kind": "tf",
+   "prompt": "True or false: with linear probing, deleting 42 from that table by simply emptying its slot (index 3) would make <code>contains(12)</code> wrongly return false.",
+   "answer": true,
+   "why": "The search for 12 starts at slot 2 and stops at the first empty slot; with slot 3 emptied it stops before reaching 12 at slot 4. Deletion needs a “deleted” marker (tombstone) or re-inserting the rest of the cluster."
+  }
+ ],
+ "B-13": [
+  {
+   "sec": 1,
+   "type": "Textbook: Reverse-engineer selection sort",
+   "kind": "text",
+   "prompt": "Eight distinct items (unknown order) are written as symbols. Unsorted:<br><code>■ ● ▲ ◆ ★ ♠ ♣ ♥</code><br>After an unknown number of passes of selection sort (each pass swaps the smallest remaining item into the next position), the array is:<br><code>◆ ● ♠ ■ ★ ▲ ♣ ♥</code><br>What is the relation between ♠ and ♥? Answer <code>&lt;</code>, <code>></code>, or <code>?</code> (not enough information).",
+   "answer": [
+    "<",
+    "less",
+    "less than"
+   ],
+   "why": "♠ moved from index 5 to index 2, so at least 3 passes ran and in pass 3 ♠ was the smallest of the items then at indices 2–7, which included ♥. (Checked over all 8! orderings.)"
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Reverse-engineer selection sort",
+   "kind": "text",
+   "prompt": "Eight distinct items (unknown order) are written as symbols. Unsorted:<br><code>■ ● ▲ ◆ ★ ♠ ♣ ♥</code><br>After an unknown number of passes of selection sort (each pass swaps the smallest remaining item into the next position), the array is:<br><code>◆ ● ♠ ■ ★ ▲ ♣ ♥</code><br>What is the relation between ■ and ★? Answer <code>&lt;</code>, <code>></code>, or <code>?</code>.",
+   "answer": [
+    "?",
+    "unknown",
+    "not enough information"
+   ],
+   "why": "■ sits at index 3 either because pass 4 has not run yet or because it ran and ■ was already the minimum there. Both ■ &lt; ★ and ■ > ★ are consistent with the snapshot. (Checked over all 8! orderings.)"
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Reverse-engineer selection sort",
+   "kind": "text",
+   "prompt": "Eight distinct items (unknown order) are written as symbols. Unsorted:<br><code>■ ● ▲ ◆ ★ ♠ ♣ ♥</code><br>After an unknown number of passes of selection sort (each pass swaps the smallest remaining item into the next position), the array is:<br><code>◆ ● ♠ ■ ★ ▲ ♣ ♥</code><br>What is the relation between ■ and ●? Answer <code>&lt;</code>, <code>></code>, or <code>?</code>.",
+   "answer": [
+    ">",
+    "greater",
+    "greater than"
+   ],
+   "why": "Pass 2 left ● at index 1, so ● was the smallest of indices 1–7 at that time, and ■ was among them: ● &lt; ■, i.e. ■ > ●. (Checked over all 8! orderings.)"
+  }
+ ],
+ "B-14": [
+  {
+   "sec": 2,
+   "type": "Textbook: Library sorts and quicksort variants",
+   "kind": "mc",
+   "prompt": "Java’s <code>Arrays.sort</code> uses a quicksort variant for <code>int[]</code> but a mergesort variant (TimSort) for arrays of objects. Why?",
+   "choices": [
+    "Quicksort cannot compare objects",
+    "Objects need stability (equal-by-compare objects can still be told apart), and mergesort is stable; for primitives stability is invisible, so the faster-in-practice quicksort is used",
+    "Mergesort is faster than quicksort on every input",
+    "Quicksort needs Θ(N) extra memory for objects"
+   ],
+   "answer": 1,
+   "why": "Two equal ints are indistinguishable, so an unstable sort is harmless and quicksort wins on speed. Two objects with equal keys may differ in other fields (e.g. a list sorted earlier by name), so the library guarantees a stable sort."
+  },
+  {
+   "sec": 2,
+   "type": "Textbook: Library sorts and quicksort variants",
+   "kind": "mc",
+   "prompt": "Which quicksort variant is <b>stable</b>?",
+   "choices": [
+    "Leftmost pivot, Hoare (in-place) partitioning",
+    "Leftmost pivot, 3-way list partition that keeps arrival order (no shuffling)",
+    "Shuffle first, then leftmost pivot with the 3-way list partition",
+    "Median-of-three pivot with Hoare partitioning"
+   ],
+   "answer": 1,
+   "why": "Copying items into smaller / equal / larger lists in arrival order never reorders equal keys, and concatenation keeps that. Hoare partitioning swaps items across long distances (unstable), and shuffling first destroys the original order of equal keys."
+  }
+ ]
+}
