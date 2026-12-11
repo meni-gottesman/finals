@@ -43,7 +43,7 @@
      "items": [
       "Is v an eigenvector? Compute Av. It must be a multiple of v (and v ≠ 0); then λ = (Av)ᵢ/vᵢ for any nonzero entry vᵢ.",
       "Is λ an eigenvalue? Check that A − λI is singular: det(A − λI) = 0, or a free variable when you row reduce A − λI.",
-      "For a matrix with a sparse row or column, expand det(A − λI) along it: the characteristic polynomial comes out factored."
+      "For a matrix with a sparse row or column, expand det(A − λI) along it: the determinant comes out factored in λ."
      ]
     },
     {
@@ -200,8 +200,8 @@
      "prompt": "Find the eigenvalues of A = [1 2 2; 2 1 2; 2 2 1].",
      "steps": [
       "Trick: every row sums to 5, so A(1, 1, 1) = 5(1, 1, 1): λ = 5 is an eigenvalue.",
-      "A − (−1)I = A + I = [2 2 2; 2 2 2; 2 2 2] has rank 1, so λ = −1 has a 2-dimensional eigenspace (geometric multiplicity 2).",
-      "Trace check: 5 + (−1) + (−1) = 3 = 1 + 1 + 1. ✓ Determinant check: 5·1 = 5 = det A.",
+      "A − (−1)I = A + I = [2 2 2; 2 2 2; 2 2 2] has rank 1, so (A + I)x = 0 has 2 free variables: λ = −1 is an eigenvalue with two independent eigenvectors.",
+      "Trace: the eigenvalues sum to 3 = 1 + 1 + 1, and 5 + (−1) + λ₃ = 3 forces λ₃ = −1, so −1 is a double root. Determinant check: 5·(−1)·(−1) = 5 = det A.",
       "Characteristic polynomial −(λ − 5)(λ + 1)²."
      ],
      "answer": "λ = 5 and λ = −1 (double)"
@@ -221,7 +221,7 @@
     },
     {
      "type": "tip",
-     "text": "Look for shortcuts before expanding: equal row sums give an eigenvector (1, …, 1); a rank-deficient A − cI gives the eigenvalue c with multiplicity at least n − rank; trace and det check the result."
+     "text": "Look for shortcuts before expanding: equal row sums give an eigenvector (1, …, 1); a rank-deficient A − cI gives the eigenvalue c with n − rank independent eigenvectors; trace and det check the result. Block-triangular A: det(A − λI) is the product of the diagonal blocks’ characteristic polynomials, so the eigenvalues are those of the blocks. Polynomials in A: Av = λv gives A²v = λ²v and f(A)v = f(λ)v, and det f(A) = f(λ₁)⋯f(λₙ) (eigenvalues counted with multiplicity)."
     }
    ]
   },
@@ -261,13 +261,13 @@
     {
      "type": "example",
      "title": "Geometric multiplicity depending on a parameter (exam-hard)",
-     "prompt": "A = [2 a 0; 0 2 1; 0 0 3]. For which a is A diagonalizable?",
+     "prompt": "A = [2 a 0; 0 2 1; 0 0 3]. For which a does the geometric multiplicity of λ = 2 equal its algebraic multiplicity?",
      "steps": [
       "Triangular: eigenvalues 2 (algebraic multiplicity 2) and 3.",
       "A − 2I = [0 a 0; 0 0 1; 0 0 1]. If a = 0: rows (0, 0, 0), (0, 0, 1), (0, 0, 1) ⇒ rank 1 ⇒ eigenspace dimension 2. If a ≠ 0: rows (0, a, 0) and (0, 0, 1) are independent ⇒ rank 2 ⇒ dimension 1.",
-      "Diagonalizable ⇔ geometric = algebraic for λ = 2 ⇔ a = 0."
+      "Geometric = algebraic (= 2) for λ = 2 ⇔ a = 0."
      ],
-     "answer": "Diagonalizable iff a = 0"
+     "answer": "Exactly when a = 0"
     },
     {
      "type": "example",
@@ -465,7 +465,7 @@
      "title": "Long-run limit of a Markov-type matrix (exam-hard)",
      "prompt": "A = [0.8 0.3; 0.2 0.7]. Find Aᵏ and lim Aᵏ, and lim Aᵏx₀ for x₀ = (1, 0).",
      "steps": [
-      "Columns sum to 1, so λ = 1 is an eigenvalue; trace 1.5 ⇒ the other eigenvalue is 0.5.",
+      "Columns sum to 1, so the rows of A − I add up to the zero row: A − I is singular and λ = 1 is an eigenvalue; trace 1.5 ⇒ the other eigenvalue is 0.5.",
       "λ = 1: A − I = [−0.2 0.3; 0.2 −0.3] ⇒ (3, 2). λ = 0.5: A − 0.5I = [0.3 0.3; 0.2 0.2] ⇒ (−1, 1).",
       "P = [3 −1; 2 1], det 5, P⁻¹ = (1/5)[1 1; −2 3]. Aᵏ = P diag(1, 0.5ᵏ) P⁻¹ = [3/5 + (2/5)0.5ᵏ, 3/5 − (3/5)0.5ᵏ; 2/5 − (2/5)0.5ᵏ, 2/5 + (3/5)0.5ᵏ].",
       "As k → ∞, 0.5ᵏ → 0: lim Aᵏ = [3/5 3/5; 2/5 2/5].",
@@ -532,12 +532,12 @@
        "no"
       ],
       [
-       "real symmetric",
-       "always (even orthogonally)"
+       "diagonal (or similar to a diagonal matrix)",
+       "always (by definition)"
       ],
       [
-       "complex eigenvalues",
-       "not over ℝ (possibly over ℂ)"
+       "characteristic polynomial with non-real roots",
+       "not over ℝ"
       ],
       [
        "triangular with distinct diagonal",

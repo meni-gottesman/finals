@@ -262,9 +262,9 @@
      "type": "steps",
      "title": "Parameter problems (square coefficient matrix)",
      "items": [
-      "Compute det of the coefficient matrix as a polynomial in h. Every h with det ≠ 0 gives a pivot in every column ⇒ exactly one solution for every k.",
-      "For each bad h (det = 0), find the row combination that kills the coefficient rows (e.g. R₃ = R₁ + R₂).",
-      "Apply the same combination to the right-hand side. If it gives 0 = 0 ⇒ infinitely many solutions; if it gives 0 = nonzero ⇒ none. Solve for k.",
+      "Row reduce symbolically, keeping h. Use swaps and replacements so that you never divide by an expression in h.",
+      "Find the h that make a coefficient pivot vanish. Every other h gives a pivot in every column ⇒ exactly one solution for every k.",
+      "For each bad h, the lost row is a combination of the others (e.g. R₃ = R₁ + R₂). Apply the same combination to the right-hand side. If it gives 0 = 0 ⇒ infinitely many solutions; if it gives 0 = nonzero ⇒ none. Solve for k.",
       "Never divide by an expression like h − 4 during elimination: it may be 0."
      ]
     },
@@ -336,19 +336,19 @@
     },
     {
      "type": "example",
-     "title": "Parameter problem by determinant and row combination",
+     "title": "Parameter problem by elimination and row combination",
      "prompt": "For which h and k does the system with augmented matrix [1 2 1 | 3; 2 −1 3 | 1; 3 1 h | k] have (a) a unique solution, (b) no solution, (c) infinitely many?",
      "steps": [
-      "det of the coefficient part, expanding along row 3: 3·(2·3 − 1·(−1)) − 1·(1·3 − 1·2) + h·(1·(−1) − 2·2) = 3·7 − 1 − 5h = 20 − 5h = −5(h − 4).",
-      "h ≠ 4 ⇒ det ≠ 0 ⇒ three pivots ⇒ unique solution for every k.",
-      "h = 4: row 3 of the coefficients is (3, 1, 4) = (1, 2, 1) + (2, −1, 3) = R₁ + R₂. So R₃ − R₁ − R₂ turns row 3 into [0 0 0 | k − 3 − 1] = [0 0 0 | k − 4].",
+      "R₂ − 2R₁ → [0 −5 1 | −5]; R₃ − 3R₁ → [0 −5 h − 3 | k − 9]; then R₃ − R₂ → [0 0 h − 4 | k − 4].",
+      "h ≠ 4 ⇒ three pivots ⇒ unique solution for every k.",
+      "h = 4: the last row is [0 0 0 | k − 4]. (Equivalently: row 3 of the coefficients is (3, 1, 4) = (1, 2, 1) + (2, −1, 3) = R₁ + R₂, and R₃ − R₁ − R₂ gives the same row.)",
       "k ≠ 4 ⇒ 0 = nonzero ⇒ no solution. k = 4 ⇒ zero row, 2 pivots, x₃ free ⇒ infinitely many."
      ],
      "answer": "Unique iff h ≠ 4; none iff h = 4, k ≠ 4; infinitely many iff h = 4, k = 4."
     },
     {
      "type": "tip",
-     "text": "The determinant of the coefficient matrix here is −(h − 1)²(h + 2): it vanishes exactly where uniqueness fails. But det = 0 alone cannot tell 'none' from 'infinitely many'; only the augmented column can."
+     "text": "In the 3×3 example above, uniqueness fails exactly at h = 1 and h = −2, the values where a coefficient pivot is lost. But a lost pivot alone cannot tell 'none' from 'infinitely many'; only the augmented column can."
     }
    ]
   },
@@ -442,7 +442,7 @@
      "steps": [
       "The plane Span{v₁, v₂} has normal n = (1, −1, −1).",
       "n·v₃ = 0 − 1 − 1 = −2 ≠ 0, so v₃ is not in that plane.",
-      "Three vectors not lying in one plane through 0 span ℝ³ (equivalently det[v₁ v₂ v₃] ≠ 0, three pivots)."
+      "Three vectors not lying in one plane through 0 span ℝ³ (equivalently, [v₁ v₂ v₃] has three pivots)."
      ],
      "answer": "Yes: the three vectors span ℝ³, so every b is in the span."
     },
@@ -499,7 +499,7 @@
      "title": "Do the columns of an m×n matrix A span ℝᵐ?",
      "items": [
       "If n &lt; m (fewer columns than rows): No, immediately (at most n pivots).",
-      "If A is square: columns span ⇔ det A ≠ 0.",
+      "If A is square: columns span ⇔ n pivots (no zero row in an echelon form of A).",
       "Otherwise row reduce A (not [A | b]) and check for a pivot in every row.",
       "If they do not span, the b that work satisfy the equation(s) from the zero rows: carry a general b = (b₁, …, bₘ) through the same row operations."
      ]
@@ -543,8 +543,8 @@
      "title": "Square matrix with a parameter",
      "prompt": "For which k do the columns of A = [1 −1 2; 2 1 1; 4 −1 k] span ℝ³? For the bad k, which b make Ax = b consistent?",
      "steps": [
-      "det A = 1·(1·k − 1·(−1)) − (−1)·(2k − 4) + 2·(−2 − 4) = (k + 1) + (2k − 4) − 12 = 3k − 15 = 3(k − 5).",
-      "k ≠ 5 ⇒ det ≠ 0 ⇒ pivot in every row ⇒ the columns span ℝ³.",
+      "R₂ − 2R₁ → [0 3 −3]; R₃ − 4R₁ → [0 3 k − 8]; then R₃ − R₂ → [0 0 k − 5].",
+      "k ≠ 5 ⇒ three pivots ⇒ pivot in every row ⇒ the columns span ℝ³.",
       "k = 5: row 3 = (4, −1, 5) = 2·(1, −1, 2) + (2, 1, 1) = 2R₁ + R₂. So R₃ − 2R₁ − R₂ gives a zero coefficient row with right side b₃ − 2b₁ − b₂.",
       "Consistent ⇔ b₃ − 2b₁ − b₂ = 0, a plane in ℝ³."
      ],
@@ -805,7 +805,7 @@
       [
        "Two matrices that differ in exactly one entry cannot be row equivalent.",
        "<b>False</b>",
-       "[1 0; 0 1] and [1 0; 0 2] are both invertible, so both reduce to I."
+       "[1 0; 0 1] and [1 0; 0 2]: scaling row 2 of the second by ½ gives the first."
       ]
      ]
     },
@@ -815,8 +815,8 @@
      "prompt": "True or false: (a) [1 2; 3 4] and [1 0; 0 1] are row equivalent. (b) [1 2; 2 4] and [1 0; 0 1] are row equivalent.",
      "steps": [
       "Two matrices are row equivalent ⇔ they have the same RREF.",
-      "(a) det[1 2; 3 4] = 4 − 6 = −2 ≠ 0, so its RREF is I. Same RREF ⇒ TRUE.",
-      "(b) Row 2 = 2·row 1, so the RREF is [1 2; 0 0] (rank 1) ≠ I. FALSE."
+      "(a) R₂ − 3R₁ → [1 2; 0 −2]: two pivots in a 2×2, so its RREF is I. Same RREF ⇒ TRUE.",
+      "(b) Row 2 = 2·row 1, so the RREF is [1 2; 0 0] (one pivot) ≠ I. FALSE."
      ],
      "answer": "(a) True (b) False"
     },

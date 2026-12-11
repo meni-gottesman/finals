@@ -42,12 +42,12 @@
     },
     {
      "type": "steps",
-     "title": "Simplifying an expression with transposes and inverses",
+     "title": "Simplifying an expression with transposes",
      "items": [
-      "Reverse the order: (AB)ᵀ = BᵀAᵀ, (AB)⁻¹ = B⁻¹A⁻¹, (ABC)⁻¹ = C⁻¹B⁻¹A⁻¹.",
-      "Transpose and inverse commute: (Aᵀ)⁻¹ = (A⁻¹)ᵀ.",
-      "Use the matrices you are given (often A⁻¹ and B⁻¹) directly; do not recover A or B first.",
-      "AB = AC ⇔ A(B − C) = 0: cancelling is allowed only if A is invertible."
+      "Reverse the order: (AB)ᵀ = BᵀAᵀ, (ABC)ᵀ = CᵀBᵀAᵀ.",
+      "Transposes respect sums and scalars: (A + B)ᵀ = Aᵀ + Bᵀ, (rA)ᵀ = rAᵀ.",
+      "Use the matrices you are given directly; do not recover A or B first.",
+      "AB = AC ⇔ A(B − C) = 0: cancelling fails whenever Ax = 0 has nonzero solutions."
      ]
     },
     {
@@ -58,7 +58,7 @@
       "AB: row 1 · columns: (16 − 15, 8 − 15) = (1, −7); row 2: (−32 + 30, −16 + 30) = (−2, 14). AB = [1 −7; −2 14].",
       "AC: (10 − 9, −4 − 3) = (1, −7); (−20 + 18, 8 + 6) = (−2, 14). AC = [1 −7; −2 14].",
       "BA: (16 − 16, −24 + 24) = (0, 0); (10 − 20, −15 + 30) = (−10, 15). BA = [0 0; −10 15].",
-      "So AB = AC with B ≠ C, and AB ≠ BA. Cancellation fails because A is not invertible (its columns are parallel)."
+      "So AB = AC with B ≠ C, and AB ≠ BA. Cancellation fails because A(B − C) = 0 with B − C ≠ 0: A's columns are parallel, so Ax = 0 has nonzero solutions."
      ],
      "answer": "AB = AC = [1 −7; −2 14] but B ≠ C; BA = [0 0; −10 15] ≠ AB."
     },
@@ -86,14 +86,14 @@
     },
     {
      "type": "example",
-     "title": "Inverse of a transpose of a product, from given inverses",
-     "prompt": "A⁻¹ = [1 1; 0 1] and B⁻¹ = [2 0; 1 1]. Find ((AB)ᵀ)⁻¹.",
+     "title": "A product from given transposes",
+     "prompt": "Aᵀ = [1 1; 0 1] and Bᵀ = [2 0; 1 1]. Find AB without first recovering A and B.",
      "steps": [
-      "((AB)ᵀ)⁻¹ = ((AB)⁻¹)ᵀ = (B⁻¹A⁻¹)ᵀ.",
-      "B⁻¹A⁻¹ = [2 0; 1 1][1 1; 0 1] = [2·1 + 0·0, 2·1 + 0·1; 1·1 + 1·0, 1·1 + 1·1] = [2 2; 1 2].",
-      "Transpose: [2 1; 2 2]."
+      "(AB)ᵀ = BᵀAᵀ, so AB = (BᵀAᵀ)ᵀ.",
+      "BᵀAᵀ = [2 0; 1 1][1 1; 0 1] = [2·1 + 0·0, 2·1 + 0·1; 1·1 + 1·0, 1·1 + 1·1] = [2 2; 1 2].",
+      "Transpose: AB = [2 1; 2 2]. (Check: A = [1 0; 1 1], B = [2 1; 0 1] give AB = [2 1; 2 2] ✓.)"
      ],
-     "answer": "((AB)ᵀ)⁻¹ = [2 1; 2 2]."
+     "answer": "AB = [2 1; 2 2]."
     },
     {
      "type": "tip",
@@ -106,7 +106,7 @@
    "blocks": [
     {
      "type": "p",
-     "text": "The inverse A⁻¹ undoes A: A⁻¹A = AA⁻¹ = I. Only square matrices with a pivot in every column have one. For 2×2 matrices there is a formula; for bigger ones you row reduce [A | I], and if you only need one entry, a single cofactor is fastest."
+     "text": "The inverse A⁻¹ undoes A: A⁻¹A = AA⁻¹ = I. Only square matrices with a pivot in every column have one. For 2×2 matrices there is a formula; for bigger ones you row reduce [A | I], and if you only need one column, solving Ax = eⱼ is enough."
     },
     {
      "type": "def",
@@ -151,7 +151,7 @@
      "title": "Choosing the inverse method",
      "items": [
       "2×2: swap the diagonal entries, negate the off-diagonal ones, divide by ad − bc.",
-      "One entry of a 3×3 inverse: (A⁻¹)ᵢⱼ = Cⱼᵢ / det A (note the swapped indices).",
+      "One column of a 3×3 inverse: column j of A⁻¹ is the solution of Ax = eⱼ.",
       "Whole 3×3 or larger: row reduce [A | I] to [I | A⁻¹]. A zero row on the left ⇒ not invertible.",
       "Check: A·A⁻¹ should give I (test one row times one column at least)."
      ]
@@ -226,7 +226,7 @@
      "title": "Inverse with a parameter (exam-hard)",
      "prompt": "For which k is A = [1 k; k 4] invertible? Give A⁻¹ in terms of k.",
      "steps": [
-      "det A = 4 − k² = (2 − k)(2 + k).",
+      "ad − bc = 4 − k² = (2 − k)(2 + k).",
       "Invertible ⇔ k ≠ ±2.",
       "A⁻¹ = (1/(4 − k²))[4 −k; −k 1]. Check k = 0: A = diag(1, 4), A⁻¹ = diag(1, 1/4). ✓"
      ],
@@ -245,12 +245,12 @@
     },
     {
      "type": "example",
-     "title": "One entry by a cofactor",
+     "title": "One entry by solving one system",
      "prompt": "Let A = [1 2 0; 0 1 3; 2 0 1]. Find the (2, 3) entry of A⁻¹ without computing all of A⁻¹.",
      "steps": [
-      "det A along row 1: 1·(1·1 − 3·0) − 2·(0·1 − 3·2) + 0 = 1 + 12 = 13.",
-      "(A⁻¹)₂₃ = C₃₂ / det A: the cofactor of position (3, 2), indices swapped.",
-      "C₃₂ = (−1)³⁺²·det of A without row 3 and column 2 = −det[1 0; 0 3] = −3.",
+      "(A⁻¹)₂₃ is entry 2 of column 3 of A⁻¹, and column 3 of A⁻¹ solves Ax = e₃ (because AA⁻¹ = I column by column).",
+      "Ax = e₃: x₁ + 2x₂ = 0, x₂ + 3x₃ = 0, 2x₁ + x₃ = 1.",
+      "Rows 1–2: x₂ = −3x₃, x₁ = 6x₃. Row 3: 12x₃ + x₃ = 1 ⇒ x₃ = 1/13, so x = (6, −3, 1)/13.",
       "(A⁻¹)₂₃ = −3/13. (Full inverse for checking: A⁻¹ = (1/13)[1 −2 6; 6 1 −3; −2 4 1], whose (2, 3) entry is −3/13 ✓.)"
      ],
      "answer": "(A⁻¹)₂₃ = −3/13."
@@ -261,7 +261,7 @@
     },
     {
      "type": "tip",
-     "text": "The adjugate idea behind the cofactor formula: A⁻¹ = (1/det A)·(matrix of cofactors)ᵀ. The transpose is why the indices swap. For 2×2 this is exactly the swap-and-negate formula."
+     "text": "Why the column trick works: AA⁻¹ = I says A·(column j of A⁻¹) = eⱼ. Row reducing [A | I] simply solves all n systems Ax = eⱼ at once."
     }
    ]
   },
@@ -466,7 +466,7 @@
       "Check A is square. The IMT says nothing about non-square matrices.",
       "From the single given fact, decide: invertible or singular?",
       "Invertible ⇒ every statement in the list is true; singular ⇒ every one is false.",
-      "For a concrete matrix, compute one determinant (or one echelon form) and conclude everything."
+      "For a concrete matrix, find one echelon form (count the pivots) and conclude everything."
      ]
     },
     {
@@ -475,10 +475,10 @@
      "prompt": "A is 5×5 and A<b>x</b> = <b>0</b> has only the trivial solution. List five other facts that follow. Then: what if instead A<b>x</b> = <b>b</b> fails to be consistent for some <b>b</b>?",
      "steps": [
       "Only the trivial solution ⇒ pivot in every column ⇒ (square) 5 pivots.",
-      "Hence: A is invertible; A ~ I₅; columns are independent and span ℝ⁵; x ↦ Ax is one-to-one and onto; Ax = b has exactly one solution for every b; Aᵀ is invertible; det A ≠ 0.",
-      "If Ax = b is inconsistent for some b, the columns don't span ℝ⁵, so fewer than 5 pivots: A is singular, Ax = 0 has nontrivial solutions, the columns are dependent, the map is not one-to-one, det A = 0. All the IMT conditions fail together."
+      "Hence: A is invertible; A ~ I₅; columns are independent and span ℝ⁵; x ↦ Ax is one-to-one and onto; Ax = b has exactly one solution for every b; Aᵀ is invertible.",
+      "If Ax = b is inconsistent for some b, the columns don't span ℝ⁵, so fewer than 5 pivots: A is singular, Ax = 0 has nontrivial solutions, the columns are dependent, the map is not one-to-one. All the IMT conditions fail together."
      ],
-     "answer": "All IMT conditions hold together (invertible, independent columns, spanning columns, one-to-one, onto, det ≠ 0…), or all fail together."
+     "answer": "All IMT conditions hold together (invertible, independent columns, spanning columns, one-to-one, onto…), or all fail together."
     },
     {
      "type": "def",
@@ -488,25 +488,25 @@
     {
      "type": "example",
      "title": "IMT from indirect information (exam-hard)",
-     "prompt": "A is 4×4 and Ae₁ = Ae₂ (columns 1 and 2 are equal). What can you say about det A, Nul A, Col A, and the number of solutions of Ax = b?",
+     "prompt": "A is 4×4 and Ae₁ = Ae₂ (columns 1 and 2 are equal). What can you say about invertibility, the solutions of Ax = 0, the columns, and the number of solutions of Ax = b?",
      "steps": [
       "A(e₁ − e₂) = 0 with e₁ − e₂ ≠ 0: Ax = 0 has a nontrivial solution.",
-      "By the IMT, A is singular: det A = 0, fewer than 4 pivots, columns dependent and not spanning ℝ⁴, Col A ≠ ℝ⁴.",
-      "Nul A contains (1, −1, 0, 0), so dim Nul A ≥ 1.",
-      "For each b: if b ∉ Col A there is no solution; if b ∈ Col A there are infinitely many (a free variable). Never exactly one."
+      "By the IMT, A is singular: fewer than 4 pivots, columns dependent and not spanning ℝ⁴.",
+      "Ax = 0 has the nonzero solution (1, −1, 0, 0) and all its multiples.",
+      "For each b: if Ax = b is inconsistent there is no solution; if it is consistent there are infinitely many (a free variable). Never exactly one."
      ],
-     "answer": "Singular: det A = 0, Nul A ≠ {0}, Col A ≠ ℝ⁴; Ax = b has either no solution or infinitely many."
+     "answer": "Singular: Ax = 0 has nontrivial solutions and the columns do not span ℝ⁴; Ax = b has either no solution or infinitely many."
     },
     {
      "type": "example",
-     "title": "Concrete matrix: one determinant decides everything",
+     "title": "Concrete matrix: one echelon form decides everything",
      "prompt": "A = [2 1 0; 1 3 1; 0 1 2]. Is Ax = b solvable for every b? Is x ↦ Ax one-to-one? Are the rows of A independent?",
      "steps": [
-      "det A = 2·(3·2 − 1·1) − 1·(1·2 − 1·0) + 0 = 10 − 2 = 8 ≠ 0.",
-      "So A is invertible and every IMT statement holds.",
+      "Swap R₁, R₂: [1 3 1; 2 1 0; 0 1 2]. R₂ − 2R₁ → [0 −5 −2]; R₃ + (1/5)R₂ → [0 0 8/5].",
+      "Three pivots in a 3×3 ⇒ A is invertible and every IMT statement holds.",
       "Ax = b has exactly one solution for every b; x ↦ Ax is one-to-one (and onto); Aᵀ is invertible, so the rows of A are independent."
      ],
-     "answer": "Yes to all three (det A = 8 ≠ 0)."
+     "answer": "Yes to all three (A has 3 pivots)."
     },
     {
      "type": "example",
@@ -525,7 +525,7 @@
     },
     {
      "type": "tip",
-     "text": "Keep two “anchor” statements in mind: “n pivots” and “det A ≠ 0”. Every other IMT statement is one step away from these."
+     "text": "Keep two “anchor” statements in mind: “n pivots” and “Ax = 0 has only the trivial solution”. Every other IMT statement is one step away from these."
     }
    ]
   },
@@ -543,7 +543,7 @@
       "Expand without commuting: (A + B)² = A² + AB + BA + B²; (A + B)(A − B) = A² − AB + BA − B².",
       "So the “number” identity holds exactly when AB = BA: compute AB and BA and compare.",
       "For cancellation or AB = 0 claims, use a singular matrix such as [1 0; 0 0] or [0 1; 0 0].",
-      "For claims that are true, cite a rule (reverse order, IMT, det)."
+      "For claims that are true, cite a rule (reverse order, IMT)."
      ]
     },
     {
@@ -695,7 +695,7 @@
       [
        "If A is a 3×2 and B a 2×3 matrix, AB can be I₃.",
        "<b>False</b>",
-       "rank(AB) ≤ 2."
+       "ABx = 0 whenever Bx = 0, and the 2×3 B has a free variable, so AB is singular."
       ],
       [
        "If A is invertible, then the columns of A⁻¹ are linearly independent.",
@@ -705,7 +705,7 @@
       [
        "A square matrix with two identical rows is invertible.",
        "<b>False</b>",
-       "Its rows are dependent, so det = 0."
+       "Subtracting one identical row from the other gives a zero row: fewer than n pivots."
       ]
      ]
     },
@@ -715,7 +715,7 @@
      "prompt": "For n×n matrices: (a) If A is invertible, so is A². (b) If AB is invertible, then A is invertible. (c) If A² = A, then A = I or A = 0. (d) (A + B)ᵀ = Aᵀ + Bᵀ.",
      "steps": [
       "(a) (A²)⁻¹ = (A⁻¹)², since A²(A⁻¹)² = A(AA⁻¹)A⁻¹ = I. TRUE.",
-      "(b) det(AB) = det A·det B ≠ 0 forces det A ≠ 0. TRUE.",
+      "(b) A(B(AB)⁻¹) = I, so A has a right inverse; for a square matrix that makes A invertible (IMT). TRUE.",
       "(c) A = [1 0; 0 0] satisfies A² = A but is neither. FALSE.",
       "(d) Transpose is entrywise, so it respects sums. TRUE."
      ],
@@ -727,7 +727,7 @@
     },
     {
      "type": "tip",
-     "text": "Counterexample toolkit: N = [0 1; 0 0] (N² = 0), P = [1 0; 0 0] (P² = P, singular), A = [1 1; 0 1] and B = [1 0; 1 1] (AB ≠ BA), and −I (shows det(−A) can differ from −det A)."
+     "text": "Counterexample toolkit: N = [0 1; 0 0] (N² = 0), P = [1 0; 0 0] (P² = P, singular), A = [1 1; 0 1] and B = [1 0; 1 1] (AB ≠ BA), and −I (invertible, yet −I + I = 0 is not)."
     }
    ]
   }

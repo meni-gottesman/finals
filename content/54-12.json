@@ -51,12 +51,11 @@
     },
     {
      "type": "steps",
-     "title": "Superposition, Wronskian, damping: the quick rules",
+     "title": "Superposition and the Wronskian: the quick rules",
      "items": [
       "Superposition: L[y₁] = g₁ and L[y₂] = g₂ ⇒ L[k₁y₁ + k₂y₂] = k₁g₁ + k₂g₂. Rescale and add known particular solutions instead of re-solving.",
       "Wronskian W = y₁y₂′ − y₁′y₂. For solutions of one equation: W ≠ 0 at one point ⇒ independent (a fundamental set).",
-      "Abel: for y″ + p(t)y′ + q(t)y = 0, W(t) = W(t₀)e^(−∫p dt). For complex roots: W[e^(αt)cos βt, e^(αt)sin βt] = βe^(2αt).",
-      "Damping of my″ + by′ + ky = 0: b² &lt; 4mk under-damped (oscillates), b² = 4mk critical, b² &gt; 4mk over-damped, b = 0 undamped."
+      "Abel: for y″ + p(t)y′ + q(t)y = 0, W(t) = W(t₀)e^(−∫p dt). Worth remembering (computed below): W[e^(αt)cos βt, e^(αt)sin βt] = βe^(2αt)."
      ]
     },
     {
@@ -64,7 +63,7 @@
      "title": "Wronskian and independence",
      "prompt": "Show e²ᵗ and e⁻ᵗ are independent solutions of y″ − y′ − 2y = 0.",
      "steps": [
-      "Both satisfy it: r² − r − 2 = (r − 2)(r + 1) has roots 2 and −1.",
+      "Both satisfy it: for e²ᵗ, (4 − 2 − 2)e²ᵗ = 0; for e⁻ᵗ, (1 + 1 − 2)e⁻ᵗ = 0.",
       "W = e²ᵗ·(−e⁻ᵗ) − 2e²ᵗ·e⁻ᵗ = −eᵗ − 2eᵗ = −3eᵗ ≠ 0."
      ],
      "answer": "W = −3eᵗ ≠ 0, so they form a fundamental set: y = c₁e²ᵗ + c₂e⁻ᵗ."
@@ -99,7 +98,7 @@
      "title": "Variant: Wronskian agrees with Abel",
      "prompt": "Show e²ᵗ and e⁻³ᵗ form a fundamental set for y″ + y′ − 6y = 0, and check the Wronskian against Abel’s formula.",
      "steps": [
-      "Both solve it: r² + r − 6 = (r − 2)(r + 3) has roots 2, −3.",
+      "Both solve it: for e²ᵗ, (4 + 2 − 6)e²ᵗ = 0; for e⁻³ᵗ, (9 − 3 − 6)e⁻³ᵗ = 0.",
       "W = e²ᵗ·(−3e⁻³ᵗ) − 2e²ᵗ·e⁻³ᵗ = −3e⁻ᵗ − 2e⁻ᵗ = −5e⁻ᵗ ≠ 0 ⇒ independent.",
       "Abel: p = 1 ⇒ W(t) = W(0)e⁻ᵗ = −5e⁻ᵗ ✓."
      ],

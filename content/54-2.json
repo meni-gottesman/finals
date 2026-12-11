@@ -48,7 +48,7 @@
      "title": "Test independence and find a dependence relation",
      "items": [
       "Quick kills first: a zero vector, two proportional vectors, or more vectors than entries ⇒ dependent.",
-      "n vectors in ℝⁿ: det[v₁ ⋯ vₙ] ≠ 0 ⇔ independent.",
+      "n vectors in ℝⁿ: independent ⇔ n pivots (no zero row appears in the echelon form).",
       "Otherwise row reduce [v₁ ⋯ vₚ]: independent ⇔ pivot in every column.",
       "For a relation: each free column of the RREF tells you how that vector is built from the pivot columns (column j of the RREF holds the weights). Or solve v₄ = c₁v₁ + c₂v₂ + c₃v₃ using rows where only one unknown appears.",
       "Check the relation in a row you did not use."
@@ -80,14 +80,14 @@
     {
      "type": "example",
      "title": "Dependence relations among four vectors in ℝ⁴ (exam-hard)",
-     "prompt": "v₁ = (1, 2, 0, 1), v₂ = (0, 1, 1, 1), v₃ = (2, 3, −1, 1), v₄ = (1, 0, −2, −1). Find all dependence relations and a basis of their span.",
+     "prompt": "v₁ = (1, 2, 0, 1), v₂ = (0, 1, 1, 1), v₃ = (2, 3, −1, 1), v₄ = (1, 0, −2, −1). Find all dependence relations and describe their span.",
      "steps": [
       "Row reduce [v₁ v₂ v₃ v₄] to RREF [1 0 2 1; 0 1 −1 −2; 0 0 0 0; 0 0 0 0]: pivots in columns 1, 2; x₃, x₄ free.",
-      "x₁ = −2x₃ − x₄, x₂ = x₃ + 2x₄. Null space basis (−2, 1, 1, 0) and (−1, 2, 0, 1).",
+      "x₁ = −2x₃ − x₄, x₂ = x₃ + 2x₄. All solutions of Ax = 0: x₃(−2, 1, 1, 0) + x₄(−1, 2, 0, 1).",
       "Relations: −2v₁ + v₂ + v₃ = 0 (so v₃ = 2v₁ − v₂) and −v₁ + 2v₂ + v₄ = 0 (so v₄ = v₁ − 2v₂). Every relation is a combination of these two.",
       "The RREF columns 3 and 4 literally contain these weights: column 3 is (2, −1) and column 4 is (1, −2)."
      ],
-     "answer": "v₃ = 2v₁ − v₂, v₄ = v₁ − 2v₂; {v₁, v₂} is a basis of the span (a plane in ℝ⁴)."
+     "answer": "v₃ = 2v₁ − v₂, v₄ = v₁ − 2v₂; the span is Span{v₁, v₂} (a plane in ℝ⁴)."
     },
     {
      "type": "example",
@@ -104,14 +104,14 @@
     },
     {
      "type": "example",
-     "title": "Variant: three vectors in ℝ³ by determinant",
+     "title": "Variant: three vectors in ℝ³ by counting pivots",
      "prompt": "Are (1, 2, 0), (0, 1, 3), (2, 0, 1) linearly independent?",
      "steps": [
-      "Three vectors in ℝ³: put them as columns and take det.",
-      "det[1 0 2; 2 1 0; 0 3 1] = 1·(1·1 − 0·3) − 0 + 2·(2·3 − 1·0) = 1 + 12 = 13.",
-      "det ≠ 0 ⇒ three pivots ⇒ no free variable ⇒ independent."
+      "Put them as columns: [1 0 2; 2 1 0; 0 3 1].",
+      "R₂ − 2R₁ → [0 1 −4]; R₃ − 3R₂ → [0 0 13].",
+      "Three pivots ⇒ no free variable ⇒ independent."
      ],
-     "answer": "Independent (det = 13 ≠ 0)."
+     "answer": "Independent (three pivots)."
     },
     {
      "type": "warn",
@@ -124,7 +124,7 @@
    "blocks": [
     {
      "type": "p",
-     "text": "Many independence questions can be answered by looking: zero vectors, multiples, and too many vectors. When a parameter h appears, the question becomes “for which h does a free variable appear?”, and for a square matrix that is exactly “for which h is the determinant 0?”."
+     "text": "Many independence questions can be answered by looking: zero vectors, multiples, and too many vectors. When a parameter h appears, the question becomes “for which h does a free variable appear?”, i.e. for which h does row reduction lose a pivot."
     },
     {
      "type": "list",
@@ -149,8 +149,8 @@
      "title": "Parameter h making a square set dependent",
      "items": [
       "Put the vectors as columns of a square matrix.",
-      "Expand det along the row or column that contains h. If h appears once, det = h·C + D where C is h’s cofactor and D is det with h = 0.",
-      "Solve det = 0. If h appears in several places, factor the polynomial completely.",
+      "Row reduce, keeping h. Move h toward the bottom (swap rows) and clear entries with replacements such as 5R₃ + (h + 3)R₂, so you never divide by an expression in h.",
+      "The set is dependent exactly for the h that make a pivot vanish. Factor that expression completely.",
       "For the relation, substitute the bad h and solve Ax = 0."
      ]
     },
@@ -159,7 +159,7 @@
      "title": "Parameter for dependence",
      "prompt": "For which h are (1, −1, 4), (3, −5, 7), (−1, 5, h) dependent? Give the relation.",
      "steps": [
-      "Three vectors in ℝ³: dependent ⇔ det [v₁ v₂ v₃] = 0 (or: row reduction loses a pivot).",
+      "Three vectors in ℝ³: dependent ⇔ row reduction loses a pivot.",
       "Put them as columns: [1 3 −1; −1 −5 5; 4 7 h]. R₂ + R₁ → [0 −2 4], R₃ − 4R₁ → [0 −5 h + 4], R₃ − (5/2)R₂ → [0 0 h − 6].",
       "A pivot is lost exactly when h = 6.",
       "At h = 6 solve: x₃ = 1, −2x₂ + 4 = 0 ⇒ x₂ = 2, x₁ + 6 − 1 = 0 ⇒ x₁ = −5.",
@@ -172,7 +172,7 @@
      "title": "Parameter with two bad values (exam-hard)",
      "prompt": "For which h are v₁ = (1, 1, 1), v₂ = (1, h, 2), v₃ = (1, h², 4) dependent? Give the relation in each case.",
      "steps": [
-      "det [v₁ v₂ v₃] = det [1 1 1; 1 h h²; 1 2 4] (det of the transpose is the same) = 1(4h − 2h²) − 1(4 − h²) + 1(2 − h) = −h² + 3h − 2 = −(h − 1)(h − 2).",
+      "Columns matrix [1 1 1; 1 h h²; 1 2 4]. R₂ − R₁ → [0 h − 1 h² − 1], R₃ − R₁ → [0 1 3]; swap these two rows, then R₃ − (h − 1)R₂ → [0 0 h² − 3h + 2] = [0 0 (h − 1)(h − 2)] (no division by an h-expression).",
       "Dependent ⇔ h = 1 or h = 2.",
       "h = 1: solve av₁ + bv₂ = v₃ with v₂ = (1, 1, 2), v₃ = (1, 1, 4): a + b = 1, a + 2b = 4 ⇒ b = 3, a = −2.",
       "h = 2: v₂ = (1, 2, 2), v₃ = (1, 4, 4): a + b = 1, a + 2b = 4 (twice) ⇒ again a = −2, b = 3."
@@ -181,20 +181,20 @@
     },
     {
      "type": "example",
-     "title": "det is linear in a single entry",
+     "title": "Parameter in a single entry: eliminate around it",
      "prompt": "For which h are v₁ = (2, 1, −1), v₂ = (1, 3, h), v₃ = (0, 1, 1) linearly dependent? Give the relation.",
      "steps": [
-      "A = [2 1 0; 1 3 1; −1 h 1]; h sits in position (3, 2).",
-      "Cofactor of (3, 2): C = (−1)³⁺²·det[2 0; 1 1] = −2.",
-      "D = det A with h = 0 = 2·(3·1 − 1·0) − 1·(1·1 − 1·(−1)) + 0 = 6 − 2 = 4.",
-      "det A = h·C + D = 4 − 2h = 0 ⇒ h = 2.",
+      "A = [2 1 0; 1 3 1; −1 h 1]. Swap R₁, R₂ so the top-left pivot is 1: [1 3 1; 2 1 0; −1 h 1].",
+      "R₂ − 2R₁ → [0 −5 −2]; R₃ + R₁ → [0 h + 3 2].",
+      "Clear h + 3 without dividing by it: 5R₃ + (h + 3)R₂ → [0 0 10 − 2(h + 3)] = [0 0 4 − 2h].",
+      "A pivot is lost exactly when 4 − 2h = 0 ⇒ h = 2.",
       "Relation at h = 2: solving Ax = 0 gives x = t(1, −2, 5). Check: (2, 1, −1) − 2(1, 3, 2) + 5(0, 1, 1) = (0, 0, 0) ✓."
      ],
      "answer": "Dependent iff h = 2, with v₁ − 2v₂ + 5v₃ = 0."
     },
     {
      "type": "warn",
-     "text": "Factor the determinant completely. Finding only the obvious root (here h = 1) is the classic way to lose half the credit."
+     "text": "Factor the last pivot completely. Finding only the obvious root (here h = 1) is the classic way to lose half the credit."
     }
    ]
   },
@@ -236,7 +236,7 @@
     },
     {
      "type": "tip",
-     "text": "A linear map is completely determined by where it sends a basis. To find the standard matrix: find T(<b>e</b>ⱼ) and make them the columns. If you are given T on other vectors, use linearity to solve for T(<b>e</b>ⱼ) first."
+     "text": "A linear map is completely determined by where it sends <b>e</b>₁, …, <b>e</b>ₙ. To find the standard matrix: find T(<b>e</b>ⱼ) and make them the columns. If you are given T on other vectors, use linearity to solve for T(<b>e</b>ⱼ) first."
     },
     {
      "type": "thm",
@@ -251,7 +251,7 @@
     },
     {
      "type": "p",
-     "text": "Consequences of linearity used constantly: T(0) = T(0·0) = 0·T(0) = 0; T(−u) = −T(u); and a linear map is determined by its values on any basis. In particular the images of e₁, …, eₙ determine T completely."
+     "text": "Consequences of linearity used constantly: T(0) = T(0·0) = 0·T(0) = 0; T(−u) = −T(u); and since every x is a combination of e₁, …, eₙ, the images of e₁, …, eₙ determine T completely."
     },
     {
      "type": "steps",
@@ -288,7 +288,7 @@
     {
      "type": "def",
      "term": "Domain, codomain, range",
-     "text": "For T(x) = Ax with A m×n: the domain is ℝⁿ, the codomain is ℝᵐ, and the range is Col A (all outputs), which may be smaller than the codomain."
+     "text": "For T(x) = Ax with A m×n: the domain is ℝⁿ, the codomain is ℝᵐ, and the range is the span of the columns of A (all outputs), which may be smaller than the codomain."
     },
     {
      "type": "tip",
@@ -385,7 +385,7 @@
       "Push e₁ through each map in the order they are applied; write the final image.",
       "Do the same for e₂.",
       "The two final images are the columns of A.",
-      "If you prefer matrices: “first S, then R” has matrix R·S (the first map is on the right)."
+      "Check with formulas: write the image of a general (x, y) after each step and read off the coefficients."
      ]
     },
     {
@@ -395,7 +395,7 @@
      "steps": [
       "Track e₁: rotation sends it to (0, 1); reflection across the x-axis sends that to (0, −1). So T(e₁) = (0, −1).",
       "Track e₂: rotation sends it to (−1, 0); reflection leaves it at (−1, 0). So T(e₂) = (−1, 0).",
-      "Matrix [0 −1; −1 0]. Equivalently F·R = [1 0; 0 −1][0 −1; 1 0] (the map applied first is on the right).",
+      "Matrix [0 −1; −1 0] (columns T(e₁), T(e₂)).",
       "Comparing with the table, this is the reflection across y = −x."
      ],
      "answer": "[0 −1; −1 0], the reflection across the line y = −x."
@@ -422,8 +422,8 @@
      "steps": [
       "Direction of the line u = (1, 2), u·u = 5. Projection of e₁: (e₁·u/u·u)u = (1/5)(1, 2); of e₂: (2/5)(1, 2).",
       "P = (1/5)[1 2; 2 4]. Check: P(1, 2) = (1, 2) (on the line), P(−2, 1) = 0 (perpendicular).",
-      "Reflection keeps the line component and flips the perpendicular one: R = P − (I − P) = 2P − I = [−3/5 4/5; 4/5 3/5].",
-      "Check: R(−2, 1) = (2, −1) = −(−2, 1), and det R = −9/25 − 16/25 = −1 (reflections reverse orientation)."
+      "Reflection keeps the line component and flips the perpendicular one: R(x) = 2P(x) − x. So R(e₁) = 2(1/5, 2/5) − (1, 0) = (−3/5, 4/5) and R(e₂) = 2(2/5, 4/5) − (0, 1) = (4/5, 3/5): R = [−3/5 4/5; 4/5 3/5].",
+      "Check: R(−2, 1) = (2, −1) = −(−2, 1) (perpendicular direction flipped) and R(1, 2) = (1, 2) (the line is fixed)."
      ],
      "answer": "P = (1/5)[1 2; 2 4], R = (1/5)[−3 4; 4 3]"
     },
@@ -432,11 +432,11 @@
      "title": "Order of composition",
      "prompt": "T reflects across y = x and then applies the horizontal shear x ↦ x + 3y. Find its matrix.",
      "steps": [
-      "Matrix of the first map F = [0 1; 1 0], of the second S = [1 3; 0 1].",
-      "T(x) = S(Fx), so the matrix is SF = [1 3; 0 1][0 1; 1 0] = [3 1; 1 0].",
-      "Check e₁: F sends it to (0, 1); the shear sends (0, 1) to (3, 1). First column (3, 1). ✓"
+      "Track e₁: the reflection sends it to (0, 1); the shear sends (0, 1) to (0 + 3·1, 1) = (3, 1).",
+      "Track e₂: the reflection sends it to (1, 0); the shear leaves (1, 0) where it is.",
+      "Matrix [3 1; 1 0]: columns T(e₁) = (3, 1) and T(e₂) = (1, 0)."
      ],
-     "answer": "[3 1; 1 0] (not FS = [0 1; 1 3])"
+     "answer": "[3 1; 1 0] (not [0 1; 1 3], which is the other order)"
     },
     {
      "type": "example",
@@ -446,7 +446,7 @@
       "Reflection across x₁-axis: (x, y) ↦ (x, −y). Rotation by π/2: (x, y) ↦ (−y, x).",
       "e₁ = (1, 0) → (1, 0) → (0, 1).",
       "e₂ = (0, 1) → (0, −1) → (1, 0).",
-      "A = [0 1; 1 0]. Check as a product: R·S = [0 −1; 1 0][1 0; 0 −1] = [0 1; 1 0] ✓.",
+      "A = [0 1; 1 0]. Check with formulas: (x, y) → (x, −y) → (y, x) ✓.",
       "This swaps coordinates: it is the reflection across the line x₂ = x₁."
      ],
      "answer": "A = [0 1; 1 0], the reflection across x₂ = x₁."
@@ -516,7 +516,7 @@
      "title": "Decide one-to-one / onto for T(x) = Ax, A m×n",
      "items": [
       "Shape first: n &gt; m (wide) ⇒ not one-to-one. m &gt; n (tall) ⇒ not onto.",
-      "Square: det ≠ 0 ⇒ both; det = 0 ⇒ neither.",
+      "Square (m = n): one-to-one ⇔ onto ⇔ n pivots, so one pivot count decides both.",
       "Otherwise count pivots p: one-to-one ⇔ p = n (every column); onto ⇔ p = m (every row).",
       "From a formula: write the columns first; two proportional columns ⇒ not one-to-one."
      ]
@@ -542,9 +542,9 @@
      "title": "One-to-one/onto with a parameter (exam-hard)",
      "prompt": "(a) For which h is T(x) = Ax one-to-one, where A = [1 h; 2 4; 3 6]? Can it be onto? (b) For which h is T(x) = Bx with B = [1 2 1; 0 1 h; 1 3 2] onto ℝ³?",
      "steps": [
-      "(a) Rows 2 and 3 of A are (2, 4) and (3, 6) = multiples of (1, 2). If h = 2 every row is a multiple of (1, 2): rank 1, a free variable ⇒ not one-to-one. If h ≠ 2, R₂ − 2R₁ = (0, 4 − 2h) ≠ 0 gives two pivots ⇒ one-to-one.",
+      "(a) Rows 2 and 3 of A are (2, 4) and (3, 6) = multiples of (1, 2). If h = 2 every row is a multiple of (1, 2): only one pivot, a free variable ⇒ not one-to-one. If h ≠ 2, R₂ − 2R₁ = (0, 4 − 2h) ≠ 0 gives two pivots ⇒ one-to-one.",
       "A is 3×2: at most 2 pivots for 3 rows ⇒ never onto.",
-      "(b) B is square, so onto ⇔ one-to-one ⇔ det B ≠ 0. det B = 1(2 − 3h) − 2(0 − h) + 1(0 − 1) = 1 − h.",
+      "(b) B is square, so onto ⇔ one-to-one ⇔ 3 pivots. R₃ − R₁ → [0 1 1]; then R₃ − R₂ → [0 0 1 − h].",
       "Onto ⇔ h ≠ 1."
      ],
      "answer": "(a) one-to-one iff h ≠ 2, never onto (b) onto iff h ≠ 1"
@@ -565,8 +565,8 @@
      "title": "Variant: square but singular",
      "prompt": "T(x) = Ax with A = [1 2 3; 2 4 1; 3 6 4]. One-to-one? Onto?",
      "steps": [
-      "Column 2 = 2·column 1, so the columns are dependent ⇒ det A = 0.",
-      "Square with det = 0 ⇒ fewer than 3 pivots (here 2) ⇒ a free variable and a zero row.",
+      "Column 2 = 2·column 1, so the columns are dependent ⇒ not one-to-one.",
+      "Square with fewer than 3 pivots (here 2) ⇒ a free variable and a zero row.",
       "So T is neither one-to-one (e.g. T(2, −1, 0) = 0) nor onto."
      ],
      "answer": "Neither one-to-one nor onto."
@@ -643,9 +643,9 @@
      "prompt": "A = [1 −2 3 1; 2 −4 7 0; −1 2 −2 −3], T(x) = Ax. (a) Are the columns independent? Give all dependence relations. (b) Is T one-to-one? Onto ℝ³? (c) Describe the range.",
      "steps": [
       "RREF(A) = [1 −2 0 7; 0 0 1 −2; 0 0 0 0]: pivots in columns 1 and 3; x₂, x₄ free.",
-      "(a) Dependent (4 vectors in ℝ³ always are). Null space basis (2, 1, 0, 0) and (−7, 0, 2, 1): a₂ = −2a₁ and 2a₃ + a₄ = 7a₁, i.e. a₄ = 7a₁ − 2a₃.",
+      "(a) Dependent (4 vectors in ℝ³ always are). All solutions of Ax = 0: x₂(2, 1, 0, 0) + x₄(−7, 0, 2, 1), i.e. a₂ = −2a₁ and 2a₃ + a₄ = 7a₁, so a₄ = 7a₁ − 2a₃.",
       "(b) Free variables ⇒ nontrivial kernel ⇒ not one-to-one. Only 2 pivots for 3 rows ⇒ not onto.",
-      "(c) Range = Col A = Span{a₁, a₃} = Span{(1, 2, −1), (3, 7, −2)}, a plane through 0 in ℝ³."
+      "(c) Range = span of the columns = Span{a₁, a₃} (a₂, a₄ are combinations of them) = Span{(1, 2, −1), (3, 7, −2)}, a plane through 0 in ℝ³."
      ],
      "answer": "Dependent (a₂ = −2a₁, a₄ = 7a₁ − 2a₃); neither one-to-one nor onto; range is the plane spanned by (1, 2, −1), (3, 7, −2)."
     },
@@ -666,7 +666,7 @@
     },
     {
      "type": "warn",
-     "text": "Do not use the columns of the RREF as a basis for the range: they are e₁, e₂ here, which need not lie in Col A at all."
+     "text": "Do not use the columns of the RREF as spanning vectors for the range: they are e₁, e₂ here, which need not be outputs of T at all."
     }
    ]
   },
@@ -714,7 +714,7 @@
       [
        "The range of T(x) = Ax is the set of all linear combinations of the columns of A.",
        "<b>True</b>",
-       "Range = Col A."
+       "The range is the set of all Ax, and Ax is a combination of the columns."
       ],
       [
        "A linear map ℝ³ → ℝ² can be one-to-one.",
@@ -729,7 +729,7 @@
       [
        "The composition of two linear maps is linear.",
        "<b>True</b>",
-       "Its matrix is the product of their matrices."
+       "S(T(cu + dv)) = S(cT(u) + dT(v)) = cS(T(u)) + dS(T(v))."
       ],
       [
        "If the columns of A are independent, then T(x) = Ax is onto.",
@@ -744,7 +744,7 @@
       [
        "Rotations of ℝ² are one-to-one and onto.",
        "<b>True</b>",
-       "The rotation matrix has det cos²θ + sin²θ = 1 ≠ 0."
+       "Its columns (cos θ, sin θ) and (−sin θ, cos θ) are nonzero and perpendicular, so not parallel: 2 pivots."
       ]
      ]
     },

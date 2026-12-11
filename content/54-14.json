@@ -61,14 +61,14 @@
     },
     {
      "type": "example",
-     "title": "Read Fourier coefficients from a trig product",
-     "prompt": "Find all Fourier coefficients on [−π, π] of f(x) = (2cos x + 1)sin 2x.",
+     "title": "Read the weights from a trig product",
+     "prompt": "Write f(x) = (2cos x + 1)sin 2x on [−π, π] as a combination of the orthogonal functions 1, cos nx, sin nx.",
      "steps": [
       "Product-to-sum: 2cos x sin 2x = sin(2x + x) + sin(2x − x) = sin 3x + sin x.",
-      "So f(x) = sin x + sin 2x + sin 3x: already a finite Fourier series.",
-      "By uniqueness (orthogonality), b₁ = b₂ = b₃ = 1 and every other coefficient (all aₙ, a₀, bₙ for n ≥ 4) is 0."
+      "So f(x) = sin x + sin 2x + sin 3x: already a finite combination of the orthogonal functions.",
+      "By orthogonality the weights are unique: weight 1 on sin x, sin 2x, sin 3x and weight 0 on every other function of the system (1, every cos nx, and sin nx for n ≥ 4)."
      ],
-     "answer": "b₁ = b₂ = b₃ = 1; all other coefficients 0."
+     "answer": "f = sin x + sin 2x + sin 3x: weight 1 on sin x, sin 2x, sin 3x; 0 on everything else."
     },
     {
      "type": "warn",
@@ -140,33 +140,33 @@
      "title": "Template for computing a Fourier series",
      "items": [
       "Identify L (half the period) and write the frequencies nπx/L.",
-      "Check symmetry: even ⇒ skip bₙ; odd ⇒ skip aₙ and a₀; neither ⇒ compute all.",
+      "Write down all three coefficient integrals a₀, aₙ, bₙ (in general all of them are needed).",
       "Compute a₀ separately (it is (1/L)∫f, often simpler and never has n in a denominator).",
       "Split the integrals at the breakpoints; integrate by parts for x·cos and x·sin (or use the standard integrals).",
       "Simplify with cos nπ = (−1)ⁿ, sin nπ = 0; separate even and odd n if (−1)ⁿ appears.",
-      "Write the series and sanity-check one value with the convergence theorem."
+      "Write the series and sanity-check the constant term: a₀/2 must be the average value of f."
      ]
     },
     {
      "type": "example",
-     "title": "Fourier series of |x| (routine, uses symmetry)",
+     "title": "Fourier series of |x| (routine)",
      "prompt": "Find the Fourier series of f(x) = |x| on (−π, π).",
      "steps": [
-      "Even ⇒ bₙ = 0. a₀ = (2/π)∫₀^π x dx = π ⇒ constant π/2.",
-      "aₙ = (2/π)∫₀^π x cos nx dx = (2/π)·((−1)ⁿ − 1)/n²: −4/(πn²) for odd n, 0 for even n.",
+      "bₙ = (1/π)[∫₋π⁰ (−x) sin nx dx + ∫₀^π x sin nx dx]. Substituting x → −x in the first integral turns it into −∫₀^π x sin nx dx, so the two halves cancel: bₙ = 0.",
+      "The same substitution makes the two halves of a₀ and aₙ equal: a₀ = (2/π)∫₀^π x dx = π ⇒ constant π/2; aₙ = (2/π)∫₀^π x cos nx dx = (2/π)·((−1)ⁿ − 1)/n²: −4/(πn²) for odd n, 0 for even n.",
       "|x| ~ π/2 − (4/π)[cos x + cos 3x/9 + cos 5x/25 + ⋯].",
-      "Check at x = 0 (continuous): 0 = π/2 − (4/π)Σ_odd 1/n² gives Σ_odd 1/n² = π²/8, the known value. ✓"
+      "Check: the constant π/2 is the average value of |x| on (−π, π) (area π² over length 2π). ✓"
      ],
      "answer": "|x| ~ π/2 − (4/π)Σ_odd cos(nx)/n²"
     },
     {
      "type": "example",
-     "title": "Use the memorized series of x and x²",
+     "title": "Split a polynomial into simple pieces",
      "prompt": "Find the Fourier series of f(x) = 2 − x + x² on (−1, 1).",
      "steps": [
-      "L = 1. Split: constant 2, odd part −x, even part x².",
-      "x on [−L, L]: bₙ = 2L(−1)ⁿ⁺¹/(nπ) = 2(−1)ⁿ⁺¹/(nπ); so −x gives bₙ = 2(−1)ⁿ/(nπ).",
-      "x²: a₀/2 = L²/3 = 1/3, aₙ = 4L²(−1)ⁿ/(n²π²) = 4(−1)ⁿ/(n²π²).",
+      "L = 1. Coefficients are integrals, so they add: treat 2, −x and x² separately. The constant 2 only adds 2 to a₀/2.",
+      "x on [−1, 1]: aₙ = ∫₋₁¹ x cos nπx dx = 0 (the halves cancel under x → −x), and bₙ = 2∫₀¹ x sin nπx dx = 2(−1)ⁿ⁺¹/(nπ) (standard integral); so −x gives bₙ = 2(−1)ⁿ/(nπ).",
+      "x²: bₙ = 0 (the halves cancel under x → −x); a₀/2 = (1/2)∫₋₁¹ x² dx = 1/3, aₙ = 2∫₀¹ x² cos nπx dx = 4(−1)ⁿ/(n²π²) (by parts twice).",
       "Constant term: 2 + 1/3 = 7/3."
      ],
      "answer": "f ~ 7/3 + Σₙ≥₁ [4(−1)ⁿ/(n²π²) cos nπx + 2(−1)ⁿ/(nπ) sin nπx]."
@@ -177,8 +177,8 @@
      "prompt": "Find the Fourier series of f = 1 on (−π, 0), f = 3 on (0, π).",
      "steps": [
       "a₀/2 = average value = (1·π + 3·π)/(2π) = 2.",
-      "f − 2 is −1 on (−π, 0) and +1 on (0, π): odd, so every aₙ = 0.",
-      "bₙ = (2/π)∫₀^π 1·sin nx dx = (2/π)·(1 − cos nπ)/n = 2(1 − (−1)ⁿ)/(nπ): 4/(nπ) for odd n, 0 for even n."
+      "aₙ = (1/π)[∫₋π⁰ cos nx dx + 3∫₀^π cos nx dx] = 0, since each piece is a multiple of sin nπ − sin 0 = 0.",
+      "bₙ = (1/π)[∫₋π⁰ sin nx dx + 3∫₀^π sin nx dx] = (1/π)[−(1 − (−1)ⁿ)/n + 3(1 − (−1)ⁿ)/n] = 2(1 − (−1)ⁿ)/(nπ): 4/(nπ) for odd n, 0 for even n."
      ],
      "answer": "f ~ 2 + (4/π)(sin x + sin 3x/3 + sin 5x/5 + ⋯)."
     },
@@ -305,13 +305,13 @@
     },
     {
      "type": "example",
-     "title": "Convergence of a half-range expansion (exam-hard)",
-     "prompt": "f = 1 on (0, 1), f = 0 on (1, 2). To what do its cosine series and its sine series converge at x = 0, 1, 2, 3?",
+     "title": "Convergence for two pulse functions (exam-hard)",
+     "prompt": "On (−2, 2), g = 1 for |x| &lt; 1 and g = 0 for 1 &lt; |x| &lt; 2; h = 1 on (0, 1), h = −1 on (−1, 0) and h = 0 for 1 &lt; |x| &lt; 2. Both are extended with period 4. To what do their Fourier series converge at x = 0, 1, 2, 3?",
      "steps": [
-      "Cosine series = Fourier series of the even 4-periodic extension. At 0: the even extension has 1 on both sides ⇒ 1. At 1: jump 1 → 0 ⇒ ½. At 2: both sides 0 ⇒ 0. At 3 ≡ −1: jump between 0 and 1 ⇒ ½.",
-      "Sine series = odd extension. At 0: −1 on the left, 1 on the right ⇒ 0. At 1: ½. At 2: both sides 0 ⇒ 0. At 3 ≡ −1: the odd extension jumps between 0 and −1 ⇒ −½."
+      "g: at 0, g = 1 on both sides ⇒ 1. At 1: jump 1 → 0 ⇒ ½. At 2: g(2⁻) = 0 and g(−2⁺) = 0 ⇒ 0. At 3 ≡ −1: jump between 0 and 1 ⇒ ½.",
+      "h: at 0, −1 on the left and 1 on the right ⇒ 0. At 1: ½. At 2: both sides 0 ⇒ 0. At 3 ≡ −1: h jumps between 0 and −1 ⇒ −½."
      ],
-     "answer": "Cosine: 1, ½, 0, ½. Sine: 0, ½, 0, −½"
+     "answer": "g: 1, ½, 0, ½. h: 0, ½, 0, −½"
     },
     {
      "type": "example",

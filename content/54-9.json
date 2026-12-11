@@ -96,7 +96,7 @@
      "proof": [
       {
        "type": "p",
-       "text": "If u = 0 it is trivial. Otherwise project v onto u: v = ŷ + z with ŷ = (v·u/u·u)u and z ⟂ u. Pythagoras: ‖v‖² = ‖ŷ‖² + ‖z‖² ≥ ‖ŷ‖² = (u·v)²/‖u‖²."
+       "text": "If u = 0 it is trivial. Otherwise, for every real t, 0 ≤ ‖v − tu‖² = ‖v‖² − 2t(u·v) + t²‖u‖². Take t = (u·v)/(u·u): this gives 0 ≤ ‖v‖² − (u·v)²/‖u‖², i.e. (u·v)² ≤ ‖u‖²‖v‖²."
       }
      ]
     },
@@ -416,7 +416,7 @@
      "type": "steps",
      "title": "Projection onto W and distance to W",
      "items": [
-      "Check that the given basis of W is orthogonal (dot products). If not, do one Gram–Schmidt step first.",
+      "Check that the given basis of W is orthogonal (dot products). If not, first replace x₂ by x₂ minus its projection onto x₁ (projection onto a line).",
       "ŷ = Σ (y·uᵢ/uᵢ·uᵢ)uᵢ, then z = y − ŷ, distance = ‖z‖.",
       "Shortcut: if W⊥ is smaller, project onto W⊥ instead: z = proj onto W⊥, ŷ = y − z. A plane in ℝ³ ⇒ project onto its normal n: distance = |y·n|/‖n‖.",
       "Check z·(each basis vector of W) = 0."
@@ -437,7 +437,7 @@
     },
     {
      "type": "warn",
-     "text": "The sum-of-projections formula needs an ORTHOGONAL basis. With a non-orthogonal basis, first apply Gram–Schmidt, or solve the normal equations AᵀAc = Aᵀy and take ŷ = Ac."
+     "text": "The sum-of-projections formula needs an ORTHOGONAL basis. With a non-orthogonal basis, first make it orthogonal (replace x₂ by x₂ minus its projection onto x₁), or use the normal-vector shortcut below."
     },
     {
      "type": "p",
@@ -459,7 +459,7 @@
      "title": "Non-orthogonal basis: orthogonalize first",
      "prompt": "W = Span{x₁, x₂} with x₁ = (1, 1, 0), x₂ = (1, 0, 1). Find the closest point of W to y = (3, 1, −2) and the distance.",
      "steps": [
-      "x₁·x₂ = 1 ≠ 0, so the basis is not orthogonal. Gram–Schmidt: v₂ = x₂ − (x₂·x₁/x₁·x₁)x₁ = (1, 0, 1) − (1/2)(1, 1, 0) = (1/2, −1/2, 1); scale to v₂ = (1, −1, 2).",
+      "x₁·x₂ = 1 ≠ 0, so the basis is not orthogonal. Replace x₂ by its component orthogonal to x₁ (subtract its projection onto the line through x₁): v₂ = x₂ − (x₂·x₁/x₁·x₁)x₁ = (1, 0, 1) − (1/2)(1, 1, 0) = (1/2, −1/2, 1); scale to v₂ = (1, −1, 2).",
       "y·x₁ = 4, x₁·x₁ = 2 ⇒ 2(1, 1, 0) = (2, 2, 0). y·v₂ = 3 − 1 − 4 = −2, v₂·v₂ = 6 ⇒ −(1/3)(1, −1, 2).",
       "ŷ = (2, 2, 0) + (−1/3, 1/3, −2/3) = (5/3, 7/3, −2/3).",
       "z = y − ŷ = (4/3, −4/3, −4/3); distance = (4/3)√3 = 4/√3.",
@@ -511,19 +511,14 @@
        "‖y − ŷ‖"
       ],
       [
-       "subspace with orthonormal basis (columns of U)",
-       "UUᵀy",
-       "‖y − UUᵀy‖"
+       "subspace with orthonormal basis u₁…uₚ",
+       "Σ(y·uᵢ)uᵢ",
+       "‖y − ŷ‖"
       ],
       [
        "plane in ℝ³ with normal n",
        "y − (y·n/n·n)n",
        "|y·n|/‖n‖"
-      ],
-      [
-       "Col A, any basis",
-       "Ax̂ where AᵀAx̂ = Aᵀy",
-       "‖y − Ax̂‖"
       ]
      ]
     },
@@ -545,7 +540,7 @@
     },
     {
      "type": "tip",
-     "text": "Always check the decomposition: ŷ must lie in W, z must be orthogonal to W, and ‖y‖² = ‖ŷ‖² + ‖z‖². In the last example: 30 = 5 + 25 ✓."
+     "text": "Always check the decomposition: ŷ must lie in W, z must be orthogonal to W, and ‖y‖² = ‖ŷ‖² + ‖z‖². In the last example: y = (2, 0, 1), so 5 = 1 + 4 ✓."
     }
    ]
   },

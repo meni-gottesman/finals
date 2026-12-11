@@ -477,8 +477,8 @@ mk('54-2-indep-tf','54-2',0,r=>{
   const {M,i,j,h0,D,C,disp} = detLinearH(r,n);
   const cols = T_(disp);
   return { prompt:`<p>For what value of h are the columns of the matrix</p>${mat(disp)}<p>linearly <b>dependent</b>?</p>`,
-    kind:'num', answer: ans(h0), hint:'n vectors in ℝⁿ are dependent ⇔ det = 0 (⇔ some column lacks a pivot). Expand / row reduce keeping h.',
-    solution:`<p>n vectors in ℝⁿ are dependent ⇔ det = 0. ${linHWork(M,i,j,D,C)}. Dependent ⇔ ${fs(C)}h ${D.sign()<0?'−':'+'} ${fs(D.abs())} = 0 ⇔ h = ${fs(h0)}.</p>`, _d:{M,i,j} };
+    kind:'num', answer: ans(h0), hint:'n vectors in ℝⁿ are dependent ⇔ some column lacks a pivot. Row reduce keeping h, pivoting on the h-free rows first.',
+    solution:`<p>n vectors in ℝⁿ are dependent ⇔ [v₁ ⋯ vₙ] has a column without a pivot. Row reduce, using the rows other than row ${i+1} as pivot rows: with row ${i+1} and column ${j+1} deleted, the h-free part has a pivot in every row, so these rows clear row ${i+1} in every column except column ${j+1}, with no division by an expression in h. Row ${i+1} is left with the single entry h − ${fsp(h0)} in column ${j+1}. So column ${j+1} lacks a pivot (dependent) ⇔ h − ${fsp(h0)} = 0 ⇔ h = ${fs(h0)}.</p>`, _d:{M,i,j} };
 })),
 mk('54-2-std-geom','54-2',2,r=>{
   const k = rnz(r,-3,3);
@@ -497,8 +497,8 @@ mk('54-2-std-geom','54-2',2,r=>{
   const [o1,o2] = r.sample(OPS,2);
   const Mx = imul(o2.m, o1.m); need(!(Mx[0][0]===Mx[1][1] && Mx[0][1]===0 && Mx[1][0]===0 && Mx[0][0]===1));
   return { prompt:`<p>T: ℝ² → ℝ² first performs a <b>${o1.d}</b> and then a <b>${o2.d}</b>. Find the standard matrix of T. Enter its entries row by row (a₁₁, a₁₂, a₂₁, a₂₂).</p>`,
-    kind:'list', answer: Mx.flat(), hint:'Standard matrix = [T(e₁) T(e₂)]. For a composition, the matrix of the step done FIRST goes on the RIGHT.',
-    solution:`<p>Matrix of step 1: ${mat(o1.m)}, step 2: ${mat(o2.m)}. T(x) = B(Ax), so the standard matrix is BA = ${mat(Mx)} (not AB — order matters). Check: T(e₁) = ${tup([Mx[0][0],Mx[1][0]])}, T(e₂) = ${tup([Mx[0][1],Mx[1][1]])}.</p>`, _d:{t1:o1.t, t2:o2.t} };
+    kind:'list', answer: Mx.flat(), hint:'Standard matrix = [T(e₁) T(e₂)]. Push e₁ and e₂ through the FIRST step, then the second.',
+    solution:`<p>Matrix of step 1: ${mat(o1.m)}, step 2: ${mat(o2.m)}. Step 1 sends e₁ to its first column ${tup([o1.m[0][0],o1.m[1][0]])} and e₂ to ${tup([o1.m[0][1],o1.m[1][1]])}; step 2 then sends these to ${tup([Mx[0][0],Mx[1][0]])} and ${tup([Mx[0][1],Mx[1][1]])}. So the standard matrix is [T(e₁) T(e₂)] = ${mat(Mx)} (doing the steps in the other order gives a different matrix). Check: T(e₁) = ${tup([Mx[0][0],Mx[1][0]])}, T(e₂) = ${tup([Mx[0][1],Mx[1][1]])}.</p>`, _d:{t1:o1.t, t2:o2.t} };
 }),
 mk('54-2-std-images','54-2',2,r=>{
   const U = randUnimod(r,2,4); const u = [U[0][0],U[1][0]], v = [U[0][1],U[1][1]];
@@ -506,8 +506,8 @@ mk('54-2-std-images','54-2',2,r=>{
   const m = r.int(2,3); const A = Array.from({length:m},()=>rvec(r,2,-4,4)); need(rank(A)>=1);
   const p = imv(A,u), q = imv(A,v);
   return { prompt:`<p>A linear transformation T: ℝ² → ℝ${sup(m)} satisfies T${tup(u)} = ${tup(p)} and T${tup(v)} = ${tup(q)}. Find the standard matrix A of T. Enter its entries row by row.</p>`,
-    kind:'list', answer: A.flat(), hint:'Write e₁ and e₂ as combinations of the given inputs (invert [u v]) and use linearity; or A = [T(u) T(v)]·[u v]⁻¹.',
-    solution:`<p>A[u v] = [T(u) T(v)], so A = [T(u) T(v)][u v]⁻¹. Here [u v] = ${mat(U)}, det = ${fs(det(U))}, inverse ${mat(inv(U))}. Then A = ${mat(T_([p,q]))}·${mat(inv(U))} = ${mat(A)}.</p>`, _d:{u,v,p,q} };
+    kind:'list', answer: A.flat(), hint:'Write e₁ and e₂ as combinations of u and v (row reduce [u v | e₁ e₂]) and use linearity: A = [T(e₁) T(e₂)].',
+    solution:`<p>Row reduce [u v | e₁ e₂] = ${mat(U.map((row,a)=>row.concat(a===0?[1,0]:[0,1])),2)} ~ [I | W] with W = ${mat(inv(U))}. Column 1 of W gives e₁ = (${fs(inv(U)[0][0])})u + (${fs(inv(U)[1][0])})v and column 2 gives e₂ = (${fs(inv(U)[0][1])})u + (${fs(inv(U)[1][1])})v. By linearity T(e₁) = (${fs(inv(U)[0][0])})T(u) + (${fs(inv(U)[1][0])})T(v) = ${tup(A.map(row=>row[0]))} and T(e₂) = (${fs(inv(U)[0][1])})T(u) + (${fs(inv(U)[1][1])})T(v) = ${tup(A.map(row=>row[1]))}. So A = [T(e₁) T(e₂)] = ${mat(A)}.</p>`, _d:{u,v,p,q} };
 }),
 mk('54-2-onto-11','54-2',3,r=>{
   const m = r.int(2,4), n = r.int(2,4); const rk = r.int(Math.max(1,Math.min(m,n)-1), Math.min(m,n));
@@ -589,8 +589,8 @@ mk('54-3-cancel-trap','54-3',0,r=>{
   const Cd = C.map((row,a)=>row.map((v,b)=>(a===i&&b===j)?'x':fs(v)));
   const AB = imul(A,B);
   return { prompt:`<p>Let A = ${mat(A)}, B = ${mat(B)}, C = ${mat(Cd)}.</p><p>Find x such that AB = AC. (Notice the answer makes C ≠ B.)</p>`, kind:'num', answer:x,
-    hint:'AB = AC ⇔ A(C − B) = 0, so every column of C − B must lie in Nul A. A is singular, so cancellation fails.',
-    solution:`<p>A has rank 1 (det = 0), Nul A = Span{${tup(nv)}}. AB = AC ⇔ A(C − B) = 0 ⇔ each column of C − B is a multiple of ${tup(nv)}. Column ${j+1} of C − B has known entry ${fs(C[1-i][j]-B[1-i][j])} in row ${2-i}, so the multiple is t = ${fs(z[j])}, and row ${i+1} must be t·${fsp(nv[i])} = ${fs(nv[i]*z[j])}: x = ${fs(B[i][j])} + ${fsp(nv[i]*z[j])} = ${fs(x)}. Indeed AB = AC = ${mat(AB)} though B ≠ C.</p>`,
+    hint:'AB = AC ⇔ A(C − B) = 0, so every column of C − B must solve Ax = 0. A is singular, so cancellation fails.',
+    solution:`<p>A has only one pivot (its columns are multiples of each other), so Ax = 0 has the nontrivial solutions x = t·${tup(nv)}. AB = AC ⇔ A(C − B) = 0 ⇔ each column of C − B is a multiple of ${tup(nv)}. Column ${j+1} of C − B has known entry ${fs(C[1-i][j]-B[1-i][j])} in row ${2-i}, so the multiple is t = ${fs(z[j])}, and row ${i+1} must be t·${fsp(nv[i])} = ${fs(nv[i]*z[j])}: x = ${fs(B[i][j])} + ${fsp(nv[i]*z[j])} = ${fs(x)}. Indeed AB = AC = ${mat(AB)} though B ≠ C.</p>`,
     _d:{A,B,C,i,j} };
 }),
 mk('54-3-inverse-3x3','54-3',1,r=>{
@@ -598,15 +598,15 @@ mk('54-3-inverse-3x3','54-3',1,r=>{
   const entries = byRow ? Ai[k-1] : Ai.map(x=>x[k-1]);
   return { prompt:`<p>Find the inverse of</p>${mat(A)}<p>by row reducing [A | I]. Enter <b>${byRow?'row':'column'} ${k}</b> of A⁻¹.</p>`, kind:'list', answer: ansL(entries),
     hint:'Row reduce the 3×6 matrix [A | I] until the left block is I; the right block is A⁻¹. Check AA⁻¹ = I.',
-    solution:`<p>[A | I] ~ [I | A⁻¹] with A⁻¹ = </p>${mat(Ai)}<p>(det A = ${fs(det(A))}, which is why all entries are integers.) ${byRow?'Row':'Column'} ${k}: ${tup(entries)}.</p>`, _d:{A, k, byRow} };
+    solution:`<p>[A | I] ~ [I | A⁻¹] with A⁻¹ = </p>${mat(Ai)}<p>${byRow?'Row':'Column'} ${k}: ${tup(entries)}.</p>`, _d:{A, k, byRow} };
 }),
 mk('54-3-inverse-frac','54-3',1,r=>{
   const A = Array.from({length:3},()=>rvec(r,3,-3,3)); const d = det(A); need([2,3,4,5,6].includes(Math.abs(d.n)) && d.d===1);
   const Ai = inv(A); const i = r.int(0,2), j = r.int(0,2); need(!Ai[i][j].isInt());
   const cof = (a,b)=>{ const m=A.filter((_,x)=>x!==a).map(row=>row.filter((_,y)=>y!==b)); return ((a+b)%2?-1:1)*(m[0][0]*m[1][1]-m[0][1]*m[1][0]); };
   return { prompt:`<p>Let A = </p>${mat(A)}<p>Find the (${i+1}, ${j+1}) entry of A⁻¹.</p>`, kind:'num', answer: ans(Ai[i][j]),
-    hint:'Either row reduce [A | I], or use (A⁻¹)ᵢⱼ = Cⱼᵢ / det A (note the transposed cofactor).',
-    solution:`<p>det A = ${fs(d)}. (A⁻¹)${sub(i+1)}${sub(j+1)} = C${sub(j+1)}${sub(i+1)}/det A = ${fs(cof(j,i))}/${fsp(d)} = ${fs(Ai[i][j])}. Full inverse:</p>${mat(Ai)}`, _d:{A,i,j} };
+    hint:'Column j of A⁻¹ solves Ax = eⱼ: row reduce [A | eⱼ] (or all of [A | I]) and read off entry i.',
+    solution:`<p>Column ${j+1} of A⁻¹ is the solution x of Ax = e${sub(j+1)}. Row reducing [A | e${sub(j+1)}] ~ [I | x] gives x = ${tup(Ai.map(row=>row[j]))}, so (A⁻¹)${sub(i+1)}${sub(j+1)} = ${fs(Ai[i][j])}. Full inverse:</p>${mat(Ai)}`, _d:{A,i,j} };
 }),
 mk('54-3-matrix-eq','54-3',2,r=>{
   const form = r.pick(['AXB','XA','AX2X','AXt','conj']);
@@ -626,7 +626,7 @@ mk('54-3-solve-AXB','54-3',2,r=>{
   const Ab = A.map((row,i)=>row.concat(B[i]));
   return { prompt:`<p>Solve AX = B for the 3×2 matrix X, where</p><p>A = ${mat(A)}, B = ${mat(B)}</p><p>Enter X row by row (6 numbers).</p>`, kind:'list', answer:X.flat(),
     hint:'Row reduce [A | B] (both columns of B at once); the right block becomes X = A⁻¹B.',
-    solution:`<p>AX = B means X = A⁻¹B, and row reducing [A | B] applies A⁻¹ to every column of B at once. A has determinant ±1 (A⁻¹ = ${mat(inv(A))}). [A | B] = ${mat(Ab,3)} ~ [I | X] with X = A⁻¹B = ${mat(X)}. Check: A·X = B.</p>`, _d:{A,B} };
+    solution:`<p>AX = B means X = A⁻¹B, and row reducing [A | B] applies A⁻¹ to every column of B at once. (A⁻¹ = ${mat(inv(A))}.) [A | B] = ${mat(Ab,3)} ~ [I | X] with X = A⁻¹B = ${mat(X)}. Check: A·X = B.</p>`, _d:{A,B} };
 }),
 mk('54-3-elem-inverse','54-3',3,r=>{
   const e1 = elemRandom(r,3), e2 = elemRandom(r,3); const P = fmul(e2.E, e1.E); const X = inv(P);
@@ -2141,8 +2141,8 @@ mk('54-3-imt-concrete','54-3',4,r=>{
   else { A = randRank(r,3,3,2,8).A; need(A.flat().filter(x=>x===0).length<=2); }
   const chosen = r.sample(IMT_POOL(n),5); const d = det(A);
   return { prompt:`<p>Let A = ${mat(A)}. Select <b>all</b> statements that are true for this A.</p>`, kind:'multi', choices: chosen.map(p=>p[0]), answer: chosen.map((p,i)=>(p[1]===invt)?i:-1).filter(i=>i>=0),
-    hint:'Decide ONE thing — is A invertible (det ≠ 0 / 3 pivots)? — then the IMT settles every statement at once.',
-    solution:`<p>det A = ${fs(d)} ⇒ A is ${invt?'invertible':'singular (rank 2)'}. Hence:</p><ul>${chosen.map(p=>'<li>'+p[0]+' — '+((p[1]===invt)?'TRUE':'FALSE')+'</li>').join('')}</ul>`, _d:{A, ids: chosen.map(p=>p[2])} };
+    hint:'Decide ONE thing — is A invertible (3 pivots)? — then the IMT settles every statement at once.',
+    solution:`<p>RREF(A) = ${mat(rref(A).R)}: ${invt?'3 pivots ⇒ A is invertible':'only 2 pivots ⇒ A is singular'}. Hence:</p><ul>${chosen.map(p=>'<li>'+p[0]+' — '+((p[1]===invt)?'TRUE':'FALSE')+'</li>').join('')}</ul>`, _d:{A, ids: chosen.map(p=>p[2])} };
 }),
 mk('54-3-tf-zeroprod','54-3',5,r=>{
   const u = rvec(r,2,-3,3), w = rvec(r,2,-3,3); need(u.some(x=>x) && w.some(x=>x));
@@ -2153,7 +2153,7 @@ mk('54-3-tf-zeroprod','54-3',5,r=>{
   const which = r.pick(['AB','BA']); const P = which==='AB'?imul(A,B):imul(B,A); const zero = P.flat().every(x=>x===0);
   return { prompt:`<p>Let A = ${mat(A)} and B = ${mat(B)} (both nonzero). True or false: ${which==='AB'?'AB':'BA'} = 0.</p>`, kind:'tf', answer: zero,
     hint:'Just multiply. For matrices, a product can be 0 with neither factor 0 (unlike numbers), and AB = 0 does not imply BA = 0.',
-    solution:`<p>${which} = ${mat(P)}. ${zero?'TRUE — a product of two NONZERO matrices can be the zero matrix (each column of the right factor lies in the null space of the left one).':'FALSE.'}</p>`, _d:{A,B,which} };
+    solution:`<p>${which} = ${mat(P)}. ${zero?'TRUE — a product of two NONZERO matrices can be the zero matrix (each column of the right factor solves (left factor)x = 0).':'FALSE.'}</p>`, _d:{A,B,which} };
 }),
 );
 
@@ -2508,7 +2508,7 @@ mk('54-1-tf-concept','54-1',5,r=>{
   const ra = rank(A), rb = rank(B); const same = JSON.stringify(rref(A).R.map(x=>x.map(String))) === JSON.stringify(rref(B).R.map(x=>x.map(String)));
   return { prompt:`<p>A = ${mat(A)} and B = ${mat(B)} differ only in entry (${i+1}, ${j+1}). True or false: A and B are row equivalent.</p>`, kind:'tf', answer: same,
     hint:'Row equivalent ⇔ same reduced echelon form. Changing one entry can keep it (e.g. both invertible: both reduce to I) or change it.',
-    solution:`<p>${same?'TRUE':'FALSE'}. RREF(A) = ${mat(rref(A).R)} (rank ${ra}), RREF(B) = ${mat(rref(B).R)} (rank ${rb}). Row equivalent ⇔ the reduced echelon forms agree${same?'':'; they do not'}.</p>`, _d:{A, B} };
+    solution:`<p>${same?'TRUE':'FALSE'}. RREF(A) = ${mat(rref(A).R)} (${ra} pivots), RREF(B) = ${mat(rref(B).R)} (${rb} pivots). Row equivalent ⇔ the reduced echelon forms agree${same?'':'; they do not'}.</p>`, _d:{A, B} };
 }),
 );
 
@@ -2572,8 +2572,8 @@ mkH('54-1-hard-two-h','54-1',2,r=>{
   const S = M.map((row,a)=>row.map((x,bb)=>isH(a,bb)?'h':fs(x)).concat([fs(b[a])]));
   const show = h => { const R = rref(At(h).map((row,i)=>row.concat([b[i]]))); return `h = ${fs(h)}: [A | b] ~ ${mat(R.R,3)} ${R.piv.includes(3)?'has a pivot in the augmented column ⇒ inconsistent (no solution)':'has no pivot in the augmented column and a free variable ⇒ infinitely many solutions'}.`; };
   return { prompt:`<p>Consider the linear system with augmented matrix</p>${mat(S,3)}<p>Exactly two values of h make the coefficient matrix singular; for one of them the system has infinitely many solutions and for the other it has none. Enter the value of h giving infinitely many solutions, then the value giving no solution.</p>`,
-    kind:'list', answer:[hInf,hNo], hint:'det A(h) is quadratic in h. At each root row reduce [A | b] and look for a pivot in the last column.',
-    solution:`<p>Step 1. Coefficient matrix: ${E.html}, with roots h = ${fs(rt[0])} and h = ${fs(rt[1])}. For any other h, A is invertible ⇒ exactly one solution.</p><p>Step 2. ${show(rt[0])}</p><p>Step 3. ${show(rt[1])}</p><p>Answer: infinitely many solutions at h = ${fs(hInf)}, none at h = ${fs(hNo)}.</p>`,
+    kind:'list', answer:[hInf,hNo], hint:'Row reduce A(h) keeping h: losing the third pivot gives a quadratic equation in h. At each root row reduce [A | b] and look for a pivot in the last column.',
+    solution:`<p>Step 1. Row reduce the coefficient matrix A(h) carrying h along and clearing denominators: it loses its third pivot exactly when ${pS(E.p,'h')} = 0, with roots h = ${fs(rt[0])} and h = ${fs(rt[1])}. For any other h, A has 3 pivots ⇒ exactly one solution.</p><p>Step 2. ${show(rt[0])}</p><p>Step 3. ${show(rt[1])}</p><p>Answer: infinitely many solutions at h = ${fs(hInf)}, none at h = ${fs(hNo)}.</p>`,
     _d:{M, pos:[[i1,j1],[i2,j2]], b} };
 }),
 mkH('54-1-hard-pvf-constraint','54-1',3,r=>{
@@ -2599,8 +2599,8 @@ mkH('54-1-hard-span-hk','54-1',4,r=>{
   const VP = [[[v1[0]],[v2[0]],[w[0]]],[[v1[1]],[v2[1]],[w[1]]],[[v1[2]],[v2[2]],[0,1]]];
   const E = expandH(VP,2);
   return { prompt:`<p>Let v₁ = ${col(v1)}, v₂ = ${col(v2)}, v₃ = ${matS([[w[0]],[w[1]],['h']])} and b = ${matS([[b1],[b2],['k']])}.</p><p>(1) Find the value of h for which {v₁, v₂, v₃} does NOT span ℝ³. (2) For that h, find the value of k for which b ∈ Span{v₁, v₂, v₃}. Enter h, then k.</p>`,
-    kind:'list', answer:[h0, ans(k0)], hint:'Columns span ℝ³ ⇔ det ≠ 0. When they do not, the span is a plane: b must be a combination of the independent columns.',
-    solution:`<p>Step 1. det[v₁ v₂ v₃]: ${E.html}. It vanishes only at h = ${fs(h0)}; for any other h there are 3 pivots and the columns span ℝ³.</p><p>Step 2. At h = ${fs(h0)}: v₃ = ${fs(al)}v₁ ${be<0?'−':'+'} ${fs(Math.abs(be))}v₂, so Span{v₁,v₂,v₃} = Span{v₁,v₂} (a plane).</p><p>Step 3. b = c₁v₁ + c₂v₂: the first two rows give ${fs(v1[0])}c₁ + ${fsp(v2[0])}c₂ = ${fs(b1)}, ${fs(v1[1])}c₁ + ${fsp(v2[1])}c₂ = ${fs(b2)} ⇒ c₁ = ${fs(c1)}, c₂ = ${fs(c2)}. The third row forces k = ${fs(c1)}·${fsp(v1[2])} + ${fsp(c2)}·${fsp(v2[2])} = ${fs(k0)}.</p>`,
+    kind:'list', answer:[h0, ans(k0)], hint:'Columns span ℝ³ ⇔ a pivot in every row. Compare v₃ with a combination of v₁, v₂ that matches its first two entries. When they do not span, the span is a plane: b must be a combination of the independent columns.',
+    solution:`<p>Step 1. v₃ − (${fs(al)})v₁ − (${fs(be)})v₂ = (0, 0, h − ${fsp(h0)}), and v₁, v₂ already give pivots in rows 1–2 (${fs(v1[0])}·${fsp(v2[1])} − ${fsp(v1[1])}·${fsp(v2[0])} ≠ 0). So row reducing [v₁ v₂ v₃] leaves h − ${fsp(h0)} as the third pivot: for h ≠ ${fs(h0)} there are 3 pivots and the columns span ℝ³; at h = ${fs(h0)} there are only 2.</p><p>Step 2. At h = ${fs(h0)}: v₃ = ${fs(al)}v₁ ${be<0?'−':'+'} ${fs(Math.abs(be))}v₂, so Span{v₁,v₂,v₃} = Span{v₁,v₂} (a plane).</p><p>Step 3. b = c₁v₁ + c₂v₂: the first two rows give ${fs(v1[0])}c₁ + ${fsp(v2[0])}c₂ = ${fs(b1)}, ${fs(v1[1])}c₁ + ${fsp(v2[1])}c₂ = ${fs(b2)} ⇒ c₁ = ${fs(c1)}, c₂ = ${fs(c2)}. The third row forces k = ${fs(c1)}·${fsp(v1[2])} + ${fsp(c2)}·${fsp(v2[2])} = ${fs(k0)}.</p>`,
     _d:{v1, v2, w, b1, b2} };
 }),
 );
@@ -2620,8 +2620,8 @@ mkH('54-2-hard-std-3d','54-2',2,r=>{
   const U=randUnimod(r,3,3); const P=[rvec(r,3,-4,4),rvec(r,3,-4,4)]; const Ui=inv(U); const A=fmul(P,Ui); need(maxAbs(A)<=12);
   need(A.flat().filter(x=>x.isZero()).length<=2);
   return { prompt:`<p>T : ℝ³ → ℝ² is linear with</p><p>T${col(colOf(U,0))} = ${col(colOf(P,0))}, T${col(colOf(U,1))} = ${col(colOf(P,1))}, T${col(colOf(U,2))} = ${col(colOf(P,2))}.</p><p>Find the standard matrix A of T. Enter its entries row by row (6 numbers).</p>`,
-    kind:'list', answer: ansL(A.flat()), hint:'Put the given inputs as columns of U and the outputs as columns of P: AU = P, so A = PU⁻¹.',
-    solution:`<p>Step 1. A[u₁ u₂ u₃] = [T(u₁) T(u₂) T(u₃)], i.e. AU = P with U = ${mat(U)}, P = ${mat(P)}.</p><p>Step 2. Row reduce [U | I] ~ [I | U⁻¹]: U⁻¹ = ${mat(Ui)}.</p><p>Step 3. A = PU⁻¹ = ${mat(A)}. (Check: A·u₁ = ${tup(fmv(A,colOf(U,0)))} = T(u₁).)</p>`, _d:{U, P} };
+    kind:'list', answer: ansL(A.flat()), hint:'Write each eⱼ as a combination of the given inputs (row reduce [U | I], U = [u₁ u₂ u₃]) and use linearity: column j of A is T(eⱼ).',
+    solution:`<p>Step 1. Put the inputs in U = ${mat(U)} and the outputs in P = [T(u₁) T(u₂) T(u₃)] = ${mat(P)}.</p><p>Step 2. Row reduce [U | I] ~ [I | W] with W = ${mat(Ui)}. Column j of W holds the weights with eⱼ = w₁ⱼu₁ + w₂ⱼu₂ + w₃ⱼu₃.</p><p>Step 3. By linearity T(eⱼ) = w₁ⱼT(u₁) + w₂ⱼT(u₂) + w₃ⱼT(u₃) = P·(column j of W). So A = [T(e₁) T(e₂) T(e₃)] = ${mat(A)}. (Check: A·u₁ = ${tup(fmv(A,colOf(U,0)))} = T(u₁).)</p>`, _d:{U, P} };
 }),
 mkH('54-2-hard-onto-h','54-2',3,r=>{
   const wide = r.bool(); const r1=rvec(r,4,-3,3), r2=rvec(r,4,-3,3); need(rank([r1,r2])===2);
@@ -2632,8 +2632,8 @@ mkH('54-2-hard-onto-h','54-2',3,r=>{
   const pos = k => ord.indexOf(k)+1; const what = wide?'row':'column';
   const sym = wide ? 'R' : 'a'; const nmv = k => sym+sub(pos(k));
   return { prompt: wide ? `<p>T : ℝ⁴ → ℝ³ is T(x) = Ax with A = ${matS(A)}.</p><p>For which value of h is T NOT onto ℝ³?</p>` : `<p>T : ℝ³ → ℝ⁴ is T(x) = Ax with A = ${matS(A)}.</p><p>For which value of h is T NOT one-to-one?</p>`,
-    kind:'num', answer:h0, hint: wide?'Onto ⇔ a pivot in every row ⇔ rank 3. Find the combination of the two h-free rows that matches the h-row.':'One-to-one ⇔ a pivot in every column ⇔ the columns are independent.',
-    solution:`<p>Step 1. ${wide?'T is onto ⇔ A has a pivot in every row ⇔ rank A = 3. (T is never one-to-one: 4 columns, at most 3 pivots.)':'T is one-to-one ⇔ A has a pivot in every column ⇔ its columns are independent. (T is never onto ℝ⁴: only 3 columns.)'}</p><p>Step 2. The ${what}s ${nmv(0)} and ${nmv(1)} are independent, and ${nmv(2)} − (${fs(al)})${nmv(0)} − (${fs(be)})${nmv(1)} has every entry 0 except entry ${p+1}, which is h − ${fsp(h0)}.</p><p>Step 3. So the rank drops to 2 exactly when h = ${fs(h0)}; for every other h the rank is 3. Answer: h = ${fs(h0)}.</p>`,
+    kind:'num', answer:h0, hint: wide?'Onto ⇔ a pivot in every row ⇔ 3 pivots. Find the combination of the two h-free rows that matches the h-row.':'One-to-one ⇔ a pivot in every column ⇔ the columns are independent.',
+    solution:`<p>Step 1. ${wide?'T is onto ⇔ A has a pivot in every row ⇔ A has 3 pivots. (T is never one-to-one: 4 columns, at most 3 pivots.)':'T is one-to-one ⇔ A has a pivot in every column ⇔ its columns are independent. (T is never onto ℝ⁴: only 3 columns.)'}</p><p>Step 2. The ${what}s ${nmv(0)} and ${nmv(1)} are independent, and ${nmv(2)} − (${fs(al)})${nmv(0)} − (${fs(be)})${nmv(1)} has every entry 0 except entry ${p+1}, which is h − ${fsp(h0)}.</p><p>Step 3. So the number of pivots drops to 2 exactly when h = ${fs(h0)}; for every other h there are 3 pivots. Answer: h = ${fs(h0)}.</p>`,
     _d:{r1, r2, w, p, ord, wide} };
 }),
 );
@@ -2645,12 +2645,12 @@ mkH('54-3-hard-matrix-eq','54-3',2,r=>{
   const okd = d => !d.isZero() && d.isInt() && Math.abs(d.n)<=3;
   let X, eq, st;
   if(form==='AXBXC' || form==='XAXBC'){ const D=A.map((row,i)=>row.map((x,j)=>x-B[i][j])); need(okd(det(D))); const Di=inv(D);
-    if(form==='AXBXC'){ X=fmul(Di,C); eq='AX = BX + C'; st=`AX − BX = C ⇒ (A − B)X = C (X factors out on the RIGHT). A − B = ${mat(D)}, det = ${fs(det(D))}, (A − B)⁻¹ = ${mat(Di)}. Multiply on the LEFT: X = (A − B)⁻¹C = ${mat(X)}.`; }
-    else { X=fmul(C,Di); eq='XA = XB + C'; st=`XA − XB = C ⇒ X(A − B) = C (X factors out on the LEFT). A − B = ${mat(D)}, det = ${fs(det(D))}, (A − B)⁻¹ = ${mat(Di)}. Multiply on the RIGHT: X = C(A − B)⁻¹ = ${mat(X)}.`; } }
+    if(form==='AXBXC'){ X=fmul(Di,C); eq='AX = BX + C'; st=`AX − BX = C ⇒ (A − B)X = C (X factors out on the RIGHT). A − B = ${mat(D)}, (A − B)⁻¹ = ${mat(Di)}. Multiply on the LEFT: X = (A − B)⁻¹C = ${mat(X)}.`; }
+    else { X=fmul(C,Di); eq='XA = XB + C'; st=`XA − XB = C ⇒ X(A − B) = C (X factors out on the LEFT). A − B = ${mat(D)}, (A − B)⁻¹ = ${mat(Di)}. Multiply on the RIGHT: X = C(A − B)⁻¹ = ${mat(X)}.`; } }
   else if(form==='invsum'){ need(okd(det(B))); const Bi=inv(B); X=Bi.map((row,i)=>row.map((x,j)=>x.sub(A[i][j]))); eq='(A + X)⁻¹ = B';
-    st=`Invert both sides: A + X = B⁻¹. det B = ${fs(det(B))}, B⁻¹ = ${mat(Bi)}. X = B⁻¹ − A = ${mat(X)}.`; }
+    st=`Invert both sides: A + X = B⁻¹. B⁻¹ = ${mat(Bi)}. X = B⁻¹ − A = ${mat(X)}.`; }
   else if(form==='conj'){ need(okd(det(A))); const Ai=inv(A); X=fmul(fmul(A,B),Ai); eq='A⁻¹XA = B';
-    st=`Multiply by A on the left and A⁻¹ on the right: X = ABA⁻¹. det A = ${fs(det(A))}, A⁻¹ = ${mat(Ai)}, AB = ${mat(imul(A,B))}, X = (AB)A⁻¹ = ${mat(X)}.`; }
+    st=`Multiply by A on the left and A⁻¹ on the right: X = ABA⁻¹. A⁻¹ = ${mat(Ai)}, AB = ${mat(imul(A,B))}, X = (AB)A⁻¹ = ${mat(X)}.`; }
   else { need(okd(det(A)) && okd(det(B))); const At=T_(A), Ati=inv(At), Bi=inv(B); X=fmul(Ati,Bi); eq='(AᵀX)⁻¹ = B';
     st=`Invert: AᵀX = B⁻¹, so X = (Aᵀ)⁻¹B⁻¹. Aᵀ = ${mat(At)}, (Aᵀ)⁻¹ = ${mat(Ati)}, B⁻¹ = ${mat(Bi)}, X = ${mat(X)}.`; }
   need(X.flat().some(x=>!x.isZero()));
@@ -2667,8 +2667,8 @@ mkH('54-3-hard-inv-h','54-3',1,r=>{
   const ii=r.int(0,2), jj=r.int(0,2); need(!Ai[ii][jj].isZero() || r.int(0,4)===0);
   const minor = A1.filter((_,a)=>a!==jj).map(row=>row.filter((_,b)=>b!==ii)); const cof = det(minor).mul((ii+jj)%2?-1:1);
   return { prompt:`<p>A(h) = ${matS(M.map((row,a)=>row.map((x,b)=>a===i&&b===j?'h':x)))}.</p><p>(1) Find the value h₀ for which A(h) is NOT invertible. (2) For h = ${fs(h1)}, find the (${ii+1}, ${jj+1}) entry of A⁻¹. Enter h₀, then the entry.</p>`,
-    kind:'list', answer:[ans(h0), ans(Ai[ii][jj])], hint:'det A(h) is linear in h. For one entry of A⁻¹ use (A⁻¹)ᵢⱼ = Cⱼᵢ / det A (note the transpose of indices).',
-    solution:`<p>Step 1. ${E.html} = 0 ⇔ h = ${fs(h0)}.</p><p>Step 2. At h = ${fs(h1)}: det A = ${fs(D1)}.</p><p>Step 3. (A⁻¹)<sub>${ii+1}${jj+1}</sub> = C<sub>${jj+1}${ii+1}</sub>/det A (adjugate = transpose of the cofactor matrix). C<sub>${jj+1}${ii+1}</sub> = (−1)<sup>${ii+jj+2}</sup>·det${mat(minor)} = ${fs(cof)}, so the entry is ${fs(cof)}/${fsp(D1)} = ${fs(Ai[ii][jj])}.</p>`,
+    kind:'list', answer:[ans(h0), ans(Ai[ii][jj])], hint:'Row reduce with the h-free rows as pivot rows; the h-row ends as h − h₀ in one column. For one entry of A⁻¹, column j of A⁻¹ solves Ax = eⱼ.',
+    solution:`<p>Step 1. Use the two rows other than row ${i+1} as pivot rows: with row ${i+1} and column ${j+1} deleted they have two pivots, so they clear row ${i+1} in both columns other than column ${j+1}. Row ${i+1} is left with the single entry h − ${fsp(h0)} in column ${j+1}, so A(h) has 3 pivots (invertible) ⇔ h ≠ ${fs(h0)}.</p><p>Step 2. At h = ${fs(h1)}, column ${jj+1} of A⁻¹ is the solution x of Ax = e<sub>${jj+1}</sub>. Row reducing [A | e<sub>${jj+1}</sub>] ~ [I | x] gives x = ${tup(Ai.map(row=>row[jj]))}.</p><p>Step 3. The (${ii+1}, ${jj+1}) entry of A⁻¹ is entry ${ii+1} of x: ${fs(Ai[ii][jj])}.</p>`,
     _d:{M, i, j, h1, ii, jj} };
 }),
 mkH('54-3-hard-elem-recover','54-3',3,r=>{
@@ -2740,7 +2740,7 @@ mkH('54-5-hard-nul-h','54-5',1,r=>{
   const u=[R[0][2].neg(),R[1][2].neg(),F1,F0], v=[R[0][3].neg(),R[1][3].neg(),F0,F1];
   return { prompt:`<p>A = ${matS(Ah('h').map(row=>row.map(x=>typeof x==='string'?x:fs(x))))}.</p><p>(1) Find the value h₀ for which rank A < 3. (2) For h = h₀, write Nul A in parametric vector form with free variables x₃, x₄ and give the vector of Nul A with x₃ = ${fs(s)}, x₄ = ${fs(t)}. Enter h₀, then x₁, x₂ of that vector.</p>`,
     kind:'list', answer:[h0, ans(x1), ans(x2)], hint:'Row 3 minus a combination of rows 1, 2 leaves only (h − h₀) in one entry. Then RREF and parametric form.',
-    solution:`<p>Step 1. R₃ − (${fs(al)})R₁ − (${fs(be)})R₂ = (h − ${fsp(h0)})e<sub>${p+1}</sub>, and R₁, R₂ are independent. So rank A = 3 unless h = ${fs(h0)}, where rank A = 2 and dim Nul A = 4 − 2 = 2.</p><p>Step 2. At h = ${fs(h0)}: A ~ ${mat(R)}.</p><p>Step 3. Nul A = {x₃u + x₄v} with u = ${tup(u)}, v = ${tup(v)}.</p><p>Step 4. x = (${fs(s)})u + (${fs(t)})v = ${tup([x1,x2,F.of(s),F.of(t)])}.</p>`,
+    solution:`<p>Step 1. R₃ − (${fs(al)})R₁ − (${fs(be)})R₂ = (h − ${fsp(h0)})e<sub>${p+1}</sub>, and R₁, R₂ are independent. So A has 3 pivots unless h = ${fs(h0)}, where it has only 2 pivots and hence 2 free variables.</p><p>Step 2. At h = ${fs(h0)}: A ~ ${mat(R)}.</p><p>Step 3. Nul A = {x₃u + x₄v} with u = ${tup(u)}, v = ${tup(v)}.</p><p>Step 4. x = (${fs(s)})u + (${fs(t)})v = ${tup([x1,x2,F.of(s),F.of(t)])}.</p>`,
     _d:{r1, r2, w, p, s, t} };
 }),
 mkH('54-5-hard-col-k','54-5',3,r=>{
@@ -2750,8 +2750,8 @@ mkH('54-5-hard-col-k','54-5',3,r=>{
   const R=rref(A.map((row,i)=>row.concat([b0[i]]))); const pv=Array(5).fill(F0); R.piv.forEach((pc,i)=>{ pv[pc]=R.R[i][5]; });
   const bS=b0.map((x,i)=>i===p?'k':fs(x));
   return { prompt:`<p>A = ${mat(A)}, b = ${matS(bS.map(x=>[x]))}.</p><p>(1) Find k such that b ∈ Col A. (2) For that k, find the solution of Ax = b in which every free variable is 0. Enter k, then x₁,…,x₅.</p>`,
-    kind:'list', answer:[k0].concat(ansL(pv)), hint:'rank A = 3 < 4, so Col A is cut out by one equation z·b = 0 with Aᵀz = 0 (Col A)⊥ = Nul Aᵀ. Then row reduce [A | b].',
-    solution:`<p>Step 1. Row reducing, A has pivot columns ${R.piv.map(j=>j+1).join(', ')} (rank 3), so Col A is a 3-dimensional subspace of ℝ⁴ and (Col A)⊥ = Nul Aᵀ is spanned by z = ${tup(z)}.</p><p>Step 2. b ∈ Col A ⇔ z·b = 0: ${lin([z.reduce((s2,zi,i)=>i===p?s2:s2+zi*b0[i],0), z[p]],['','k'])} = 0 ⇒ k = ${fs(k0)}.</p><p>Step 3. With k = ${fs(k0)}: [A | b] ~ ${mat(R.R,5)}. Setting the free variables to 0 gives x = ${tup(pv)}.</p>`,
+    kind:'list', answer:[k0].concat(ansL(pv)), hint:'A has only 3 pivots for 4 rows, so row reducing [A | b] with b general leaves one zero row whose augmented entry z·b must be 0. Then row reduce [A | b].',
+    solution:`<p>Step 1. Row reducing, A has pivot columns ${R.piv.map(j=>j+1).join(', ')}: 3 pivots for 4 rows, so [A | b] reduces to a zero row on the left whose augmented entry is the combination z·b with z = ${tup(z)} (the row combination z₁R₁ + ⋯ + z₄R₄ of A that is 0). b ∈ Col A exactly when that entry is 0.</p><p>Step 2. b ∈ Col A ⇔ z·b = 0: ${lin([z.reduce((s2,zi,i)=>i===p?s2:s2+zi*b0[i],0), z[p]],['','k'])} = 0 ⇒ k = ${fs(k0)}.</p><p>Step 3. With k = ${fs(k0)}: [A | b] ~ ${mat(R.R,5)}. Setting the free variables to 0 gives x = ${tup(pv)}.</p>`,
     _d:{A, b0, p} };
 }),
 mkH('54-5-hard-kernel-poly','54-5',2,r=>{
@@ -2761,7 +2761,7 @@ mkH('54-5-hard-kernel-poly','54-5',2,r=>{
   const pc = pmul(pmul([-a,1],[-b,1]),[rho.neg(),F1]);
   return { prompt:`<p>Define T : ℙ₃ → ℝ³ by T(p) = (p(${fs(a)}), p(${fs(b)}), p′(${fs(c)})). T is linear and its kernel is one-dimensional. Find the polynomial in ker T whose t³-coefficient is 1; enter its coefficients of 1, t, t².</p>`,
     kind:'list', answer: ansL(pc.slice(0,3)), hint:'p(a) = p(b) = 0 forces p = (t − a)(t − b)(t − ρ) when monic; the derivative condition fixes ρ.',
-    solution:`<p>Step 1. In the basis {1, t, t², t³}, T has matrix ${mat(M)} of rank 3, so dim ker T = 4 − 3 = 1 and the range is all of ℝ³.</p><p>Step 2. p ∈ ker T ⇒ p(${fs(a)}) = p(${fs(b)}) = 0, so a monic cubic in the kernel is p = (t ${a<0?'+':'−'} ${Math.abs(a)})(t ${b<0?'+':'−'} ${Math.abs(b)})(t − ρ).</p><p>Step 3. p′(${fs(c)}) = (c − b)(c − ρ) + (c − a)(c − ρ) + (c − a)(c − b) with c = ${fs(c)}: (${fs(2*c-a-b)})(${fs(c)} − ρ) + ${fsp((c-a)*(c-b))} = 0 ⇒ ρ = ${fs(rho)}.</p><p>Step 4. Expanding, p(t) = ${poly(pc)}: coefficients ${tup(pc.slice(0,3))}.</p>`,
+    solution:`<p>Step 1. In the basis {1, t, t², t³}, T has matrix ${mat(M)} with 3 pivots: one free variable, so the kernel is a single line, and a pivot in every row, so the range is all of ℝ³.</p><p>Step 2. p ∈ ker T ⇒ p(${fs(a)}) = p(${fs(b)}) = 0, so a monic cubic in the kernel is p = (t ${a<0?'+':'−'} ${Math.abs(a)})(t ${b<0?'+':'−'} ${Math.abs(b)})(t − ρ).</p><p>Step 3. p′(${fs(c)}) = (c − b)(c − ρ) + (c − a)(c − ρ) + (c − a)(c − b) with c = ${fs(c)}: (${fs(2*c-a-b)})(${fs(c)} − ρ) + ${fsp((c-a)*(c-b))} = 0 ⇒ ρ = ${fs(rho)}.</p><p>Step 4. Expanding, p(t) = ${poly(pc)}: coefficients ${tup(pc.slice(0,3))}.</p>`,
     _d:{a, b, c} };
 }),
 );

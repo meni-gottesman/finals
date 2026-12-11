@@ -7,7 +7,7 @@
    "Pivot columns = columns with a leading entry; all other columns are free variables."
   ],
   "shortcut": "Pivot positions are the same in every echelon form, so stop at echelon form unless RREF entries are requested. Spot equal or proportional rows first: they turn into zero rows at once.",
-  "check": "In RREF every pivot column is a standard basis vector; # pivots ≤ min(rows, columns).",
+  "check": "In RREF every pivot column is one of e₁, e₂, … (a single 1, zeros elsewhere); # pivots ≤ min(rows, columns).",
   "methods": [
    {
     "name": "Forward elimination only",
@@ -25,9 +25,9 @@
     "when": "Best route to RREF: each upward step uses rows that are already final."
    },
    {
-    "name": "Determinant shortcut",
-    "how": "Square A with det ≠ 0 ⇒ every column is a pivot column",
-    "when": "Only a yes/no for square matrices; it cannot locate pivots when det = 0."
+    "name": "Spot equal or proportional rows first",
+    "how": "Subtract them at once to create zero rows",
+    "when": "A quick start that removes rows early. It never locates the pivots by itself."
    }
   ],
   "best": 2,
@@ -77,13 +77,13 @@
     "when": "Does far more work than a counting question needs."
    },
    {
-    "name": "Determinant",
-    "how": "Square coefficient matrix: det ≠ 0 ⇒ unique",
-    "when": "Square only, and det = 0 cannot tell 'none' from 'infinitely many'."
+    "name": "Count equations vs unknowns",
+    "how": "Compare the number of rows with the number of unknowns",
+    "when": "Unreliable: zero rows and bad rows decide the count, not the number of rows."
    }
   ],
   "best": 0,
-  "why": "Reading pivots takes one scan with nothing to compute, so there are no arithmetic slips. A determinant only settles the square, nonsingular case. Back-substitution is the slow route to the same count.",
+  "why": "Reading pivots takes one scan with nothing to compute, so there are no arithmetic slips. Counting rows ignores zero rows and bad rows. Back-substitution is the slow route to the same count.",
   "quiz": [
    {
     "q": "Echelon augmented rows [0 2 2 2 | −3], [0 0 3 0 | 1], [0 0 0 −4 | −3], 4 unknowns. Solutions?",
@@ -97,48 +97,49 @@
     "why": "No bad row. Pivots are in columns 2, 3, 4, so x₁ is free: infinitely many solutions with 1 free variable."
    },
    {
-    "q": "The coefficient matrix is square with det = 0. Conclusion?",
+    "q": "A 3×3 system's echelon form has a coefficient row that is all zeros. Conclusion?",
     "choices": [
      "No solution",
      "Infinitely many solutions",
-     "Not unique; the augmented column decides none vs infinitely many",
+     "Not unique; the right side of that row decides none vs infinitely many",
      "Unique solution"
     ],
     "answer": 2,
-    "why": "det = 0 rules out a unique solution only. Consistency depends on b."
+    "why": "A lost pivot rules out a unique solution only. 0 = 0 gives infinitely many; 0 = nonzero gives none."
    }
   ]
  },
  "54-1|Parameter problems: for which h, k is the system inconsistent / unique / infinite": {
   "steps": [
-   "Square coefficient part: det = 0 gives the bad h value(s); every other h gives a unique solution.",
-   "For a bad h, find the row combination y that zeroes the coefficient rows (yᵀA = 0).",
-   "Apply the same combination to the RHS: y·b = 0 ⇒ infinitely many solutions (solve this for k), y·b ≠ 0 ⇒ none."
+   "Row reduce symbolically, using swaps and replacements so you never divide by an expression in h.",
+   "The h that make a coefficient pivot vanish are the bad values; every other h gives a unique solution.",
+   "For a bad h, find the row combination that zeroes the coefficient row (e.g. R₁ + R₂ − R₃).",
+   "Apply the same combination to the RHS: result 0 ⇒ infinitely many solutions (solve this for k), nonzero ⇒ none."
   ],
-  "shortcut": "Whatever row combination kills the coefficients also acts on the RHS, so consistency is one dot product. Example: [3 2 3 | −5; −4 −1 −2 | 3; −1 1 h | k]: det = 5h − 5 ⇒ h = 1. Then R₁ + R₂ − R₃ kills the coefficients, so −5 + 3 − k = 0 ⇒ k = −2.",
+  "shortcut": "Whatever row combination kills the coefficients also acts on the RHS, so consistency is one line of arithmetic. Example: [3 2 3 | −5; −4 −1 −2 | 3; −1 1 h | k]: eliminating leaves h − 1 as the last coefficient pivot ⇒ h = 1. Then R₁ + R₂ − R₃ kills the coefficients, so −5 + 3 − k = 0 ⇒ k = −2.",
   "check": "Substitute the bad h: the chosen combination must give exactly 0 in every coefficient column.",
   "methods": [
    {
-    "name": "det + left-null combination",
-    "how": "det(coeff) = 0 for h, then y·b = 0 for k",
-    "when": "Square systems with a parameter: the fewest operations."
+    "name": "Symbolic elimination + row combination",
+    "how": "Eliminate with h kept, read the bad h from the last pivot, then apply the killing combination to the RHS for k",
+    "when": "Square or non-square systems with a parameter: the fewest operations."
    },
    {
-    "name": "Symbolic row reduction",
-    "how": "Eliminate with h in place and inspect the last row",
-    "when": "The textbook way. Fine for 2×2 or when h sits in the final pivot. Risky if you divide by an expression like h − 1 that can be 0."
+    "name": "Plug in sample values of h",
+    "how": "Try h = 0, 1, 2, … and reduce each numeric system",
+    "when": "Can miss the bad values entirely. Only a check, never a method."
    },
    {
-    "name": "Cramer / explicit solve",
-    "how": "Solve in terms of h and look for zero denominators",
+    "name": "Solve completely in terms of h",
+    "how": "Back-substitute and look for zero denominators",
     "when": "Heavy, and it tends to miss the infinitely-many case."
    }
   ],
   "best": 0,
-  "why": "One determinant expansion and one dot product replace a whole symbolic elimination, and you never divide by an expression that might be 0. Symbolic reduction is just as quick when the matrix is already almost in echelon form, or when it is 2×2.",
+  "why": "One symbolic elimination finds the bad h, and one combination of right-hand sides decides k, as long as you never divide by an expression that might be 0. Full solving in terms of h is slower and hides the infinitely-many case.",
   "quiz": [
    {
-    "q": "[3 2 3 | −5; −4 −1 −2 | 3; −1 1 h | k] has det(coeff) = 5h − 5. At h = 1, R₁ + R₂ − R₃ kills the coefficients. Which k gives infinitely many solutions?",
+    "q": "[3 2 3 | −5; −4 −1 −2 | 3; −1 1 h | k]: the last coefficient pivot is a multiple of h − 1. At h = 1, R₁ + R₂ − R₃ kills the coefficients. Which k gives infinitely many solutions?",
     "choices": [
      "k = −2",
      "k = 2",
@@ -182,7 +183,7 @@
     "when": "Same answer with more writing and more sign flips."
    },
    {
-    "name": "Guess p, then Nul A separately",
+    "name": "Guess p, then the solutions of Ax = 0 separately",
     "how": "Find any solution, then the homogeneous solutions",
     "when": "Fine when a particular solution is obvious (e.g. b equals a column). The p you get may not have free variables = 0."
    }
@@ -207,7 +208,7 @@
      "Row reduce again",
      "Compute Ap and Au with the original A",
      "Check p ⊥ u",
-     "Compute det A"
+     "Check that p has no zero entries"
     ],
     "answer": 1,
     "why": "Ap = b and Au = 0 catch any sign or copy error directly."
@@ -219,7 +220,7 @@
    "b ∈ Span{vᵢ}: find a vector n with n·vᵢ = 0 for every vᵢ (a left-null vector of [v₁ … vₖ]).",
    "In ℝ³ with a 2-D span: n = v₁ × v₂ for two independent spanning vectors.",
    "b ∈ Span ⇔ n·b = 0; solve this for h or k.",
-   "Columns span ℝᵐ ⇔ pivot in every row. Fewer columns than m, or equal/proportional rows ⇒ No; square ⇒ det ≠ 0."
+   "Columns span ℝᵐ ⇔ pivot in every row. Fewer columns than m, or equal/proportional rows ⇒ No; square ⇒ n pivots."
   ],
   "shortcut": "In ℝ³ one cross product gives the plane's normal: b ∈ Span ⇔ (v₁×v₂)·b = 0. Example: v₁ = (3, 2, 3), v₂ = (−4, −1, −2) give n = (−1, −6, 5), and b = (3, 2, h) ⇒ −3 − 12 + 5h = 0 ⇒ h = 3.",
   "check": "Check n·v₃ = 0 as well. If it is not 0, the vectors span all of ℝ³ and every b is in the span.",
@@ -235,8 +236,8 @@
     "when": "Works in every dimension. More arithmetic, with h dragged through every step."
    },
    {
-    "name": "Pivot count / det for 'spans ℝᵐ'",
-    "how": "Pivot in every row; for square matrices det ≠ 0",
+    "name": "Pivot count for 'spans ℝᵐ'",
+    "how": "Reduce A (not [A | b]) and look for a pivot in every row",
     "when": "For the spanning question only."
    }
   ],
@@ -260,7 +261,7 @@
      "Yes, since 5 > 4",
      "No: at most 3 pivots",
      "Need the full RREF",
-     "Yes if det ≠ 0"
+     "Yes, since no column is zero"
     ],
     "answer": 1,
     "why": "R₃ − R₁ = 0, so some row has no pivot."
@@ -272,7 +273,7 @@
    "Write it as an m×n matrix with p pivots.",
    "Ax = b solvable for every b ⇔ p = m. Ax = 0 has a nontrivial solution ⇔ p &lt; n.",
    "A wide system (n > m) is never unique, but it can be inconsistent.",
-   "Row equivalent ⇔ same RREF. Different rank ⇒ not equivalent; two invertible n×n matrices ⇒ equivalent."
+   "Row equivalent ⇔ same RREF. A different number of pivots ⇒ not equivalent; two n×n matrices with n pivots each both reduce to I ⇒ equivalent."
   ],
   "shortcut": "Every existence/uniqueness claim compares p with the number of rows (existence) or the number of columns (uniqueness).",
   "check": "Before answering 'True' to an 'always' claim, test a 2×2 counterexample such as [1 1; 1 1] with b = (0, 1).",
@@ -312,7 +313,7 @@
     "choices": [
      "True",
      "False: R₂ + 3R₁ = [0 0 0 | 9], so it is inconsistent",
-     "True iff det ≠ 0",
+     "True, since there are only 2 equations",
      "Cannot tell"
     ],
     "answer": 1,
@@ -323,7 +324,7 @@
  "54-2|Test linear independence (pivot in every column) and find a dependence relation": {
   "steps": [
    "Quick kills: a zero vector, two proportional vectors, or more vectors than entries ⇒ dependent.",
-   "n vectors in ℝⁿ: det ≠ 0 ⇔ independent.",
+   "n vectors in ℝⁿ: independent ⇔ n pivots (no zero row in the echelon form).",
    "For weights in v₄ = c₁v₁ + c₂v₂ + c₃v₃: use rows where only one unknown appears first, and get one cᵢ per row.",
    "Check with an unused row."
   ],
@@ -341,9 +342,9 @@
     "when": "The textbook default. Always works but is the slowest."
    },
    {
-    "name": "Determinant",
-    "how": "Square sets only",
-    "when": "A quick yes/no for 3×3. It gives no weights."
+    "name": "Check pairs only",
+    "how": "Look for two proportional vectors",
+    "when": "Settles two vectors. For three or more, 'no two proportional' does not prove independence."
    }
   ],
   "best": 0,
@@ -365,8 +366,8 @@
     "choices": [
      "Row reduce",
      "They are automatically dependent (more vectors than entries)",
-     "Determinant",
-     "Gram–Schmidt"
+     "Check whether any two are proportional",
+     "Look for a zero vector"
     ],
     "answer": 1,
     "why": "There are at most 3 pivots for 4 columns, so a free variable exists."
@@ -375,31 +376,31 @@
  },
  "54-2|Parameter for which a set is dependent": {
   "steps": [
-   "Square matrix: the columns are dependent ⇔ det = 0.",
-   "Expand along the row or column containing h. det is linear in h: det = h·C + D, where C is h's cofactor.",
-   "Set it to 0 and solve. A 4×4 still needs only one cofactor expansion."
+   "Put the vectors as columns of a square matrix.",
+   "Row reduce with h kept: swap h's row to the bottom and clear with replacements like 3R₂ − hR₁, never dividing by an expression in h.",
+   "The set is dependent exactly when the last pivot (a polynomial in h) is 0. Factor it completely and solve."
   ],
-  "shortcut": "det is linear in any single entry, so h's cofactor and one leftover determinant give the answer. Example: [3 2 3; h −1 −2; −4 2 2] has det = 2h + 10 ⇒ h = −5.",
-  "check": "Substitute h: one column should then visibly be a combination of the others, or a row reduction of the 2×2 minors should vanish.",
+  "shortcut": "Clear the column next to h first so h stays in one row. Example: [3 2 3; h −1 −2; −4 2 2]: 3R₂ − hR₁ → (0, −3 − 2h, −6 − 3h), 3R₃ + 4R₁ → (0, 14, 18); the last pivot is 14(−6 − 3h) − 18(−3 − 2h) = −6(h + 5) ⇒ h = −5.",
+  "check": "Substitute h: one column should then visibly be a combination of the others (solve Ax = 0 for the weights and test them).",
   "methods": [
    {
-    "name": "Cofactor expansion through h",
-    "how": "Expand along h's row or column",
+    "name": "Fraction-free row reduction",
+    "how": "Eliminate with replacements like 3R₂ − hR₁, keeping h in one row",
     "when": "Fewest products, and h never sits in a denominator."
    },
    {
-    "name": "Symbolic row reduction",
-    "how": "Eliminate with h in place",
-    "when": "Risks dividing by an h-expression. Fine if h ends up in the last pivot."
+    "name": "Ordinary row reduction dividing by pivots",
+    "how": "Scale rows by 1/(expression in h)",
+    "when": "Risks dividing by an h-expression that can be 0, losing exactly the case asked for."
    },
    {
     "name": "Look for structure",
-    "how": "Zero rows/columns or triangular blocks",
+    "how": "Zero rows/columns, proportional columns, triangular blocks",
     "when": "Use it whenever the matrix is visibly sparse."
    }
   ],
   "best": 0,
-  "why": "Expanding along h keeps det = h·C + D as a linear equation with no case splits. Row reduction can divide by h and lose a case. If h's line is dense but another line has zeros, expand along the sparse line instead.",
+  "why": "Fraction-free elimination ends with one polynomial in h whose roots are the answer, with no case splits. Dividing by an h-expression silently assumes it is nonzero. If the matrix is sparse or triangular, read the pivots directly.",
   "quiz": [
    {
     "q": "For which h are the columns of [3 2 3; h −1 −2; −4 2 2] dependent?",
@@ -410,18 +411,18 @@
      "−11"
     ],
     "answer": 0,
-    "why": "Expanding along row 2: det = 2h + 10 = 0 ⇒ h = −5."
+    "why": "3R₂ − hR₁ and 3R₃ + 4R₁ give rows (0, −3 − 2h, −6 − 3h) and (0, 14, 18); the last pivot is −6(h + 5) = 0 ⇒ h = −5."
    },
    {
-    "q": "Seen as a function of h (one entry of a 4×4), det A is:",
+    "q": "While row reducing with h kept symbolic, what must you avoid?",
     "choices": [
-     "quadratic in h",
-     "linear: h·C + D, with C the cofactor of h",
-     "cubic in h",
-     "constant"
+     "Swapping rows",
+     "Dividing a row by an expression such as h − 2",
+     "Using replacements",
+     "Writing the vectors as columns"
     ],
     "answer": 1,
-    "why": "det is linear in each single entry (cofactor expansion along that entry's row)."
+    "why": "Dividing by h − 2 silently assumes h ≠ 2 and can lose exactly the value that makes the set dependent."
    }
   ]
  },
@@ -431,27 +432,27 @@
    "Geometry: push e₁ and e₂ through each map in order and write where they land.",
    "From other images: write e₂ (or e₁) as a combination of the given inputs, then use linearity."
   ],
-  "shortcut": "Following where e₁ and e₂ land beats multiplying memorised matrices and avoids the order trap ('first S, then R' is R·S). Example: reflect across the x₂-axis, then across x₂ = x₁: e₁ → (−1, 0) → (0, −1), e₂ → (0, 1) → (1, 0), so A = [0 1; −1 0].",
+  "shortcut": "Following where e₁ and e₂ land beats recalling a formula for the combined map and avoids order mistakes. Example: reflect across the x₂-axis, then across x₂ = x₁: e₁ → (−1, 0) → (0, −1), e₂ → (0, 1) → (1, 0), so A = [0 1; −1 0].",
   "check": "Apply A to one given input, or to a vector the geometry must fix (e.g. the direction of a reflection line).",
   "methods": [
    {
     "name": "Track e₁, e₂",
-    "how": "Apply each step to the basis vectors",
+    "how": "Apply each step to the standard vectors",
     "when": "Fastest for compositions of geometric maps."
    },
    {
-    "name": "Multiply the step matrices",
-    "how": "Write each matrix and form R·S",
-    "when": "Correct if the order is right. Reversing the order is the classic error."
+    "name": "Formula for a general (x, y)",
+    "how": "Push (x, y) through each step and read off the coefficients",
+    "when": "Correct and systematic, but more writing; keep the steps in the order they are applied."
    },
    {
-    "name": "Inverse of the input matrix",
-    "how": "A = [T(u) T(w)]·[u w]⁻¹",
-    "when": "General method for arbitrary inputs. Use the e₂ = combination trick when the inputs include e₁."
+    "name": "Solve for T(eᵢ) from other inputs",
+    "how": "Write each eᵢ as a combination of the given inputs (a small linear system), then use linearity",
+    "when": "General method for arbitrary inputs. Quickest when one input is already eᵢ."
    }
   ],
   "best": 0,
-  "why": "Tracking two vectors through two maps takes 4 lookups with no matrix product and no ordering ambiguity. When the images of two general vectors are given, the inverse formula is systematic, but writing eᵢ as a combination is quicker if one input is already eᵢ.",
+  "why": "Tracking two vectors through two maps takes 4 lookups and leaves no ordering ambiguity. When images of general vectors are given, writing each eᵢ as a combination of the inputs and using linearity is the systematic route.",
   "quiz": [
    {
     "q": "T reflects across the x₂-axis, then across x₂ = x₁. Where does e₁ go?",
@@ -467,7 +468,7 @@
    {
     "q": "T(1, 0) = (−2, 3, −3) and T(2, −1) = (−3, 8, −3). The quickest route to T(e₂):",
     "choices": [
-     "Invert [1 2; 0 −1]",
+     "Put (−2, 3, −3) and (−3, 8, −3) in directly as the columns",
      "e₂ = 2e₁ − (2, −1), so T(e₂) = 2T(e₁) − T(2, −1) = (−1, −2, −3)",
      "Row reduce a 3×4",
      "Guess and check"
@@ -480,7 +481,7 @@
  "54-2|Decide one-to-one / onto for T(x)=Ax and justify with pivots": {
   "steps": [
    "Shape first: n > m ⇒ NOT one-to-one; m > n ⇒ NOT onto.",
-   "Square: det ≠ 0 ⇒ both; det = 0 ⇒ neither.",
+   "Square: one-to-one ⇔ onto ⇔ n pivots, so one pivot count decides both.",
    "Otherwise count pivots: one-to-one ⇔ pivot in every column; onto ⇔ pivot in every row.",
    "From a formula: write the columns; proportional columns ⇒ not one-to-one."
   ],
@@ -488,8 +489,8 @@
   "check": "One-to-one ⇔ no free variable; onto ⇔ no zero row in the echelon form of A.",
   "methods": [
    {
-    "name": "Shape + det/pivots",
-    "how": "Dimension test, then det (square) or pivot count",
+    "name": "Shape + pivots",
+    "how": "Dimension test, then a pivot count (or proportional-column check for two columns)",
     "when": "Minimal work."
    },
    {
@@ -504,7 +505,7 @@
    }
   ],
   "best": 0,
-  "why": "The dimension test costs nothing and a 2×2 det is one subtraction. Do a full reduction only for non-square matrices whose shape does not already decide the answer.",
+  "why": "The dimension test costs nothing, and for two columns a proportionality check replaces any reduction. Do a full reduction only when the shape does not already decide the answer.",
   "quiz": [
    {
     "q": "T: ℝ⁴ → ℝ³, T(x) = Ax. Without computing:",
@@ -512,7 +513,7 @@
      "T is not one-to-one",
      "T is not onto",
      "T is both",
-     "T is invertible"
+     "Cannot tell without the entries"
     ],
     "answer": 0,
     "why": "4 columns but at most 3 pivots, so there is a free variable."
@@ -520,13 +521,13 @@
    {
     "q": "T(x₁, x₂) = (2x₁ − 3x₂, −3x₁ + 4x₂).",
     "choices": [
-     "det = 8 − 9 = −1 ≠ 0, so one-to-one and onto",
+     "Columns (2, −3), (−3, 4) are not proportional ⇒ 2 pivots ⇒ one-to-one and onto",
      "Onto but not one-to-one",
      "Not one-to-one",
      "Need a 3×2 RREF"
     ],
     "answer": 0,
-    "why": "A square matrix with nonzero det is invertible."
+    "why": "Two non-proportional columns in ℝ² give 2 pivots: a pivot in every column and every row."
    }
   ]
  },
@@ -560,7 +561,7 @@
      "Yes",
      "No: 3 vectors in ℝ²",
      "Yes, no two are proportional",
-     "Need det"
+     "Need a full row reduction"
     ],
     "answer": 1,
     "why": "More vectors than entries is always dependent."
@@ -582,7 +583,7 @@
   "steps": [
    "Rewrite with the rules: (AB)⁻¹ = B⁻¹A⁻¹, (AB)ᵀ = BᵀAᵀ, (Aᵀ)⁻¹ = (A⁻¹)ᵀ.",
    "Then multiply only the given matrices (never recover A or B).",
-   "AB = AC ⇔ A(B − C) = 0: each column of B − C must lie in Nul A."
+   "AB = AC ⇔ A(B − C) = 0: each column of B − C must solve Ax = 0."
   ],
   "shortcut": "((AB)ᵀ)⁻¹ = (B⁻¹A⁻¹)ᵀ uses the given inverses directly: one product and one transpose. Example: B⁻¹A⁻¹ = [1 2; 1 1] ⇒ answer [1 1; 2 1].",
   "check": "Order check: the inverse or transpose of a product reverses the order.",
@@ -600,11 +601,11 @@
    {
     "name": "Entrywise unknowns (cancel trap)",
     "how": "Write AB = AC as equations in x",
-    "when": "Fine for 2×2. The Nul A view is quicker."
+    "when": "Fine for 2×2. The Ax = 0 view is quicker."
    }
   ],
   "best": 0,
-  "why": "Rewriting cuts the work to one 2×2 product. Recovering A and B takes three inversions plus products. For AB = AC, the column-in-Nul A view gives x in one line.",
+  "why": "Rewriting cuts the work to one 2×2 product. Recovering A and B takes three inversions plus products. For AB = AC, solving Ax = 0 for the columns of B − C gives x in one line.",
   "quiz": [
    {
     "q": "Given A⁻¹ and B⁻¹, ((AB)ᵀ)⁻¹ =",
@@ -622,28 +623,28 @@
     "choices": [
      "B = C",
      "every column of B − C is a multiple of (1, 1)",
-     "det B = det C",
+     "B and C have the same first row",
      "BA = CA"
     ],
     "answer": 1,
-    "why": "A(B − C) = 0 and Nul A = Span{(1, 1)}."
+    "why": "A(B − C) = 0, and the solutions of Ax = 0 are the multiples of (1, 1)."
    }
   ]
  },
  "54-3|Inverse by row reducing [A I]; 2×2 formula": {
   "steps": [
-   "2×2: swap the diagonal, negate the off-diagonal, divide by det.",
-   "One entry or one row of a 3×3 inverse: (A⁻¹)ᵢⱼ = Cⱼᵢ / det A (indices swapped!).",
+   "2×2: swap the diagonal, negate the off-diagonal, divide by ad − bc.",
+   "One column of a 3×3 inverse: solve Ax = eⱼ (column j of A⁻¹).",
    "Full 3×3 or larger: row reduce [A | I] → [I | A⁻¹].",
-   "With a parameter: det(h) = 0 for the singular value, then a cofactor for the entry."
+   "With a parameter: row reduce symbolically; A is singular exactly where a pivot vanishes."
   ],
-  "shortcut": "For a single entry, the cofactor formula needs one 2×2 minor and det A. Example: A = [2 −2 −1; 2 −1 −2; −2 −2 2], C₃₃ = 2, det A = −6 ⇒ (A⁻¹)₃₃ = −1/3.",
+  "shortcut": "For a single entry or column, solve one system Ax = eⱼ instead of the whole [A | I]. Example: A = [2 −2 −1; 2 −1 −2; −2 −2 2], Ax = e₃ gives x = (−1/2, −1/3, −1/3), so (A⁻¹)₃₃ = −1/3.",
   "check": "Multiply one row of A by one column of your A⁻¹: you should get 1 on the diagonal and 0 off it.",
   "methods": [
    {
-    "name": "Cofactor (adjugate) entries",
-    "how": "(A⁻¹)ᵢⱼ = Cⱼᵢ/det A",
-    "when": "Best for one entry or one row, and for any 2×2."
+    "name": "Solve Ax = eⱼ",
+    "how": "One column of A⁻¹ at a time",
+    "when": "Best for one entry or one column of a 3×3."
    },
    {
     "name": "Row reduce [A | I]",
@@ -651,35 +652,35 @@
     "when": "Best for a full 3×3 or larger inverse."
    },
    {
-    "name": "Solve Ax = eⱼ",
-    "how": "One column at a time",
-    "when": "Good for a single column of A⁻¹."
+    "name": "2×2 formula",
+    "how": "(1/(ad − bc))[d −b; −c a]",
+    "when": "Any 2×2: no elimination at all."
    }
   ],
-  "best": 0,
-  "why": "One requested entry costs one 2×2 minor plus det (≈ 9 products), while [A | I] computes all 9 entries. For a full inverse of size ≥ 3, [A | I] has fewer operations than 9 cofactors.",
+  "best": 1,
+  "why": "[A | I] produces every entry in one elimination, which is what most questions ask for. For a single entry or column, one system Ax = eⱼ is a third of the work, and for 2×2 the formula beats any elimination.",
   "quiz": [
    {
-    "q": "You need only (A⁻¹)₃₃ for A = [2 −2 −1; 2 −1 −2; −2 −2 2] (det A = −6). Fastest?",
+    "q": "You need only (A⁻¹)₃₃ for a 3×3 A. Least work?",
     "choices": [
      "Full [A | I]",
-     "C₃₃/det A = 2/(−6) = −1/3",
+     "Solve Ax = e₃ and take entry 3",
      "Solve Ax = e₁",
-     "Block inverse"
+     "Invert entrywise"
     ],
     "answer": 1,
-    "why": "One 2×2 minor: 2·(−1) − (−2)·2 = 2."
+    "why": "Column 3 of A⁻¹ solves Ax = e₃ (AA⁻¹ = I column by column), and (A⁻¹)₃₃ is its third entry."
    },
    {
-    "q": "Row i of A⁻¹ uses which cofactors?",
+    "q": "Row reducing [A | I] leaves a zero row in the left block. Conclusion?",
     "choices": [
-     "Cᵢ₁, Cᵢ₂, Cᵢ₃",
-     "C₁ᵢ, C₂ᵢ, C₃ᵢ",
-     "Cᵢᵢ only",
-     "the minors of row i"
+     "A⁻¹ is the right block anyway",
+     "A is not invertible",
+     "Swap rows and continue to get A⁻¹",
+     "A⁻¹ has a zero row"
     ],
     "answer": 1,
-    "why": "The adjugate is the TRANSPOSED cofactor matrix."
+    "why": "A cannot be reduced to I, so A has fewer than n pivots and no inverse."
    }
   ]
  },
@@ -690,7 +691,7 @@
    "Similarity forms: AXA⁻¹ = C ⇒ X = A⁻¹CA; A⁻¹XA = B ⇒ X = ABA⁻¹."
   ],
   "shortcut": "For AX = B, one reduction of [A | B] solves every column at once, with fewer operations than A⁻¹ followed by a product.",
-  "check": "Similarity forms: tr X and det X must equal those of the given matrix. Example: X = [3 2; 2 −3] has trace 0 and det −13, the same as B = [−3 −1; −4 3].",
+  "check": "Substitute X back: compute the left side (one row times one column is a quick spot check) and compare with the right side. Example: A⁻¹XA = B with X = ABA⁻¹ gives A⁻¹(ABA⁻¹)A = B ✓.",
   "methods": [
    {
     "name": "Algebra, then [A | B]",
@@ -792,7 +793,7 @@
   "steps": [
    "Decide from the single fact whether A is invertible or singular (square n×n).",
    "Invertible ⇒ every IMT statement holds; singular ⇒ every one fails.",
-   "For a concrete A: one determinant (or echelon form) decides all statements."
+   "For a concrete A: one echelon form (a pivot count) decides all statements."
   ],
   "shortcut": "The IMT statements are all equivalent, so classify once and mark every statement True or False together. Facts about Aᵀ count too (Aᵀ invertible ⇔ A invertible).",
   "check": "Statements about non-square shapes or a specific b ('has a solution for this b') are NOT IMT items. Judge those separately.",
@@ -814,7 +815,7 @@
    }
   ],
   "best": 0,
-  "why": "One determinant or echelon form settles all equivalent statements. Checking items one by one repeats the same fact many times.",
+  "why": "One echelon form settles all equivalent statements. Checking items one by one repeats the same fact many times.",
   "quiz": [
    {
     "q": "A is 6×6 and Aᵀx = 0 has a nontrivial solution. Which follows?",
@@ -831,12 +832,12 @@
     "q": "For a concrete 3×3 A, the fastest way to decide all IMT statements:",
     "choices": [
      "Check each separately",
-     "One determinant (or echelon form)",
+     "One echelon form: count the pivots",
      "Compute A⁻¹",
-     "Find the eigenvectors"
+     "Solve Ax = b for several b"
     ],
     "answer": 1,
-    "why": "Every IMT item follows from 'det ≠ 0' or 'det = 0'."
+    "why": "Every IMT item follows from '3 pivots' or 'fewer than 3 pivots'."
    }
   ]
  },
@@ -875,7 +876,7 @@
      "A and B are invertible",
      "AB = BA",
      "A = Bᵀ",
-     "det A = det B"
+     "A + B is invertible"
     ],
     "answer": 1,
     "why": "The cross terms −AB + BA cancel only if AB = BA."
@@ -900,18 +901,13 @@
    "Repeat on the minor (look for a single-nonzero line again).",
    "Finish 3×3s with the rule of Sarrus or the 2×2 formula."
   ],
-  "shortcut": "A line with a single nonzero entry reduces the size by one at the cost of one product. Chain those reductions. Combining with row ops (create zeros first by row replacement) often beats pure expansion.",
+  "shortcut": "A line with a single nonzero entry reduces the size by one at the cost of one product. Chain those reductions.",
   "check": "Recompute the final 3×3 another way (Sarrus vs. expansion), or check the sign chain: (+)(−)… for each step.",
   "methods": [
    {
     "name": "Expand along the sparsest line",
     "how": "Most zeros first, recursively",
     "when": "Fewest terms."
-   },
-   {
-    "name": "Row reduce to triangular",
-    "how": "Track swaps and scalings; det = product of the diagonal",
-    "when": "Best for dense 4×4 matrices."
    },
    {
     "name": "Always expand along row 1",
@@ -925,7 +921,7 @@
    }
   ],
   "best": 0,
-  "why": "Each zero skipped removes a whole subdeterminant. On sparse exam matrices, choosing the right line turns a 5×5 into two single products and a 3×3. For dense matrices, triangularising (≈ n³/3 operations) beats cofactors (≈ n!).",
+  "why": "Each zero skipped removes a whole subdeterminant. On sparse exam matrices, choosing the right line turns a 5×5 into two single products and a 3×3.",
   "quiz": [
    {
     "q": "A 5×5 matrix has column 5 = (2, 0, 0, 0, 0) and row 4 = (0, 3, 0, 0, 0). First move?",
@@ -1206,7 +1202,7 @@
    "Find the RREF of A.",
    "Nul A: one vector per free variable: 1 in its slot, NEGATED free-column entries in the pivot slots.",
    "Col A: the pivot columns of the ORIGINAL A (not of the RREF).",
-   "dim Nul = # free variables; dim Col = # pivots."
+   "Count check: # Nul A basis vectors = # free variables; # Col A basis vectors = # pivots."
   ],
   "shortcut": "An echelon form (not full RREF) is enough for Col A. For Nul A, reading the negated free columns of the RREF skips writing equations.",
   "check": "A·(each Nul basis vector) = 0, and # Nul vectors + # pivot columns = # columns.",
@@ -1242,12 +1238,12 @@
     "why": "Pivot columns of the original A."
    },
    {
-    "q": "dim Nul A equals:",
+    "q": "The number of vectors in the free-variable basis of Nul A equals:",
     "choices": [
      "# pivot columns",
      "# free variables",
      "# rows",
-     "rank A"
+     "# columns"
     ],
     "answer": 1,
     "why": "One basis vector per free variable."
@@ -1259,7 +1255,7 @@
    "Linearity check: T(0) = 0, and no constants, products of inputs, or |·|.",
    "Kernel of evaluation maps: p(a) = 0 means (t − a) is a factor. Write p = (t − a)(t − b)…(t + c).",
    "Use any leftover condition (e.g. p′(3) = 0) to find c.",
-   "Range: the dimension follows from rank–nullity (dim range = dim domain − dim kernel)."
+   "Range: the span of the images T(1), T(t), T(t²), …; drop the redundant ones."
   ],
   "shortcut": "Evaluation conditions are roots, so factor instead of setting up a 4×4 system. Example: p(0) = p(1) = p(−1) = 0 ⇒ p = t(t − 1)(t + 1) = t³ − t.",
   "check": "Plug the kernel polynomial back into every condition (e.g. p(2) = 0, p′(3) = 0).",
@@ -1273,11 +1269,6 @@
     "name": "Coefficient system",
     "how": "p = c₀ + c₁t + c₂t² + c₃t³; solve the linear system",
     "when": "Always works, with more arithmetic."
-   },
-   {
-    "name": "Matrix of T",
-    "how": "Build [T] and find Nul",
-    "when": "Systematic but longest."
    }
   ],
   "best": 0,
@@ -1463,8 +1454,7 @@
   "steps": [
    "Solve c₁b₁ + … + cₙbₙ = x.",
    "Start with the rows (or polynomial coefficients) that involve only one cᵢ; these give the cᵢ one at a time.",
-   "Polynomials: match the coefficients of 1, t, t², ….",
-   "An orthogonal basis gives cᵢ = x·bᵢ/bᵢ·bᵢ."
+   "Polynomials: match the coefficients of 1, t, t², …."
   ],
   "shortcut": "Exam bases are sparse: substitute along rows with zeros instead of inverting P_B. Example: b₁ = (1, −1, −1), b₂ = (0, −1, 0), b₃ = (0, −1, 1), x = (−1, 3, 1). Row 1 ⇒ c₁ = −1, row 3 ⇒ c₃ = 0, row 2 ⇒ c₂ = −2.",
   "check": "Recombine Σcᵢbᵢ and compare with x.",
@@ -1667,7 +1657,7 @@
    "'Is λ an eigenvalue?': det(A − λI) = 0 ⇔ yes (or rank(A − λI) &lt; n).",
    "Triangular or block-triangular A: the eigenvalues are on the diagonal or in the blocks."
   ],
-  "shortcut": "Checking is one matrix-vector product, never a full eigen-solve. For 'is 5 an eigenvalue?', expand along a sparse row to get the factored characteristic polynomial. Example: [3 0 0; −3 4 6; 2 0 1] ⇒ (3 − λ)(4 − λ)(1 − λ), so 5 is not an eigenvalue.",
+  "shortcut": "Checking is one matrix-vector product, never a full eigen-solve. For 'is 5 an eigenvalue?', expand det(A − λI) along a sparse row so it comes out factored. Example: [3 0 0; −3 4 6; 2 0 1] ⇒ (3 − λ)(4 − λ)(1 − λ), so 5 is not an eigenvalue.",
   "check": "Av must match λv in EVERY entry, not just one.",
   "methods": [
    {
@@ -1681,13 +1671,13 @@
     "when": "Best for a given λ."
    },
    {
-    "name": "Full characteristic polynomial",
-    "how": "Find all eigenvalues",
+    "name": "Expand det(A − λI) fully",
+    "how": "Find all eigenvalues as its roots",
     "when": "Overkill."
    }
   ],
   "best": 0,
-  "why": "Av costs n² multiplications. A full characteristic polynomial plus roots costs much more and is not needed to verify.",
+  "why": "Av costs n² multiplications. Expanding det(A − λI) symbolically and finding all its roots costs much more and is not needed to verify.",
   "quiz": [
    {
     "q": "Fastest way to check that v is an eigenvector:",
@@ -2299,9 +2289,9 @@
     "when": "Fastest in ℝ³."
    },
    {
-    "name": "Gram–Schmidt extension",
-    "how": "Extend to an orthogonal basis",
-    "when": "Slow."
+    "name": "Columns instead of rows",
+    "how": "Nul of the matrix with COLUMNS wᵢ",
+    "when": "A common error: gives dependence relations among the wᵢ, not W⊥."
    }
   ],
   "best": 0,
@@ -2382,20 +2372,20 @@
   "steps": [
    "Line: ŷ = (y·u/u·u)u.",
    "Subspace with an ORTHOGONAL basis: ŷ = Σ(y·uᵢ/uᵢ·uᵢ)uᵢ.",
-   "Basis not orthogonal: one Gram–Schmidt step first (or use the normal equations), then project."
+   "Basis not orthogonal: replace x₂ by x₂ minus its projection onto x₁ (one projection onto a line), then project."
   ],
-  "shortcut": "Check orthogonality of the basis first (one dot product). If it fails, a single G-S step usually gives a clean vector. Example: x₂ + 2x₁ = (0, 0, −1, 1).",
+  "shortcut": "Check orthogonality of the basis first (one dot product). If it fails, subtracting the projection of x₂ onto x₁ usually gives a clean vector. Example: x₂ + 2x₁ = (0, 0, −1, 1).",
   "check": "y − ŷ must be orthogonal to every basis vector of W.",
   "methods": [
    {
-    "name": "Orthogonal-basis formula (after G-S if needed)",
+    "name": "Orthogonal-basis formula (orthogonalize first if needed)",
     "how": "Dot ratios",
     "when": "Fewest operations."
    },
    {
-    "name": "Normal equations",
-    "how": "AᵀAx̂ = Aᵀy, ŷ = Ax̂",
-    "when": "Works with any basis. Has a 2×2 solve."
+    "name": "Normal-vector shortcut (plane in ℝ³)",
+    "how": "ŷ = y − (y·n/n·n)n with n normal to the plane",
+    "when": "Works with any basis of a plane in ℝ³."
    },
    {
     "name": "Formula with a NON-orthogonal basis",
@@ -2404,7 +2394,7 @@
    }
   ],
   "best": 0,
-  "why": "With an orthogonal basis each term is one ratio. One G-S step costs about the same as forming AᵀA but keeps the numbers small. Using the formula on a non-orthogonal basis is the classic mistake.",
+  "why": "With an orthogonal basis each term is one ratio. One extra projection makes any 2-vector basis orthogonal and keeps the numbers small. Using the formula on a non-orthogonal basis is the classic mistake.",
   "quiz": [
    {
     "q": "W = Span{x₁, x₂} with x₁·x₂ ≠ 0. Σ(y·xᵢ/xᵢ·xᵢ)xᵢ gives:",
@@ -2435,7 +2425,7 @@
    "z = y − ŷ, distance = ‖z‖.",
    "Plane through 0 in ℝ³: n = u₁ × u₂, distance = |y·n|/‖n‖.",
    "W = Nul A: W⊥ = Row A, so project y onto Row A (small); distance = ‖proj_{Row A} y‖, ŷ = y − proj_{Row A} y.",
-   "Non-orthogonal basis of W: normal equations; ‖z‖² = ‖y‖² − ŷ·y."
+   "Non-orthogonal basis of W: orthogonalize first (subtract from x₂ its projection onto x₁), or impose (y − c₁x₁ − c₂x₂)·xᵢ = 0 and solve for c₁, c₂; ‖z‖² = ‖y‖² − ŷ·y."
   ],
   "shortcut": "Project onto whichever of W and W⊥ has the smaller dimension. Example: y = (1, 1, −5), plane spanned by (−2, −1, 1), (−1, 0, −2): n = (2, −5, −1), distance = 2/√30 ≈ 0.365.",
   "check": "z must be orthogonal to W, and ‖ŷ‖² + ‖z‖² = ‖y‖².",
@@ -2464,8 +2454,8 @@
     "choices": [
      "|y·n|/‖n‖ with n = u₁ × u₂",
      "project onto the plane, then subtract",
-     "normal equations",
-     "Gram–Schmidt"
+     "minimize ‖y − w‖² by calculus",
+     "row reduce [u₁ u₂ | y]"
     ],
     "answer": 0,
     "why": "W⊥ is a line."
@@ -2958,9 +2948,9 @@
     "when": "No A needed."
    },
    {
-    "name": "Reconstruct A = PDPᵀ",
-    "how": "Build an orthonormal basis, multiply",
-    "when": "Requires completing the basis. Long."
+    "name": "Reconstruct A = PDP⁻¹",
+    "how": "Eigenvector basis (v₁ plus a basis of v₁⊥), invert P, multiply",
+    "when": "Requires completing the basis and a 3×3 inverse. Long."
    },
    {
     "name": "Solve for A's entries",
@@ -3578,8 +3568,8 @@
     "when": "Best when eigenvectors are given."
    },
    {
-    "name": "Matrix exponential via PDP⁻¹",
-    "how": "Full diagonalization",
+    "name": "Full diagonalization A = PDP⁻¹",
+    "how": "Decouple with y = P⁻¹x, solve each yᵢ′ = λᵢyᵢ, transform back",
     "when": "Most work."
    }
   ],
@@ -3672,7 +3662,7 @@
   "check": "x(0) = x₀, and x′(0) = Ax₀ (from the formula: αx₀ + (A − αI)x₀ = Ax₀).",
   "methods": [
    {
-    "name": "Real e^{tA} formula",
+    "name": "Real one-product formula",
     "how": "cos and sin combination of x₀ and (A − αI)x₀",
     "when": "Least work."
    },
@@ -3688,7 +3678,7 @@
    }
   ],
   "best": 0,
-  "why": "Cayley–Hamilton gives e^{tA} for a 2×2 with complex eigenvalues in closed form. The textbook route has about 3× the arithmetic and many sign traps in Re/Im.",
+  "why": "Because (A − αI)² = −β²I for a 2×2 with eigenvalues α ± iβ, the solution has this closed form. The textbook route has about 3× the arithmetic and many sign traps in Re/Im.",
   "quiz": [
    {
     "q": "A = [−2 −2; 1 0] (λ = −1 ± i), x₀ = (3, −3). Component 1 of x(t):",
@@ -3702,15 +3692,15 @@
     "why": "(A + I)x₀ = (3, 0)."
    },
    {
-    "q": "For 2×2 A with λ = α ± βi, e^{tA} =",
+    "q": "For 2×2 A with λ = α ± βi, the solution of x′ = Ax with x(0) = x₀ is x(t) =",
     "choices": [
-     "e^{αt}[cos βt·I + (sin βt/β)(A − αI)]",
-     "e^{αt}cos βt·I",
-     "e^{tA} = I + tA",
-     "e^{βt}[…]"
+     "e^{αt}[cos βt·x₀ + (sin βt/β)(A − αI)x₀]",
+     "e^{αt}cos βt·x₀",
+     "x₀ + tAx₀",
+     "e^{βt}[cos αt·x₀ + (sin αt/α)(A − βI)x₀]"
     ],
     "answer": 0,
-    "why": "Since (A − αI)² = −β²I."
+    "why": "Since (A − αI)² = −β²I; check x(0) = x₀ and x′(0) = Ax₀."
    }
   ]
  },

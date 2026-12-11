@@ -113,7 +113,7 @@
      "prompt": "V = Span{eᵗcos t, eᵗsin t}, D = d/dt on V. Find [D]<sub>ℬ</sub> for ℬ = {eᵗcos t, eᵗsin t} and use it to find an antiderivative of eᵗcos t.",
      "steps": [
       "D(eᵗcos t) = eᵗcos t − eᵗsin t → (1, −1). D(eᵗsin t) = eᵗsin t + eᵗcos t → (1, 1).",
-      "[D]<sub>ℬ</sub> = [1 1; −1 1]: a rotation–scaling matrix (det 2 ≠ 0, so D is invertible on V).",
+      "[D]<sub>ℬ</sub> = [1 1; −1 1] (det 2 ≠ 0, so D is invertible on V).",
       "An antiderivative of eᵗcos t is D⁻¹ applied to its coordinates (1, 0): [D]⁻¹ = (1/2)[1 −1; 1 1], and (1/2)[1 −1; 1 1](1, 0) = (1/2, 1/2).",
       "So ∫eᵗcos t dt = ½(eᵗcos t + eᵗsin t) + C. Check by differentiating: ½(eᵗcos t − eᵗsin t + eᵗsin t + eᵗcos t) = eᵗcos t. ✓"
      ],
@@ -275,13 +275,13 @@
     {
      "type": "example",
      "title": "Complex eigenvalues with a parameter (exam-hard)",
-     "prompt": "For which k does A = [1 k; −2 3] have non-real eigenvalues? For those k, do the points Aᵏx₀ spiral in or out?",
+     "prompt": "For which k does A = [1 k; −2 3] have non-real eigenvalues? For those k, how large is |λ|?",
      "steps": [
       "tr A = 4, det A = 3 + 2k. Discriminant tr² − 4 det = 16 − 12 − 8k = 4 − 8k.",
       "Non-real ⇔ 4 − 8k &lt; 0 ⇔ k &gt; 1/2.",
-      "Then |λ|² = det A = 3 + 2k &gt; 4, so |λ| &gt; 2 &gt; 1: always spirals outward."
+      "Then |λ|² = det A = 3 + 2k &gt; 4, so |λ| &gt; 2."
      ],
-     "answer": "k &gt; 1/2; the orbits always spiral outward"
+     "answer": "k &gt; 1/2; then |λ| &gt; 2"
     },
     {
      "type": "example",
@@ -372,26 +372,26 @@
     {
      "type": "example",
      "title": "A = PCP⁻¹ with |λ| = 1 (exam-hard)",
-     "prompt": "A = [0.5 −0.6; 0.75 1.1]. Find the eigenvalues, P and C, the scale factor and angle, and describe the orbits xₖ = Aᵏx₀.",
+     "prompt": "A = [0.5 −0.6; 0.75 1.1]. Find the eigenvalues, P and C, the scale factor and the angle.",
      "steps": [
       "tr = 1.6, det = 0.55 + 0.45 = 1: λ² − 1.6λ + 1 = 0 ⇒ λ = 0.8 ± 0.6i.",
       "λ = 0.8 − 0.6i: row 1 of A − λI is (−0.3 + 0.6i, −0.6) ⇒ (−0.3 + 0.6i)x₁ = 0.6x₂ ⇒ x₂ = (−0.5 + i)x₁. Take v = (2, −1 + 2i) = (2, −1) + i(0, 2).",
       "P = [Re v Im v] = [2 0; −1 2], C = [0.8 −0.6; 0.6 0.8] (a = 0.8, b = 0.6).",
       "Check: AP = [1.6 −1.2; 0.4 2.2] = PC. ✓",
-      "r = |λ| = √(0.64 + 0.36) = 1, angle φ = arctan(0.6/0.8) ≈ 36.9°. Since r = 1, the points xₖ neither grow nor shrink: they move around a closed ellipse (a circle distorted by P)."
+      "r = |λ| = √(0.64 + 0.36) = 1, angle φ = arctan(0.6/0.8) ≈ 36.9°. So C is a pure rotation by about 36.9° (no scaling)."
      ],
-     "answer": "λ = 0.8 ± 0.6i; P = [2 0; −1 2], C = [0.8 −0.6; 0.6 0.8]; r = 1, φ ≈ 36.9°; orbits are ellipses"
+     "answer": "λ = 0.8 ± 0.6i; P = [2 0; −1 2], C = [0.8 −0.6; 0.6 0.8]; r = 1, φ ≈ 36.9°"
     },
     {
      "type": "example",
      "title": "Spot the rotation–scaling data from trace and determinant",
-     "prompt": "A = [3 −2; 1 1]. Without eigenvectors, find a, b, r and decide whether Aᵏx spirals in or out.",
+     "prompt": "A = [3 −2; 1 1]. Without eigenvectors, find a, b, r and the angle of C.",
      "steps": [
       "For a real 2×2 with eigenvalues a ± bi: tr A = 2a and det A = a² + b².",
       "tr = 4 ⇒ a = 2; det = 3 + 2 = 5 = 4 + b² ⇒ b = 1.",
-      "r = √5 &gt; 1 ⇒ spirals outward; angle arctan(1/2) ≈ 26.6° per step (in P-coordinates)."
+      "r = √5 (= √det A); angle arctan(1/2) ≈ 26.6°."
      ],
-     "answer": "a = 2, b = 1, r = √5: spirals out"
+     "answer": "a = 2, b = 1, r = √5, φ ≈ 26.6°"
     },
     {
      "type": "example",
