@@ -723,7 +723,12 @@
     "    Arrays.fill(distTo, -1); Stack&lt;Integer> q = new Stack&lt;>();",
     "            if (distTo[w] == -1) { distTo[w] = distTo[w] + 1; edgeTo[w] = v; q.add(w); }",
     "            if (distTo[w] != -1) { distTo[w] = distTo[v] + 1; edgeTo[w] = v; q.add(w); }"
-   ]
+   ],
+   "test": {
+    "starter": "void bfs(List<List<Integer>> adj, int s) {\n    // TODO\n}",
+    "harness": "import java.util.*;\nclass Paths {\n    int[] distTo, edgeTo;\n    Paths(int V) { distTo = new int[V]; edgeTo = new int[V]; Arrays.fill(edgeTo, -1); }\n//@@STUDENT@@\n}\npublic class Main {\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    static List<List<Integer>> g(int V, boolean directed, int... e) {\n        List<List<Integer>> adj = new ArrayList<>();\n        for (int i = 0; i < V; i++) adj.add(new ArrayList<>());\n        for (int i = 0; i < e.length; i += 2) { adj.get(e[i]).add(e[i + 1]); if (!directed) adj.get(e[i + 1]).add(e[i]); }\n        return adj;\n    }\n    static String run(List<List<Integer>> adj, int s) { Paths p = new Paths(adj.size()); p.bfs(adj, s); return \"dist=\" + Arrays.toString(p.distTo) + \" edgeTo=\" + Arrays.toString(p.edgeTo); }\n    public static void main(String[] args) {\n        t(\"single vertex\", () -> run(g(1, false), 0));\n        t(\"path 0-1-2-3 from 0\", () -> run(g(4, false, 0, 1, 1, 2, 2, 3), 0));\n        t(\"path 0-1-2-3 from 2\", () -> run(g(4, false, 0, 1, 1, 2, 2, 3), 2));\n        t(\"shortcut: 0-1-2-3-4 plus 0-4\", () -> run(g(5, false, 0, 1, 1, 2, 2, 3, 3, 4, 0, 4), 0));\n        t(\"disconnected 0-1, 2-3\", () -> run(g(4, false, 0, 1, 2, 3), 0));\n        t(\"directed, unreachable back edges\", () -> run(g(4, true, 1, 0, 0, 2, 2, 3, 3, 1), 2));\n        t(\"DFS-trap: 0->1->2->3 and 0->3, 1->3\", () -> run(g(4, true, 0, 1, 1, 2, 2, 3, 0, 3, 1, 3), 0));\n        t(\"grid 3x3 from corner\", () -> run(g(9, false, 0, 1, 1, 2, 3, 4, 4, 5, 6, 7, 7, 8, 0, 3, 3, 6, 1, 4, 4, 7, 2, 5, 5, 8), 0));\n    }\n}\n",
+    "expected": "single vertex: dist=[0] edgeTo=[-1]\npath 0-1-2-3 from 0: dist=[0, 1, 2, 3] edgeTo=[-1, 0, 1, 2]\npath 0-1-2-3 from 2: dist=[2, 1, 0, 1] edgeTo=[1, 2, -1, 2]\nshortcut: 0-1-2-3-4 plus 0-4: dist=[0, 1, 2, 2, 1] edgeTo=[-1, 0, 1, 4, 0]\ndisconnected 0-1, 2-3: dist=[0, 1, -1, -1] edgeTo=[-1, 0, -1, -1]\ndirected, unreachable back edges: dist=[3, 2, 0, 1] edgeTo=[1, 3, -1, 2]\nDFS-trap: 0->1->2->3 and 0->3, 1->3: dist=[0, 1, 2, 1] edgeTo=[-1, 0, 1, 0]\ngrid 3x3 from corner: dist=[0, 1, 2, 1, 2, 3, 2, 3, 4] edgeTo=[-1, 0, 1, 0, 1, 2, 3, 4, 5]\n"
+   }
   },
   {
    "title": "Topological sort by reverse DFS postorder",
@@ -742,7 +747,12 @@
     "    dfs(adj, 0);",
     "        dfs(adj, v);",
     "    Collections.sort(post);"
-   ]
+   ],
+   "test": {
+    "starter": "List<Integer> topoSort(List<List<Integer>> adj) {\n    // TODO\n}",
+    "harness": "import java.util.*;\nclass Topo {\n    List<Integer> post; boolean[] marked;\n    void dfs(List<List<Integer>> adj, int v) { marked[v] = true; for (int w : adj.get(v)) if (!marked[w]) dfs(adj, w); post.add(v); }\n//@@STUDENT@@\n}\npublic class Main {\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    static List<List<Integer>> g(int V, boolean directed, int... e) {\n        List<List<Integer>> adj = new ArrayList<>();\n        for (int i = 0; i < V; i++) adj.add(new ArrayList<>());\n        for (int i = 0; i < e.length; i += 2) { adj.get(e[i]).add(e[i + 1]); if (!directed) adj.get(e[i + 1]).add(e[i]); }\n        return adj;\n    }\n    static Object ts(List<List<Integer>> adj) { return new Topo().topoSort(adj); }\n    public static void main(String[] args) {\n        t(\"empty graph\", () -> ts(g(0, true)));\n        t(\"single vertex\", () -> ts(g(1, true)));\n        t(\"no edges, 3 vertices\", () -> ts(g(3, true)));\n        t(\"chain 3->2->1->0\", () -> ts(g(4, true, 3, 2, 2, 1, 1, 0)));\n        t(\"chain 0->1->2->3\", () -> ts(g(4, true, 0, 1, 1, 2, 2, 3)));\n        t(\"two sources 2->0, 3->0, 0->1\", () -> ts(g(4, true, 2, 0, 3, 0, 0, 1)));\n        t(\"diamond 4->1, 4->2, 1->0, 2->0, 3 isolated\", () -> ts(g(5, true, 4, 1, 4, 2, 1, 0, 2, 0)));\n        t(\"course DAG\", () -> ts(g(7, true, 0, 5, 0, 2, 0, 1, 3, 6, 3, 5, 3, 4, 5, 2, 6, 4, 6, 0, 3, 2, 1, 4)));\n    }\n}\n",
+    "expected": "empty graph: []\nsingle vertex: [0]\nno edges, 3 vertices: [2, 1, 0]\nchain 3->2->1->0: [3, 2, 1, 0]\nchain 0->1->2->3: [0, 1, 2, 3]\ntwo sources 2->0, 3->0, 0->1: [3, 2, 0, 1]\ndiamond 4->1, 4->2, 1->0, 2->0, 3 isolated: [4, 3, 2, 1, 0]\ncourse DAG: [3, 6, 0, 1, 4, 5, 2]\n"
+   }
   },
   {
    "title": "Directed cycle detection (three colors)",
@@ -761,7 +771,12 @@
     "        if (color[w] == 2 || (color[w] == 0 && hasCycle(adj, w))) return true;",
     "        if (color[w] != 0) return true;",
     "    color[v] = 0;"
-   ]
+   ],
+   "test": {
+    "starter": "boolean hasCycle(List<List<Integer>> adj, int v) {\n    // TODO\n}",
+    "harness": "import java.util.*;\nclass Cycle {\n    int[] color;\n    Cycle(int V) { color = new int[V]; }\n//@@STUDENT@@\n}\npublic class Main {\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    static List<List<Integer>> g(int V, boolean directed, int... e) {\n        List<List<Integer>> adj = new ArrayList<>();\n        for (int i = 0; i < V; i++) adj.add(new ArrayList<>());\n        for (int i = 0; i < e.length; i += 2) { adj.get(e[i]).add(e[i + 1]); if (!directed) adj.get(e[i + 1]).add(e[i]); }\n        return adj;\n    }\n    static String hc(List<List<Integer>> adj, int v) { Cycle c = new Cycle(adj.size()); boolean r = c.hasCycle(adj, v); return r + \" color=\" + Arrays.toString(c.color); }\n    public static void main(String[] args) {\n        t(\"single vertex\", () -> hc(g(1, true), 0));\n        t(\"self-loop\", () -> hc(g(1, true, 0, 0), 0));\n        t(\"edge 0->1\", () -> hc(g(2, true, 0, 1), 0));\n        t(\"2-cycle 0->1->0\", () -> hc(g(2, true, 0, 1, 1, 0), 0));\n        t(\"triangle 0->1->2->0\", () -> hc(g(3, true, 0, 1, 1, 2, 2, 0), 0));\n        t(\"diamond (no cycle)\", () -> hc(g(4, true, 0, 1, 0, 2, 1, 3, 2, 3), 0));\n        t(\"cycle not reachable from 0\", () -> hc(g(4, true, 0, 1, 2, 3, 3, 2), 0));\n        t(\"cycle reachable deep\", () -> hc(g(5, true, 0, 1, 1, 2, 2, 3, 3, 4, 4, 2), 0));\n        t(\"DAG with shared descendants\", () -> hc(g(6, true, 0, 1, 0, 2, 1, 3, 2, 3, 3, 4, 1, 4, 4, 5, 2, 5), 0));\n    }\n}\n",
+    "expected": "single vertex: false color=[2]\nself-loop: true color=[1]\nedge 0->1: false color=[2, 2]\n2-cycle 0->1->0: true color=[1, 1]\ntriangle 0->1->2->0: true color=[1, 1, 1]\ndiamond (no cycle): false color=[2, 2, 2, 2]\ncycle not reachable from 0: false color=[2, 2, 0, 0]\ncycle reachable deep: true color=[1, 1, 1, 1, 1]\nDAG with shared descendants: false color=[2, 2, 2, 2, 2, 2]\n"
+   }
   },
   {
    "title": "Bipartite check by 2-coloring",
@@ -786,7 +801,12 @@
     "                else if (side[w] != side[v]) return false;",
     "                if (side[w] == -1) { side[w] = side[v]; q.add(w); }",
     "    return false;"
-   ]
+   ],
+   "test": {
+    "starter": "boolean bipartite(List<List<Integer>> adj) {\n    // TODO\n}",
+    "harness": "import java.util.*;\nclass Bip {\n    int[] side;\n    Bip(int V) { side = new int[V]; Arrays.fill(side, -1); }\n//@@STUDENT@@\n}\npublic class Main {\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    static List<List<Integer>> g(int V, boolean directed, int... e) {\n        List<List<Integer>> adj = new ArrayList<>();\n        for (int i = 0; i < V; i++) adj.add(new ArrayList<>());\n        for (int i = 0; i < e.length; i += 2) { adj.get(e[i]).add(e[i + 1]); if (!directed) adj.get(e[i + 1]).add(e[i]); }\n        return adj;\n    }\n    static String bp(List<List<Integer>> adj) { Bip b = new Bip(adj.size()); boolean r = b.bipartite(adj); return r + (r ? \" side=\" + Arrays.toString(b.side) : \"\"); }\n    public static void main(String[] args) {\n        t(\"empty graph\", () -> bp(g(0, false)));\n        t(\"single vertex\", () -> bp(g(1, false)));\n        t(\"one edge\", () -> bp(g(2, false, 0, 1)));\n        t(\"triangle\", () -> bp(g(3, false, 0, 1, 1, 2, 2, 0)));\n        t(\"square\", () -> bp(g(4, false, 0, 1, 1, 2, 2, 3, 3, 0)));\n        t(\"5-cycle\", () -> bp(g(5, false, 0, 1, 1, 2, 2, 3, 3, 4, 4, 0)));\n        t(\"tree\", () -> bp(g(6, false, 0, 1, 0, 2, 1, 3, 1, 4, 2, 5)));\n        t(\"2nd component has odd cycle\", () -> bp(g(6, false, 0, 1, 2, 3, 3, 4, 4, 2)));\n        t(\"isolated vertices + edge 3-4\", () -> bp(g(5, false, 3, 4)));\n        t(\"K3,3\", () -> bp(g(6, false, 0, 3, 0, 4, 0, 5, 1, 3, 1, 4, 1, 5, 2, 3, 2, 4, 2, 5)));\n    }\n}\n",
+    "expected": "empty graph: true side=[]\nsingle vertex: true side=[0]\none edge: true side=[0, 1]\ntriangle: false\nsquare: true side=[0, 1, 0, 1]\n5-cycle: false\ntree: true side=[0, 1, 1, 0, 0, 0]\n2nd component has odd cycle: false\nisolated vertices + edge 3-4: true side=[0, 0, 0, 0, 1]\nK3,3: true side=[0, 0, 0, 1, 1, 1]\n"
+   }
   }
  ]
 }

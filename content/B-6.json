@@ -696,7 +696,12 @@
     "        p = parent[p];",
     "    while (parent[r] > 0) r = parent[r];",
     "        parent[next] = r;"
-   ]
+   ],
+   "test": {
+    "starter": "public int find(int p) {\n    // TODO\n}",
+    "harness": "import java.util.*;\nclass UF {\n    int[] parent;\n    UF(int... p) { parent = p; }\n//@@STUDENT@@\n}\npublic class Main {\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    public static void main(String[] args) {\n        t(\"single root find(0)\", () -> { UF u = new UF(-1); return u.find(0) + \" \" + Arrays.toString(u.parent); });\n        t(\"chain 4->3->2->1->0, find(4)\", () -> { UF u = new UF(-5, 0, 1, 2, 3); return u.find(4) + \" \" + Arrays.toString(u.parent); });\n        t(\"chain, find(2) only compresses path\", () -> { UF u = new UF(-5, 0, 1, 2, 3); return u.find(2) + \" \" + Arrays.toString(u.parent); });\n        t(\"root is 3: 0->1->2->3, find(0)\", () -> { UF u = new UF(1, 2, 3, -4); return u.find(0) + \" \" + Arrays.toString(u.parent); });\n        t(\"find on a root leaves array alone\", () -> { UF u = new UF(1, 2, 3, -4); return u.find(3) + \" \" + Arrays.toString(u.parent); });\n        t(\"two trees: find(5) and find(2)\", () -> { UF u = new UF(-3, 0, 1, -4, 3, 4, 3); return u.find(5) + \" \" + u.find(2) + \" \" + Arrays.toString(u.parent); });\n        t(\"find twice gives same root\", () -> { UF u = new UF(2, 0, -3); return u.find(1) + \" \" + u.find(1) + \" \" + Arrays.toString(u.parent); });\n    }\n}\n",
+    "expected": "single root find(0): 0 [-1]\nchain 4->3->2->1->0, find(4): 0 [-5, 0, 0, 0, 0]\nchain, find(2) only compresses path: 0 [-5, 0, 0, 2, 3]\nroot is 3: 0->1->2->3, find(0): 3 [3, 3, 3, -4]\nfind on a root leaves array alone: 3 [1, 2, 3, -4]\ntwo trees: find(5) and find(2): 3 0 [-3, 0, 0, -4, 3, 3, 3]\nfind twice gives same root: 2 2 [2, 2, -3]\n"
+   }
   },
   {
    "title": "Weighted union by size",
@@ -714,7 +719,12 @@
     "    parent[p] = q;",
     "    if (parent[a] &lt; parent[b]) { int t = a; a = b; b = t; }",
     "    parent[a] = b;"
-   ]
+   ],
+   "test": {
+    "starter": "public void connect(int p, int q) {\n    // TODO\n}",
+    "harness": "import java.util.*;\nclass UF {\n    int[] parent;\n    UF(int n) { parent = new int[n]; Arrays.fill(parent, -1); }\n    int find(int p) { while (parent[p] >= 0) p = parent[p]; return p; }\n//@@STUDENT@@\n}\npublic class Main {\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    public static void main(String[] args) {\n        UF u = new UF(7);\n        t(\"connect(0,1) tie\", () -> { u.connect(0, 1); return Arrays.toString(u.parent); });\n        t(\"connect(2,0) smaller p\", () -> { u.connect(2, 0); return Arrays.toString(u.parent); });\n        t(\"connect(1,2) already same\", () -> { u.connect(1, 2); return Arrays.toString(u.parent); });\n        t(\"connect(3,4) tie\", () -> { u.connect(3, 4); return Arrays.toString(u.parent); });\n        t(\"connect(4,1) sizes 2 vs 3\", () -> { u.connect(4, 1); return Arrays.toString(u.parent); });\n        t(\"connect(5,5) self\", () -> { u.connect(5, 5); return Arrays.toString(u.parent); });\n        t(\"connect(6,3) single into big\", () -> { u.connect(6, 3); return Arrays.toString(u.parent); });\n        t(\"connect(5,6) last singleton\", () -> { u.connect(5, 6); return Arrays.toString(u.parent) + \" root(5)=\" + u.find(5); });\n        UF v = new UF(4);\n        t(\"fresh: connect(1,0), connect(2,3), connect(3,1)\", () -> { v.connect(1, 0); v.connect(2, 3); v.connect(3, 1); return Arrays.toString(v.parent); });\n    }\n}\n",
+    "expected": "connect(0,1) tie: [-2, 0, -1, -1, -1, -1, -1]\nconnect(2,0) smaller p: [-3, 0, 0, -1, -1, -1, -1]\nconnect(1,2) already same: [-3, 0, 0, -1, -1, -1, -1]\nconnect(3,4) tie: [-3, 0, 0, -2, 3, -1, -1]\nconnect(4,1) sizes 2 vs 3: [-5, 0, 0, 0, 3, -1, -1]\nconnect(5,5) self: [-5, 0, 0, 0, 3, -1, -1]\nconnect(6,3) single into big: [-6, 0, 0, 0, 3, -1, 0]\nconnect(5,6) last singleton: [-7, 0, 0, 0, 3, 0, 0] root(5)=0\nfresh: connect(1,0), connect(2,3), connect(3,1): [1, 2, -4, 2]\n"
+   }
   },
   {
    "title": "Quick Find connect",
@@ -731,7 +741,12 @@
     "        if (id[i] == id[p]) id[i] = id[q];",
     "    for (int i = 0; i &lt; id.length - 1; i++) {",
     "        if (i == p) id[i] = qid;"
-   ]
+   ],
+   "test": {
+    "starter": "public void connect(int p, int q) {\n    // TODO\n}",
+    "harness": "import java.util.*;\nclass QuickFind {\n    int[] id;\n    QuickFind(int... id) { this.id = id; }\n//@@STUDENT@@\n}\npublic class Main {\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    public static void main(String[] args) {\n        t(\"[0 1 2 3] connect(0,3)\", () -> { QuickFind u = new QuickFind(0, 1, 2, 3); u.connect(0, 3); return Arrays.toString(u.id); });\n        t(\"{0,1,2} into 3\", () -> { QuickFind u = new QuickFind(0, 0, 0, 3); u.connect(0, 3); return Arrays.toString(u.id); });\n        t(\"{1,4} into {0,2}: connect(1,2)\", () -> { QuickFind u = new QuickFind(5, 7, 5, 3, 7); u.connect(1, 2); return Arrays.toString(u.id); });\n        t(\"set containing last index\", () -> { QuickFind u = new QuickFind(9, 1, 9, 9); u.connect(2, 1); return Arrays.toString(u.id); });\n        t(\"already connected\", () -> { QuickFind u = new QuickFind(4, 4, 2); u.connect(0, 1); return Arrays.toString(u.id); });\n        t(\"p is not the first member\", () -> { QuickFind u = new QuickFind(6, 6, 6, 8, 8); u.connect(2, 4); return Arrays.toString(u.id); });\n        t(\"single element\", () -> { QuickFind u = new QuickFind(0); u.connect(0, 0); return Arrays.toString(u.id); });\n        t(\"sequence of connects\", () -> { QuickFind u = new QuickFind(0, 1, 2, 3, 4, 5); u.connect(0, 1); u.connect(2, 3); u.connect(1, 3); u.connect(5, 4); return Arrays.toString(u.id); });\n    }\n}\n",
+    "expected": "[0 1 2 3] connect(0,3): [3, 1, 2, 3]\n{0,1,2} into 3: [3, 3, 3, 3]\n{1,4} into {0,2}: connect(1,2): [5, 5, 5, 3, 5]\nset containing last index: [1, 1, 1, 1]\nalready connected: [4, 4, 2]\np is not the first member: [8, 8, 8, 8, 8]\nsingle element: [0]\nsequence of connects: [3, 3, 3, 3, 4, 4]\n"
+   }
   }
  ]
 }

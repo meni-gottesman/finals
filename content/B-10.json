@@ -616,7 +616,12 @@
     "        if (distTo[v] + wt > distTo[w]) {",
     "            distTo[w] = wt; edgeTo[w] = v;",
     "    int v = pq.peek()[1];"
-   ]
+   ],
+   "test": {
+    "starter": "while (!pq.isEmpty()) {\n    // TODO\n}",
+    "harness": "import java.util.*;\npublic class Main {\n    static final int INF = Integer.MAX_VALUE / 2;\n    static String dijkstra(List<List<int[]>> adj, int s) {\n        int V = adj.size();\n        int[] distTo = new int[V], edgeTo = new int[V]; boolean[] done = new boolean[V];\n        Arrays.fill(distTo, INF); Arrays.fill(edgeTo, -1); distTo[s] = 0;\n        PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> Integer.compare(a[0], b[0]));\n        pq.add(new int[]{0, s});\n//@@STUDENT@@\n        StringBuilder sb = new StringBuilder(\"dist=[\");\n        for (int i = 0; i < V; i++) sb.append(i > 0 ? \" \" : \"\").append(distTo[i] == INF ? \"INF\" : \"\" + distTo[i]);\n        return sb.append(\"] edgeTo=\").append(Arrays.toString(edgeTo)).toString();\n    }\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    static List<List<int[]>> g(int V, int... e) {\n        List<List<int[]>> adj = new ArrayList<>();\n        for (int i = 0; i < V; i++) adj.add(new ArrayList<>());\n        for (int i = 0; i < e.length; i += 3) adj.get(e[i]).add(new int[]{e[i + 1], e[i + 2]});\n        return adj;\n    }\n    public static void main(String[] args) {\n        t(\"single vertex\", () -> dijkstra(g(1), 0));\n        t(\"one edge 0->1 (4)\", () -> dijkstra(g(2, 0, 1, 4), 0));\n        t(\"detour cheaper\", () -> dijkstra(g(3, 0, 2, 10, 0, 1, 3, 1, 2, 4), 0));\n        t(\"unreachable vertex\", () -> dijkstra(g(3, 0, 1, 5, 2, 0, 1), 0));\n        t(\"classic 5 vertices\", () -> dijkstra(g(5, 0, 1, 10, 0, 3, 5, 1, 2, 1, 1, 3, 2, 3, 1, 3, 3, 2, 9, 3, 4, 2, 4, 0, 7, 4, 2, 6), 0));\n        t(\"from middle vertex\", () -> dijkstra(g(4, 0, 1, 1, 1, 2, 1, 2, 3, 1, 3, 0, 1, 1, 3, 5), 1));\n        t(\"zero-weight edges\", () -> dijkstra(g(4, 0, 1, 0, 1, 2, 0, 0, 2, 1, 2, 3, 3), 0));\n        t(\"many parallel paths\", () -> dijkstra(g(6, 0, 1, 7, 0, 2, 9, 0, 5, 14, 1, 2, 10, 1, 3, 15, 2, 3, 11, 2, 5, 2, 5, 4, 9, 3, 4, 6), 0));\n    }\n}\n",
+    "expected": "single vertex: dist=[0] edgeTo=[-1]\none edge 0->1 (4): dist=[0 4] edgeTo=[-1, 0]\ndetour cheaper: dist=[0 3 7] edgeTo=[-1, 0, 1]\nunreachable vertex: dist=[0 5 INF] edgeTo=[-1, 0, -1]\nclassic 5 vertices: dist=[0 8 9 5 7] edgeTo=[-1, 3, 1, 0, 3]\nfrom middle vertex: dist=[3 0 1 2] edgeTo=[3, -1, 1, 2]\nzero-weight edges: dist=[0 0 0 3] edgeTo=[-1, 0, 1, 2]\nmany parallel paths: dist=[0 7 9 20 20 11] edgeTo=[-1, 0, 0, 2, 5, 2]\n"
+   }
   },
   {
    "title": "Kruskal with a disjoint-set structure",
@@ -636,7 +641,12 @@
     "    edges.sort((a, b) -> Integer.compare(b[2], a[2]));",
     "        if (uf.find(e[0]) != uf.find(e[1])) continue;",
     "        total += e[2];"
-   ]
+   ],
+   "test": {
+    "starter": "int kruskal(List<int[]> edges, int V) {\n    // TODO\n}",
+    "harness": "import java.util.*;\nclass UF {\n    int[] parent;\n    UF(int n) { parent = new int[n]; Arrays.fill(parent, -1); }\n    int find(int p) { while (parent[p] >= 0) p = parent[p]; return p; }\n    void union(int p, int q) { int a = find(p), b = find(q); if (a == b) return; if (parent[a] > parent[b]) { int t = a; a = b; b = t; } parent[a] += parent[b]; parent[b] = a; }\n}\nclass MST {\n//@@STUDENT@@\n}\npublic class Main {\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    static int k(int V, int... e) { List<int[]> edges = new ArrayList<>(); for (int i = 0; i < e.length; i += 3) edges.add(new int[]{e[i], e[i + 1], e[i + 2]}); return new MST().kruskal(edges, V); }\n    public static void main(String[] args) {\n        t(\"single vertex, no edges\", () -> k(1));\n        t(\"one edge\", () -> k(2, 0, 1, 7));\n        t(\"triangle 1,2,3\", () -> k(3, 0, 1, 3, 1, 2, 1, 0, 2, 2));\n        t(\"parallel edges\", () -> k(2, 0, 1, 9, 0, 1, 4, 1, 0, 6));\n        t(\"square with diagonal\", () -> k(4, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 0, 4, 0, 2, 5));\n        t(\"disconnected (forest)\", () -> k(5, 0, 1, 4, 2, 3, 6, 3, 4, 1, 2, 4, 2));\n        t(\"ties\", () -> k(4, 0, 1, 1, 1, 2, 1, 2, 0, 1, 2, 3, 1, 3, 0, 1));\n        t(\"classic 7 vertices\", () -> k(7, 0, 1, 7, 0, 3, 5, 1, 2, 8, 1, 3, 9, 1, 4, 7, 2, 4, 5, 3, 4, 15, 3, 5, 6, 4, 5, 8, 4, 6, 9, 5, 6, 11));\n    }\n}\n",
+    "expected": "single vertex, no edges: 0\none edge: 7\ntriangle 1,2,3: 3\nparallel edges: 4\nsquare with diagonal: 6\ndisconnected (forest): 7\nties: 3\nclassic 7 vertices: 39\n"
+   }
   },
   {
    "title": "Eager Prim (array version, Θ(V²))",
@@ -659,7 +669,12 @@
     "        for (int u = 0; u &lt; n; u++) if (w[v][u] > 0 && !inTree[u] && distTo[v] + w[v][u] &lt; distTo[u]) distTo[u] = distTo[v] + w[v][u];",
     "        for (int i = 0; i &lt; n; i++) if (!inTree[i] && (v &lt; 0 || distTo[i] > distTo[v])) v = i;",
     "    for (int it = 0; it &lt; n - 1; it++) {"
-   ]
+   ],
+   "test": {
+    "starter": "int prim(int[][] w) {\n    // TODO\n}",
+    "harness": "import java.util.*;\nclass MST {\n//@@STUDENT@@\n}\npublic class Main {\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    static int p(int n, int... e) { int[][] w = new int[n][n]; for (int i = 0; i < e.length; i += 3) { w[e[i]][e[i + 1]] = e[i + 2]; w[e[i + 1]][e[i]] = e[i + 2]; } return new MST().prim(w); }\n    public static void main(String[] args) {\n        t(\"single vertex\", () -> p(1));\n        t(\"one edge\", () -> p(2, 0, 1, 7));\n        t(\"triangle 1,2,3\", () -> p(3, 0, 1, 3, 1, 2, 1, 0, 2, 2));\n        t(\"path is not MST of distances\", () -> p(4, 0, 1, 5, 1, 2, 5, 2, 3, 5, 0, 3, 6, 0, 2, 7));\n        t(\"star vs chain\", () -> p(4, 0, 1, 2, 0, 2, 2, 0, 3, 2, 1, 2, 1, 2, 3, 1));\n        t(\"square with diagonal\", () -> p(4, 0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 0, 4, 0, 2, 5));\n        t(\"classic 7 vertices\", () -> p(7, 0, 1, 7, 0, 3, 5, 1, 2, 8, 1, 3, 9, 1, 4, 7, 2, 4, 5, 3, 4, 15, 3, 5, 6, 4, 5, 8, 4, 6, 9, 5, 6, 11));\n        t(\"heavy edge from 0\", () -> p(3, 0, 1, 100, 1, 2, 1));\n    }\n}\n",
+    "expected": "single vertex: 0\none edge: 7\ntriangle 1,2,3: 3\npath is not MST of distances: 15\nstar vs chain: 4\nsquare with diagonal: 6\nclassic 7 vertices: 39\nheavy edge from 0: 101\n"
+   }
   },
   {
    "title": "Shortest paths in a DAG",
@@ -678,7 +693,12 @@
     "    for (int v = 0; v &lt; adj.length; v++) {",
     "            if (distTo[v] + e[1] > distTo[e[0]]) distTo[e[0]] = distTo[v] + e[1];",
     "        if (distTo[v] != INF) continue;"
-   ]
+   ],
+   "test": {
+    "starter": "void dagShortest(List<int[]>[] adj, int[] order) {\n    // TODO\n}",
+    "harness": "import java.util.*;\nclass DagSP {\n    static final long INF = Long.MAX_VALUE / 4;\n    long[] distTo;\n    DagSP(int V, int s) { distTo = new long[V]; Arrays.fill(distTo, INF); distTo[s] = 0; }\n//@@STUDENT@@\n}\npublic class Main {\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    @SuppressWarnings(\"unchecked\")\n    static String run(int V, int s, int[] order, int... e) {\n        List<int[]>[] adj = new List[V];\n        for (int i = 0; i < V; i++) adj[i] = new ArrayList<>();\n        for (int i = 0; i < e.length; i += 3) adj[e[i]].add(new int[]{e[i + 1], e[i + 2]});\n        DagSP d = new DagSP(V, s); d.dagShortest(adj, order);\n        StringBuilder sb = new StringBuilder(\"[\");\n        for (int i = 0; i < V; i++) sb.append(i > 0 ? \" \" : \"\").append(d.distTo[i] == DagSP.INF ? \"INF\" : \"\" + d.distTo[i]);\n        return sb.append(\"]\").toString();\n    }\n    public static void main(String[] args) {\n        t(\"single vertex\", () -> run(1, 0, new int[]{0}));\n        t(\"chain 0->1->2\", () -> run(3, 0, new int[]{0, 1, 2}, 0, 1, 4, 1, 2, 3));\n        t(\"negative edge shortcut\", () -> run(3, 0, new int[]{0, 1, 2}, 0, 2, 5, 0, 1, 7, 1, 2, -6));\n        t(\"topological order not 0..V-1\", () -> run(4, 3, new int[]{3, 2, 1, 0}, 3, 2, 1, 2, 1, 1, 1, 0, 1, 3, 0, 10));\n        t(\"unreachable vertices stay INF\", () -> run(4, 1, new int[]{0, 1, 2, 3}, 0, 1, 2, 1, 2, 3, 0, 3, 1));\n        t(\"source in middle of order\", () -> run(5, 2, new int[]{4, 0, 2, 1, 3}, 4, 0, 1, 0, 2, 1, 2, 1, -2, 2, 3, 5, 1, 3, -4));\n        t(\"all negative\", () -> run(4, 0, new int[]{0, 1, 2, 3}, 0, 1, -1, 1, 2, -2, 0, 2, -1, 2, 3, -3, 0, 3, -5));\n    }\n}\n",
+    "expected": "single vertex: [0]\nchain 0->1->2: [0 4 7]\nnegative edge shortcut: [0 7 1]\ntopological order not 0..V-1: [3 2 1 0]\nunreachable vertices stay INF: [INF 0 3 INF]\nsource in middle of order: [INF -2 0 -6 INF]\nall negative: [0 -1 -3 -6]\n"
+   }
   }
  ]
 }

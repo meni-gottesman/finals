@@ -784,7 +784,12 @@
     "        r = x -> f.applyAsInt(r.applyAsInt(x));",
     "    for (int i = 0; i &lt;= n; i++) {",
     "    IntUnaryOperator r = f;"
-   ]
+   ],
+   "test": {
+    "starter": "static IntUnaryOperator repeat(IntUnaryOperator f, int n) {\n    // TODO\n}",
+    "harness": "import java.util.function.*;\npublic class Main {\n//@@STUDENT@@\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    public static void main(String[] args) {\n        IntUnaryOperator inc = x -> x + 1, dbl = x -> 2 * x, sqp1 = x -> x * x + 1;\n        t(\"repeat(inc, 0)(5)\", () -> repeat(inc, 0).applyAsInt(5));\n        t(\"repeat(inc, 1)(5)\", () -> repeat(inc, 1).applyAsInt(5));\n        t(\"repeat(inc, 7)(5)\", () -> repeat(inc, 7).applyAsInt(5));\n        t(\"repeat(dbl, 3)(1)\", () -> repeat(dbl, 3).applyAsInt(1));\n        t(\"repeat(dbl, 10)(-1)\", () -> repeat(dbl, 10).applyAsInt(-1));\n        t(\"repeat(sqp1, 2)(1)\", () -> repeat(sqp1, 2).applyAsInt(1));\n        t(\"repeat(sqp1, 0)(3)\", () -> repeat(sqp1, 0).applyAsInt(3));\n        t(\"same operator applied twice: g(0), g(10)\", () -> { IntUnaryOperator g = repeat(inc, 4); return g.applyAsInt(0) + \" \" + g.applyAsInt(10); });\n    }\n}\n",
+    "expected": "repeat(inc, 0)(5): 5\nrepeat(inc, 1)(5): 6\nrepeat(inc, 7)(5): 12\nrepeat(dbl, 3)(1): 8\nrepeat(dbl, 10)(-1): -1024\nrepeat(sqp1, 2)(1): 5\nrepeat(sqp1, 0)(3): 3\nsame operator applied twice: g(0), g(10): 4 14\n"
+   }
   },
   {
    "title": "A default method in an interface",
@@ -803,7 +808,12 @@
     "    int max() {",
     "        int best = 0;",
     "        for (int i = 1; i &lt;= size(); i++) best = Math.max(best, get(i));"
-   ]
+   ],
+   "test": {
+    "starter": "interface Lst {\n    int size(); int get(int i);\n    default int max() {\n        // TODO\n    }\n}",
+    "harness": "//@@STUDENT@@\nclass ArrLst implements Lst {\n    int[] a;\n    ArrLst(int... a) { this.a = a; }\n    public int size() { return a.length; }\n    public int get(int i) { return a[i]; }\n}\npublic class Main {\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    public static void main(String[] args) {\n        t(\"[3]\", () -> new ArrLst(3).max());\n        t(\"[1 5 2]\", () -> new ArrLst(1, 5, 2).max());\n        t(\"[-4 -2 -9]\", () -> new ArrLst(-4, -2, -9).max());\n        t(\"[7 7]\", () -> new ArrLst(7, 7).max());\n        t(\"[2 9] (max last)\", () -> new ArrLst(2, 9).max());\n        t(\"[9 2] (max first)\", () -> new ArrLst(9, 2).max());\n        t(\"[-5]\", () -> new ArrLst(-5).max());\n        t(\"[0 -1 100 -100 99]\", () -> new ArrLst(0, -1, 100, -100, 99).max());\n    }\n}\n",
+    "expected": "[3]: 3\n[1 5 2]: 5\n[-4 -2 -9]: -2\n[7 7]: 7\n[2 9] (max last): 9\n[9 2] (max first): 9\n[-5]: -5\n[0 -1 100 -100 99]: 100\n"
+   }
   },
   {
    "title": "Filter with a Predicate",
@@ -821,7 +831,12 @@
     "        if (p.test(x)) return result;",
     "        if (!p.test(x)) result.add(x);",
     "    List&lt;Integer> result = L;"
-   ]
+   ],
+   "test": {
+    "starter": "static List<Integer> filter(List<Integer> L, Predicate<Integer> p) {\n    // TODO\n}",
+    "harness": "import java.util.*;\nimport java.util.function.*;\npublic class Main {\n//@@STUDENT@@\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    static String f(List<Integer> L, Predicate<Integer> p) {\n        List<Integer> before = new ArrayList<>(L);\n        List<Integer> r = filter(L, p);\n        return r + \" | input unchanged=\" + before.equals(L) + \" | new list=\" + (r != L);\n    }\n    public static void main(String[] args) {\n        Predicate<Integer> even = x -> x % 2 == 0, pos = x -> x > 0, all = x -> true, none = x -> false;\n        t(\"empty, even\", () -> f(new ArrayList<>(), even));\n        t(\"[1 2 3 4 5 6], even\", () -> f(new ArrayList<>(Arrays.asList(1, 2, 3, 4, 5, 6)), even));\n        t(\"[-2 3 -1 4], pos\", () -> f(new ArrayList<>(Arrays.asList(-2, 3, -1, 4)), pos));\n        t(\"[5 5 5], all\", () -> f(new ArrayList<>(Arrays.asList(5, 5, 5)), all));\n        t(\"[1 2 3], none\", () -> f(new ArrayList<>(Arrays.asList(1, 2, 3)), none));\n        t(\"[4 4 1 4], even (duplicates)\", () -> f(new ArrayList<>(Arrays.asList(4, 4, 1, 4)), even));\n        t(\"[7], pos\", () -> f(new ArrayList<>(Arrays.asList(7)), pos));\n        t(\"LinkedList [10 11 12], even\", () -> f(new LinkedList<>(Arrays.asList(10, 11, 12)), even));\n    }\n}\n",
+    "expected": "empty, even: [] | input unchanged=true | new list=true\n[1 2 3 4 5 6], even: [2, 4, 6] | input unchanged=true | new list=true\n[-2 3 -1 4], pos: [3, 4] | input unchanged=true | new list=true\n[5 5 5], all: [5, 5, 5] | input unchanged=true | new list=true\n[1 2 3], none: [] | input unchanged=true | new list=true\n[4 4 1 4], even (duplicates): [4, 4, 4] | input unchanged=true | new list=true\n[7], pos: [7] | input unchanged=true | new list=true\nLinkedList [10 11 12], even: [10, 12] | input unchanged=true | new list=true\n"
+   }
   },
   {
    "title": "compose with an anonymous class",
@@ -840,7 +855,12 @@
     "            return g.apply(f.apply(x));",
     "            A mid = f.apply(x);",
     "        C apply(A x) {"
-   ]
+   ],
+   "test": {
+    "starter": "static <A, B, C> Func<A, C> compose(Func<B, C> f, Func<A, B> g) {\n    // TODO\n}",
+    "harness": "interface Func<A, B> { B apply(A a); }\npublic class Main {\n//@@STUDENT@@\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    public static void main(String[] args) {\n        Func<String, Integer> len = s -> s.length();\n        Func<Integer, String> stars = n -> { StringBuilder b = new StringBuilder(); for (int i = 0; i < n; i++) b.append(\"*\"); return b.toString(); };\n        Func<Integer, Integer> inc = x -> x + 1, dbl = x -> 2 * x;\n        t(\"len(stars(3))\", () -> compose(len, stars).apply(3));\n        t(\"stars(len(\\\"hello\\\"))\", () -> compose(stars, len).apply(\"hello\"));\n        t(\"inc(dbl(5))\", () -> compose(inc, dbl).apply(5));\n        t(\"dbl(inc(5))\", () -> compose(dbl, inc).apply(5));\n        t(\"dbl(inc(-1))\", () -> compose(dbl, inc).apply(-1));\n        t(\"stars(len(\\\"\\\"))\", () -> \"[\" + compose(stars, len).apply(\"\") + \"]\");\n        t(\"compose(compose(inc,dbl),inc)(0)\", () -> compose(compose(inc, dbl), inc).apply(0));\n    }\n}\n",
+    "expected": "len(stars(3)): 3\nstars(len(\"hello\")): *****\ninc(dbl(5)): 11\ndbl(inc(5)): 12\ndbl(inc(-1)): 0\nstars(len(\"\")): []\ncompose(compose(inc,dbl),inc)(0): 3\n"
+   }
   }
  ]
 }

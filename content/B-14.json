@@ -648,7 +648,12 @@
     "        while (L &lt;= hi && a[L] &lt;= p) L++; while (G > lo && a[G] >= p) G--;",
     "    swap(a, lo, L);",
     "        if (L > hi) break;"
-   ]
+   ],
+   "test": {
+    "starter": "static int partition(int[] a, int lo, int hi) {\n    // TODO\n}",
+    "harness": "public class Main {\n    static void swap(int[] a, int i, int j) { int t = a[i]; a[i] = a[j]; a[j] = t; }\n//@@STUDENT@@\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    static String p(int lo, int hi, int... a) { int j = partition(a, lo, hi); return \"pivot at \" + j + \" \" + java.util.Arrays.toString(a); }\n    public static void main(String[] args) {\n        t(\"single [5]\", () -> p(0, 0, 5));\n        t(\"[2 1]\", () -> p(0, 1, 2, 1));\n        t(\"[1 2]\", () -> p(0, 1, 1, 2));\n        t(\"[5 3 8 1 9 2 7]\", () -> p(0, 6, 5, 3, 8, 1, 9, 2, 7));\n        t(\"pivot is max [9 3 7 1]\", () -> p(0, 3, 9, 3, 7, 1));\n        t(\"pivot is min [1 3 7 2]\", () -> p(0, 3, 1, 3, 7, 2));\n        t(\"all equal [4 4 4 4 4]\", () -> p(0, 4, 4, 4, 4, 4, 4));\n        t(\"many pivot copies [5 5 1 5 9 5]\", () -> p(0, 5, 5, 5, 1, 5, 9, 5));\n        t(\"sub-range [9 | 6 2 8 6 1 | 0]\", () -> p(1, 5, 9, 6, 2, 8, 6, 1, 0));\n    }\n}\n",
+    "expected": "single [5]: pivot at 0 [5]\n[2 1]: pivot at 1 [1, 2]\n[1 2]: pivot at 0 [1, 2]\n[5 3 8 1 9 2 7]: pivot at 3 [1, 3, 2, 5, 9, 8, 7]\npivot is max [9 3 7 1]: pivot at 3 [1, 3, 7, 9]\npivot is min [1 3 7 2]: pivot at 0 [1, 3, 7, 2]\nall equal [4 4 4 4 4]: pivot at 2 [4, 4, 4, 4, 4]\nmany pivot copies [5 5 1 5 9 5]: pivot at 3 [5, 5, 1, 5, 9, 5]\nsub-range [9 | 6 2 8 6 1 | 0]: pivot at 4 [9, 6, 2, 1, 6, 8, 0]\n"
+   }
   },
   {
    "title": "Quickselect",
@@ -669,7 +674,12 @@
     "        else if (k &lt; j) lo = j + 1;",
     "        if (j == k) return a[j + 1];",
     "        else hi = j;"
-   ]
+   ],
+   "test": {
+    "starter": "static int select(int[] a, int k) {\n    // TODO\n}",
+    "harness": "public class Main {\n    static void swap(int[] a, int i, int j) { int t = a[i]; a[i] = a[j]; a[j] = t; }\n    static int partition(int[] a, int lo, int hi) {\n        int p = a[lo], L = lo + 1, G = hi;\n        while (true) {\n            while (L <= hi && a[L] < p) L++; while (G > lo && a[G] > p) G--;\n            if (L >= G) break;\n            swap(a, L, G); L++; G--;\n        }\n        swap(a, lo, G);\n        return G;\n    }\n//@@STUDENT@@\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    static String all(int... a) { StringBuilder sb = new StringBuilder(); for (int k = 0; k < a.length; k++) sb.append(select(a.clone(), k)).append(\" \"); return sb.toString().trim(); }\n    public static void main(String[] args) {\n        t(\"[7] all k\", () -> all(7));\n        t(\"[2 1] all k\", () -> all(2, 1));\n        t(\"[5 3 8 1 9 2 7] all k\", () -> all(5, 3, 8, 1, 9, 2, 7));\n        t(\"sorted [1..6] all k\", () -> all(1, 2, 3, 4, 5, 6));\n        t(\"reverse [6..1] all k\", () -> all(6, 5, 4, 3, 2, 1));\n        t(\"duplicates [4 1 4 2 4 1] all k\", () -> all(4, 1, 4, 2, 4, 1));\n        t(\"negatives [0 -3 8 -7 2] all k\", () -> all(0, -3, 8, -7, 2));\n        t(\"median of 9\", () -> select(new int[]{12, 3, 45, 7, 19, 1, 33, 8, 21}, 4));\n    }\n}\n",
+    "expected": "[7] all k: 7\n[2 1] all k: 1 2\n[5 3 8 1 9 2 7] all k: 1 2 3 5 7 8 9\nsorted [1..6] all k: 1 2 3 4 5 6\nreverse [6..1] all k: 1 2 3 4 5 6\nduplicates [4 1 4 2 4 1] all k: 1 1 2 4 4 4\nnegatives [0 -3 8 -7 2] all k: -7 -3 0 2 8\nmedian of 9: 12\n"
+   }
   },
   {
    "title": "Counting sort (stable)",
@@ -687,7 +697,12 @@
     "    for (int x : a) start[x]++;",
     "    for (int x : a) out[start[x]] = x;",
     "    for (int r = 1; r &lt; R; r++) start[r] += start[r + 1];"
-   ]
+   ],
+   "test": {
+    "starter": "static int[] countingSort(int[] a, int R) {\n    // TODO\n}",
+    "harness": "public class Main {\n//@@STUDENT@@\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    static String cs(int R, int... a) { int[] copy = a.clone(); int[] out = countingSort(a, R); return java.util.Arrays.toString(out) + (java.util.Arrays.equals(copy, a) ? \"\" : \" (input modified)\"); }\n    public static void main(String[] args) {\n        t(\"empty, R=3\", () -> cs(3));\n        t(\"[0] R=1\", () -> cs(1, 0));\n        t(\"all zeros R=1\", () -> cs(1, 0, 0, 0));\n        t(\"[2 0 1] R=3\", () -> cs(3, 2, 0, 1));\n        t(\"[3 1 4 1 5 9 2 6 5 3 5] R=10\", () -> cs(10, 3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5));\n        t(\"max key R-1 only [4 4] R=5\", () -> cs(5, 4, 4));\n        t(\"R much larger than keys\", () -> cs(100, 7, 3, 7, 0));\n        t(\"reverse [5 4 3 2 1 0] R=6\", () -> cs(6, 5, 4, 3, 2, 1, 0));\n    }\n}\n",
+    "expected": "empty, R=3: []\n[0] R=1: [0]\nall zeros R=1: [0, 0, 0]\n[2 0 1] R=3: [0, 1, 2]\n[3 1 4 1 5 9 2 6 5 3 5] R=10: [1, 1, 2, 3, 3, 4, 5, 5, 5, 6, 9]\nmax key R-1 only [4 4] R=5: [4, 4]\nR much larger than keys: [0, 3, 7, 7]\nreverse [5 4 3 2 1 0] R=6: [0, 1, 2, 3, 4, 5]\n"
+   }
   },
   {
    "title": "LSD radix sort (base 10)",
@@ -708,7 +723,12 @@
     "    for (int d = W - 1, pow = 1; d >= 0; d--, pow *= 10) {",
     "        for (int x : a) out[start[x % 10]++] = x;",
     "        out = a;"
-   ]
+   ],
+   "test": {
+    "starter": "static int[] lsd(int[] a, int W) {\n    // TODO\n}",
+    "harness": "public class Main {\n//@@STUDENT@@\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    static String r(int W, int... a) { return java.util.Arrays.toString(lsd(a, W)); }\n    public static void main(String[] args) {\n        t(\"empty\", () -> r(3));\n        t(\"single\", () -> r(2, 42));\n        t(\"W=1 digits\", () -> r(1, 7, 3, 9, 0, 3));\n        t(\"W=3 mixed\", () -> r(3, 329, 457, 657, 839, 436, 720, 355));\n        t(\"fewer digits than W\", () -> r(4, 5, 1000, 47, 300, 9, 2001));\n        t(\"zeros and duplicates\", () -> r(2, 0, 10, 0, 1, 10, 99));\n        t(\"same last digit\", () -> r(2, 91, 11, 51, 31));\n        t(\"W=5 large\", () -> r(5, 99999, 12345, 54321, 10000, 5));\n    }\n}\n",
+    "expected": "empty: []\nsingle: [42]\nW=1 digits: [0, 3, 3, 7, 9]\nW=3 mixed: [329, 355, 436, 457, 657, 720, 839]\nfewer digits than W: [5, 9, 47, 300, 1000, 2001]\nzeros and duplicates: [0, 0, 1, 10, 10, 99]\nsame last digit: [11, 31, 51, 91]\nW=5 large: [5, 10000, 12345, 54321, 99999]\n"
+   }
   }
  ]
 }

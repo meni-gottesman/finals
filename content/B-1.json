@@ -937,7 +937,12 @@
     "    if (L.rest == null) return null;",
     "    L.first = L.first * L.first;",
     "    return new IntList(L.first * L.first, L.rest);"
-   ]
+   ],
+   "test": {
+    "starter": "static IntList square(IntList L) {\n    // TODO\n}",
+    "harness": "class IntList {\n    int first; IntList rest;\n    IntList(int f, IntList r) { first = f; rest = r; }\n    static IntList of(int... a) { IntList L = null; for (int i = a.length - 1; i >= 0; i--) L = new IntList(a[i], L); return L; }\n    static String str(IntList L) {\n        StringBuilder sb = new StringBuilder(\"[\"); int c = 0;\n        for (IntList p = L; p != null; p = p.rest) { if (c > 0) sb.append(\" \"); if (++c > 30) { sb.append(\"...\"); break; } sb.append(p.first); }\n        return sb.append(\"]\").toString();\n    }\n}\npublic class Main {\n//@@STUDENT@@\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    static String sq(IntList L) {\n        String before = IntList.str(L);\n        IntList R = square(L);\n        boolean fresh = true;\n        for (IntList a = R; a != null; a = a.rest) for (IntList b = L; b != null; b = b.rest) if (a == b) fresh = false;\n        return IntList.str(R) + \" | L unchanged=\" + before.equals(IntList.str(L)) + \" | new nodes=\" + fresh;\n    }\n    public static void main(String[] args) {\n        t(\"null\", () -> sq(null));\n        t(\"[5]\", () -> sq(IntList.of(5)));\n        t(\"[1 2 3]\", () -> sq(IntList.of(1, 2, 3)));\n        t(\"[-3 0 3]\", () -> sq(IntList.of(-3, 0, 3)));\n        t(\"[2 2 2]\", () -> sq(IntList.of(2, 2, 2)));\n        t(\"[7 -1 4 10]\", () -> sq(IntList.of(7, -1, 4, 10)));\n    }\n}\n",
+    "expected": "null: [] | L unchanged=true | new nodes=true\n[5]: [25] | L unchanged=true | new nodes=true\n[1 2 3]: [1 4 9] | L unchanged=true | new nodes=true\n[-3 0 3]: [9 0 9] | L unchanged=true | new nodes=true\n[2 2 2]: [4 4 4] | L unchanged=true | new nodes=true\n[7 -1 4 10]: [49 1 16 100] | L unchanged=true | new nodes=true\n"
+   }
   },
   {
    "title": "Destructively remove every x (iterative)",
@@ -958,7 +963,12 @@
     "    if (L.first == x) L = L.rest;",
     "        if (p.rest.first == x) { p.rest = p.rest.rest; p = p.rest; }",
     "    while (p != null) {"
-   ]
+   ],
+   "test": {
+    "starter": "static IntList removeAll(IntList L, int x) {\n    // TODO\n}",
+    "harness": "class IntList {\n    int first; IntList rest;\n    IntList(int f, IntList r) { first = f; rest = r; }\n    static IntList of(int... a) { IntList L = null; for (int i = a.length - 1; i >= 0; i--) L = new IntList(a[i], L); return L; }\n    static String str(IntList L) {\n        StringBuilder sb = new StringBuilder(\"[\"); int c = 0;\n        for (IntList p = L; p != null; p = p.rest) { if (c > 0) sb.append(\" \"); if (++c > 30) { sb.append(\"...\"); break; } sb.append(p.first); }\n        return sb.append(\"]\").toString();\n    }\n}\npublic class Main {\n//@@STUDENT@@\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    static String ra(IntList L, int x) {\n        java.util.List<IntList> nodes = new java.util.ArrayList<>();\n        for (IntList p = L; p != null; p = p.rest) nodes.add(p);\n        IntList R = removeAll(L, x);\n        boolean noNew = true;\n        for (IntList p = R; p != null; p = p.rest) { boolean found = false; for (IntList q : nodes) if (q == p) found = true; if (!found) noNew = false; }\n        return IntList.str(R) + \" | no new nodes=\" + noNew;\n    }\n    public static void main(String[] args) {\n        t(\"null, x=1\", () -> ra(null, 1));\n        t(\"[1], x=1\", () -> ra(IntList.of(1), 1));\n        t(\"[1], x=2\", () -> ra(IntList.of(1), 2));\n        t(\"[1 1 2 1 3 1 1], x=1\", () -> ra(IntList.of(1, 1, 2, 1, 3, 1, 1), 1));\n        t(\"[2 3 2], x=2\", () -> ra(IntList.of(2, 3, 2), 2));\n        t(\"[4 5 5 5 6], x=5\", () -> ra(IntList.of(4, 5, 5, 5, 6), 5));\n        t(\"[5 6 7], x=9\", () -> ra(IntList.of(5, 6, 7), 9));\n        t(\"[3 3 3], x=3\", () -> ra(IntList.of(3, 3, 3), 3));\n        t(\"[1 2 3 3], x=3\", () -> ra(IntList.of(1, 2, 3, 3), 3));\n    }\n}\n",
+    "expected": "null, x=1: [] | no new nodes=true\n[1], x=1: [] | no new nodes=true\n[1], x=2: [1] | no new nodes=true\n[1 1 2 1 3 1 1], x=1: [2 3] | no new nodes=true\n[2 3 2], x=2: [3] | no new nodes=true\n[4 5 5 5 6], x=5: [4 6] | no new nodes=true\n[5 6 7], x=9: [5 6 7] | no new nodes=true\n[3 3 3], x=3: [] | no new nodes=true\n[1 2 3 3], x=3: [1 2] | no new nodes=true\n"
+   }
   },
   {
    "title": "In-place reverse (iterative)",
@@ -979,7 +989,12 @@
     "    return p;",
     "        p.rest = next;",
     "        prev = p.rest;"
-   ]
+   ],
+   "test": {
+    "starter": "static IntList reverse(IntList p) {\n    // TODO\n}",
+    "harness": "class IntList {\n    int first; IntList rest;\n    IntList(int f, IntList r) { first = f; rest = r; }\n    static IntList of(int... a) { IntList L = null; for (int i = a.length - 1; i >= 0; i--) L = new IntList(a[i], L); return L; }\n    static String str(IntList L) {\n        StringBuilder sb = new StringBuilder(\"[\"); int c = 0;\n        for (IntList p = L; p != null; p = p.rest) { if (c > 0) sb.append(\" \"); if (++c > 30) { sb.append(\"...\"); break; } sb.append(p.first); }\n        return sb.append(\"]\").toString();\n    }\n}\npublic class Main {\n//@@STUDENT@@\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    static String rv(IntList L) {\n        IntList oldHead = L;\n        IntList R = reverse(L);\n        String s = IntList.str(R);\n        if (oldHead != null) s += \" | old head is now last=\" + (oldHead.rest == null) + \" | same nodes=\" + (findNode(R, oldHead));\n        return s;\n    }\n    static boolean findNode(IntList L, IntList n) { int c = 0; for (IntList p = L; p != null && c < 40; p = p.rest, c++) if (p == n) return true; return false; }\n    public static void main(String[] args) {\n        t(\"null\", () -> rv(null));\n        t(\"[1]\", () -> rv(IntList.of(1)));\n        t(\"[1 2]\", () -> rv(IntList.of(1, 2)));\n        t(\"[1 2 3 4 5]\", () -> rv(IntList.of(1, 2, 3, 4, 5)));\n        t(\"[7 7 8]\", () -> rv(IntList.of(7, 7, 8)));\n        t(\"[9 -4 0 6]\", () -> rv(IntList.of(9, -4, 0, 6)));\n    }\n}\n",
+    "expected": "null: []\n[1]: [1] | old head is now last=true | same nodes=true\n[1 2]: [2 1] | old head is now last=true | same nodes=true\n[1 2 3 4 5]: [5 4 3 2 1] | old head is now last=true | same nodes=true\n[7 7 8]: [8 7 7] | old head is now last=true | same nodes=true\n[9 -4 0 6]: [6 0 -4 9] | old head is now last=true | same nodes=true\n"
+   }
   },
   {
    "title": "Swap adjacent pairs (recursive, destructive)",
@@ -997,7 +1012,12 @@
     "    if (L == null) return L;",
     "    L.rest = swapPairs(L.rest);",
     "    return L;"
-   ]
+   ],
+   "test": {
+    "starter": "static IntList swapPairs(IntList L) {\n    // TODO\n}",
+    "harness": "class IntList {\n    int first; IntList rest;\n    IntList(int f, IntList r) { first = f; rest = r; }\n    static IntList of(int... a) { IntList L = null; for (int i = a.length - 1; i >= 0; i--) L = new IntList(a[i], L); return L; }\n    static String str(IntList L) {\n        StringBuilder sb = new StringBuilder(\"[\"); int c = 0;\n        for (IntList p = L; p != null; p = p.rest) { if (c > 0) sb.append(\" \"); if (++c > 30) { sb.append(\"...\"); break; } sb.append(p.first); }\n        return sb.append(\"]\").toString();\n    }\n}\npublic class Main {\n//@@STUDENT@@\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    static String sp(IntList L) {\n        IntList second = (L == null) ? null : L.rest;\n        IntList R = swapPairs(L);\n        String s = IntList.str(R);\n        if (second != null) s += \" | head is old 2nd node=\" + (R == second);\n        return s;\n    }\n    public static void main(String[] args) {\n        t(\"null\", () -> sp(null));\n        t(\"[1]\", () -> sp(IntList.of(1)));\n        t(\"[1 2]\", () -> sp(IntList.of(1, 2)));\n        t(\"[1 2 3]\", () -> sp(IntList.of(1, 2, 3)));\n        t(\"[1 2 3 4]\", () -> sp(IntList.of(1, 2, 3, 4)));\n        t(\"[1 2 3 4 5]\", () -> sp(IntList.of(1, 2, 3, 4, 5)));\n        t(\"[6 6 7 7 8 8]\", () -> sp(IntList.of(6, 6, 7, 7, 8, 8)));\n    }\n}\n",
+    "expected": "null: []\n[1]: [1]\n[1 2]: [2 1] | head is old 2nd node=true\n[1 2 3]: [2 1 3] | head is old 2nd node=true\n[1 2 3 4]: [2 1 4 3] | head is old 2nd node=true\n[1 2 3 4 5]: [2 1 4 3 5] | head is old 2nd node=true\n[6 6 7 7 8 8]: [6 6 7 7 8 8] | head is old 2nd node=true\n"
+   }
   }
  ]
 }

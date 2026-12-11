@@ -714,7 +714,12 @@
     "    while (k > 0 && h[k / 2] > h[k]) {",
     "        k = 2 * k;",
     "    while (k > 1 && h[k / 2] &lt; h[k]) {"
-   ]
+   ],
+   "test": {
+    "starter": "void swim(int k) {\n    // TODO\n}",
+    "harness": "class MinHeap {\n    int[] h = new int[40];\n    int n = 0;\n    MinHeap() { java.util.Arrays.fill(h, -1000); h[0] = 0; }\n    void swap(int i, int j) { int t = h[i]; h[i] = h[j]; h[j] = t; }\n    String str() { StringBuilder sb = new StringBuilder(\"[\"); for (int i = 1; i <= n; i++) sb.append(i > 1 ? \" \" : \"\").append(h[i]); return sb.append(\"]\").toString(); }\n    void insert(int x) { h[++n] = x; swim(n); }\n//@@STUDENT@@\n}\npublic class Main {\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    static String ins(int... xs) { MinHeap m = new MinHeap(); for (int x : xs) m.insert(x); return m.str() + \" h[0]=\" + m.h[0]; }\n    public static void main(String[] args) {\n        t(\"insert 5\", () -> ins(5));\n        t(\"insert 5 3\", () -> ins(5, 3));\n        t(\"insert 1 2 3\", () -> ins(1, 2, 3));\n        t(\"insert 5 4 3 2 1\", () -> ins(5, 4, 3, 2, 1));\n        t(\"insert 3 1 4 1 5 9 2 6\", () -> ins(3, 1, 4, 1, 5, 9, 2, 6));\n        t(\"negative: insert 2 -5\", () -> ins(2, -5));\n        t(\"insert 10 20 30 40 50 60 70 1\", () -> ins(10, 20, 30, 40, 50, 60, 70, 1));\n        t(\"equal keys 7 7 7\", () -> ins(7, 7, 7));\n        t(\"swim(k) stops early\", () -> { MinHeap m = new MinHeap(); m.h = new int[]{0, 1, 5, 2, 6, 7, 3, 9, 8, 0}; m.n = 9; m.swim(9); return m.str(); });\n    }\n}\n",
+    "expected": "insert 5: [5] h[0]=0\ninsert 5 3: [3 5] h[0]=0\ninsert 1 2 3: [1 2 3] h[0]=0\ninsert 5 4 3 2 1: [1 2 4 5 3] h[0]=0\ninsert 3 1 4 1 5 9 2 6: [1 1 2 3 5 9 4 6] h[0]=0\nnegative: insert 2 -5: [-5 2] h[0]=0\ninsert 10 20 30 40 50 60 70 1: [1 10 30 20 50 60 70 40] h[0]=0\nequal keys 7 7 7: [7 7 7] h[0]=0\nswim(k) stops early: [0 1 2 5 7 3 9 8 6]\n"
+   }
   },
   {
    "title": "Heap sink",
@@ -734,7 +739,12 @@
     "        if (j &lt;= n && h[j + 1] &lt; h[j]) j++;",
     "        if (h[j + 1] > h[j]) j++;",
     "    while (2 * k &lt; n) {"
-   ]
+   ],
+   "test": {
+    "starter": "void sink(int k) {\n    // TODO\n}",
+    "harness": "class MinHeap {\n    int[] h = new int[40];\n    int n = 0;\n    MinHeap() { java.util.Arrays.fill(h, -1000); h[0] = 0; }\n    void swap(int i, int j) { int t = h[i]; h[i] = h[j]; h[j] = t; }\n    String str() { StringBuilder sb = new StringBuilder(\"[\"); for (int i = 1; i <= n; i++) sb.append(i > 1 ? \" \" : \"\").append(h[i]); return sb.append(\"]\").toString(); }\n    int delMin() { int m = h[1]; swap(1, n); n--; sink(1); return m; }\n//@@STUDENT@@\n}\npublic class Main {\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    static String set(int... xs) { MinHeap m = new MinHeap(); for (int i = 0; i < xs.length; i++) m.h[i + 1] = xs[i]; m.n = xs.length; m.sink(1); return m.str(); }\n    static String drain(int... xs) { MinHeap m = new MinHeap(); for (int i = 0; i < xs.length; i++) m.h[i + 1] = xs[i]; m.n = xs.length; StringBuilder sb = new StringBuilder(); while (m.n > 0) sb.append(m.delMin()).append(\" \"); return sb.toString().trim(); }\n    public static void main(String[] args) {\n        t(\"sink single [9]\", () -> set(9));\n        t(\"sink [9 1] (only left child)\", () -> set(9, 1));\n        t(\"sink [9 4 2] (right smaller)\", () -> set(9, 4, 2));\n        t(\"sink [9 2 4] (left smaller)\", () -> set(9, 2, 4));\n        t(\"sink [9 3 3] (equal children)\", () -> set(9, 3, 3));\n        t(\"sink [1 2 3] (already ok)\", () -> set(1, 2, 3));\n        t(\"sink [8 2 3 4 5 6 7]\", () -> set(8, 2, 3, 4, 5, 6, 7));\n        t(\"sink [10 3 2 4 5 6 1]\", () -> set(10, 3, 2, 4, 5, 6, 1));\n        t(\"sink [6 3 5 4] (last level single left child)\", () -> set(6, 3, 5, 4));\n        t(\"drain heap 1 3 2 7 4 5 6\", () -> drain(1, 3, 2, 7, 4, 5, 6));\n        t(\"drain heap 2 2 3 4\", () -> drain(2, 2, 3, 4));\n    }\n}\n",
+    "expected": "sink single [9]: [9]\nsink [9 1] (only left child): [1 9]\nsink [9 4 2] (right smaller): [2 4 9]\nsink [9 2 4] (left smaller): [2 9 4]\nsink [9 3 3] (equal children): [3 9 3]\nsink [1 2 3] (already ok): [1 2 3]\nsink [8 2 3 4 5 6 7]: [2 4 3 8 5 6 7]\nsink [10 3 2 4 5 6 1]: [2 3 1 4 5 6 10]\nsink [6 3 5 4] (last level single left child): [3 4 5 6]\ndrain heap 1 3 2 7 4 5 6: 1 2 3 4 5 6 7\ndrain heap 2 2 3 4: 2 2 3 4\n"
+   }
   },
   {
    "title": "Level-order traversal",
@@ -756,7 +766,12 @@
     "    Stack&lt;Node> q = new Stack&lt;>();",
     "        if (x.right != null) q.add(x.left);",
     "    if (t == null) q.add(t);"
-   ]
+   ],
+   "test": {
+    "starter": "List<Integer> levelOrder(Node t) {\n    // TODO\n}",
+    "harness": "import java.util.*;\nclass Node {\n    int key; Node left, right;\n    Node(int k, Node l, Node r) { key = k; left = l; right = r; }\n    static Node leaf(int k) { return new Node(k, null, null); }\n}\nclass Solver {\n//@@STUDENT@@\n}\npublic class Main {\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    static Object lo(Node t) { return new Solver().levelOrder(t); }\n    public static void main(String[] args) {\n        t(\"null\", () -> lo(null));\n        t(\"single 1\", () -> lo(Node.leaf(1)));\n        t(\"(1 2 3)\", () -> lo(new Node(1, Node.leaf(2), Node.leaf(3))));\n        t(\"complete depth 3\", () -> lo(new Node(1, new Node(2, Node.leaf(4), Node.leaf(5)), new Node(3, Node.leaf(6), Node.leaf(7)))));\n        t(\"left spine 1-2-3\", () -> lo(new Node(1, new Node(2, Node.leaf(3), null), null)));\n        t(\"right spine 1-2-3\", () -> lo(new Node(1, null, new Node(2, null, Node.leaf(3)))));\n        t(\"unbalanced\", () -> lo(new Node(8, new Node(4, null, new Node(6, Node.leaf(5), null)), new Node(12, Node.leaf(10), new Node(14, null, Node.leaf(15))))));\n        t(\"left deep, right shallow\", () -> lo(new Node(1, new Node(2, new Node(4, Node.leaf(8), null), null), Node.leaf(3))));\n    }\n}\n",
+    "expected": "null: []\nsingle 1: [1]\n(1 2 3): [1, 2, 3]\ncomplete depth 3: [1, 2, 3, 4, 5, 6, 7]\nleft spine 1-2-3: [1, 2, 3]\nright spine 1-2-3: [1, 2, 3]\nunbalanced: [8, 4, 12, 6, 10, 14, 5, 15]\nleft deep, right shallow: [1, 2, 3, 4, 8]\n"
+   }
   },
   {
    "title": "Rebuild from preorder + inorder",
@@ -775,7 +790,12 @@
     "    int v = pre[pi], m = lo;",
     "    t.right = build(m, hi);",
     "    Node t = new Node(v, build(lo, m), null);"
-   ]
+   ],
+   "test": {
+    "starter": "Node build(int lo, int hi) {\n    // TODO\n}",
+    "harness": "import java.util.*;\nclass Node {\n    int key; Node left, right;\n    Node(int k, Node l, Node r) { key = k; left = l; right = r; }\n}\nclass Builder {\n    int[] pre, in; int pi = 0;\n    Builder(int[] pre, int[] in) { this.pre = pre; this.in = in; }\n//@@STUDENT@@\n}\npublic class Main {\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    static String show(Node n) { if (n == null) return \".\"; if (n.left == null && n.right == null) return \"\" + n.key; return \"(\" + n.key + \" \" + show(n.left) + \" \" + show(n.right) + \")\"; }\n    static String b(int[] pre, int[] in) { Builder B = new Builder(pre, in); return show(B.build(0, in.length - 1)) + \" pi=\" + B.pi; }\n    public static void main(String[] args) {\n        t(\"empty\", () -> b(new int[]{}, new int[]{}));\n        t(\"single\", () -> b(new int[]{7}, new int[]{7}));\n        t(\"(2 1 3)\", () -> b(new int[]{2, 1, 3}, new int[]{1, 2, 3}));\n        t(\"left spine\", () -> b(new int[]{3, 2, 1}, new int[]{1, 2, 3}));\n        t(\"right spine\", () -> b(new int[]{1, 2, 3}, new int[]{1, 2, 3}));\n        t(\"full depth 3\", () -> b(new int[]{4, 2, 1, 3, 6, 5, 7}, new int[]{1, 2, 3, 4, 5, 6, 7}));\n        t(\"non-BST keys\", () -> b(new int[]{9, 8, 5, 7, 6, 1}, new int[]{5, 8, 7, 9, 1, 6}));\n        t(\"zigzag\", () -> b(new int[]{1, 2, 3, 4}, new int[]{2, 4, 3, 1}));\n    }\n}\n",
+    "expected": "empty: . pi=0\nsingle: 7 pi=1\n(2 1 3): (2 1 3) pi=3\nleft spine: (3 (2 1 .) .) pi=3\nright spine: (1 . (2 . 3)) pi=3\nfull depth 3: (4 (2 1 3) (6 5 7)) pi=7\nnon-BST keys: (9 (8 5 7) (6 1 .)) pi=6\nzigzag: (1 (2 . (3 4 .)) .) pi=4\n"
+   }
   }
  ]
 }

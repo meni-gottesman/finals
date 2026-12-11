@@ -538,7 +538,12 @@
     "        p.next[c] = new Node();",
     "    for (int i = 1; i &lt; key.length(); i++) {",
     "        p.isKey = true;"
-   ]
+   ],
+   "test": {
+    "starter": "public void add(String key) {\n    // TODO\n}",
+    "harness": "import java.util.*;\nclass Trie {\n    class Node { boolean isKey; Node[] next = new Node[128]; }\n    Node root = new Node();\n    int count(Node p) { if (p == null) return 0; int c = 1; for (Node q : p.next) c += count(q); return c; }\n    void keys(Node p, String pre, List<String> out) { if (p == null) return; if (p.isKey) out.add(pre); for (char c = 0; c < 128; c++) keys(p.next[c], pre + c, out); }\n    String state() { List<String> out = new ArrayList<>(); keys(root, \"\", out); return \"keys=\" + out + \" nodes=\" + count(root); }\n//@@STUDENT@@\n}\npublic class Main {\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    public static void main(String[] args) {\n        Trie t = new Trie();\n        t(\"empty trie\", () -> t.state());\n        t(\"add \\\"cat\\\"\", () -> { t.add(\"cat\"); return t.state(); });\n        t(\"add \\\"car\\\" (shares prefix)\", () -> { t.add(\"car\"); return t.state(); });\n        t(\"add \\\"ca\\\" (prefix of existing keys)\", () -> { t.add(\"ca\"); return t.state(); });\n        t(\"add \\\"cart\\\" (extends key)\", () -> { t.add(\"cart\"); return t.state(); });\n        t(\"add \\\"cat\\\" again\", () -> { t.add(\"cat\"); return t.state(); });\n        t(\"add \\\"dog\\\"\", () -> { t.add(\"dog\"); return t.state(); });\n        t(\"add \\\"\\\" (empty key)\", () -> { t.add(\"\"); return t.state(); });\n        Trie u = new Trie();\n        t(\"add \\\"a\\\",\\\"ab\\\",\\\"abc\\\" in reverse order\", () -> { u.add(\"abc\"); u.add(\"ab\"); u.add(\"a\"); return u.state(); });\n    }\n}\n",
+    "expected": "empty trie: keys=[] nodes=1\nadd \"cat\": keys=[cat] nodes=4\nadd \"car\" (shares prefix): keys=[car, cat] nodes=5\nadd \"ca\" (prefix of existing keys): keys=[ca, car, cat] nodes=5\nadd \"cart\" (extends key): keys=[ca, car, cart, cat] nodes=6\nadd \"cat\" again: keys=[ca, car, cart, cat] nodes=6\nadd \"dog\": keys=[ca, car, cart, cat, dog] nodes=9\nadd \"\" (empty key): keys=[, ca, car, cart, cat, dog] nodes=9\nadd \"a\",\"ab\",\"abc\" in reverse order: keys=[a, ab, abc] nodes=4\n"
+   }
   },
   {
    "title": "Trie contains",
@@ -557,7 +562,12 @@
     "    return true;",
     "    return p != null;",
     "        if (p.next == null) return false;"
-   ]
+   ],
+   "test": {
+    "starter": "public boolean contains(String key) {\n    // TODO\n}",
+    "harness": "class Trie {\n    class Node { boolean isKey; Node[] next = new Node[128]; }\n    Node root = new Node();\n    public void add(String key) { Node p = root; for (int i = 0; i < key.length(); i++) { char c = key.charAt(i); if (p.next[c] == null) p.next[c] = new Node(); p = p.next[c]; } p.isKey = true; }\n//@@STUDENT@@\n}\npublic class Main {\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    public static void main(String[] args) {\n        Trie t = new Trie();\n        t(\"empty trie, \\\"a\\\"\", () -> t.contains(\"a\"));\n        t(\"empty trie, \\\"\\\"\", () -> t.contains(\"\"));\n        t.add(\"sea\"); t.add(\"sells\"); t.add(\"she\"); t.add(\"s\");\n        t(\"\\\"sea\\\"\", () -> t.contains(\"sea\"));\n        t(\"\\\"s\\\" (short key)\", () -> t.contains(\"s\"));\n        t(\"\\\"se\\\" (prefix only)\", () -> t.contains(\"se\"));\n        t(\"\\\"sell\\\" (prefix only)\", () -> t.contains(\"sell\"));\n        t(\"\\\"sells\\\"\", () -> t.contains(\"sells\"));\n        t(\"\\\"sellsx\\\" (longer than key)\", () -> t.contains(\"sellsx\"));\n        t(\"\\\"shore\\\" (diverges)\", () -> t.contains(\"shore\"));\n        t(\"\\\"x\\\" (absent first char)\", () -> t.contains(\"x\"));\n        t(\"\\\"\\\" (root not a key)\", () -> t.contains(\"\"));\n    }\n}\n",
+    "expected": "empty trie, \"a\": false\nempty trie, \"\": false\n\"sea\": true\n\"s\" (short key): true\n\"se\" (prefix only): false\n\"sell\" (prefix only): false\n\"sells\": true\n\"sellsx\" (longer than key): false\n\"shore\" (diverges): false\n\"x\" (absent first char): false\n\"\" (root not a key): false\n"
+   }
   },
   {
    "title": "Collect keys below a node",
@@ -575,7 +585,12 @@
     "    if (p.isKey) return;",
     "        collect(p.next[c], prefix, out);",
     "    for (char c = 127; c >= 0; c--) {"
-   ]
+   ],
+   "test": {
+    "starter": "private void collect(Node p, String prefix, List<String> out) {\n    // TODO\n}",
+    "harness": "import java.util.*;\nclass Trie {\n    class Node { boolean isKey; Node[] next = new Node[128]; }\n    Node root = new Node();\n    public void add(String key) { Node p = root; for (int i = 0; i < key.length(); i++) { char c = key.charAt(i); if (p.next[c] == null) p.next[c] = new Node(); p = p.next[c]; } p.isKey = true; }\n    List<String> keysWithPrefix(String pre) { Node p = root; for (int i = 0; i < pre.length() && p != null; i++) p = p.next[pre.charAt(i)]; List<String> out = new ArrayList<>(); collect(p, pre, out); return out; }\n//@@STUDENT@@\n}\npublic class Main {\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    public static void main(String[] args) {\n        Trie e = new Trie();\n        t(\"empty trie, prefix \\\"\\\"\", () -> e.keysWithPrefix(\"\"));\n        Trie t = new Trie();\n        for (String k : new String[]{\"she\", \"sells\", \"sea\", \"shells\", \"by\", \"the\", \"sea\", \"shore\", \"s\", \"Sea\"}) t.add(k);\n        t(\"all keys\", () -> t.keysWithPrefix(\"\"));\n        t(\"prefix \\\"s\\\"\", () -> t.keysWithPrefix(\"s\"));\n        t(\"prefix \\\"sh\\\"\", () -> t.keysWithPrefix(\"sh\"));\n        t(\"prefix \\\"she\\\" (is itself a key)\", () -> t.keysWithPrefix(\"she\"));\n        t(\"prefix \\\"shells\\\" (leaf)\", () -> t.keysWithPrefix(\"shells\"));\n        t(\"prefix \\\"x\\\" (absent)\", () -> t.keysWithPrefix(\"x\"));\n        t(\"prefix \\\"shellsx\\\" (past a leaf)\", () -> t.keysWithPrefix(\"shellsx\"));\n        t(\"prefix \\\"t\\\"\", () -> t.keysWithPrefix(\"t\"));\n    }\n}\n",
+    "expected": "empty trie, prefix \"\": []\nall keys: [Sea, by, s, sea, sells, she, shells, shore, the]\nprefix \"s\": [s, sea, sells, she, shells, shore]\nprefix \"sh\": [she, shells, shore]\nprefix \"she\" (is itself a key): [she, shells]\nprefix \"shells\" (leaf): [shells]\nprefix \"x\" (absent): []\nprefix \"shellsx\" (past a leaf): []\nprefix \"t\": [the]\n"
+   }
   },
   {
    "title": "longestPrefixOf",
@@ -595,7 +610,12 @@
     "        if (p.isKey) best = i;",
     "        if (p == null) return null;",
     "        if (p.isKey) return q.substring(0, i + 1);"
-   ]
+   ],
+   "test": {
+    "starter": "public String longestPrefixOf(String q) {\n    // TODO\n}",
+    "harness": "class Trie {\n    class Node { boolean isKey; Node[] next = new Node[128]; }\n    Node root = new Node();\n    public void add(String key) { Node p = root; for (int i = 0; i < key.length(); i++) { char c = key.charAt(i); if (p.next[c] == null) p.next[c] = new Node(); p = p.next[c]; } p.isKey = true; }\n//@@STUDENT@@\n}\npublic class Main {\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    public static void main(String[] args) {\n        Trie e = new Trie();\n        t(\"empty trie, \\\"abc\\\"\", () -> e.longestPrefixOf(\"abc\"));\n        Trie t = new Trie();\n        t.add(\"a\"); t.add(\"ab\"); t.add(\"abcd\"); t.add(\"b\"); t.add(\"xyz\");\n        t(\"\\\"abc\\\"\", () -> t.longestPrefixOf(\"abc\"));\n        t(\"\\\"abcde\\\"\", () -> t.longestPrefixOf(\"abcde\"));\n        t(\"\\\"abcd\\\" (exact key)\", () -> t.longestPrefixOf(\"abcd\"));\n        t(\"\\\"a\\\"\", () -> t.longestPrefixOf(\"a\"));\n        t(\"\\\"abz\\\"\", () -> t.longestPrefixOf(\"abz\"));\n        t(\"\\\"\\\"\", () -> t.longestPrefixOf(\"\"));\n        t(\"\\\"x\\\" (prefix of key but no key)\", () -> t.longestPrefixOf(\"x\"));\n        t(\"\\\"xy\\\"\", () -> t.longestPrefixOf(\"xy\"));\n        t(\"\\\"xyzzy\\\"\", () -> t.longestPrefixOf(\"xyzzy\"));\n        t(\"\\\"c\\\" (absent)\", () -> t.longestPrefixOf(\"c\"));\n        t(\"\\\"bat\\\"\", () -> t.longestPrefixOf(\"bat\"));\n    }\n}\n",
+    "expected": "empty trie, \"abc\": null\n\"abc\": ab\n\"abcde\": abcd\n\"abcd\" (exact key): abcd\n\"a\": a\n\"abz\": ab\n\"\": null\n\"x\" (prefix of key but no key): null\n\"xy\": null\n\"xyzzy\": xyz\n\"c\" (absent): null\n\"bat\": b\n"
+   }
   }
  ]
 }

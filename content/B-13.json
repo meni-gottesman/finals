@@ -612,7 +612,12 @@
     "        for (int j = i; j >= 0 && a[j] &lt; a[j - 1]; j--) {",
     "        for (int j = i; j > 0 && a[j] &lt;= a[j - 1]; j--) {",
     "    for (int i = 0; i &lt; a.length; i++) {"
-   ]
+   ],
+   "test": {
+    "starter": "static void insertionSort(int[] a) {\n    // TODO\n}",
+    "harness": "public class Main {\n//@@STUDENT@@\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    static String srt(java.util.function.Consumer<int[]> f, int... a) { f.accept(a); return java.util.Arrays.toString(a); }\n    public static void main(String[] args) {\n        java.util.function.Consumer<int[]> s = Main::insertionSort;\n        t(\"empty\", () -> srt(s));\n        t(\"single\", () -> srt(s, 4));\n        t(\"two reversed\", () -> srt(s, 2, 1));\n        t(\"sorted\", () -> srt(s, 1, 2, 3, 4));\n        t(\"reverse\", () -> srt(s, 5, 4, 3, 2, 1));\n        t(\"duplicates\", () -> srt(s, 3, 1, 3, 2, 1, 3));\n        t(\"negatives\", () -> srt(s, 0, -5, 7, -5, 2, -1));\n        t(\"min at end\", () -> srt(s, 2, 3, 4, 5, 1));\n        t(\"extremes\", () -> srt(s, Integer.MAX_VALUE, 0, Integer.MIN_VALUE, -1));\n    }\n}\n",
+    "expected": "empty: []\nsingle: [4]\ntwo reversed: [1, 2]\nsorted: [1, 2, 3, 4]\nreverse: [1, 2, 3, 4, 5]\nduplicates: [1, 1, 2, 3, 3, 3]\nnegatives: [-5, -5, -1, 0, 2, 7]\nmin at end: [1, 2, 3, 4, 5]\nextremes: [-2147483648, -1, 0, 2147483647]\n"
+   }
   },
   {
    "title": "Selection sort",
@@ -630,7 +635,12 @@
     "        int m = 0;",
     "        for (int j = i + 1; j &lt; a.length; j++) if (a[j] &lt; a[i]) m = j;",
     "        int t = a[i]; a[i] = a[j]; a[j] = t;"
-   ]
+   ],
+   "test": {
+    "starter": "static void selectionSort(int[] a) {\n    // TODO\n}",
+    "harness": "public class Main {\n//@@STUDENT@@\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    static String srt(java.util.function.Consumer<int[]> f, int... a) { f.accept(a); return java.util.Arrays.toString(a); }\n    public static void main(String[] args) {\n        java.util.function.Consumer<int[]> s = Main::selectionSort;\n        t(\"empty\", () -> srt(s));\n        t(\"single\", () -> srt(s, 4));\n        t(\"two reversed\", () -> srt(s, 2, 1));\n        t(\"sorted\", () -> srt(s, 1, 2, 3, 4));\n        t(\"reverse\", () -> srt(s, 5, 4, 3, 2, 1));\n        t(\"duplicates\", () -> srt(s, 3, 1, 3, 2, 1, 3));\n        t(\"negatives\", () -> srt(s, 0, -5, 7, -5, 2, -1));\n        t(\"min at end\", () -> srt(s, 2, 3, 4, 5, 1));\n        t(\"extremes\", () -> srt(s, Integer.MAX_VALUE, 0, Integer.MIN_VALUE, -1));\n    }\n}\n",
+    "expected": "empty: []\nsingle: [4]\ntwo reversed: [1, 2]\nsorted: [1, 2, 3, 4]\nreverse: [1, 2, 3, 4, 5]\nduplicates: [1, 1, 2, 3, 3, 3]\nnegatives: [-5, -5, -1, 0, 2, 7]\nmin at end: [1, 2, 3, 4, 5]\nextremes: [-2147483648, -1, 0, 2147483647]\n"
+   }
   },
   {
    "title": "Stable merge",
@@ -650,7 +660,12 @@
     "        else if (aux[j] &lt;= aux[i]) a[k] = aux[j++];",
     "    for (int k = lo, i = lo, j = mid; k &lt;= hi; k++) {",
     "        if (i >= mid) a[k] = aux[j++];"
-   ]
+   ],
+   "test": {
+    "starter": "static void merge(int[] a, int[] aux, int lo, int mid, int hi) {\n    // TODO\n}",
+    "harness": "public class Main {\n//@@STUDENT@@\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    static String m(int lo, int mid, int hi, int... a) { int[] aux = new int[a.length]; merge(a, aux, lo, mid, hi); return java.util.Arrays.toString(a); }\n    public static void main(String[] args) {\n        t(\"[1] | [2]\", () -> m(0, 0, 1, 1, 2));\n        t(\"[2] | [1]\", () -> m(0, 0, 1, 2, 1));\n        t(\"[1 4 7] | [2 3 9]\", () -> m(0, 2, 5, 1, 4, 7, 2, 3, 9));\n        t(\"[5 6] | [1 2 3]\", () -> m(0, 1, 4, 5, 6, 1, 2, 3));\n        t(\"[1 2 3] | [7 8]\", () -> m(0, 2, 4, 1, 2, 3, 7, 8));\n        t(\"ties [2 2 5] | [2 4]\", () -> m(0, 2, 4, 2, 2, 5, 2, 4));\n        t(\"sub-range only: a[2..5] of [9 9 3 8 1 4 0 0]\", () -> m(2, 3, 5, 9, 9, 3, 8, 1, 4, 0, 0));\n        t(\"single element range\", () -> m(1, 1, 1, 5, 3, 7));\n        t(\"negatives [-3 0] | [-5 -1 6]\", () -> m(0, 1, 4, -3, 0, -5, -1, 6));\n    }\n}\n",
+    "expected": "[1] | [2]: [1, 2]\n[2] | [1]: [1, 2]\n[1 4 7] | [2 3 9]: [1, 2, 3, 4, 7, 9]\n[5 6] | [1 2 3]: [1, 2, 3, 5, 6]\n[1 2 3] | [7 8]: [1, 2, 3, 7, 8]\nties [2 2 5] | [2 4]: [2, 2, 2, 4, 5]\nsub-range only: a[2..5] of [9 9 3 8 1 4 0 0]: [9, 9, 1, 3, 4, 8, 0, 0]\nsingle element range: [5, 3, 7]\nnegatives [-3 0] | [-5 -1 6]: [-5, -3, -1, 0, 6]\n"
+   }
   },
   {
    "title": "Top-down mergesort",
@@ -668,7 +683,12 @@
     "    if (lo &lt;= hi) {",
     "        sort(a, aux, lo, mid); sort(a, aux, mid, hi);",
     "        merge(a, aux, lo, hi, mid);"
-   ]
+   ],
+   "test": {
+    "starter": "static void sort(int[] a, int[] aux, int lo, int hi) {\n    // TODO\n}",
+    "harness": "public class Main {\n    static void merge(int[] a, int[] aux, int lo, int mid, int hi) {\n        for (int k = lo; k <= hi; k++) aux[k] = a[k];\n        for (int k = lo, i = lo, j = mid + 1; k <= hi; k++) {\n            if (i > mid) a[k] = aux[j++];\n            else if (j > hi) a[k] = aux[i++];\n            else if (aux[j] < aux[i]) a[k] = aux[j++];\n            else a[k] = aux[i++];\n        }\n    }\n//@@STUDENT@@\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    static String ms(int... a) { sort(a, new int[a.length], 0, a.length - 1); return java.util.Arrays.toString(a); }\n    public static void main(String[] args) {\n        t(\"empty\", () -> ms());\n        t(\"single\", () -> ms(4));\n        t(\"two\", () -> ms(2, 1));\n        t(\"three\", () -> ms(3, 1, 2));\n        t(\"reverse 8\", () -> ms(8, 7, 6, 5, 4, 3, 2, 1));\n        t(\"duplicates\", () -> ms(5, 1, 5, 3, 1, 5, 2));\n        t(\"negatives odd length\", () -> ms(0, -9, 4, -1, 7, -9, 3));\n        t(\"sub-range a[1..4] only\", () -> { int[] a = {9, 4, 3, 2, 1, 0}; sort(a, new int[6], 1, 4); return java.util.Arrays.toString(a); });\n        t(\"100 pseudo-random values sorted?\", () -> { int[] a = new int[100]; int x = 7; for (int i = 0; i < 100; i++) { x = (x * 31 + 11) % 97; a[i] = x; } sort(a, new int[100], 0, 99); for (int i = 1; i < 100; i++) if (a[i - 1] > a[i]) return \"not sorted\"; return \"sorted, first=\" + a[0] + \" last=\" + a[99]; });\n    }\n}\n",
+    "expected": "empty: []\nsingle: [4]\ntwo: [1, 2]\nthree: [1, 2, 3]\nreverse 8: [1, 2, 3, 4, 5, 6, 7, 8]\nduplicates: [1, 1, 2, 3, 5, 5, 5]\nnegatives odd length: [-9, -9, -1, 0, 3, 4, 7]\nsub-range a[1..4] only: [9, 1, 2, 3, 4, 0]\n100 pseudo-random values sorted?: sorted, first=0 last=95\n"
+   }
   }
  ]
 }

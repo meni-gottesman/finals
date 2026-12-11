@@ -543,7 +543,12 @@
     "    while (pq.size() > 0) {",
     "        pq.add(new Node(a.ch, a.freq * b.freq, a, b));",
     "        Node a = pq.poll(), b = pq.peek();"
-   ]
+   ],
+   "test": {
+    "starter": "static Node buildHuffman(PriorityQueue<Node> pq) {\n    // TODO\n}",
+    "harness": "import java.util.*;\nclass Node {\n    char ch; int freq; Node left, right;\n    Node(char ch, int freq, Node left, Node right) { this.ch = ch; this.freq = freq; this.left = left; this.right = right; }\n    boolean isLeaf() { return left == null && right == null; }\n}\npublic class Main {\n//@@STUDENT@@\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    static String show(Node n) { if (n == null) return \".\"; if (n.isLeaf()) return n.ch + \"\" + n.freq; return \"(\" + n.freq + (n.ch == '\\0' ? \"\" : \"[\" + n.ch + \"]\") + \" \" + show(n.left) + \" \" + show(n.right) + \")\"; }\n    static String h(String chars, int... f) {\n        PriorityQueue<Node> pq = new PriorityQueue<>((a, b) -> a.freq != b.freq ? Integer.compare(a.freq, b.freq) : Character.compare(a.ch, b.ch));\n        for (int i = 0; i < f.length; i++) pq.add(new Node(chars.charAt(i), f[i], null, null));\n        Node r = buildHuffman(pq);\n        return show(r) + \" pqLeft=\" + pq.size();\n    }\n    public static void main(String[] args) {\n        t(\"one symbol\", () -> h(\"a\", 5));\n        t(\"two symbols\", () -> h(\"ab\", 3, 1));\n        t(\"three symbols\", () -> h(\"abc\", 1, 2, 4));\n        t(\"equal freqs\", () -> h(\"abcd\", 1, 1, 1, 1));\n        t(\"classic a-f\", () -> h(\"abcdef\", 45, 13, 12, 16, 9, 5));\n        t(\"skewed powers of 2\", () -> h(\"abcde\", 1, 2, 4, 8, 16));\n        t(\"large frequencies\", () -> h(\"xyz\", 1000000, 2000000, 3000000));\n    }\n}\n",
+    "expected": "one symbol: a5 pqLeft=0\ntwo symbols: (4 b1 a3) pqLeft=0\nthree symbols: (7 (3 a1 b2) c4) pqLeft=0\nequal freqs: (4 (2 a1 b1) (2 c1 d1)) pqLeft=0\nclassic a-f: (100 a45 (55 (25 c12 b13) (30 (14 f5 e9) d16))) pqLeft=0\nskewed powers of 2: (31 (15 (7 (3 a1 b2) c4) d8) e16) pqLeft=0\nlarge frequencies: (6000000 (3000000 x1000000 y2000000) z3000000) pqLeft=0\n"
+   }
   },
   {
    "title": "Decode a bit string",
@@ -562,7 +567,12 @@
     "        if (p.isLeaf()) out.append(p.ch);",
     "        p = (b == '0') ? p.right : p.left;",
     "        if (p == null) { out.append(p.ch); p = root; }"
-   ]
+   ],
+   "test": {
+    "starter": "static String decode(Node root, String bits) {\n    // TODO\n}",
+    "harness": "class Node {\n    char ch; int freq; Node left, right;\n    Node(char ch, int freq, Node left, Node right) { this.ch = ch; this.freq = freq; this.left = left; this.right = right; }\n    boolean isLeaf() { return left == null && right == null; }\n}\npublic class Main {\n//@@STUDENT@@\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    static Node L(char c) { return new Node(c, 0, null, null); }\n    static Node I(Node l, Node r) { return new Node('\\0', 0, l, r); }\n    public static void main(String[] args) {\n        Node t2 = I(L('a'), L('b'));\n        Node t4 = I(L('a'), I(L('b'), I(L('c'), L('d'))));\n        Node bal = I(I(L('w'), L('x')), I(L('y'), L('z')));\n        t(\"empty bit string\", () -> \"[\" + decode(t2, \"\") + \"]\");\n        t(\"2-leaf tree \\\"0\\\"\", () -> decode(t2, \"0\"));\n        t(\"2-leaf tree \\\"0110\\\"\", () -> decode(t2, \"0110\"));\n        t(\"skewed tree \\\"0101101110\\\"\", () -> decode(t4, \"0101101110\"));\n        t(\"skewed tree \\\"111111\\\"\", () -> decode(t4, \"111111\"));\n        t(\"balanced \\\"00011011\\\"\", () -> decode(bal, \"00011011\"));\n        t(\"balanced \\\"1100\\\"\", () -> decode(bal, \"1100\"));\n        t(\"repeated symbol \\\"000\\\" on 2-leaf\", () -> decode(t2, \"000\"));\n    }\n}\n",
+    "expected": "empty bit string: []\n2-leaf tree \"0\": a\n2-leaf tree \"0110\": abba\nskewed tree \"0101101110\": abcda\nskewed tree \"111111\": dd\nbalanced \"00011011\": wxyz\nbalanced \"1100\": zw\nrepeated symbol \"000\" on 2-leaf: aaa\n"
+   }
   },
   {
    "title": "Build the encoding table",
@@ -580,7 +590,12 @@
     "    buildTable(n.left, path + \"1\", table); buildTable(n.right, path + \"0\", table);",
     "    buildTable(n.left, path, table); buildTable(n.right, path, table);",
     "        table.put(n.ch, path + \"0\");"
-   ]
+   ],
+   "test": {
+    "starter": "static void buildTable(Node n, String path, Map<Character, String> table) {\n    // TODO\n}",
+    "harness": "import java.util.*;\nclass Node {\n    char ch; int freq; Node left, right;\n    Node(char ch, int freq, Node left, Node right) { this.ch = ch; this.freq = freq; this.left = left; this.right = right; }\n    boolean isLeaf() { return left == null && right == null; }\n}\npublic class Main {\n//@@STUDENT@@\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    static Node L(char c) { return new Node(c, 0, null, null); }\n    static Node I(Node l, Node r) { return new Node('\\0', 0, l, r); }\n    static String tb(Node root) { Map<Character, String> m = new TreeMap<>(); buildTable(root, \"\", m); return m.toString(); }\n    public static void main(String[] args) {\n        t(\"single leaf root\", () -> tb(L('a')));\n        t(\"2 leaves\", () -> tb(I(L('a'), L('b'))));\n        t(\"skewed right\", () -> tb(I(L('a'), I(L('b'), I(L('c'), L('d'))))));\n        t(\"skewed left\", () -> tb(I(I(I(L('d'), L('c')), L('b')), L('a'))));\n        t(\"balanced\", () -> tb(I(I(L('w'), L('x')), I(L('y'), L('z')))));\n        t(\"prefix path kept\", () -> { Map<Character, String> m = new TreeMap<>(); buildTable(I(L('p'), L('q')), \"10\", m); return m.toString(); });\n        t(\"mixed depths\", () -> tb(I(I(L('e'), I(L('f'), L('g'))), L('h'))));\n    }\n}\n",
+    "expected": "single leaf root: {a=}\n2 leaves: {a=0, b=1}\nskewed right: {a=0, b=10, c=110, d=111}\nskewed left: {a=1, b=01, c=001, d=000}\nbalanced: {w=00, x=01, y=10, z=11}\nprefix path kept: {p=100, q=101}\nmixed depths: {e=00, f=010, g=011, h=1}\n"
+   }
   }
  ]
 }

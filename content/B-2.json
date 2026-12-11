@@ -838,7 +838,12 @@
     "    if (sentinel == null) return null;",
     "    sentinel.next.next.prev = sentinel;",
     "    sentinel.prev = sentinel.next;"
-   ]
+   ],
+   "test": {
+    "starter": "public T removeFirst() {\n    // TODO\n}",
+    "harness": "class DLList<T> {\n    class Node { T item; Node prev, next; Node(T i) { item = i; } }\n    Node sentinel;\n    DLList() { sentinel = new Node(null); sentinel.next = sentinel; sentinel.prev = sentinel; }\n    void addLast(T x) { Node n = new Node(x); n.prev = sentinel.prev; n.next = sentinel; sentinel.prev.next = n; sentinel.prev = n; }\n    String fwd() { StringBuilder sb = new StringBuilder(\"[\"); int c = 0; for (Node p = sentinel.next; p != sentinel && c < 20; p = p.next, c++) sb.append(c > 0 ? \" \" : \"\").append(p.item); return sb.append(\"]\").toString(); }\n    String back() { StringBuilder sb = new StringBuilder(\"[\"); int c = 0; for (Node p = sentinel.prev; p != sentinel && c < 20; p = p.prev, c++) sb.append(c > 0 ? \" \" : \"\").append(p.item); return sb.append(\"]\").toString(); }\n//@@STUDENT@@\n}\npublic class Main {\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    public static void main(String[] args) {\n        DLList<Integer> d = new DLList<>();\n        t(\"removeFirst on empty\", () -> d.removeFirst() + \" fwd=\" + d.fwd() + \" back=\" + d.back());\n        t(\"addLast 1,2,3\", () -> { d.addLast(1); d.addLast(2); d.addLast(3); return \"fwd=\" + d.fwd() + \" back=\" + d.back(); });\n        t(\"removeFirst\", () -> d.removeFirst() + \" fwd=\" + d.fwd() + \" back=\" + d.back());\n        t(\"removeFirst\", () -> d.removeFirst() + \" fwd=\" + d.fwd() + \" back=\" + d.back());\n        t(\"removeFirst (last item)\", () -> d.removeFirst() + \" fwd=\" + d.fwd() + \" back=\" + d.back());\n        t(\"removeFirst on emptied\", () -> d.removeFirst() + \" fwd=\" + d.fwd() + \" back=\" + d.back());\n        t(\"addLast 9 after empty\", () -> { d.addLast(9); return \"fwd=\" + d.fwd() + \" back=\" + d.back(); });\n        t(\"removeFirst\", () -> d.removeFirst() + \" fwd=\" + d.fwd() + \" back=\" + d.back());\n        DLList<String> s = new DLList<>();\n        s.sentinel.item = \"#\";\n        t(\"empty list whose sentinel holds a dummy item\", () -> s.removeFirst() + \" fwd=\" + s.fwd() + \" back=\" + s.back());\n        t(\"strings a,a,b remove twice\", () -> { s.addLast(\"a\"); s.addLast(\"a\"); s.addLast(\"b\"); return s.removeFirst() + \",\" + s.removeFirst() + \" fwd=\" + s.fwd() + \" back=\" + s.back(); });\n    }\n}\n",
+    "expected": "removeFirst on empty: null fwd=[] back=[]\naddLast 1,2,3: fwd=[1 2 3] back=[3 2 1]\nremoveFirst: 1 fwd=[2 3] back=[3 2]\nremoveFirst: 2 fwd=[3] back=[3]\nremoveFirst (last item): 3 fwd=[] back=[]\nremoveFirst on emptied: null fwd=[] back=[]\naddLast 9 after empty: fwd=[9] back=[9]\nremoveFirst: 9 fwd=[] back=[]\nempty list whose sentinel holds a dummy item: null fwd=[] back=[]\nstrings a,a,b remove twice: a,a fwd=[b] back=[b]\n"
+   }
   },
   {
    "title": "SLList insert at index (sentinel)",
@@ -854,7 +859,12 @@
     "    IntNode p = sentinel.next;",
     "    for (int k = 0; k &lt;= i; k++) p = p.next;",
     "    p.next.next = new IntNode(x, null);"
-   ]
+   ],
+   "test": {
+    "starter": "public void insert(int i, int x) {\n    // TODO\n}",
+    "harness": "class SLList {\n    class IntNode { int item; IntNode next; IntNode(int i, IntNode n) { item = i; next = n; } }\n    IntNode sentinel = new IntNode(-999, null);\n    String str() { StringBuilder sb = new StringBuilder(\"[\"); int c = 0; for (IntNode p = sentinel.next; p != null && c < 20; p = p.next, c++) sb.append(c > 0 ? \" \" : \"\").append(p.item); return sb.append(\"]\").toString(); }\n//@@STUDENT@@\n}\npublic class Main {\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    public static void main(String[] args) {\n        SLList L = new SLList();\n        t(\"insert(0, 5) into empty\", () -> { L.insert(0, 5); return L.str(); });\n        t(\"insert(1, 7) at end\", () -> { L.insert(1, 7); return L.str(); });\n        t(\"insert(0, 1) at front\", () -> { L.insert(0, 1); return L.str(); });\n        t(\"insert(2, 6) in middle\", () -> { L.insert(2, 6); return L.str(); });\n        t(\"insert(4, 9) at end\", () -> { L.insert(4, 9); return L.str(); });\n        t(\"insert(1, 1) duplicate value\", () -> { L.insert(1, 1); return L.str(); });\n        t(\"sentinel item untouched\", () -> L.sentinel.item);\n        SLList M = new SLList();\n        t(\"fresh list: insert(0,3), insert(0,2), insert(0,1)\", () -> { M.insert(0, 3); M.insert(0, 2); M.insert(0, 1); return M.str(); });\n    }\n}\n",
+    "expected": "insert(0, 5) into empty: [5]\ninsert(1, 7) at end: [5 7]\ninsert(0, 1) at front: [1 5 7]\ninsert(2, 6) in middle: [1 5 6 7]\ninsert(4, 9) at end: [1 5 6 7 9]\ninsert(1, 1) duplicate value: [1 1 5 6 7 9]\nsentinel item untouched: -999\nfresh list: insert(0,3), insert(0,2), insert(0,1): [1 2 3]\n"
+   }
   },
   {
    "title": "AList addLast with doubling",
@@ -874,7 +884,12 @@
     "        T[] a = (T[]) new Object[size + 1];",
     "    items[size + 1] = x;",
     "        a = items;"
-   ]
+   ],
+   "test": {
+    "starter": "public void addLast(T x) {\n    // TODO\n}",
+    "harness": "class AList<T> {\n    T[] items;\n    int size;\n    @SuppressWarnings(\"unchecked\")\n    AList() { items = (T[]) new Object[1]; size = 0; }\n    String str() { StringBuilder sb = new StringBuilder(\"[\"); for (int i = 0; i < size; i++) sb.append(i > 0 ? \" \" : \"\").append(items[i]); return sb.append(\"] size=\" + size + \" capacity=\" + items.length).toString(); }\n    @SuppressWarnings(\"unchecked\")\n//@@STUDENT@@\n}\npublic class Main {\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    public static void main(String[] args) {\n        AList<Integer> a = new AList<>();\n        t(\"new list\", () -> a.str());\n        for (int i = 1; i <= 9; i++) { final int x = i * 10; t(\"addLast(\" + x + \")\", () -> { a.addLast(x); return a.str(); }); }\n        AList<String> s = new AList<>();\n        t(\"strings x,y,x\", () -> { s.addLast(\"x\"); s.addLast(\"y\"); s.addLast(\"x\"); return s.str(); });\n        t(\"null item\", () -> { s.addLast(null); return s.str(); });\n    }\n}\n",
+    "expected": "new list: [] size=0 capacity=1\naddLast(10): [10] size=1 capacity=1\naddLast(20): [10 20] size=2 capacity=2\naddLast(30): [10 20 30] size=3 capacity=4\naddLast(40): [10 20 30 40] size=4 capacity=4\naddLast(50): [10 20 30 40 50] size=5 capacity=8\naddLast(60): [10 20 30 40 50 60] size=6 capacity=8\naddLast(70): [10 20 30 40 50 60 70] size=7 capacity=8\naddLast(80): [10 20 30 40 50 60 70 80] size=8 capacity=8\naddLast(90): [10 20 30 40 50 60 70 80 90] size=9 capacity=16\nstrings x,y,x: [x y x] size=3 capacity=4\nnull item: [x y x null] size=4 capacity=4\n"
+   }
   },
   {
    "title": "Circular deque resize",
@@ -891,7 +906,12 @@
     "    System.arraycopy(items, 0, a, 0, size);",
     "    for (int i = 0; i &lt; size; i++) a[i] = items[i];",
     "    nextFirst = 0; nextLast = size + 1;"
-   ]
+   ],
+   "test": {
+    "starter": "private void resize(int cap) {\n    // TODO\n}",
+    "harness": "class ADeque<T> {\n    T[] items;\n    int size, nextFirst, nextLast;\n    @SuppressWarnings(\"unchecked\")\n    ADeque(int cap, int nf) { items = (T[]) new Object[cap]; nextFirst = nf; nextLast = (nf + 1) % cap; }\n    T get(int i) { return items[(nextFirst + 1 + i) % items.length]; }\n    void addFirst(T x) { if (size == items.length) resize(2 * items.length); items[nextFirst] = x; nextFirst = (nextFirst - 1 + items.length) % items.length; size++; }\n    void addLast(T x) { if (size == items.length) resize(2 * items.length); items[nextLast] = x; nextLast = (nextLast + 1) % items.length; size++; }\n    String str() {\n        StringBuilder sb = new StringBuilder(\"logical=[\");\n        for (int i = 0; i < size; i++) sb.append(i > 0 ? \" \" : \"\").append(get(i));\n        sb.append(\"] raw=\").append(java.util.Arrays.toString(items)).append(\" nextFirst=\" + nextFirst + \" nextLast=\" + nextLast);\n        return sb.toString();\n    }\n    @SuppressWarnings(\"unchecked\")\n//@@STUDENT@@\n}\npublic class Main {\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    public static void main(String[] args) {\n        ADeque<Integer> d = new ADeque<>(4, 0);\n        t(\"addLast 1,2,3\", () -> { d.addLast(1); d.addLast(2); d.addLast(3); return d.str(); });\n        t(\"addFirst 0 (now full, wrapped)\", () -> { d.addFirst(0); return d.str(); });\n        t(\"addLast 4 (resize to 8)\", () -> { d.addLast(4); return d.str(); });\n        t(\"addFirst -1\", () -> { d.addFirst(-1); return d.str(); });\n        t(\"addLast 5,6 (full again)\", () -> { d.addLast(5); d.addLast(6); return d.str(); });\n        t(\"addFirst -2 (resize to 16)\", () -> { d.addFirst(-2); return d.str(); });\n        ADeque<String> e = new ADeque<>(2, 1);\n        t(\"cap 2: addFirst b, addFirst a\", () -> { e.addFirst(\"b\"); e.addFirst(\"a\"); return e.str(); });\n        t(\"addLast c (resize to 4)\", () -> { e.addLast(\"c\"); return e.str(); });\n        t(\"addLast d, addFirst z (resize to 8)\", () -> { e.addLast(\"d\"); e.addFirst(\"z\"); return e.str(); });\n    }\n}\n",
+    "expected": "addLast 1,2,3: logical=[1 2 3] raw=[null, 1, 2, 3] nextFirst=0 nextLast=0\naddFirst 0 (now full, wrapped): logical=[0 1 2 3] raw=[0, 1, 2, 3] nextFirst=3 nextLast=0\naddLast 4 (resize to 8): logical=[0 1 2 3 4] raw=[0, 1, 2, 3, 4, null, null, null] nextFirst=7 nextLast=5\naddFirst -1: logical=[-1 0 1 2 3 4] raw=[0, 1, 2, 3, 4, null, null, -1] nextFirst=6 nextLast=5\naddLast 5,6 (full again): logical=[-1 0 1 2 3 4 5 6] raw=[0, 1, 2, 3, 4, 5, 6, -1] nextFirst=6 nextLast=7\naddFirst -2 (resize to 16): logical=[-2 -1 0 1 2 3 4 5 6] raw=[-1, 0, 1, 2, 3, 4, 5, 6, null, null, null, null, null, null, null, -2] nextFirst=14 nextLast=8\ncap 2: addFirst b, addFirst a: logical=[a b] raw=[a, b] nextFirst=1 nextLast=0\naddLast c (resize to 4): logical=[a b c] raw=[a, b, c, null] nextFirst=3 nextLast=3\naddLast d, addFirst z (resize to 8): logical=[z a b c d] raw=[a, b, c, d, null, null, null, z] nextFirst=6 nextLast=4\n"
+   }
   }
  ]
 }

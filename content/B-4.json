@@ -715,7 +715,12 @@
     "public boolean equals(Pt o) {",
     "    if (o == null) return true;",
     "    return this == o;"
-   ]
+   ],
+   "test": {
+    "starter": "@Override\npublic boolean equals(Object o) {\n    // TODO\n}",
+    "harness": "import java.util.*;\nclass Pt {\n    int x, y;\n    Pt(int x, int y) { this.x = x; this.y = y; }\n    @Override public int hashCode() { return 31 * x + y; }\n//@@STUDENT@@\n}\npublic class Main {\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    public static void main(String[] args) {\n        Pt a = new Pt(1, 2), b = new Pt(1, 2), c = new Pt(2, 1), d = new Pt(1, 3);\n        Object ob = new Pt(1, 2);\n        t(\"a.equals(b) same coords\", () -> a.equals(b));\n        t(\"a.equals(a)\", () -> a.equals(a));\n        t(\"a.equals(c) swapped coords\", () -> a.equals(c));\n        t(\"a.equals(d) differ in y\", () -> a.equals(d));\n        t(\"a.equals(null)\", () -> a.equals(null));\n        t(\"a.equals(\\\"(1,2)\\\")\", () -> a.equals(\"(1,2)\"));\n        t(\"a.equals((Object) copy)\", () -> a.equals(ob));\n        t(\"HashSet contains copy\", () -> { Set<Pt> s = new HashSet<>(); s.add(a); return s.contains(new Pt(1, 2)); });\n        t(\"HashSet size after adding 3 equal points\", () -> { Set<Pt> s = new HashSet<>(); s.add(a); s.add(b); s.add(new Pt(1, 2)); return s.size(); });\n        t(\"List.contains copy / non-member\", () -> { List<Pt> L = new ArrayList<>(Arrays.asList(c, a)); return L.contains(new Pt(1, 2)) + \" \" + L.contains(new Pt(5, 5)); });\n        t(\"List.indexOf copy\", () -> new ArrayList<>(Arrays.asList(d, c, b)).indexOf(new Pt(1, 2)));\n    }\n}\n",
+    "expected": "a.equals(b) same coords: true\na.equals(a): true\na.equals(c) swapped coords: false\na.equals(d) differ in y: false\na.equals(null): false\na.equals(\"(1,2)\"): false\na.equals((Object) copy): true\nHashSet contains copy: true\nHashSet size after adding 3 equal points: 1\nList.contains copy / non-member: true false\nList.indexOf copy: 2\n"
+   }
   },
   {
    "title": "Comparator with a tie-breaker",
@@ -731,7 +736,12 @@
     "    int bySize = d1.size - d2.size;",
     "    if (bySize == 0) return bySize;",
     "    return d2.name.compareTo(d1.name);"
-   ]
+   ],
+   "test": {
+    "starter": "Comparator<Dog> c = (d1, d2) -> {\n    // TODO\n};",
+    "harness": "import java.util.*;\nclass Dog {\n    String name; int size;\n    Dog(String n, int s) { name = n; size = s; }\n    public String toString() { return name + \"(\" + size + \")\"; }\n}\npublic class Main {\n    static Comparator<Dog> make() {\n//@@STUDENT@@\n        return c;\n    }\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    static String sorted(Dog... ds) { List<Dog> L = new ArrayList<>(Arrays.asList(ds)); L.sort(make()); return L.toString(); }\n    public static void main(String[] args) {\n        t(\"empty\", () -> sorted());\n        t(\"single\", () -> sorted(new Dog(\"rex\", 5)));\n        t(\"distinct sizes\", () -> sorted(new Dog(\"a\", 3), new Dog(\"b\", 10), new Dog(\"c\", 7)));\n        t(\"ties broken by name\", () -> sorted(new Dog(\"max\", 5), new Dog(\"bo\", 5), new Dog(\"zed\", 9), new Dog(\"al\", 5)));\n        t(\"same name, different sizes\", () -> sorted(new Dog(\"fido\", 1), new Dog(\"fido\", 2)));\n        t(\"negative and huge sizes\", () -> sorted(new Dog(\"p\", Integer.MIN_VALUE), new Dog(\"q\", Integer.MAX_VALUE), new Dog(\"r\", 0)));\n        t(\"sign of compare(equal dogs)\", () -> Integer.signum(make().compare(new Dog(\"x\", 4), new Dog(\"x\", 4))));\n        t(\"sign of compare(big, small)\", () -> Integer.signum(make().compare(new Dog(\"x\", 9), new Dog(\"y\", 4))));\n        t(\"sign of compare(ann, bob) same size\", () -> Integer.signum(make().compare(new Dog(\"ann\", 4), new Dog(\"bob\", 4))));\n    }\n}\n",
+    "expected": "empty: []\nsingle: [rex(5)]\ndistinct sizes: [b(10), c(7), a(3)]\nties broken by name: [zed(9), al(5), bo(5), max(5)]\nsame name, different sizes: [fido(2), fido(1)]\nnegative and huge sizes: [q(2147483647), r(0), p(-2147483648)]\nsign of compare(equal dogs): 0\nsign of compare(big, small): -1\nsign of compare(ann, bob) same size: -1\n"
+   }
   },
   {
    "title": "Filtering iterator: next()",
@@ -749,7 +759,12 @@
     "    p = p.rest.rest;",
     "    return p.first;",
     "    if (hasNext()) throw new NoSuchElementException();"
-   ]
+   ],
+   "test": {
+    "starter": "public Integer next() {\n    // TODO\n}",
+    "harness": "import java.util.*;\nclass IntList {\n    int first; IntList rest;\n    IntList(int f, IntList r) { first = f; rest = r; }\n    static IntList of(int... a) { IntList L = null; for (int i = a.length - 1; i >= 0; i--) L = new IntList(a[i], L); return L; }\n    static String str(IntList L) {\n        StringBuilder sb = new StringBuilder(\"[\"); int c = 0;\n        for (IntList p = L; p != null; p = p.rest) { if (c > 0) sb.append(\" \"); if (++c > 30) { sb.append(\"...\"); break; } sb.append(p.first); }\n        return sb.append(\"]\").toString();\n    }\n}\nclass LEQIterator implements Iterator<Integer> {\n    IntList p; int bound;\n    LEQIterator(IntList L, int bound) { p = L; this.bound = bound; advance(); }\n    void advance() { while (p != null && p.first > bound) p = p.rest; }\n    public boolean hasNext() { return p != null; }\n//@@STUDENT@@\n}\npublic class Main {\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    static String all(IntList L, int b) {\n        LEQIterator it = new LEQIterator(L, b); List<Integer> out = new ArrayList<>();\n        while (it.hasNext() && out.size() < 30) out.add(it.next());\n        return out.toString();\n    }\n    public static void main(String[] args) {\n        t(\"null list, bound 5\", () -> all(null, 5));\n        t(\"[1 9 2 8 3] bound 5\", () -> all(IntList.of(1, 9, 2, 8, 3), 5));\n        t(\"[9 9 1] bound 5\", () -> all(IntList.of(9, 9, 1), 5));\n        t(\"[1 2 3] bound 10\", () -> all(IntList.of(1, 2, 3), 10));\n        t(\"[6 7] bound 5\", () -> all(IntList.of(6, 7), 5));\n        t(\"[5 6 5] bound 5 (equal to bound)\", () -> all(IntList.of(5, 6, 5), 5));\n        t(\"[4] bound 4\", () -> all(IntList.of(4), 4));\n        t(\"next() on exhausted iterator\", () -> { LEQIterator it = new LEQIterator(IntList.of(1, 9), 5); it.next(); return it.next(); });\n        t(\"next() on empty iterator\", () -> new LEQIterator(IntList.of(8), 5).next());\n        t(\"hasNext after one next on [3 9 9 4]\", () -> { LEQIterator it = new LEQIterator(IntList.of(3, 9, 9, 4), 5); int a = it.next(); return a + \" \" + it.hasNext() + \" \" + it.p.first; });\n    }\n}\n",
+    "expected": "null list, bound 5: []\n[1 9 2 8 3] bound 5: [1, 2, 3]\n[9 9 1] bound 5: [1]\n[1 2 3] bound 10: [1, 2, 3]\n[6 7] bound 5: []\n[5 6 5] bound 5 (equal to bound): [5, 5]\n[4] bound 4: [4]\nnext() on exhausted iterator: EXC NoSuchElementException\nnext() on empty iterator: EXC NoSuchElementException\nhasNext after one next on [3 9 9 4]: 3 true 4\n"
+   }
   },
   {
    "title": "Lazy BST iterator: next()",
@@ -766,7 +781,12 @@
     "    Node c = n.left;",
     "    while (c != null) { stack.push(c); c = c.right; }",
     "    Node n = stack.peek();"
-   ]
+   ],
+   "test": {
+    "starter": "public Integer next() {\n    // TODO\n}",
+    "harness": "import java.util.*;\nclass Node {\n    int key; Node left, right;\n    Node(int k) { key = k; }\n    static Node insert(Node n, int k) { if (n == null) return new Node(k); if (k < n.key) n.left = insert(n.left, k); else if (k > n.key) n.right = insert(n.right, k); return n; }\n}\nclass BSTIterator implements Iterator<Integer> {\n    Stack<Node> stack = new Stack<>();\n    BSTIterator(Node root) { for (Node c = root; c != null; c = c.left) stack.push(c); }\n    public boolean hasNext() { return !stack.isEmpty(); }\n//@@STUDENT@@\n}\npublic class Main {\n    static void t(String name, java.util.function.Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    static String all(int... keys) {\n        Node r = null; for (int k : keys) r = Node.insert(r, k);\n        BSTIterator it = new BSTIterator(r); List<Integer> out = new ArrayList<>();\n        while (it.hasNext() && out.size() < 30) out.add(it.next());\n        return out + \" stackLeft=\" + it.stack.size();\n    }\n    public static void main(String[] args) {\n        t(\"empty tree\", () -> all());\n        t(\"single 5\", () -> all(5));\n        t(\"insert 5 3 8 1 4 7 9\", () -> all(5, 3, 8, 1, 4, 7, 9));\n        t(\"right spine 1 2 3 4\", () -> all(1, 2, 3, 4));\n        t(\"left spine 4 3 2 1\", () -> all(4, 3, 2, 1));\n        t(\"zigzag 10 2 8 4 6\", () -> all(10, 2, 8, 4, 6));\n        t(\"insert 50 30 70 20 40 60 80 35 45 65\", () -> all(50, 30, 70, 20, 40, 60, 80, 35, 45, 65));\n        t(\"first two of 5 3 8 4\", () -> { Node r = null; for (int k : new int[]{5, 3, 8, 4}) r = Node.insert(r, k); BSTIterator it = new BSTIterator(r); return it.next() + \" \" + it.next() + \" stack=\" + it.stack.size(); });\n    }\n}\n",
+    "expected": "empty tree: [] stackLeft=0\nsingle 5: [5] stackLeft=0\ninsert 5 3 8 1 4 7 9: [1, 3, 4, 5, 7, 8, 9] stackLeft=0\nright spine 1 2 3 4: [1, 2, 3, 4] stackLeft=0\nleft spine 4 3 2 1: [1, 2, 3, 4] stackLeft=0\nzigzag 10 2 8 4 6: [2, 4, 6, 8, 10] stackLeft=0\ninsert 50 30 70 20 40 60 80 35 45 65: [20, 30, 35, 40, 45, 50, 60, 65, 70, 80] stackLeft=0\nfirst two of 5 3 8 4: 3 4 stack=1\n"
+   }
   }
  ]
 }
