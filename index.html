@@ -196,6 +196,10 @@ details.fold>summary::before{content:"›";display:inline-block;width:14px;color
 .tag{border-radius:6px;font-weight:600;background:var(--bg);color:var(--muted)}
 .step2{font-family:var(--sans);font-weight:500}
 .q{font-size:1.05rem;line-height:1.65}
+.tprog{display:grid;grid-template-columns:1fr 1fr auto;gap:14px;align-items:end;margin:14px 0 6px}.tprog small{display:block;font-size:.74rem;color:var(--muted);margin-top:5px}
+.tprog .streak{text-align:right;line-height:1.1}.tprog .streak b{font-size:1.3rem;font-weight:650}.tprog .streak small{margin-top:0}
+.qhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 6px}.qhead>div{margin:0!important}.qhead .ghostlink{margin-left:auto;padding:0}
+@media (max-width:560px){.tprog{grid-template-columns:1fr auto}.tprog>div:nth-child(2){grid-column:1}}
 </style>
 </head>
 <body>
@@ -396,7 +400,7 @@ function whereHTML(Q){ if(!Q||!Q.unit) return ''; const k=secOf(Q), D=CONTENT[Q.
   return `<div class="small muted" style="margin-bottom:6px">${esc(uname(Q.unit))}${k>=0?` › ${(()=>{ const cc=Q.unit[0]==='B'?'B':Q.unit.slice(0,2), ci=unitsOf(cc).indexOf(Q.unit)+1; return ci+'.'+(k+1); })()}${ti?' '+esc(ti):''}`:(Q.kind==='pz'?' › chapter build':'')}${Q.type?` · <b>${esc(Q.type)}</b>`:''}</div>`; }
 function mqSpec(u,ty,qi){ const f=FASTD[u+'|'+ty]; if(!f||!(f.quiz||[]).length) return null; return {mq:1,u,ty,i:qi!=null&&f.quiz[qi]?qi:makeRng(seed()).int(0,f.quiz.length-1),s1:seed()}; }
 function mqQ(sp){ const f=FASTD[sp.u+'|'+sp.ty], qz=f&&(f.quiz||[])[sp.i]; if(!qz) return null;
-  return {kind:'mc',prompt:`<p class="small muted">Method choice · ${esc(sp.ty)}</p>${qz.q}`,choices:qz.choices,answer:qz.answer,order:makeRng(sp.s1).shuffle(qz.choices.map((c,i)=>i)),solution:`${qz.why}${methodsHTML(f)}`,unit:sp.u,type:MQP+sp.ty,gen:null,mq:1}; }
+  return {kind:'mc',prompt:`${qz.q}`,choices:qz.choices,answer:qz.answer,order:makeRng(sp.s1).shuffle(qz.choices.map((c,i)=>i)),solution:`${qz.why}${methodsHTML(f)}`,unit:sp.u,type:MQP+sp.ty,gen:null,mq:1}; }
 function qFrom(sp){ if(!sp) return null; if(sp.pz) return pzFrom(sp); if(sp.syn) return synQ(sp); if(sp.mq) return mqQ(sp); const g=(G[sp.u]||[]).find(x=>x.id===sp.g); if(!g) return null;
   try{ const Q=g.make(makeRng(sp.s1)); if(!Q||!Q.prompt) return null; Q.gen=g.id; Q.unit=sp.u; Q.type=g.type; if(Q.kind==='mc') Q.order=makeRng(sp.s2).shuffle(Q.choices.map((c,i)=>i)); return Q; }catch(e){ return null; } }
 function makeSpec(u,type,gid){ let gs=(G[u]||[]).filter(g=>gid?g.id===gid:(!type||g.type===type)); if(!gs.length) gs=(G[u]||[]).filter(g=>!type||g.type===type); if(!gs.length) return null;
@@ -679,12 +683,11 @@ async function runView(c){ VIEW='run'; chrome('',false); const g=runState(c), fl
   const rk2=x=>x.unit+'|'+x.type+'|'+(x.gid||''), secNeed=(g.reqs||[]).reduce((a,x)=>a+x.need,0), secHave=(g.reqs||[]).reduce((a,x)=>a+Math.min(x.need,g.streak[rk2(x)]||0),0);
   const fx=g.q.review||here;
   $('main').innerHTML=`<div class="narrow c${c}">${modeBar(c,'test')}<div class="card">
-    <div class="row" style="justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap"><div class="kicker" style="margin:0">${g.complete?'Course complete ✓ · keep going: endless mixed review':(g.i>=flat.length?`Final round: ${g.fin?g.fin.n:0} of ${g.fin?g.fin.need:40} in a row from the whole course`:`Chapter ${unitsOf(c).indexOf(here.u)+1} of ${unitsOf(c).length} · sub-chapter ${unitsOf(c).indexOf(here.u)+1}.${here.k+1} of ${nSubs(here.u)}`)}</div><span class="small muted">${g.run} right in a row · best ${g.best}</span></div>
-    <div class="crow" style="grid-template-columns:1fr auto;margin-top:6px"><span class="meter"><i style="width:${pct}%;background:var(--ok)"></i></span><span class="small"><b>${pct}%</b> of ${CN[c]} · ${testCleared(c)}/${flat.length} sub-chapters</span></div>
-    ${g.i<flat.length&&secNeed?`<div class="crow" style="grid-template-columns:1fr auto;margin-top:4px"><span class="meter"><i style="width:${Math.round(100*secHave/secNeed)}%"></i></span><span class="small muted">this sub-chapter ${Math.round(100*secHave/secNeed)}%</span></div>`:''}
-    ${g.focus?`<div class="note warn small" style="margin-top:10px"><b>Proving a weak spot:</b> ${esc(g.focus.r.type)} · ${g.focus.got}/${g.focus.need} in a row. It keeps coming back until you get it right ${g.focus.need} times running.</div>`:''}
-    ${g.redo.length?`<div class="note warn small" style="margin-top:6px">Re-clearing an earlier section you missed: ${esc(plain(CONTENT[flat[g.redo[0]].u].lesson[flat[g.redo[0]].k].title))}</div>`:''}
-    <div style="margin-top:10px">${g.q.focus?'<span class="tag" style="background:var(--warn-bg)">Weak spot</span> ':(g.q.review?'<span class="tag">Review from earlier</span> ':'')}${whereHTML(Q)}<button class="ghostlink" id="gstudy" style="padding:0">Study this sub-chapter</button></div>
+    ${(()=>{ const ci=unitsOf(c).indexOf(here.u)+1; return g.complete?`<div class="kicker">Course complete ✓</div><h2 style="margin:2px 0 0">Endless mixed review</h2>`:(g.i>=flat.length?`<div class="kicker">Final round</div><h2 style="margin:2px 0 0">${g.fin?g.fin.n:0} of ${g.fin?g.fin.need:40} in a row, whole course</h2>`:`<div class="kicker">Chapter ${ci} · ${esc(uname(here.u))}</div><h2 style="margin:2px 0 0">${ci}.${here.k+1} ${esc(plain(subT))}</h2>`); })()}
+    <div class="tprog"><div><span class="meter"><i style="width:${pct}%"></i></span><small>Course ${pct}% · ${testCleared(c)}/${flat.length}</small></div>${g.i<flat.length&&secNeed?`<div><span class="meter"><i style="width:${Math.round(100*secHave/secNeed)}%"></i></span><small>This sub-chapter ${Math.round(100*secHave/secNeed)}%</small></div>`:''}<div class="streak"><b>${g.run}</b><small>in a row</small></div></div>
+    ${g.focus?`<div class="note warn small"><b>Proving a weak spot</b> · ${esc(g.focus.r.type)} · ${g.focus.got}/${g.focus.need} in a row</div>`:''}
+    ${g.redo.length?`<div class="note warn small">Re-clearing ${esc(plain(CONTENT[flat[g.redo[0]].u].lesson[flat[g.redo[0]].k].title))}</div>`:''}
+    <div class="qhead">${g.q.focus?'<span class="tag">Weak spot</span>':(g.q.review?'<span class="tag">From earlier</span>':'')}${g.q.focus||g.q.review?whereHTML(Q):`<span class="small muted">${esc(Q.type||'')}</span>`}<button class="ghostlink" id="gstudy">Study this sub-chapter</button></div>
     <form id="gf"><div class="q">${Q.prompt}</div>${Q.kind==='pz'?(()=>{ const pick=g.q.pick||[]; return `<p class="small muted">Tap the lines in order; leave the wrong ones out. Tap a chosen line to remove it.</p><div class="pz ans ${Q.code?'code':''}" id="gpa">${pick.map((k,i)=>`<button type="button" data-j="${i}">${Q.code?esc(unent(Q.all[k])):Q.all[k]}</button>`).join('')||'<span class="small muted" style="padding:8px">Nothing yet.</span>'}</div><div class="pz ${Q.code?'code':''}" id="gpl">${Q.order.filter(k=>!pick.includes(k)).map((k,pp)=>`<button type="button" data-p="${pp}">${Q.code?esc(unent(Q.all[k])):Q.all[k]}</button>`).join('')}</div>`; })():inputHTML(Q,'ga',g.q.answered?g.q.v:g.q.draft)}<button class="btn" id="gsub" type="submit">Submit</button></form><div id="gfb"></div>
     <details class="fold"><summary><b>Scratch work</b></summary><textarea class="in" id="gscr" style="min-height:120px">${esc(g.q.scr||'')}</textarea></details></div></div>`;
   $('gstudy').onclick=()=>studySection(c,fx.u,fx.k);
