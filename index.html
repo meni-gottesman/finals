@@ -761,7 +761,7 @@ async function runView(c){ VIEW='run'; chrome('',false); const g=runState(c), fl
   if(Q.kind==='pz'&&!g.q.answered){ document.querySelectorAll('#gpl button').forEach(b=>b.onclick=()=>{ const pk=g.q.pick=g.q.pick||[]; pk.push(Q.order.filter(k=>!pk.includes(k))[+b.dataset.p]); save(); runView(c); });
     document.querySelectorAll('#gpa button').forEach(b=>b.onclick=()=>{ g.q.pick.splice(+b.dataset.j,1); save(); runView(c); }); }
   const inp=$('ga'); if(inp&&!g.q.answered){ inp.oninput=()=>{ g.q.draft=inp.value; save(); }; inp.focus(); }
-  const missNote=()=>g.q.review?(g.q.focus?'You missed this earlier sub-chapter twice, so it’s un-passed and gets re-cleared next.':'This is from a sub-chapter you had cleared: it comes back next, and you must get it right twice in a row. Miss it again and that sub-chapter is un-passed.'):'This type now comes back until you get it right twice in a row.';
+  const missNote=()=>(g.q.sp&&(g.q.sp.gp||g.q.sp.pf||g.q.sp.hp||g.q.sp.syn||g.q.sp.pz||g.q.sp.wr||g.q.sp.mq))?'It comes back once, a few questions from now. Get it right then and you’re through.':'A fresh hard version of this type comes back soon. Get that right and you’re through.';
   const after=()=>{ document.querySelectorAll('#gf input,#gf button,#gf select,#gf textarea').forEach(x=>x.disabled=true); if($('gff')) $('gff').remove();
     const head=g.q.forfeit?`<b>Explanation</b> · counted as missed. ${missNote()}`:(g.q.firstOk?`<b>Correct ✓</b>${g.q.focus&&!g.focus?' <b>Weak spot proven ✓</b>':''}`:`<b>Right on attempt ${g.q.tries}.</b> It still counts as a miss. ${missNote()}`);
     $('gfb').innerHTML=`<div class="fb ${g.q.firstOk?'ok':'bad'}">${head}<div style="margin-top:8px"><b>Solution:</b> ${Q.solution||''}</div></div>${fastHTML(Q)}
@@ -776,14 +776,17 @@ async function runView(c){ VIEW='run'; chrome('',false); const g=runState(c), fl
     if(g.q.focus&&g.focus){ if(ok){ g.focus.got+=1; if(g.focus.got>=g.focus.need) g.focus=(g.focusQ||[]).shift()||null; } else g.focus.got=0; }
     if(g.fin&&!g.complete&&!g.redo.length&&g.q.seg>=flat.length-1&&g.i>=flat.length){ if(ok&&!g.q.focus){ g.fin.n++; if(g.fin.n>=g.fin.need&&!g.focus) g.complete=today(); } else if(!ok) g.fin.n=0; }
     if(ok){ g.run++; g.best=Math.max(g.best,g.run);
-      if(!g.q.review&&!g.q.focus){ g.streak[g.q.rk]=(g.streak[g.q.rk]||0)+(guessable(Q)&&!Q.mq&&!Q.full?0.5:1);
+      const sameAsFocus=f=>f&&f.r&&f.r.unit===(g.q.r||{}).unit&&String(f.r.type).replace(MQP,'')===String((g.q.r||{}).type||'').replace(MQP,'');
+      if(!g.q.focus&&sameAsFocus(g.focus)){ g.focus=(g.focusQ||[]).shift()||null; }
+      g.focusQ=(g.focusQ||[]).filter(f=>!sameAsFocus(f));
+      if(!g.q.review){ g.streak[g.q.rk]=(g.streak[g.q.rk]||0)+(guessable(Q)&&!Q.mq&&!Q.full?0.5:1);
         const rk2=x=>x.unit+'|'+x.type+'|'+(x.gid||'');
         if(g.reqs&&(g.reqsSeg==null||g.reqsSeg===g.q.seg)&&g.reqs.every(x=>(g.streak[rk2(x)]||0)>=x.need)){ const x=flat[g.q.seg]; S.subok=S.subok||{}; S.subok['L:'+x.u+'|'+x.k]=1;
           if(D&&CARDSEC[x.u]&&Array.from({length:nSubs(x.u)},(_,k)=>S.subok['L:'+x.u+'|'+k]).every(Boolean)&&byKey['L:'+x.u]&&!isDone(byKey['L:'+x.u])) markDone(byKey['L:'+x.u]);
           runClear(g,flat,g.q.seg); } } }
     else { if(Q.gen&&!["pz","hp","wr"].includes(Q.kind)) logMiss(Q); g.run=0; const x=g.q.review||flat[g.q.seg];
       const rq=g.q.focus&&g.focus?g.focus.r:(g.q.r?g.q.r:(g.q.review?{unit:x.u,type:Q.type,mq:Q.mq?Q.type.slice(MQP.length):undefined,at:x.u+'#'+x.k}:((g.reqs||[]).find(y=>y.unit+'|'+y.type+'|'+(y.gid||'')===g.q.rk)||{unit:x.u,type:Q.type})));
-      const nf={r:rq,review:g.q.review,got:0,need:Q.kind==='hp'||Q.kind==='wr'?1:2,unpassOnMiss:!!g.q.review&&!g.practice};
+      const nf={r:rq,review:g.q.review,got:0,need:1,unpassOnMiss:!!g.q.review&&!g.practice};
       const fixedItem=!!(g.q.sp&&(g.q.sp.gp||g.q.sp.pf||g.q.sp.hp||g.q.sp.syn||g.q.sp.pz||g.q.sp.wr||g.q.sp.mq));
       if(g.q.focus&&g.focus) g.focus.got=0; else if(!fixedItem){ if(g.focus){ g.focusQ=(g.focusQ||[]).concat([g.focus]); } g.focus=nf; }
       if(!g.practice&&g.q.review&&(unpass||(g.q.focus&&g.focus&&g.focus.unpassOnMiss))){ delete (S.subok||{})['L:'+x.u+'|'+x.k]; delete (S.tok||{})[x.u+'|'+x.k]; if(S.done['L:'+x.u]){ delete S.done['L:'+x.u]; } const fi=flat.findIndex(y=>y.u===x.u&&y.k===x.k); if(fi>=0&&!g.redo.includes(fi)){ if(!g.redo.length&&g.reqs&&!g.stash) g.stash={reqs:g.reqs,streak:g.streak,seg:g.i}; g.redo.unshift(fi); g.reqs=null; g.streak={}; g.reqsSeg=null; } }
