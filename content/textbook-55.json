@@ -1,0 +1,1465 @@
+{
+ "55-A": [
+  {
+   "sec": 0,
+   "type": "Textbook: Bitwise AND, OR, XOR of bit strings",
+   "kind": "mc",
+   "prompt": "Evaluate the bit-string expression 1011 0110 ∧ (0110 1101 ∨ 1100 0011). (∧, ∨ act bit by bit.)",
+   "choices": [
+    "1011 0110",
+    "1010 0110",
+    "1110 1111",
+    "0001 1001"
+   ],
+   "answer": 1,
+   "why": "First the OR: 0110 1101 ∨ 1100 0011 = 1110 1111 (a bit is 1 if either string has a 1 there). Then AND with 1011 0110: a bit is 1 only where both have a 1, giving 1010 0110."
+  },
+  {
+   "sec": 0,
+   "type": "Textbook: Bitwise AND, OR, XOR of bit strings",
+   "kind": "num",
+   "prompt": "Let x = 1101 0011 and y = 0110 1010. How many 1 bits does the bitwise XOR x ⊕ y have?",
+   "answer": 5,
+   "why": "XOR puts a 1 exactly where the two strings differ: x ⊕ y = 1011 1001, which has five 1s."
+  },
+  {
+   "sec": 0,
+   "type": "Textbook: Consistency of system specifications",
+   "kind": "tf",
+   "prompt": "Are these specifications consistent? “If the server is up, the backup runs.” “The backup runs only if the disk is mounted.” “The disk is not mounted or the log is full.” “The log is not full.” “The server is up.”",
+   "answer": false,
+   "why": "With s, b, d, l: s → b, b → d, ¬d ∨ l, ¬l, s. From s get b, then d. Then ¬d ∨ l forces l, contradicting ¬l. No assignment makes all five true, so they are inconsistent."
+  },
+  {
+   "sec": 0,
+   "type": "Textbook: Consistency of system specifications",
+   "kind": "mc",
+   "prompt": "These specifications are consistent: “The alarm is on if and only if the door is locked.” “If the door is locked, the lights are off.” “The lights are on or the alarm is off.” “The door is unlocked or the heater is on.” In EVERY assignment that satisfies all four, which must hold?",
+   "choices": [
+    "The lights are off",
+    "The heater is on",
+    "The door is unlocked and the alarm is off",
+    "The door is locked"
+   ],
+   "answer": 2,
+   "why": "Suppose the door is locked. Then the alarm is on and the lights are off, so “lights on or alarm off” fails. So the door is unlocked, and by the biconditional the alarm is off. The lights and the heater can then be anything."
+  },
+  {
+   "sec": 0,
+   "type": "Textbook: Self-referential statement puzzles",
+   "kind": "num",
+   "prompt": "A list has 5 statements. For n = 1, …, 5, statement n says: “Exactly n of the statements in this list are false.” Assuming the situation is consistent, which statement is true? (Enter its number.)",
+   "answer": 4,
+   "why": "The statements contradict each other, so at most one is true. None can be true if all 5 are false (statement 5 would then be true). So exactly one is true and 4 are false, which makes statement 4 the true one."
+  },
+  {
+   "sec": 0,
+   "type": "Textbook: Self-referential statement puzzles",
+   "kind": "list",
+   "prompt": "A list has 4 statements. Statement n (n = 1, 2, 3, 4) says: “At least n of the statements in this list are false.” Which statements are true? (Any order.)",
+   "answer": [
+    1,
+    2
+   ],
+   "why": "If exactly k are false, then statement n is true exactly when n ≤ k, so k statements are true and 4 − k are false. That needs k = 4 − k, so k = 2: statements 1 and 2 are true, and 3 and 4 are false."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Dual of a compound proposition",
+   "kind": "mc",
+   "prompt": "The dual s* of a proposition built from ¬, ∧, ∨, T, F swaps ∧ ↔ ∨ and T ↔ F. What is the dual of (p ∧ ¬q) ∨ (r ∧ T)?",
+   "choices": [
+    "(p ∨ ¬q) ∧ (r ∨ F)",
+    "(¬p ∨ q) ∧ (¬r ∨ F)",
+    "(p ∨ ¬q) ∧ (r ∨ T)",
+    "¬((p ∧ ¬q) ∨ (r ∧ T))"
+   ],
+   "answer": 0,
+   "why": "Swap each ∧ with ∨ and T with F, leaving ¬ and the variables alone: (p ∨ ¬q) ∧ (r ∨ F). Do not negate the variables; that would be the negation, not the dual."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Dual of a compound proposition",
+   "kind": "tf",
+   "prompt": "True or false: if s and t contain only ¬, ∧, ∨, T, F and s ≡ t, then their duals satisfy s* ≡ t*.",
+   "answer": true,
+   "why": "s* is equivalent to ¬s with every variable negated. Since s ≡ t, negating both and substituting ¬p for each variable keeps them equivalent, so s* ≡ t*. This is why the laws in the table come in dual pairs."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Build a proposition from its truth table (DNF)",
+   "kind": "mc",
+   "prompt": "Which proposition is true exactly in the rows (p, q, r) = (T, T, F) and (F, F, T) and false in the other 6 rows?",
+   "choices": [
+    "(p ∨ q ∨ ¬r) ∧ (¬p ∨ ¬q ∨ r)",
+    "(p ∧ q) ∨ r",
+    "(p ↔ q) ∧ ¬r",
+    "(p ∧ q ∧ ¬r) ∨ (¬p ∧ ¬q ∧ r)"
+   ],
+   "answer": 3,
+   "why": "Take one conjunction for each true row (a minterm) and join them with ∨. (T,T,F) gives p ∧ q ∧ ¬r and (F,F,T) gives ¬p ∧ ¬q ∧ r."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Build a proposition from its truth table (DNF)",
+   "kind": "num",
+   "prompt": "You write the disjunctive normal form of p ⊕ q ⊕ r by taking one conjunction (minterm) for each row where it is true. How many conjunctions does it have?",
+   "answer": 4,
+   "why": "p ⊕ q ⊕ r is true when an odd number of p, q, r are true: 3 rows with exactly one T, plus the row TTT. That is 4 rows, so 4 minterms."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Satisfiability",
+   "kind": "num",
+   "prompt": "How many of the 8 truth assignments satisfy (p → q) ∧ (q → r) ∧ (r → ¬p) ∧ (p ∨ r)?",
+   "answer": 2,
+   "why": "If p were true, the chain p → q → r → ¬p would give ¬p. So p = F. Then p ∨ r forces r = T, and the other clauses hold for either value of q. That leaves 2 assignments."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Satisfiability",
+   "kind": "tf",
+   "prompt": "True or false: (p ∨ ¬q) ∧ (q ∨ ¬r) ∧ (r ∨ ¬p) ∧ (p ∨ q ∨ r) ∧ (¬p ∨ ¬q ∨ ¬r) is satisfiable.",
+   "answer": false,
+   "why": "The first three clauses say q → p, r → q and p → r, so p, q, r all have the same value. If all are T the last clause fails, and if all are F the fourth fails. So it is unsatisfiable, and its negation is a tautology."
+  },
+  {
+   "sec": 2,
+   "type": "Textbook: Null quantification",
+   "kind": "tf",
+   "prompt": "The domain is nonempty and the proposition A does not involve x. True or false: ∀x (P(x) → A) ≡ ∃x P(x) → A.",
+   "answer": true,
+   "why": "∀x (¬P(x) ∨ A) ≡ (∀x ¬P(x)) ∨ A, because A does not depend on x. That is ¬∃x P(x) ∨ A ≡ ∃x P(x) → A."
+  },
+  {
+   "sec": 2,
+   "type": "Textbook: Null quantification",
+   "kind": "tf",
+   "prompt": "The domain is nonempty and A does not involve x. True or false: ∀x (P(x) → A) ≡ ∀x P(x) → A.",
+   "answer": false,
+   "why": "Counterexample: domain {1, 2}, P(1) true, P(2) false, A false. The left side fails at x = 1 (T → F). The right side is true because ∀x P(x) is false. The correct companion is ∃x (P(x) → A) ≡ ∀x P(x) → A."
+  },
+  {
+   "sec": 4,
+   "type": "Textbook: Syllogisms with quantifiers (Lewis Carroll style)",
+   "kind": "mc",
+   "prompt": "Premises: “All dragons breathe fire.” “No creature that breathes fire is allowed in the library.” “Some dragons are polite.” Which conclusion follows?",
+   "choices": [
+    "No polite creature is allowed in the library.",
+    "Some polite creatures are not allowed in the library.",
+    "Every creature not allowed in the library is a dragon.",
+    "Some polite creatures do not breathe fire."
+   ],
+   "answer": 1,
+   "why": "Take a polite dragon c (existential instantiation). It breathes fire (universal instantiation and modus ponens), so it is not allowed in the library. Hence ∃x (Polite(x) ∧ ¬Allowed(x)). Nothing forces “no polite creature is allowed”: a polite non-dragon could be allowed."
+  },
+  {
+   "sec": 4,
+   "type": "Textbook: Syllogisms with quantifiers (Lewis Carroll style)",
+   "kind": "mc",
+   "prompt": "Premises: “Everyone who practises daily improves.” “Nobody who improves is unhappy.” “Lee is unhappy.” Which conclusion follows validly?",
+   "choices": [
+    "Lee does not practise daily.",
+    "Lee improves.",
+    "Everyone who is unhappy practises daily.",
+    "Lee practises daily but does not improve."
+   ],
+   "answer": 0,
+   "why": "Universal instantiation for Lee: Practise(Lee) → Improve(Lee) and Improve(Lee) → ¬Unhappy(Lee). Since Lee is unhappy, modus tollens twice gives ¬Improve(Lee), then ¬Practise(Lee)."
+  },
+  {
+   "sec": 3,
+   "type": "Textbook: Prenex normal form",
+   "kind": "mc",
+   "prompt": "Which formula is in prenex normal form (all quantifiers in front) and equivalent to ∀x P(x) ∧ ∃y Q(y)?",
+   "choices": [
+    "∀x ∃y (P(x) ∧ Q(y))",
+    "∃x ∀y (P(x) ∧ Q(y))",
+    "∀x (P(x) ∧ Q(x))",
+    "∃y (P(y) ∧ Q(y))"
+   ],
+   "answer": 0,
+   "why": "Since y does not occur in P(x), the ∃y can move out: ∀x P(x) ∧ ∃y Q(y) ≡ ∀x ∃y (P(x) ∧ Q(y)). Merging the two variables into one, as in ∀x (P(x) ∧ Q(x)), changes the meaning."
+  },
+  {
+   "sec": 3,
+   "type": "Textbook: Prenex normal form",
+   "kind": "mc",
+   "prompt": "Which prenex formula is equivalent to ∃x P(x) → ∀y Q(y)?",
+   "choices": [
+    "∃x ∀y (P(x) → Q(y))",
+    "∀x (P(x) → Q(x))",
+    "∀x ∀y (P(x) → Q(y))",
+    "∃x ∃y (P(x) → Q(y))"
+   ],
+   "answer": 2,
+   "why": "∃x P(x) → ∀y Q(y) ≡ ¬∃x P(x) ∨ ∀y Q(y) ≡ ∀x ¬P(x) ∨ ∀y Q(y) ≡ ∀x ∀y (¬P(x) ∨ Q(y)). The ∃ in a hypothesis becomes ∀ when it is pulled out."
+  }
+ ],
+ "55-B": [
+  {
+   "sec": 5,
+   "type": "Textbook: Tilings and colouring arguments",
+   "kind": "tf",
+   "prompt": "True or false: an 8 × 8 checkerboard with two diagonally opposite corner squares removed can be tiled by 1 × 2 dominoes.",
+   "answer": false,
+   "why": "Colour the board like a chessboard. Opposite corners have the same colour, so 30 squares of one colour and 32 of the other remain. Every domino covers one square of each colour, so no tiling exists."
+  },
+  {
+   "sec": 5,
+   "type": "Textbook: Tilings and colouring arguments",
+   "kind": "num",
+   "prompt": "One square is removed from a 7 × 7 board. For how many of the 49 possible squares can the remaining 48 squares be tiled by 1 × 2 dominoes?",
+   "answer": 25,
+   "why": "Colour like a chessboard: 25 squares share the corner colour and 24 have the other. A domino covers one of each, so the removed square must have the corner colour (25 choices). Each of those 25 boards can in fact be tiled, so the answer is 25."
+  },
+  {
+   "sec": 3,
+   "type": "Textbook: Proofs about max, min and absolute value by cases",
+   "kind": "tf",
+   "prompt": "True or false: for all real numbers x and y, max(x, y) + min(x, y) = x + y.",
+   "answer": true,
+   "why": "Case x ≥ y: max = x and min = y, so the sum is x + y. Case x &lt; y: max = y and min = x, and the sum is again x + y."
+  },
+  {
+   "sec": 3,
+   "type": "Textbook: Proofs about max, min and absolute value by cases",
+   "kind": "mc",
+   "prompt": "Which formula equals max(x, y) for all real x, y?",
+   "choices": [
+    "(x + y − |x − y|)/2",
+    "(x + y + |x − y|)/2",
+    "|x| + |y| − |x − y|",
+    "(|x| + |y|)/2"
+   ],
+   "answer": 1,
+   "why": "Case x ≥ y: |x − y| = x − y and (x + y + x − y)/2 = x. Case x &lt; y: |x − y| = y − x and the formula gives y. With a minus sign in front of |x − y| you get min(x, y) instead."
+  },
+  {
+   "sec": 6,
+   "type": "Textbook: Errors in solving equations (extraneous roots)",
+   "kind": "list",
+   "prompt": "Solve √(2x + 7) = x + 2 over the reals. Squaring gives x² + 2x − 3 = 0. List every actual solution of the ORIGINAL equation.",
+   "answer": [
+    1
+   ],
+   "why": "x² + 2x − 3 = (x + 3)(x − 1), so the candidates are 1 and −3. Check: x = 1 gives √9 = 3 = 1 + 2. ✓ But x = −3 gives √1 = 1, while x + 2 = −1. ✗ Squaring is not reversible (a² = b² does not give a = b), so every candidate must be checked."
+  },
+  {
+   "sec": 6,
+   "type": "Textbook: Errors in solving equations (extraneous roots)",
+   "kind": "mc",
+   "prompt": "A student solves √(x + 10) = x − 2: “Square: x + 10 = x² − 4x + 4, so x² − 5x − 6 = 0, so x = 6 or x = −1. Both are solutions.” What is right?",
+   "choices": [
+    "Both 6 and −1 are solutions.",
+    "Only −1 is a solution.",
+    "Only 6 is a solution; −1 came in when squaring.",
+    "Neither is a solution."
+   ],
+   "answer": 2,
+   "why": "Only the steps after squaring are reversible. x = 6: √16 = 4 = 6 − 2. ✓ x = −1: √9 = 3 but x − 2 = −3. ✗ So −1 is extraneous; it solves −√(x + 10) = x − 2 instead."
+  },
+  {
+   "sec": 0,
+   "type": "Textbook: Forward and backward reasoning for inequalities",
+   "kind": "mc",
+   "prompt": "To prove (x + y)/2 ≥ √(xy) for positive reals x, y, you reason backward. Squaring and multiplying by 4 shows the inequality is equivalent to which obviously true statement?",
+   "choices": [
+    "x + y ≥ 0",
+    "xy ≥ 0",
+    "x² + y² ≥ 0",
+    "(x − y)² ≥ 0"
+   ],
+   "answer": 3,
+   "why": "For positive x and y both sides are positive, so the inequality ⇔ (x + y)² ≥ 4xy ⇔ x² − 2xy + y² ≥ 0 ⇔ (x − y)² ≥ 0. Then you write the proof forward, starting from (x − y)² ≥ 0."
+  },
+  {
+   "sec": 0,
+   "type": "Textbook: Forward and backward reasoning for inequalities",
+   "kind": "num",
+   "prompt": "What is the smallest value of x² + 1/x² over all nonzero real numbers x?",
+   "answer": 2,
+   "why": "x² + 1/x² − 2 = (x − 1/x)² ≥ 0, so the expression is always ≥ 2. Equality holds when x = 1/x, i.e. x = ±1, so the minimum is 2."
+  },
+  {
+   "sec": 3,
+   "type": "Textbook: Conjectures on final digits, proved by cases",
+   "kind": "list",
+   "prompt": "Which digits can be the last decimal digit of a perfect square n²? (Any order.)",
+   "answer": [
+    0,
+    1,
+    4,
+    5,
+    6,
+    9
+   ],
+   "why": "The last digit of n² depends only on the last digit d of n. Check the 10 cases: d² ends in 0, 1, 4, 9, 6, 5, 6, 9, 4, 1 for d = 0, …, 9. So the possible last digits are 0, 1, 4, 5, 6, 9."
+  },
+  {
+   "sec": 3,
+   "type": "Textbook: Conjectures on final digits, proved by cases",
+   "kind": "list",
+   "prompt": "Which digits can be the last decimal digit of n⁴ for an integer n? (Any order.)",
+   "answer": [
+    0,
+    1,
+    5,
+    6
+   ],
+   "why": "n⁴ = (n²)², so square the possible last digits 0, 1, 4, 5, 6, 9 of n². They give last digits 0, 1, 6, 5, 6, 1. So n⁴ ends in 0, 1, 5 or 6."
+  }
+ ],
+ "55-C": [
+  {
+   "sec": 1,
+   "type": "Textbook: Symmetric difference",
+   "kind": "list",
+   "prompt": "A = {1, 2, 3, 5, 8} and B = {2, 4, 5, 6, 8}. List the elements of the symmetric difference A ⊕ B (any order).",
+   "answer": [
+    1,
+    3,
+    4,
+    6
+   ],
+   "why": "A ⊕ B = (A − B) ∪ (B − A), the elements in exactly one of the sets. A − B = {1, 3} and B − A = {4, 6}."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Symmetric difference",
+   "kind": "tf",
+   "prompt": "True or false: for all sets A, B, C, if A ⊕ C = B ⊕ C, then A = B.",
+   "answer": true,
+   "why": "⊕ is associative, C ⊕ C = ∅ and X ⊕ ∅ = X. So A = (A ⊕ C) ⊕ C = (B ⊕ C) ⊕ C = B. Compare with ∪, where A ∪ C = B ∪ C does not force A = B."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Sets as bit strings",
+   "kind": "list",
+   "prompt": "U = {1, 2, …, 10}, and bit i of a string records whether i is in the set. A is 10 1100 0110 and B is 01 1001 0100. List the elements of A − B (any order).",
+   "answer": [
+    1,
+    4,
+    9
+   ],
+   "why": "A has 1s in positions 1, 3, 4, 8, 9, so A = {1, 3, 4, 8, 9}. B = {2, 3, 6, 8}. A − B is the bitwise AND of A with the complement of B, which keeps 1, 4 and 9."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Sets as bit strings",
+   "kind": "mc",
+   "prompt": "With U = {1, …, 10}, A is 10 1100 0110 and B is 01 1001 0100. Which bit string represents A ⊕ B?",
+   "choices": [
+    "00 1000 0100",
+    "11 1101 0110",
+    "11 0101 0010",
+    "01 0001 0000"
+   ],
+   "answer": 2,
+   "why": "Symmetric difference is bitwise XOR: a position gets 1 when exactly one string has a 1 there. That gives 11 0101 0010, i.e. the set {1, 2, 4, 6, 9}."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Recover sets from A − B, B − A, A ∩ B",
+   "kind": "list",
+   "prompt": "Sets A and B satisfy A − B = {1, 4, 7}, B − A = {2, 9} and A ∩ B = {3, 5}. List the elements of B (any order).",
+   "answer": [
+    2,
+    3,
+    5,
+    9
+   ],
+   "why": "B is the disjoint union of B − A and A ∩ B, so B = {2, 9} ∪ {3, 5}."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Recover sets from A − B, B − A, A ∩ B",
+   "kind": "num",
+   "prompt": "Sets satisfy A − B = {a, c}, B − A = {d} and A ∩ B = {b, e}. How many elements does the power set 𝒫(A) have?",
+   "answer": 16,
+   "why": "A = (A − B) ∪ (A ∩ B) = {a, b, c, e}, which has 4 elements, so |𝒫(A)| = 2⁴ = 16."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Unions and intersections of infinite families",
+   "kind": "mc",
+   "prompt": "For each positive integer i let Aᵢ = {i, i + 1, i + 2, …}. What are ⋃ Aᵢ and ⋂ Aᵢ over i = 1, 2, 3, …?",
+   "choices": [
+    "ℤ⁺ and {1}",
+    "ℤ⁺ and ∅",
+    "{1} and ∅",
+    "ℤ⁺ and ℤ⁺"
+   ],
+   "answer": 1,
+   "why": "A₁ = ℤ⁺ contains every Aᵢ, so the union is ℤ⁺. No integer n lies in A_{n+1}, so the intersection is empty, even though every finite intersection is nonempty."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Unions and intersections of infinite families",
+   "kind": "mc",
+   "prompt": "For each positive integer i let Aᵢ = [−1/i, 1/i] (a closed interval of reals). What are ⋃ Aᵢ and ⋂ Aᵢ over i = 1, 2, 3, …?",
+   "choices": [
+    "[−1, 1] and ∅",
+    "ℝ and {0}",
+    "(−1, 1) and {0}",
+    "[−1, 1] and {0}"
+   ],
+   "answer": 3,
+   "why": "The intervals shrink, so the union is the largest one, A₁ = [−1, 1]. The intersection is {0}: 0 is in every Aᵢ, and any x ≠ 0 misses Aᵢ once 1/i &lt; |x|."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Cancellation laws for sets",
+   "kind": "tf",
+   "prompt": "True or false: for all sets A, B, C, if A ∪ C = B ∪ C then A = B.",
+   "answer": false,
+   "why": "Counterexample: A = {1}, B = ∅, C = {1}. Then A ∪ C = B ∪ C = {1}, but A ≠ B. Union only sees elements outside C."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Cancellation laws for sets",
+   "kind": "tf",
+   "prompt": "True or false: for all sets A, B, C, if A ∪ C = B ∪ C and A ∩ C = B ∩ C, then A = B.",
+   "answer": true,
+   "why": "Let x ∈ A. If x ∈ C, then x ∈ A ∩ C = B ∩ C, so x ∈ B. If x ∉ C, then x ∈ A ∪ C = B ∪ C, so x ∈ B. Hence A ⊆ B, and by symmetry B ⊆ A."
+  },
+  {
+   "sec": 4,
+   "type": "Textbook: Floor and ceiling word problems",
+   "kind": "num",
+   "prompt": "A byte is 8 bits. How many bytes are needed to store 2026 bits of data?",
+   "answer": 254,
+   "why": "2026/8 = 253.25. A partial byte still takes a whole byte, so you need ⌈2026/8⌉ = 254 bytes."
+  },
+  {
+   "sec": 4,
+   "type": "Textbook: Floor and ceiling word problems",
+   "kind": "num",
+   "prompt": "Data cells are 53 bytes (424 bits) long. A link sends 155 000 bits per second. How many complete cells can it send in one second?",
+   "answer": 365,
+   "why": "Only full cells count, so take the floor: ⌊155000/424⌋ = 365, since 424·365 = 154 760 ≤ 155 000 &lt; 424·366 = 155 184."
+  },
+  {
+   "sec": 2,
+   "type": "Textbook: Inverse images (preimages) of sets",
+   "kind": "list",
+   "prompt": "f : ℤ → ℤ, f(x) = x² − 2x. List the elements of f⁻¹({0, 3, 5}) = {x : f(x) ∈ {0, 3, 5}} (any order).",
+   "answer": [
+    -1,
+    0,
+    2,
+    3
+   ],
+   "why": "f(x) = 0 gives x(x − 2) = 0, so x = 0 or 2. f(x) = 3 gives (x − 3)(x + 1) = 0, so x = 3 or −1. f(x) = 5 gives x = 1 ± √6, which is not an integer. A preimage of a set exists even when f has no inverse function."
+  },
+  {
+   "sec": 2,
+   "type": "Textbook: Inverse images (preimages) of sets",
+   "kind": "list",
+   "prompt": "g : ℤ → ℤ, g(x) = |x| − 1. List the elements of g⁻¹({1, 2}) (any order).",
+   "answer": [
+    -3,
+    -2,
+    2,
+    3
+   ],
+   "why": "|x| − 1 = 1 gives x = ±2, and |x| − 1 = 2 gives x = ±3."
+  }
+ ],
+ "55-D": [
+  {
+   "sec": 1,
+   "type": "Textbook: Clock arithmetic",
+   "kind": "num",
+   "prompt": "A 24-hour clock reads 19:00. What hour (0–23) will it read 150 hours later?",
+   "answer": 1,
+   "why": "(19 + 150) mod 24 = 169 mod 24 = 1, since 169 = 7·24 + 1."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Clock arithmetic",
+   "kind": "num",
+   "prompt": "A 12-hour clock reads 5 o’clock. What will it read 250 hours EARLIER? (Answer 1–12.)",
+   "answer": 7,
+   "why": "(5 − 250) mod 12 = −245 mod 12. Since −245 = 12·(−21) + 7, the answer is 7. Use the nonnegative remainder, not −5."
+  },
+  {
+   "sec": 3,
+   "type": "Textbook: Binary addition and multiplication",
+   "kind": "mc",
+   "prompt": "Compute (10111)₂ + (11011)₂ and give the result in binary.",
+   "choices": [
+    "110010",
+    "101010",
+    "110100",
+    "111010"
+   ],
+   "answer": 0,
+   "why": "Add column by column with carries, or check in decimal: 23 + 27 = 50 = 32 + 16 + 2 = (110010)₂."
+  },
+  {
+   "sec": 3,
+   "type": "Textbook: Binary addition and multiplication",
+   "kind": "mc",
+   "prompt": "Compute (1101)₂ × (1011)₂ and give the result in binary.",
+   "choices": [
+    "10011111",
+    "10001111",
+    "1111111",
+    "10001011"
+   ],
+   "answer": 1,
+   "why": "(1011)₂ = 8 + 2 + 1, so add the shifted copies 1101000 + 11010 + 1101 = 10001111. Check: 13·11 = 143 = 128 + 8 + 4 + 2 + 1."
+  },
+  {
+   "sec": 3,
+   "type": "Textbook: Divisibility tests from the decimal (base b) expansion",
+   "kind": "num",
+   "prompt": "Use 10 ≡ −1 (mod 11) to find 9 172 638 mod 11.",
+   "answer": 2,
+   "why": "Since 10ᵏ ≡ (−1)ᵏ, take the alternating digit sum from the right: 8 − 3 + 6 − 2 + 7 − 1 + 9 = 24, and 24 mod 11 = 2."
+  },
+  {
+   "sec": 3,
+   "type": "Textbook: Divisibility tests from the decimal (base b) expansion",
+   "kind": "num",
+   "prompt": "n = (345621)₇ in base 7. Find n mod 6 without converting n to decimal.",
+   "answer": 3,
+   "why": "7 ≡ 1 (mod 6), so every power of 7 is ≡ 1 and n ≡ the sum of its digits = 3 + 4 + 5 + 6 + 2 + 1 = 21 ≡ 3 (mod 6). In decimal n = 62049, and 62049 mod 6 = 3 checks."
+  }
+ ],
+ "55-E": [
+  {
+   "sec": 0,
+   "type": "Textbook: Mersenne numbers and primes of the form 2ⁿ − 1",
+   "kind": "list",
+   "prompt": "For which n in {2, 3, …, 11} is 2ⁿ − 1 prime? (Any order.)",
+   "answer": [
+    2,
+    3,
+    5,
+    7
+   ],
+   "why": "If n = ab with a, b > 1, then 2ᵃ − 1 divides 2ⁿ − 1, so n must be prime. That rules out 4, 6, 8, 9, 10. Then 3, 7, 31, 127 are prime, but 2¹¹ − 1 = 2047 = 23·89. A prime n is necessary, not sufficient."
+  },
+  {
+   "sec": 0,
+   "type": "Textbook: Mersenne numbers and primes of the form 2ⁿ − 1",
+   "kind": "tf",
+   "prompt": "True or false: if 2ⁿ − 1 is prime (n ≥ 2), then n is prime.",
+   "answer": true,
+   "why": "Contrapositive: if n = ab with 1 &lt; a &lt; n, then 2ⁿ − 1 = (2ᵃ − 1)(2^{a(b−1)} + ⋯ + 2ᵃ + 1). The factor 2ᵃ − 1 is strictly between 1 and 2ⁿ − 1, so 2ⁿ − 1 is composite."
+  },
+  {
+   "sec": 3,
+   "type": "Textbook: Quadratic congruences modulo a prime",
+   "kind": "list",
+   "prompt": "Find all x ∈ {0, 1, …, 10} with 2x² + 5x + 3 ≡ 0 (mod 11). (Any order.)",
+   "answer": [
+    4,
+    10
+   ],
+   "why": "Factor: 2x² + 5x + 3 = (2x + 3)(x + 1). Since 11 is prime, one factor must be ≡ 0. x + 1 ≡ 0 gives x = 10. 2x ≡ −3 ≡ 8 gives x ≡ 4, using 2⁻¹ = 6 mod 11. Check: 2·16 + 20 + 3 = 55 ≡ 0."
+  },
+  {
+   "sec": 3,
+   "type": "Textbook: Quadratic congruences modulo a prime",
+   "kind": "list",
+   "prompt": "Find all x ∈ {0, 1, …, 12} with 5x² + 2x + 6 ≡ 0 (mod 13). (Any order; at most two solutions exist since 13 is prime.)",
+   "answer": [
+    1,
+    9
+   ],
+   "why": "Multiply by 5⁻¹ = 8: 40x² + 16x + 48 ≡ x² + 3x + 9 (mod 13). Trying values, x = 1 gives 5 + 2 + 6 = 13 ≡ 0. The roots of x² + 3x + 9 add to −3, so the other is −3 − 1 = −4 ≡ 9. Check: 5·81 + 18 + 6 = 429 = 33·13."
+  }
+ ],
+ "55-F": [
+  {
+   "sec": 0,
+   "type": "Textbook: Arithmetic with residue tuples (CRT representation)",
+   "kind": "num",
+   "prompt": "With moduli 3, 4, 5 (product 60), each x in [0, 59] is stored as (x mod 3, x mod 4, x mod 5). If x ↔ (2, 0, 1) and y ↔ (1, 3, 4), find (x + y) mod 60.",
+   "answer": 15,
+   "why": "Add componentwise: (2 + 1, 0 + 3, 1 + 4) = (0, 3, 0) mod (3, 4, 5). The unique z in [0, 59] with z ≡ 0 (mod 3), z ≡ 3 (mod 4) and z ≡ 0 (mod 5) is z = 15. Check: x = 56 and y = 19, and 75 mod 60 = 15."
+  },
+  {
+   "sec": 0,
+   "type": "Textbook: Arithmetic with residue tuples (CRT representation)",
+   "kind": "num",
+   "prompt": "With moduli 3, 4, 5: x ↔ (1, 3, 2) and y ↔ (2, 2, 4). Find (x·y) mod 60 by multiplying the tuples.",
+   "answer": 38,
+   "why": "Multiply componentwise: (1·2, 3·2, 2·4) = (2, 6, 8) ≡ (2, 2, 3). CRT gives z = 38 (38 = 36 + 2, 38 = 36 + 2, 38 = 35 + 3). Check: x = 7 and y = 14, and 98 mod 60 = 38."
+  },
+  {
+   "sec": 3,
+   "type": "Textbook: Shift and affine ciphers",
+   "kind": "mc",
+   "prompt": "A shift cipher encrypts letter p (A = 0, …, Z = 25) as (p + 7) mod 26. Decrypt OLSSV.",
+   "choices": [
+    "VSZZC",
+    "HEMMO",
+    "HELLO",
+    "JGNNQ"
+   ],
+   "answer": 2,
+   "why": "Decrypt with p = (c − 7) mod 26: O = 14 → 7 = H, L = 11 → 4 = E, S = 18 → 11 = L, S → L, V = 21 → 14 = O."
+  },
+  {
+   "sec": 3,
+   "type": "Textbook: Shift and affine ciphers",
+   "kind": "mc",
+   "prompt": "An affine cipher encrypts p as c = (5p + 8) mod 26. Which formula decrypts?",
+   "choices": [
+    "p = (c − 8)/5 mod 26",
+    "p = 21(c − 8) mod 26",
+    "p = (5c − 8) mod 26",
+    "p = 21c − 8 mod 26"
+   ],
+   "answer": 1,
+   "why": "Solve c ≡ 5p + 8 for p: p ≡ 5⁻¹(c − 8). Since 5·21 = 105 = 4·26 + 1, 5⁻¹ ≡ 21 (mod 26). So p = 21(c − 8) mod 26. Example: c = 2 gives 21·(−6) = −126 ≡ 4, and 5·4 + 8 = 28 ≡ 2. ✓"
+  },
+  {
+   "sec": 3,
+   "type": "Textbook: Diffie–Hellman key exchange",
+   "kind": "num",
+   "prompt": "Diffie–Hellman with prime p = 23 and base g = 5. Alice picks secret a = 6 and Bob picks b = 15. What shared key g^{ab} mod 23 do they compute?",
+   "answer": 2,
+   "why": "Alice sends 5⁶ mod 23 = 8 and Bob sends 5¹⁵ mod 23 = 19. Alice computes 19⁶ mod 23 and Bob computes 8¹⁵ mod 23; both equal 5⁹⁰ mod 23 = 2. (Use 5²² ≡ 1, so 5⁹⁰ = 5^{88+2} ≡ 25 ≡ 2.)"
+  },
+  {
+   "sec": 3,
+   "type": "Textbook: Diffie–Hellman key exchange",
+   "kind": "num",
+   "prompt": "Diffie–Hellman with p = 29 and g = 2. Alice’s secret is a = 9. What number does Alice send to Bob?",
+   "answer": 19,
+   "why": "Alice sends 2⁹ mod 29 = 512 mod 29. Since 29·17 = 493, that is 512 − 493 = 19. Her secret 9 is never sent."
+  },
+  {
+   "sec": 3,
+   "type": "Textbook: RSA digital signatures",
+   "kind": "num",
+   "prompt": "Alice’s RSA key: n = 55, e = 3, private d = 27. She signs M = 8 by sending S = M^d mod n. Find S.",
+   "answer": 2,
+   "why": "8²⁷ mod 55: 8² = 64 ≡ 9, 8⁴ ≡ 81 ≡ 26, 8⁸ ≡ 676 ≡ 16, 8¹⁶ ≡ 256 ≡ 36. Then 8²⁷ = 8¹⁶·8⁸·8²·8 ≡ 36·16·9·8 ≡ 2. Anyone can verify with her public key: 2³ = 8 = M. ✓"
+  },
+  {
+   "sec": 3,
+   "type": "Textbook: RSA digital signatures",
+   "kind": "mc",
+   "prompt": "How does an RSA signature work?",
+   "choices": [
+    "Alice encrypts M with Bob’s public key; Bob decrypts with his private key.",
+    "Alice sends M^e mod n; Bob checks it with d.",
+    "Alice and Bob share d in advance.",
+    "Alice sends S = M^d mod n with her private d; anyone checks S^e mod n = M with her public (n, e)."
+   ],
+   "answer": 3,
+   "why": "Only Alice knows d, so only she can produce S = M^d. Everyone has her public (n, e) and can check S^e ≡ M^{de} ≡ M (mod n). Encrypting with the receiver’s public key gives secrecy, not authentication."
+  }
+ ],
+ "55-G": [
+  {
+   "sec": 2,
+   "type": "Textbook: Harmonic-number inequalities",
+   "kind": "num",
+   "prompt": "Hₙ = 1 + 1/2 + ⋯ + 1/n. What is the smallest n with Hₙ > 3?",
+   "answer": 11,
+   "why": "H₁₀ ≈ 2.929 and H₁₁ = H₁₀ + 1/11 ≈ 3.020. Hₙ grows without bound, roughly like ln n (H_{2ⁿ} ≥ 1 + n/2 by induction), but slowly."
+  },
+  {
+   "sec": 2,
+   "type": "Textbook: Harmonic-number inequalities",
+   "kind": "mc",
+   "prompt": "You prove H_{2ⁿ} ≥ 1 + n/2 by induction on n. What is the key estimate in the inductive step?",
+   "choices": [
+    "The 2ᵏ new terms 1/(2ᵏ + 1), …, 1/2^{k+1} are each ≥ 1/2^{k+1}, so they add at least 1/2.",
+    "H_{2^{k+1}} = 2·H_{2ᵏ}.",
+    "Each new term is ≥ 1/2.",
+    "H_{2^{k+1}} ≤ H_{2ᵏ} + 1."
+   ],
+   "answer": 0,
+   "why": "H_{2^{k+1}} = H_{2ᵏ} + (1/(2ᵏ + 1) + ⋯ + 1/2^{k+1}). That block has 2ᵏ terms, each ≥ 1/2^{k+1}, so it is ≥ 1/2. With the IH this gives ≥ 1 + k/2 + 1/2."
+  },
+  {
+   "sec": 2,
+   "type": "Textbook: Bernoulli’s inequality (1 + h)ⁿ ≥ 1 + nh",
+   "kind": "mc",
+   "prompt": "In the induction proof of (1 + h)ⁿ ≥ 1 + nh for h > −1, where is the hypothesis h > −1 used?",
+   "choices": [
+    "In the base case n = 0.",
+    "To drop the term kh² ≥ 0.",
+    "To multiply the inductive hypothesis by 1 + h without reversing the inequality.",
+    "It is not needed: the inequality holds for all real h."
+   ],
+   "answer": 2,
+   "why": "Step: (1 + h)^{k+1} = (1 + h)ᵏ(1 + h) ≥ (1 + kh)(1 + h) = 1 + (k + 1)h + kh² ≥ 1 + (k + 1)h. Multiplying the IH by 1 + h keeps the direction of ≥ only because 1 + h > 0."
+  },
+  {
+   "sec": 2,
+   "type": "Textbook: Bernoulli’s inequality (1 + h)ⁿ ≥ 1 + nh",
+   "kind": "tf",
+   "prompt": "True or false: (1 + h)³ ≥ 1 + 3h holds for h = −4.",
+   "answer": false,
+   "why": "(1 − 4)³ = −27, but 1 + 3(−4) = −11, and −27 &lt; −11. So the hypothesis h > −1 cannot be dropped."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Induction proofs about n sets",
+   "kind": "mc",
+   "prompt": "To prove De Morgan’s law for n sets, complement(A₁ ∪ ⋯ ∪ Aₙ) = Ā₁ ∩ ⋯ ∩ Āₙ, by induction, how does the inductive step begin?",
+   "choices": [
+    "Use a membership table with 2^{k+1} rows.",
+    "Write A₁ ∪ ⋯ ∪ A_{k+1} = (A₁ ∪ ⋯ ∪ Aₖ) ∪ A_{k+1}, use the two-set law, then the IH.",
+    "Assume the law for all n and deduce it for n = k + 1.",
+    "Apply the two-set law to A₁ and A_{k+1} only."
+   ],
+   "answer": 1,
+   "why": "Group the union as two sets, apply the two-set law, then use the IH on the first part: complement((A₁ ∪ ⋯ ∪ Aₖ) ∪ A_{k+1}) = complement(A₁ ∪ ⋯ ∪ Aₖ) ∩ Ā_{k+1} = (Ā₁ ∩ ⋯ ∩ Āₖ) ∩ Ā_{k+1}."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Induction proofs about n sets",
+   "kind": "num",
+   "prompt": "By induction, a set with n elements has n(n − 1)/2 two-element subsets. In the inductive step a new element is added to a set of k elements. When k = 9, how many NEW two-element subsets appear?",
+   "answer": 9,
+   "why": "The new subsets are exactly those containing the new element: {new, x} for each of the k old elements. So k(k − 1)/2 + k = (k + 1)k/2, and for k = 9 there are 9 new subsets."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Tromino tilings of deficient 2ⁿ × 2ⁿ boards",
+   "kind": "num",
+   "prompt": "A 32 × 32 board with one square removed is tiled by L-shaped trominoes (3 squares each). How many trominoes are used?",
+   "answer": 341,
+   "why": "The board has 1024 − 1 = 1023 squares and each tromino covers 3, so 1023/3 = 341. Induction shows such a tiling always exists, wherever the square is removed."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Tromino tilings of deficient 2ⁿ × 2ⁿ boards",
+   "kind": "mc",
+   "prompt": "In the induction proof that every 2^{k+1} × 2^{k+1} board with one square removed can be tiled by L-trominoes, what is the key step?",
+   "choices": [
+    "Split into four 2ᵏ × 2ᵏ quadrants and put one tromino at the centre covering a corner square of each of the three full quadrants.",
+    "Remove a 2ᵏ × 2ᵏ quadrant and tile the rest with dominoes.",
+    "Use a checkerboard colouring to count squares.",
+    "Split into two 2ᵏ × 2^{k+1} halves."
+   ],
+   "answer": 0,
+   "why": "After splitting into four 2ᵏ × 2ᵏ quadrants, only one quadrant has a missing square. One tromino at the centre covers one square of each of the other three, making all four quadrants deficient. Then the IH applies to each."
+  },
+  {
+   "sec": 3,
+   "type": "Textbook: Which P(n) are proved by a given induction pattern",
+   "kind": "mc",
+   "prompt": "Suppose P(1) is true and P(k) → P(k + 2) for every k ≥ 1. For which positive integers n must P(n) be true?",
+   "choices": [
+    "All n ≥ 1",
+    "All odd n",
+    "All even n",
+    "Only n = 1"
+   ],
+   "answer": 1,
+   "why": "Starting from P(1), the step reaches P(3), P(5), …: every odd n. Nothing forces P(2), so even n are not covered."
+  },
+  {
+   "sec": 3,
+   "type": "Textbook: Which P(n) are proved by a given induction pattern",
+   "kind": "list",
+   "prompt": "Suppose P(3) is true and P(k) → P(k + 5) for every k ≥ 1. List every n ≤ 20 for which P(n) is guaranteed (any order).",
+   "answer": [
+    3,
+    8,
+    13,
+    18
+   ],
+   "why": "Only the chain 3 → 8 → 13 → 18 → … is forced. To cover every n ≥ 3 you would need five base cases P(3), …, P(7)."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Guess a summation formula from small cases, then prove it",
+   "kind": "num",
+   "prompt": "Σ_{k=1}^{24} 1/(k(k + 1)) = ? (a/b)",
+   "answer": "24/25",
+   "why": "The first few sums are 1/2, 2/3, 3/4, which suggests n/(n + 1); induction (or 1/(k(k + 1)) = 1/k − 1/(k + 1)) proves it. With n = 24 the sum is 24/25."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Guess a summation formula from small cases, then prove it",
+   "kind": "num",
+   "prompt": "Compute 1·1! + 2·2! + 3·3! + 4·4! + 5·5! + 6·6!.",
+   "answer": 5039,
+   "why": "The partial sums 1, 5, 23, 119 are each one less than a factorial, which suggests Σ_{k=1}^{n} k·k! = (n + 1)! − 1. Induction: (n + 1)! − 1 + (n + 1)(n + 1)! = (n + 2)! − 1. For n = 6: 7! − 1 = 5039."
+  }
+ ],
+ "55-H": [
+  {
+   "sec": 1,
+   "type": "Textbook: Well-formed formulas defined recursively",
+   "kind": "mc",
+   "prompt": "Well-formed formulas: T, F and every variable are wffs; if E and G are wffs, so are (¬E), (E ∧ G), (E ∨ G), (E → G). Which string is NOT a wff?",
+   "choices": [
+    "(p ∧ q)",
+    "((¬p) → q)",
+    "(p ∧ ∨ q)",
+    "(¬(p ∨ q))"
+   ],
+   "answer": 2,
+   "why": "(p ∧ ∨ q) would need a wff between ∧ and ∨, which no rule allows. The others are built by the rules: for example ((¬p) → q) comes from (¬p) and q."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Well-formed formulas defined recursively",
+   "kind": "num",
+   "prompt": "With the fully parenthesized wff rules above, each use of a connective adds exactly one pair of parentheses (proved by structural induction). How many pairs of parentheses does ((¬p) ∧ (q → (¬r))) contain?",
+   "answer": 4,
+   "why": "It contains 4 connectives (¬, ∧, →, ¬), so there are 4 pairs. Counting the \"(\" characters also gives 4."
+  },
+  {
+   "sec": 2,
+   "type": "Textbook: Palindromes: recursive definition and proofs",
+   "kind": "mc",
+   "prompt": "Which recursive definition gives exactly the set of palindromes over {0, 1} (strings equal to their reversal)?",
+   "choices": [
+    "Base: λ. Step: if w ∈ P then 0w0 ∈ P.",
+    "Base: 0, 1. Step: if w ∈ P then w0, w1 ∈ P.",
+    "Base: λ. Step: if w ∈ P then 0w, w1 ∈ P.",
+    "Base: λ, 0, 1. Step: if w ∈ P then 0w0 and 1w1 ∈ P."
+   ],
+   "answer": 3,
+   "why": "Every palindrome of length ≥ 2 has equal first and last symbols around a shorter palindrome. The base cases must include λ (even lengths) and 0, 1 (odd lengths)."
+  },
+  {
+   "sec": 2,
+   "type": "Textbook: Palindromes: recursive definition and proofs",
+   "kind": "num",
+   "prompt": "Using the definition (base: λ, 0, 1; step: w ↦ 0w0 or 1w1), how many applications of the recursive step are needed to build 0110110?",
+   "answer": 3,
+   "why": "Each step wraps a palindrome in matching symbols, adding 2 to the length. Peel from the outside: 0110110 = 0(11011)0, 11011 = 1(101)1 and 101 = 1(0)1. The base string is 0, so 3 steps are needed (length 7 = 1 + 2·3)."
+  },
+  {
+   "sec": 4,
+   "type": "Textbook: Merge sort",
+   "kind": "num",
+   "prompt": "Merging two sorted lists of lengths 5 and 7 into one sorted list. What is the maximum number of comparisons the merge algorithm may need?",
+   "answer": 11,
+   "why": "Each comparison moves one element to the output. Once one list is empty the rest is copied without comparisons, so at most m + n − 1 = 11 comparisons."
+  },
+  {
+   "sec": 4,
+   "type": "Textbook: Merge sort",
+   "kind": "num",
+   "prompt": "Merge sort is run on a list of 8 elements and splits all the way down to single elements. How many merge operations (each merging two lists) are performed in total?",
+   "answer": 7,
+   "why": "Every merge turns two lists into one. Going from 8 one-element lists to 1 list takes 8 − 1 = 7 merges: 4 + 2 + 1."
+  },
+  {
+   "sec": 4,
+   "type": "Textbook: Tracing recursive search algorithms",
+   "kind": "num",
+   "prompt": "search(i, j): if i > j return 0; m := ⌊(i + j)/2⌋; if x = aₘ return m; if x &lt; aₘ return search(i, m − 1), else return search(m + 1, j). The list is a₁, …, a₈ = 1, 4, 6, 9, 12, 15, 19, 23 and x = 19. How many calls, including search(1, 8), are made?",
+   "answer": 3,
+   "why": "search(1, 8): m = 4, a₄ = 9 &lt; 19. search(5, 8): m = 6, a₆ = 15 &lt; 19. search(7, 8): m = 7, a₇ = 19 is found. That is 3 calls."
+  },
+  {
+   "sec": 4,
+   "type": "Textbook: Tracing recursive search algorithms",
+   "kind": "num",
+   "prompt": "lsearch(i): if aᵢ = x return i; if i = n return 0; else return lsearch(i + 1). With n = 10 and x not in the list, how many calls are made, starting with lsearch(1)?",
+   "answer": 10,
+   "why": "Each call checks one position and recurses until i = n. Calls i = 1, …, 10 all happen, and the 10th returns 0."
+  }
+ ],
+ "55-I": [
+  {
+   "sec": 0,
+   "type": "Textbook: Counting palindromes",
+   "kind": "num",
+   "prompt": "How many bit strings of length 11 are palindromes?",
+   "answer": 64,
+   "why": "A palindrome is fixed by its first 6 bits (positions 1–5 and the middle bit 6); positions 7–11 mirror them. So there are 2⁶ = 64."
+  },
+  {
+   "sec": 0,
+   "type": "Textbook: Counting palindromes",
+   "kind": "num",
+   "prompt": "How many strings of 6 lowercase English letters (26 choices each) are palindromes?",
+   "answer": 17576,
+   "why": "The first 3 letters determine the string (positions 4–6 mirror 3–1). So there are 26³ = 17576."
+  },
+  {
+   "sec": 0,
+   "type": "Textbook: Counting with tree diagrams",
+   "kind": "num",
+   "prompt": "Two teams play a best-of-five series that stops as soon as one team has 3 wins. How many different win/loss sequences can the series have?",
+   "answer": 20,
+   "why": "For a fixed winner, the series lasts 3, 4 or 5 games, and the last game is the winner’s third win. That gives 1 + 3 + 6 = 10 sequences (choose where the loser’s 0, 1 or 2 wins go among the earlier games). Two possible winners give 20."
+  },
+  {
+   "sec": 0,
+   "type": "Textbook: Counting with tree diagrams",
+   "kind": "num",
+   "prompt": "How many bit strings of length 5 have no two consecutive 1s?",
+   "answer": 13,
+   "why": "A tree diagram branches on each bit, cutting branches with “11”. Counting by length: 2, 3, 5, 8, 13. A string ends in 0 (any valid string before it) or in 01 (any valid string before that)."
+  },
+  {
+   "sec": 4,
+   "type": "Textbook: Diagonals of a convex polygon",
+   "kind": "num",
+   "prompt": "How many diagonals does a convex 12-gon have?",
+   "answer": 54,
+   "why": "Choose any 2 of the 12 vertices (C(12, 2) = 66 segments) and remove the 12 sides: 66 − 12 = 54. In general n(n − 3)/2."
+  },
+  {
+   "sec": 4,
+   "type": "Textbook: Diagonals of a convex polygon",
+   "kind": "num",
+   "prompt": "A convex polygon has exactly 35 diagonals. How many sides does it have?",
+   "answer": 10,
+   "why": "n(n − 3)/2 = 35 gives n² − 3n − 70 = 0 = (n − 10)(n + 7), so n = 10."
+  }
+ ],
+ "55-J": [
+  {
+   "sec": 0,
+   "type": "Textbook: Number of terms in an expansion",
+   "kind": "num",
+   "prompt": "How many terms are there in the expansion of (x + y)⁴⁰ after collecting like terms?",
+   "answer": 41,
+   "why": "The terms are xᵏy^{40−k} for k = 0, 1, …, 40: 41 terms."
+  },
+  {
+   "sec": 2,
+   "type": "Textbook: Number of terms in an expansion",
+   "kind": "num",
+   "prompt": "How many different monomials xᵃyᵇzᶜ appear in the expansion of (x + y + z)⁸?",
+   "answer": 45,
+   "why": "You need a + b + c = 8 with a, b, c ≥ 0. Stars and bars gives C(8 + 2, 2) = C(10, 2) = 45."
+  },
+  {
+   "sec": 3,
+   "type": "Textbook: Multinomial coefficients and dealing hands",
+   "kind": "num",
+   "prompt": "What is the coefficient of x²y³z⁴ in (x + y + z)⁹?",
+   "answer": 1260,
+   "why": "Multinomial theorem: 9!/(2!·3!·4!) = 362880/288 = 1260. It counts the arrangements of the word xxyyyzzzz."
+  },
+  {
+   "sec": 3,
+   "type": "Textbook: Multinomial coefficients and dealing hands",
+   "kind": "num",
+   "prompt": "A 12-card deck is completely dealt to 4 players, 3 cards each (the players are distinct). In how many ways can this be done?",
+   "answer": 369600,
+   "why": "Choose player 1’s hand, then player 2’s, and so on: C(12,3)·C(9,3)·C(6,3)·C(3,3) = 12!/(3!)⁴ = 220·84·20·1 = 369600."
+  },
+  {
+   "sec": 2,
+   "type": "Textbook: Counting by digit sums (stars and bars)",
+   "kind": "num",
+   "prompt": "How many integers n with 0 ≤ n &lt; 10 000 have decimal digits summing to 7?",
+   "answer": 120,
+   "why": "Write n as 4 digits d₁d₂d₃d₄ (leading zeros allowed) with d₁ + d₂ + d₃ + d₄ = 7. Since 7 ≤ 9, the bound dᵢ ≤ 9 never matters, so the count is C(7 + 3, 3) = 120."
+  },
+  {
+   "sec": 2,
+   "type": "Textbook: Counting by digit sums (stars and bars)",
+   "kind": "num",
+   "prompt": "How many strings of 5 decimal digits have digit sum 6?",
+   "answer": 210,
+   "why": "d₁ + ⋯ + d₅ = 6 with dᵢ ≥ 0. Since 6 ≤ 9, the upper bound is automatic. C(6 + 4, 4) = C(10, 4) = 210."
+  }
+ ],
+ "55-K": [
+  {
+   "sec": 0,
+   "type": "Textbook: Lottery probabilities",
+   "kind": "num",
+   "prompt": "A lottery draws 5 different numbers from 1–30. You pick 5 numbers. What is the probability you match all 5? (a/b)",
+   "answer": "1/142506",
+   "why": "Every 5-subset is equally likely to be drawn, and exactly one matches yours. C(30, 5) = 142506."
+  },
+  {
+   "sec": 0,
+   "type": "Textbook: Lottery probabilities",
+   "kind": "num",
+   "prompt": "A lottery draws 5 different numbers from 1–30. You pick 5. What is the probability that exactly 3 of your numbers are drawn? (a/b in lowest terms)",
+   "answer": "500/23751",
+   "why": "Choose which 3 of your 5 are drawn (C(5, 3) = 10) and which 2 of the 25 others are drawn (C(25, 2) = 300). So 3000/142506 = 500/23751."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Assigning probabilities: loaded dice",
+   "kind": "num",
+   "prompt": "A die is loaded so that 6 is three times as likely as each of the other faces, which are equally likely. What is p(6)? (a/b)",
+   "answer": "3/8",
+   "why": "Let each of faces 1–5 have probability q. Then 5q + 3q = 1, so q = 1/8 and p(6) = 3/8."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Assigning probabilities: loaded dice",
+   "kind": "num",
+   "prompt": "A die is loaded so that the probability of face k is proportional to k (k = 1, …, 6). What is the probability of an even number? (a/b)",
+   "answer": "4/7",
+   "why": "p(k) = k/21, since 1 + ⋯ + 6 = 21. Then p(even) = (2 + 4 + 6)/21 = 12/21 = 4/7."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Bounds on p(E ∩ F) and p(E ∪ F)",
+   "kind": "num",
+   "prompt": "p(E) = 0.8 and p(F) = 0.6. What is the smallest possible value of p(E ∩ F)? (decimal)",
+   "answer": 0.4,
+   "why": "p(E ∩ F) = p(E) + p(F) − p(E ∪ F) ≥ 0.8 + 0.6 − 1 = 0.4. Equality holds when E ∪ F is the whole sample space."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Bounds on p(E ∩ F) and p(E ∪ F)",
+   "kind": "num",
+   "prompt": "p(E) = 0.7 and p(F) = 0.5. What is the smallest possible value of p(E ∪ F)? (decimal)",
+   "answer": 0.7,
+   "why": "E ∪ F contains E, so p(E ∪ F) ≥ 0.7. Equality holds when F ⊆ E (possible since 0.5 ≤ 0.7)."
+  },
+  {
+   "sec": 4,
+   "type": "Textbook: Comparing probabilities of “at least” events",
+   "kind": "mc",
+   "prompt": "Which is more likely: (A) at least one 6 in 4 rolls of a fair die, or (B) at least two 6s in 8 rolls of a fair die?",
+   "choices": [
+    "A",
+    "B",
+    "They are equal",
+    "It depends on the order of the rolls"
+   ],
+   "answer": 0,
+   "why": "p(A) = 1 − (5/6)⁴ ≈ 0.518. p(B) = 1 − (5/6)⁸ − 8·(1/6)(5/6)⁷ ≈ 1 − 0.233 − 0.372 ≈ 0.395. A is more likely: doubling both the trials and the target does not keep the probability the same."
+  },
+  {
+   "sec": 0,
+   "type": "Textbook: Comparing probabilities of “at least” events",
+   "kind": "mc",
+   "prompt": "Which is more likely: a total of 6 when two fair dice are rolled, or a total of 6 when three fair dice are rolled?",
+   "choices": [
+    "Two dice",
+    "Three dice",
+    "Equally likely",
+    "Cannot be determined"
+   ],
+   "answer": 0,
+   "why": "Two dice: (1,5), (2,4), (3,3), (4,2), (5,1) gives 5/36 ≈ 0.139. Three dice: solutions of a + b + c = 6 with 1 ≤ each, C(5, 2) = 10, gives 10/216 ≈ 0.046. Two dice are more likely."
+  },
+  {
+   "sec": 5,
+   "type": "Textbook: Bayesian spam filters",
+   "kind": "num",
+   "prompt": "A word appears in 25% of spam messages and 2% of non-spam messages. Assume a message is equally likely to be spam or not. Given that it contains the word, what is the probability it is spam? (a/b)",
+   "answer": "25/27",
+   "why": "Bayes: p(S | w) = p(w | S)p(S)/(p(w | S)p(S) + p(w | S̄)p(S̄)) = 0.25·0.5/(0.25·0.5 + 0.02·0.5) = 0.25/0.27 = 25/27."
+  },
+  {
+   "sec": 5,
+   "type": "Textbook: Bayesian spam filters",
+   "kind": "num",
+   "prompt": "A word appears in 10% of spam and 5% of non-spam. 40% of all messages are spam. Given that a message contains the word, what is the probability it is spam? (a/b)",
+   "answer": "4/7",
+   "why": "p(S | w) = 0.10·0.4/(0.10·0.4 + 0.05·0.6) = 0.04/0.07 = 4/7. The prior matters: with a 50/50 prior the answer would be 2/3."
+  }
+ ],
+ "55-L": [
+  {
+   "sec": 1,
+   "type": "Textbook: Law of total expectation",
+   "kind": "num",
+   "prompt": "Flip a fair coin. On heads roll one fair die and record its value; on tails roll two fair dice and record their sum. What is the expected recorded value? (a/b)",
+   "answer": "21/4",
+   "why": "E(X) = E(X | H)p(H) + E(X | T)p(T) = 3.5·(1/2) + 7·(1/2) = 5.25 = 21/4."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Law of total expectation",
+   "kind": "num",
+   "prompt": "You choose urn A with probability 1/3 or urn B with probability 2/3. The value drawn from A has mean 4 and from B has mean 10. What is the expected value drawn?",
+   "answer": 8,
+   "why": "E(X) = 4·(1/3) + 10·(2/3) = 4/3 + 20/3 = 8."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Average-case cost of linear search",
+   "kind": "num",
+   "prompt": "Linear search on a list of 9 distinct items uses i comparisons when x is the i-th item. If x is in the list, at a uniformly random position, what is the expected number of comparisons?",
+   "answer": 5,
+   "why": "E = (1 + 2 + ⋯ + 9)/9 = 45/9 = 5, which is (n + 1)/2."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Average-case cost of linear search",
+   "kind": "num",
+   "prompt": "Linear search on a list of 8 items uses i comparisons if x is the i-th item and 8 comparisons if x is absent. x is present with probability 3/4 (then at a uniformly random position). Expected number of comparisons? (a/b)",
+   "answer": "43/8",
+   "why": "E = (3/4)·(1 + ⋯ + 8)/8 + (1/4)·8 = (3/4)(9/2) + 2 = 27/8 + 16/8 = 43/8."
+  }
+ ],
+ "55-M": [
+  {
+   "sec": 2,
+   "type": "Textbook: Classify recurrences (linear, homogeneous, constant coefficients, degree)",
+   "kind": "list",
+   "prompt": "Which are linear homogeneous recurrence relations with constant coefficients? (Any order.)<br>1. aₙ = 3aₙ₋₁ + 4aₙ₋₂<br>2. aₙ = aₙ₋₁²<br>3. aₙ = 2aₙ₋₁ + 1<br>4. aₙ = n·aₙ₋₁<br>5. aₙ = aₙ₋₄<br>6. aₙ = aₙ₋₁ + aₙ₋₃",
+   "answer": [
+    1,
+    5,
+    6
+   ],
+   "why": "2 is not linear (a square). 3 is not homogeneous (the + 1). 4 does not have a constant coefficient (n). 1, 5 and 6 have the form c₁aₙ₋₁ + ⋯ + cₖaₙ₋ₖ with constant c’s."
+  },
+  {
+   "sec": 2,
+   "type": "Textbook: Classify recurrences (linear, homogeneous, constant coefficients, degree)",
+   "kind": "num",
+   "prompt": "What is the degree of the linear homogeneous recurrence aₙ = 5aₙ₋₂ − aₙ₋₅?",
+   "answer": 5,
+   "why": "The degree is the largest k with aₙ₋ₖ appearing (with a nonzero coefficient). Here k = 5, and missing terms like aₙ₋₁ just have coefficient 0."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Recurrences for ordered payments",
+   "kind": "num",
+   "prompt": "A meter accepts 1-unit coins, 2-unit coins and 2-unit bills, and the order of insertion matters. Let aₙ be the number of ways to pay exactly n units (a₀ = 1). Then aₙ = aₙ₋₁ + 2aₙ₋₂. Find a₇.",
+   "answer": 85,
+   "why": "Condition on the last item: a 1-coin leaves n − 1 units, and either 2-unit item leaves n − 2. With a₀ = a₁ = 1: 3, 5, 11, 21, 43, 85."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Recurrences for ordered payments",
+   "kind": "mc",
+   "prompt": "You pay n cents using 1-cent and 3-cent stamps, in order along an envelope (order matters). Which recurrence does the number of ways aₙ satisfy for n ≥ 3?",
+   "choices": [
+    "aₙ = aₙ₋₁ + aₙ₋₂",
+    "aₙ = 2aₙ₋₁",
+    "aₙ = aₙ₋₁ + aₙ₋₃",
+    "aₙ = aₙ₋₁·aₙ₋₃"
+   ],
+   "answer": 2,
+   "why": "The last stamp is either 1¢ (leaving n − 1 to pay) or 3¢ (leaving n − 3). The sum rule gives aₙ = aₙ₋₁ + aₙ₋₃."
+  },
+  {
+   "sec": 0,
+   "type": "Textbook: Recurrences for interest and loans",
+   "kind": "num",
+   "prompt": "An account starts with $1000, earns 4% interest per year, and $100 is added at the end of each year after interest. So aₙ = 1.04aₙ₋₁ + 100 with a₀ = 1000. Find a₂ (decimal).",
+   "answer": 1285.6,
+   "why": "a₁ = 1040 + 100 = 1140 and a₂ = 1.04·1140 + 100 = 1185.6 + 100 = 1285.6."
+  },
+  {
+   "sec": 0,
+   "type": "Textbook: Recurrences for interest and loans",
+   "kind": "mc",
+   "prompt": "A $5000 loan accrues 1% interest per month, and $100 is paid at the end of each month (after interest). Which recurrence gives the balance bₙ after n months?",
+   "choices": [
+    "bₙ = bₙ₋₁ − 100 + 0.01·5000",
+    "bₙ = 1.01bₙ₋₁ − 100",
+    "bₙ = 1.01(bₙ₋₁ − 100)·n",
+    "bₙ = 0.99bₙ₋₁ + 100"
+   ],
+   "answer": 1,
+   "why": "Each month the old balance grows by 1% and then the payment comes off: bₙ = 1.01bₙ₋₁ − 100, with b₀ = 5000."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Catalan numbers: counting parenthesizations",
+   "kind": "num",
+   "prompt": "In how many ways can the product x₀·x₁·x₂·x₃·x₄ (5 factors, order fixed) be fully parenthesized to show the order of the multiplications?",
+   "answer": 14,
+   "why": "Split at the last multiplication: (first k + 1 factors)·(the rest). So Cₙ = Σ_{k=0}^{n−1} CₖCₙ₋₁₋ₖ, giving C₀..C₄ = 1, 1, 2, 5, 14. Five factors need 4 multiplications, so the answer is C₄ = 14."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Catalan numbers: counting parenthesizations",
+   "kind": "num",
+   "prompt": "Catalan numbers satisfy C₀ = 1 and Cₙ = C₀Cₙ₋₁ + C₁Cₙ₋₂ + ⋯ + Cₙ₋₁C₀. Given C₀, …, C₄ = 1, 1, 2, 5, 14, compute C₅.",
+   "answer": 42,
+   "why": "C₅ = 1·14 + 1·5 + 2·2 + 5·1 + 14·1 = 14 + 5 + 4 + 5 + 14 = 42."
+  }
+ ],
+ "55-N": [
+  {
+   "sec": 1,
+   "type": "Textbook: Union of four or five sets from intersection sizes",
+   "kind": "num",
+   "prompt": "Four sets each have 50 elements. Every two intersect in 20 elements, every three in 8, and all four in 3. How many elements are in their union?",
+   "answer": 109,
+   "why": "Inclusion–exclusion: 4·50 − C(4,2)·20 + C(4,3)·8 − 3 = 200 − 120 + 32 − 3 = 109."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Union of four or five sets from intersection sizes",
+   "kind": "num",
+   "prompt": "Five sets each have 30 elements; every two share 10, every three share 4, every four share 2, and all five share 1. How many elements are in the union?",
+   "answer": 81,
+   "why": "5·30 − C(5,2)·10 + C(5,3)·4 − C(5,4)·2 + 1 = 150 − 100 + 40 − 10 + 1 = 81."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Number of terms in the inclusion–exclusion formula",
+   "kind": "num",
+   "prompt": "How many terms (intersections, counting the single sets) appear in the inclusion–exclusion formula for |A₁ ∪ ⋯ ∪ A₆|?",
+   "answer": 63,
+   "why": "There is one term for each nonempty subset of the 6 sets: 2⁶ − 1 = 63."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Number of terms in the inclusion–exclusion formula",
+   "kind": "num",
+   "prompt": "In the inclusion–exclusion formula for the union of 7 sets, how many terms are intersections of exactly 3 sets?",
+   "answer": 35,
+   "why": "One for each 3-element subset of the 7 sets: C(7, 3) = 35. Each of them has sign (−1)^{3+1} = +."
+  },
+  {
+   "sec": 2,
+   "type": "Textbook: Squarefree integers",
+   "kind": "num",
+   "prompt": "How many integers in {1, 2, …, 100} are squarefree (not divisible by the square of any prime)?",
+   "answer": 61,
+   "why": "Remove the multiples of 4, 9, 25 and 49: 25 + 11 + 4 + 2 = 42. Add back multiples of 36 and 100 (both ≤ 100): 2 + 1 = 3. Larger products exceed 100. Non-squarefree: 42 − 3 = 39, so 100 − 39 = 61."
+  },
+  {
+   "sec": 2,
+   "type": "Textbook: Squarefree integers",
+   "kind": "num",
+   "prompt": "How many integers in {1, 2, …, 200} are squarefree?",
+   "answer": 122,
+   "why": "Squares of primes up to 200: 4, 9, 25, 49, 121, 169. Single terms: 50 + 22 + 8 + 4 + 1 + 1 = 86. Products of two of them that are ≤ 200: 36 (5 multiples), 100 (2) and 196 (1), total 8; no triple product is ≤ 200. Non-squarefree: 86 − 8 = 78, so 200 − 78 = 122."
+  },
+  {
+   "sec": 2,
+   "type": "Textbook: Perfect squares, cubes and higher powers",
+   "kind": "num",
+   "prompt": "How many integers in {1, …, 1000} are perfect squares or perfect cubes?",
+   "answer": 38,
+   "why": "Squares: 31 (31² = 961). Cubes: 10. Both are sixth powers: 1, 64, 729, so 3. Union: 31 + 10 − 3 = 38."
+  },
+  {
+   "sec": 2,
+   "type": "Textbook: Perfect squares, cubes and higher powers",
+   "kind": "num",
+   "prompt": "How many integers in {1, …, 10 000} are neither perfect squares nor perfect cubes?",
+   "answer": 9883,
+   "why": "Squares: 100. Cubes: 21 (21³ = 9261). Sixth powers: 1, 64, 729, 4096, so 4. Squares or cubes: 100 + 21 − 4 = 117, and 10000 − 117 = 9883."
+  },
+  {
+   "sec": 2,
+   "type": "Textbook: Permutations avoiding given substrings",
+   "kind": "num",
+   "prompt": "How many permutations of the 8 letters A, B, C, D, E, F, G, H contain neither the block ABC nor the block FG (as consecutive letters in that order)?",
+   "answer": 34680,
+   "why": "Glue each block into one symbol. With ABC: 6 symbols, 6! = 720. With FG: 7!, = 5040. With both: 5! = 120. Bad: 720 + 5040 − 120 = 5640, so 40320 − 5640 = 34680."
+  },
+  {
+   "sec": 2,
+   "type": "Textbook: Permutations avoiding given substrings",
+   "kind": "num",
+   "prompt": "How many permutations of the digits 0–9 contain the block 123 or the block 234 (or both)?",
+   "answer": 75600,
+   "why": "Each block alone: 8 symbols, 8! = 40320. Both happen exactly when the permutation contains 1234 (the blocks overlap in 23): 7! = 5040. Union: 2·40320 − 5040 = 75600. Gluing 123 and 234 as separate blocks would be wrong, since they share digits."
+  }
+ ],
+ "55-O": [
+  {
+   "sec": 0,
+   "type": "Textbook: Irreflexive and asymmetric relations",
+   "kind": "list",
+   "prompt": "Relations on {1, 2, 3}: R₁ = {(1,2), (2,3), (3,1)}, R₂ = {(1,1), (1,2), (2,1)}, R₃ = {(1,2), (2,1)}, R₄ = {(2,3)}, R₅ = ∅, R₆ = {(1,3), (3,3)}. Which are asymmetric ((a, b) ∈ R ⇒ (b, a) ∉ R)? (Give the indices.)",
+   "answer": [
+    1,
+    4,
+    5
+   ],
+   "why": "Asymmetric forbids both directions of a pair and also forbids loops (take a = b). R₂ and R₆ have loops, and R₃ has (1,2) and (2,1). R₅ = ∅ is vacuously asymmetric."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Irreflexive and asymmetric relations",
+   "kind": "num",
+   "prompt": "How many asymmetric relations are there on a set with 4 elements?",
+   "answer": 729,
+   "why": "Loops are forbidden. For each of the C(4, 2) = 6 pairs {a, b} of distinct elements there are 3 options: neither, (a, b) only, or (b, a) only. So 3⁶ = 729."
+  },
+  {
+   "sec": 2,
+   "type": "Textbook: Inverse and complementary relations",
+   "kind": "mc",
+   "prompt": "R = {(1, 2), (1, 3), (3, 3)} on {1, 2, 3}. What is the inverse relation R⁻¹?",
+   "choices": [
+    "{(2, 1), (3, 1)}",
+    "{(1, 1), (2, 2), (2, 3), (3, 1), (3, 2), (2, 1)}",
+    "{(1, 2), (1, 3), (3, 3)}",
+    "{(2, 1), (3, 1), (3, 3)}"
+   ],
+   "answer": 3,
+   "why": "R⁻¹ = {(b, a) : (a, b) ∈ R}: reverse every pair. Its matrix is the transpose of the matrix of R. The complement R̄ is a different thing: all 9 − 3 = 6 pairs not in R."
+  },
+  {
+   "sec": 2,
+   "type": "Textbook: Inverse and complementary relations",
+   "kind": "num",
+   "prompt": "R = {(1, 2), (1, 3), (3, 3)} on {1, 2, 3}. How many pairs are in R̄ ∩ R⁻¹ (the complement of R intersected with the inverse of R)?",
+   "answer": 2,
+   "why": "R⁻¹ = {(2,1), (3,1), (3,3)}. Of these, (2,1) and (3,1) are not in R, so they are in R̄, while (3,3) ∈ R. That gives 2 pairs."
+  },
+  {
+   "sec": 4,
+   "type": "Textbook: Refinements of partitions",
+   "kind": "mc",
+   "prompt": "Which partition of {1, …, 6} is a refinement of {{1, 2, 3}, {4, 5, 6}} (every block lies inside a block of it)?",
+   "choices": [
+    "{{1, 2}, {3}, {4, 5, 6}}",
+    "{{1, 4}, {2, 3}, {5, 6}}",
+    "{{1, 2, 3, 4}, {5, 6}}",
+    "{{1}, {2, 3, 4}, {5}, {6}}"
+   ],
+   "answer": 0,
+   "why": "In {{1, 2}, {3}, {4, 5, 6}} every block is a subset of {1, 2, 3} or of {4, 5, 6}. The others have a block that crosses between the two sets, like {1, 4}, {1, 2, 3, 4} or {2, 3, 4}."
+  },
+  {
+   "sec": 4,
+   "type": "Textbook: Refinements of partitions",
+   "kind": "tf",
+   "prompt": "True or false: the partition of ℤ into congruence classes modulo 6 is a refinement of the partition into congruence classes modulo 3.",
+   "answer": true,
+   "why": "If a ≡ b (mod 6), then 6 | a − b, so 3 | a − b. So each class mod 6 lies inside one class mod 3: [r]₆ ⊆ [r]₃."
+  },
+  {
+   "sec": 6,
+   "type": "Textbook: Lexicographic order",
+   "kind": "mc",
+   "prompt": "ℤ⁺ × ℤ⁺ has the lexicographic order built from the usual ≤. Which pair is strictly less than (3, 5)?",
+   "choices": [
+    "(3, 6)",
+    "(2, 100)",
+    "(4, 1)",
+    "(3, 5)"
+   ],
+   "answer": 1,
+   "why": "(a₁, b₁) ≺ (a₂, b₂) iff a₁ &lt; a₂, or a₁ = a₂ and b₁ &lt; b₂. Since 2 &lt; 3, (2, 100) ≺ (3, 5); the size of the second coordinate does not matter."
+  },
+  {
+   "sec": 6,
+   "type": "Textbook: Lexicographic order",
+   "kind": "mc",
+   "prompt": "Put these strings in lexicographic order (with a &lt; b): ab, b, abc, aab, ba.",
+   "choices": [
+    "ab, b, ba, aab, abc",
+    "b, ab, ba, aab, abc",
+    "aab, ab, abc, b, ba",
+    "aab, abc, ab, ba, b"
+   ],
+   "answer": 2,
+   "why": "Compare the first position where they differ; a proper prefix comes first. aab &lt; ab (second letter a &lt; b), ab &lt; abc (prefix), and abc &lt; b &lt; ba."
+  },
+  {
+   "sec": 6,
+   "type": "Textbook: Well-ordered sets",
+   "kind": "list",
+   "prompt": "Which are well-ordered (a total order in which every nonempty subset has a least element)? (Any order.)<br>1. (ℕ, ≤)<br>2. (ℤ, ≤)<br>3. (ℤ⁺ × ℤ⁺, lexicographic)<br>4. ({1/n : n ∈ ℤ⁺}, ≤)<br>5. ([0, 1], ≤)<br>6. (ℤ⁺, ≥)",
+   "answer": [
+    1,
+    3
+   ],
+   "why": "ℤ has no least element. {1, 1/2, 1/3, …} has no least element. (0, 1] ⊆ [0, 1] has none. (ℤ⁺, ≥) has no ≥-least element, since it would be a largest integer. A lexicographic order on a product of well-ordered sets is well-ordered."
+  },
+  {
+   "sec": 6,
+   "type": "Textbook: Well-ordered sets",
+   "kind": "tf",
+   "prompt": "True or false: every finite totally ordered set is well-ordered.",
+   "answer": true,
+   "why": "Each nonempty subset is finite, and in a total order a finite nonempty set has a least element (compare elements one at a time)."
+  }
+ ],
+ "55-P": [
+  {
+   "sec": 0,
+   "type": "Textbook: Choosing the right graph model",
+   "kind": "mc",
+   "prompt": "A map of towns: roads are two-way, two towns may be joined by several different roads, and some scenic roads start and end at the same town. Which kind of graph models this best?",
+   "choices": [
+    "Simple graph",
+    "Multigraph",
+    "Pseudograph",
+    "Directed graph"
+   ],
+   "answer": 2,
+   "why": "Undirected, with multiple edges and loops allowed: a pseudograph. A multigraph allows multiple edges but no loops, and a simple graph allows neither."
+  },
+  {
+   "sec": 0,
+   "type": "Textbook: Choosing the right graph model",
+   "kind": "mc",
+   "prompt": "Airline routes: each flight goes one way, and there may be several flights from one airport to another (no flight returns to its own airport). Which model fits?",
+   "choices": [
+    "Simple graph",
+    "Pseudograph",
+    "Simple directed graph",
+    "Directed multigraph"
+   ],
+   "answer": 3,
+   "why": "The edges have directions and may be repeated, so it is a directed multigraph. A simple directed graph would allow at most one edge from u to v."
+  },
+  {
+   "sec": 9,
+   "type": "Textbook: Strongly connected components of a directed graph",
+   "kind": "num",
+   "prompt": "A directed graph on {1, …, 6} has edges 1→2, 2→3, 3→1, 3→4, 4→5, 5→4, 5→6. How many strongly connected components does it have?",
+   "answer": 3,
+   "why": "1, 2, 3 lie on a directed cycle, and so do 4, 5. Nothing returns from 4 to 3 or from 6 to 5. So the components are {1, 2, 3}, {4, 5} and {6}."
+  },
+  {
+   "sec": 9,
+   "type": "Textbook: Strongly connected components of a directed graph",
+   "kind": "num",
+   "prompt": "A directed graph on {1, …, 5} has edges 1→2, 2→1, 2→3, 3→4, 4→3, 4→5, 5→1. How many strongly connected components does it have?",
+   "answer": 1,
+   "why": "The closed walk 1→2→3→4→5→1 visits every vertex, so each vertex can reach every other. The graph is strongly connected: 1 component."
+  },
+  {
+   "sec": 11,
+   "type": "Textbook: Euler circuits and paths",
+   "kind": "mc",
+   "prompt": "A graph has vertices a–f and edges ab, ac, bc, bd, cd, de, df, ef. Which is true?",
+   "choices": [
+    "It has an Euler circuit.",
+    "It has an Euler path (from b to c) but no Euler circuit.",
+    "It has neither.",
+    "It has an Euler path starting at a."
+   ],
+   "answer": 1,
+   "why": "The degrees are a 2, b 3, c 3, d 4, e 2, f 2, and the graph is connected. Exactly two vertices (b, c) have odd degree, so there is an Euler path from b to c but no Euler circuit."
+  },
+  {
+   "sec": 11,
+   "type": "Textbook: Euler circuits and paths",
+   "kind": "list",
+   "prompt": "For which n in {3, 4, …, 10} does Kₙ have an Euler circuit? (Any order.)",
+   "answer": [
+    3,
+    5,
+    7,
+    9
+   ],
+   "why": "Kₙ is connected and every vertex has degree n − 1. An Euler circuit needs all degrees even, so n must be odd."
+  },
+  {
+   "sec": 11,
+   "type": "Textbook: Hamilton circuits (Dirac/Ore, bipartite obstruction)",
+   "kind": "tf",
+   "prompt": "A simple graph has 10 vertices, each of degree at least 5. True or false: it must have a Hamilton circuit.",
+   "answer": true,
+   "why": "Dirac’s theorem: if n ≥ 3 and every degree is ≥ n/2, there is a Hamilton circuit. Here n/2 = 5."
+  },
+  {
+   "sec": 11,
+   "type": "Textbook: Hamilton circuits (Dirac/Ore, bipartite obstruction)",
+   "kind": "tf",
+   "prompt": "True or false: K₃,₅ has a Hamilton circuit.",
+   "answer": false,
+   "why": "A circuit in a bipartite graph alternates sides, so it uses equally many vertices from each side. A Hamilton circuit would need 3 = 5."
+  }
+ ]
+}
