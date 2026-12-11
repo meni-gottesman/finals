@@ -1,0 +1,329 @@
+{
+ "54-1": [
+  {
+   "sec": 5,
+   "type": "Course material: matrix from its solution set",
+   "kind": "mc",
+   "prompt": "The solution set of A<b>x</b> = <b>b</b> (with x ∈ ℝ³) is <b>x</b> = (4, 0, −1) + s(2, 1, 0), s ∈ ℝ. Which is the reduced echelon form of the augmented matrix [A | <b>b</b>] with the fewest possible rows?",
+   "choices": [
+    "[1 2 0 | 4; 0 0 1 | −1]",
+    "[1 0 0 | 4; 0 1 0 | 0; 0 0 1 | −1]",
+    "[1 −2 0 | 4; 0 0 1 | −1]",
+    "[1 −2 0 | 4; 0 1 0 | 1; 0 0 1 | −1]"
+   ],
+   "answer": 2,
+   "why": "x₂ = s is the only free variable, and x₁ = 4 + 2x₂, x₃ = −1. So the equations are x₁ − 2x₂ = 4 and x₃ = −1: pivots in columns 1 and 3, giving [1 −2 0 | 4; 0 0 1 | −1]. Signs flip when you move the free-variable term across the equals sign."
+  },
+  {
+   "sec": 5,
+   "type": "Course material: matrix from its solution set",
+   "kind": "list",
+   "prompt": "The solution set of A<b>x</b> = <b>b</b> (x ∈ ℝ⁴) is <b>x</b> = (1, 0, 2, 0) + s(3, 1, 0, 0) + t(−1, 0, 4, 1). The smallest possible reduced echelon form of [A | <b>b</b>] has two rows. Enter its second row as [a, b, c, d, e].",
+   "answer": [
+    0,
+    0,
+    1,
+    -4,
+    2
+   ],
+   "why": "The free variables are x₂ = s and x₄ = t (each direction vector has a 1 there and 0 in the other free slot). Then x₁ = 1 + 3x₂ − x₄ and x₃ = 2 + 4x₄, i.e. x₁ − 3x₂ + x₄ = 1 and x₃ − 4x₄ = 2. Row 2 is [0 0 1 −4 | 2]."
+  }
+ ],
+ "54-3": [
+  {
+   "sec": 1,
+   "type": "Course material: inverse from a matrix polynomial identity",
+   "kind": "mc",
+   "prompt": "An n×n matrix A satisfies A² − 5A + 6I = 0. Which statement is correct?",
+   "choices": [
+    "A need not be invertible",
+    "A is invertible and A⁻¹ = (5I − A)/6",
+    "A is invertible and A⁻¹ = (A − 5I)/6",
+    "A is invertible only if A = 2I or A = 3I"
+   ],
+   "answer": 1,
+   "why": "Rewrite as A(5I − A) = 6I, so A·[(5I − A)/6] = I. For square matrices a one-sided inverse is the inverse, so A is invertible with A⁻¹ = (5I − A)/6. Example: A = [2 1; 0 3]."
+  },
+  {
+   "sec": 1,
+   "type": "Course material: inverse from a matrix polynomial identity",
+   "kind": "num",
+   "prompt": "A = [1 0; 2 2] satisfies A² − 3A + 2I = 0. Use this identity to find A⁻¹ and enter its (2, 2) entry.",
+   "answer": "1/2",
+   "why": "A(3I − A) = 2I, so A⁻¹ = (3I − A)/2 = [2 0; −2 1]/2 = [1 0; −1 1/2]. Check: A·A⁻¹ = [1 0; 2 − 2 1] = I."
+  },
+  {
+   "sec": 1,
+   "type": "Course material: inverse from a matrix polynomial identity",
+   "kind": "tf",
+   "prompt": "True or false: if a nonzero n×n matrix A satisfies A² = 4A, then A is invertible.",
+   "answer": false,
+   "why": "A² − 4A = 0 has no constant term, so you cannot solve for I. Counterexample: A = [4 0; 0 0] is nonzero, satisfies A² = 4A, and is singular. (If A were invertible, multiplying by A⁻¹ would force A = 4I.)"
+  },
+  {
+   "sec": 6,
+   "type": "Course material: recover T from S and a composition",
+   "kind": "list",
+   "prompt": "S: ℝ² → ℝ² has standard matrix [3 1; 2 1], and the composition S∘T has standard matrix [1 2; 4 0]. Find the standard matrix of T and enter it row by row as [a, b, c, d].",
+   "answer": [
+    -3,
+    2,
+    10,
+    -4
+   ],
+   "why": "[S∘T] = [S][T], so [T] = [S]⁻¹[S∘T]. det[S] = 1, so [S]⁻¹ = [1 −1; −2 3] and [T] = [1 −1; −2 3][1 2; 4 0] = [−3 2; 10 −4]. Check: [3 1; 2 1][−3 2; 10 −4] = [1 2; 4 0]."
+  },
+  {
+   "sec": 6,
+   "type": "Course material: recover T from S and a composition",
+   "kind": "list",
+   "prompt": "S: ℝ² → ℝ² has standard matrix [1 2; 1 3], and T∘S has standard matrix [2 1; 0 1]. Find the standard matrix of T, row by row as [a, b, c, d].",
+   "answer": [
+    5,
+    -3,
+    -1,
+    1
+   ],
+   "why": "[T∘S] = [T][S], so [T] = [T∘S][S]⁻¹ (multiply on the RIGHT). [S]⁻¹ = [3 −2; −1 1], so [T] = [2 1; 0 1][3 −2; −1 1] = [5 −3; −1 1]. Check: [5 −3; −1 1][1 2; 1 3] = [2 1; 0 1]."
+  }
+ ],
+ "54-4": [
+  {
+   "sec": 2,
+   "type": "Course material: det when rows are combinations of rows",
+   "kind": "num",
+   "prompt": "A is 3×3 with rows r₁, r₂, r₃ and det A = 2. B has rows r₁ + 2r₃, r₂, r₃ − r₁. Find det B.",
+   "answer": 6,
+   "why": "B = MA with M = [1 0 2; 0 1 0; −1 0 1] (row i of M holds the coefficients of row i of B). det M = 1·1 + 2·1 = 3, so det B = det M · det A = 3·2 = 6."
+  },
+  {
+   "sec": 2,
+   "type": "Course material: det when rows are combinations of rows",
+   "kind": "num",
+   "prompt": "A is 3×3 with rows r₁, r₂, r₃ and det A = −1. B has rows 2r₂, r₁ − r₃, r₁ + r₂. Find det(3B⁻¹Aᵀ).",
+   "answer": "-27/2",
+   "why": "B = MA with M = [0 2 0; 1 0 −1; 1 1 0], det M = −2·(0·0 − (−1)·1) = −2, so det B = (−2)(−1) = 2 (B is invertible since det B ≠ 0). Then det(3B⁻¹Aᵀ) = 3³ · (1/det B) · det A = 27 · (1/2) · (−1) = −27/2."
+  }
+ ],
+ "54-6": [
+  {
+   "sec": 3,
+   "type": "Course material: find a basis from a change-of-basis matrix",
+   "kind": "list",
+   "prompt": "ℬ = {(1, 1), (2, 3)} is a basis of ℝ². Find the basis 𝒞 = {c₁, c₂} with P<sub>𝒞←ℬ</sub> = [1 1; 0 1]. Enter c₂ as [x, y].",
+   "answer": [
+    1,
+    2
+   ],
+   "why": "Columns of P<sub>𝒞←ℬ</sub> are [b₁]<sub>𝒞</sub>, [b₂]<sub>𝒞</sub>, so b₁ = c₁ and b₂ = c₁ + c₂. Hence c₁ = (1, 1) and c₂ = b₂ − b₁ = (1, 2). (Matrix form: P<sub>𝒞</sub> = P<sub>ℬ</sub>P⁻¹.)"
+  },
+  {
+   "sec": 3,
+   "type": "Course material: find a basis from a change-of-basis matrix",
+   "kind": "list",
+   "prompt": "ℬ = {(2, 1), (1, 1)} is a basis of ℝ². Find the basis 𝒞 = {c₁, c₂} with P<sub>𝒞←ℬ</sub> = [1 0; 1 1]. Enter c₁ as [x, y].",
+   "answer": [
+    1,
+    0
+   ],
+   "why": "b₁ = 1c₁ + 1c₂ and b₂ = 0c₁ + 1c₂, so c₂ = b₂ = (1, 1) and c₁ = b₁ − c₂ = (1, 0). Check: P<sub>𝒞</sub>⁻¹P<sub>ℬ</sub> = [1 −1; 0 1][2 1; 1 1] = [1 0; 1 1]."
+  }
+ ],
+ "54-7": [
+  {
+   "sec": 4,
+   "type": "Course material: closed form of a linear recurrence",
+   "kind": "mc",
+   "prompt": "A sequence has a₀ = 0, a₁ = 5 and a<sub>n+2</sub> = a<sub>n+1</sub> + 6a<sub>n</sub>. Using M = [0 1; 6 1], with (a<sub>n+1</sub>, a<sub>n+2</sub>) = M(a<sub>n</sub>, a<sub>n+1</sub>), find a closed formula.",
+   "choices": [
+    "aₙ = 3ⁿ − (−2)ⁿ",
+    "aₙ = 3ⁿ + (−2)ⁿ",
+    "aₙ = 2ⁿ − (−3)ⁿ",
+    "aₙ = 5·3ⁿ⁻¹"
+   ],
+   "answer": 0,
+   "why": "M has characteristic polynomial λ² − λ − 6 = (λ − 3)(λ + 2), so aₙ = c₁3ⁿ + c₂(−2)ⁿ. a₀ = 0 gives c₂ = −c₁; a₁ = 3c₁ − 2c₂ = 5c₁ = 5, so c₁ = 1. Check a₂ = 9 − 4 = 5 = a₁ + 6a₀."
+  },
+  {
+   "sec": 4,
+   "type": "Course material: closed form of a linear recurrence",
+   "kind": "num",
+   "prompt": "b₀ = 2, b₁ = 4 and b<sub>n+2</sub> = 4b<sub>n+1</sub> − 3b<sub>n</sub>. Diagonalize the 2×2 step matrix to get a closed formula, then enter b₈.",
+   "answer": 6562,
+   "why": "Step matrix [0 1; −3 4] has λ² − 4λ + 3 = 0, λ = 1, 3. So bₙ = c₁ + c₂3ⁿ with c₁ + c₂ = 2, c₁ + 3c₂ = 4 ⇒ c₂ = 1, c₁ = 1. bₙ = 1 + 3ⁿ, b₈ = 1 + 6561 = 6562."
+  }
+ ],
+ "54-8": [
+  {
+   "sec": 0,
+   "type": "Course material: find the basis ℬ that gives a prescribed matrix",
+   "kind": "list",
+   "prompt": "T(x) = Ax on ℝ² with A = [1 1; 0 1]. Let 𝒞 = {(1, 0), (1, 1)}. Find the basis ℬ = {b₁, b₂} with [T(x)]<sub>𝒞</sub> = M[x]<sub>ℬ</sub> for M = [1 0; 0 2]. Enter b₂.",
+   "answer": [
+    0,
+    2
+   ],
+   "why": "Column j of M is [T(b<sub>j</sub>)]<sub>𝒞</sub>, so T(b₂) = 0·c₁ + 2c₂ = (2, 2). Solve Ab₂ = (2, 2): A⁻¹ = [1 −1; 0 1], b₂ = (0, 2). (Similarly T(b₁) = c₁ gives b₁ = (1, 0).)"
+  },
+  {
+   "sec": 0,
+   "type": "Course material: find the basis ℬ that gives a prescribed matrix",
+   "kind": "list",
+   "prompt": "T(x) = Ax on ℝ² with A = [2 1; 1 1]. Let 𝒞 = {(1, 1), (0, 1)}. Find b₁ in the basis ℬ = {b₁, b₂} with [T(x)]<sub>𝒞</sub> = M[x]<sub>ℬ</sub>, M = [1 1; 2 0].",
+   "answer": [
+    -2,
+    5
+   ],
+   "why": "T(b₁) = 1·c₁ + 2·c₂ = (1, 3). A⁻¹ = [1 −1; −1 2], so b₁ = A⁻¹(1, 3) = (−2, 5). Check: A(−2, 5) = (1, 3) = c₁ + 2c₂. (b₂ = A⁻¹c₁ = (0, 1).)"
+  },
+  {
+   "sec": 2,
+   "type": "Course material: eigenvalues of a cyclic shift matrix",
+   "kind": "num",
+   "prompt": "P is the 4×4 cyclic shift: P(x₁, x₂, x₃, x₄) = (x₄, x₁, x₂, x₃). Since P⁴ = I, every eigenvalue satisfies λ⁴ = 1, and all four 4th roots of unity occur. Enter the product of all eigenvalues of P.",
+   "answer": -1,
+   "why": "The eigenvalues are 1, i, −1, −i; their product is 1·i·(−1)·(−i) = i² = −1. Check: it equals det P, and a 4-cycle permutation matrix has determinant (−1)³ = −1."
+  },
+  {
+   "sec": 2,
+   "type": "Course material: eigenvalues of a cyclic shift matrix",
+   "kind": "mc",
+   "prompt": "For the same shift P(x₁, x₂, x₃, x₄) = (x₄, x₁, x₂, x₃), which vector is an eigenvector for λ = i (last entry normalized to 1)?",
+   "choices": [
+    "(1, i, −1, 1)",
+    "(i, −1, −i, 1)",
+    "(1, 1, 1, 1)",
+    "(−i, −1, i, 1)"
+   ],
+   "answer": 3,
+   "why": "Pv = λv reads v₄ = λv₁, v₁ = λv₂, v₂ = λv₃, v₃ = λv₄. With v₄ = 1: v₃ = i, v₂ = i² = −1, v₁ = i³ = −i. Check the first equation: λv₁ = i(−i) = 1 = v₄."
+  }
+ ],
+ "54-10": [
+  {
+   "sec": 4,
+   "type": "Course material: projection in an evaluation inner product",
+   "kind": "num",
+   "prompt": "On ℙ₂ use ⟨p, q⟩ = p(−1)q(−1) + p(0)q(0) + p(1)q(1). The projection of q(t) = t² onto the constants Span{1} is a constant c. Find c.",
+   "answer": "2/3",
+   "why": "c = ⟨t², 1⟩/⟨1, 1⟩ = (1 + 0 + 1)/(1 + 1 + 1) = 2/3: the average of q over the three evaluation points, not the integral average 1/3."
+  },
+  {
+   "sec": 4,
+   "type": "Course material: projection in an evaluation inner product",
+   "kind": "num",
+   "prompt": "Same inner product ⟨p, q⟩ = p(−1)q(−1) + p(0)q(0) + p(1)q(1). Project q(t) = t² + 3t onto Span{p} with p(t) = t − 1; the answer is c·p(t). Find c.",
+   "answer": "4/5",
+   "why": "Values at −1, 0, 1: p → (−2, −1, 0), q → (−2, 0, 4). ⟨q, p⟩ = 4 + 0 + 0 = 4, ⟨p, p⟩ = 4 + 1 + 0 = 5, so c = 4/5 and the projection is (4/5)(t − 1)."
+  },
+  {
+   "sec": 4,
+   "type": "Course material: when xᵀAy is an inner product",
+   "kind": "mc",
+   "prompt": "For which matrix A is ⟨x, y⟩ = xᵀAy an inner product on ℝ²?",
+   "choices": [
+    "[1 2; 0 1]",
+    "[1 0; 0 −1]",
+    "[2 0; 0 3]",
+    "[0 1; 1 0]"
+   ],
+   "answer": 2,
+   "why": "Need symmetry (A = Aᵀ) and xᵀAx > 0 for x ≠ 0. [1 2; 0 1] is not symmetric; [1 0; 0 −1] gives ⟨e₂, e₂⟩ = −1; [0 1; 1 0] gives ⟨e₁, e₁⟩ = 0. [2 0; 0 3] gives 2x₁² + 3x₂² > 0."
+  },
+  {
+   "sec": 4,
+   "type": "Course material: when xᵀAy is an inner product",
+   "kind": "tf",
+   "prompt": "True or false: if A is an invertible n×n matrix, then ⟨x, y⟩ = xᵀAy is an inner product on ℝⁿ.",
+   "answer": false,
+   "why": "Invertible is not enough. A = [0 1; 1 0] is invertible and symmetric, yet ⟨e₁, e₁⟩ = 0 with e₁ ≠ 0, so positivity fails. A = −I fails too."
+  }
+ ],
+ "54-11": [
+  {
+   "sec": 1,
+   "type": "Course material: invariant subspaces of a symmetric matrix",
+   "kind": "tf",
+   "prompt": "True or false: if A is a real symmetric n×n matrix, W is a subspace of ℝⁿ, and Aw ∈ W for every w ∈ W, then Av ∈ W⊥ for every v ∈ W⊥.",
+   "answer": true,
+   "why": "For v ∈ W⊥ and w ∈ W: (Av)·w = v·(Aᵀw) = v·(Aw) = 0, since Aw ∈ W. So Av is orthogonal to all of W."
+  },
+  {
+   "sec": 1,
+   "type": "Course material: invariant subspaces of a symmetric matrix",
+   "kind": "tf",
+   "prompt": "True or false: for ANY real n×n matrix A, if Aw ∈ W for every w ∈ W, then Av ∈ W⊥ for every v ∈ W⊥.",
+   "answer": false,
+   "why": "Symmetry is needed. A = [1 1; 0 1], W = Span{e₁}: Ae₁ = e₁ ∈ W, but W⊥ = Span{e₂} and Ae₂ = (1, 1) ∉ W⊥."
+  }
+ ],
+ "54-13": [
+  {
+   "sec": 0,
+   "type": "Course material: set up a mixing-tank system",
+   "kind": "list",
+   "prompt": "Tank 1 holds 10 L and tank 2 holds 30 L of well-stirred brine. Liquid is pumped from tank 1 to tank 2 at 6 L/min and from tank 2 back to tank 1 at 6 L/min; nothing enters or leaves. With x₁, x₂ the kg of salt, x′ = Ax. Enter A row by row as [a, b, c, d].",
+   "answer": [
+    -0.6,
+    0.2,
+    0.6,
+    -0.2
+   ],
+   "why": "Salt leaves a tank at (rate)·(concentration). x₁′ = −6·x₁/10 + 6·x₂/30 = −0.6x₁ + 0.2x₂, x₂′ = 6·x₁/10 − 6·x₂/30 = 0.6x₁ − 0.2x₂. Each column sums to 0, so x₁ + x₂ is constant."
+  },
+  {
+   "sec": 0,
+   "type": "Course material: set up a mixing-tank system",
+   "kind": "list",
+   "prompt": "Three 10 L tanks form a loop: tank 1 → tank 2 → tank 3 → tank 1, each pump at 5 L/min, nothing enters or leaves. For x′ = Ax (x = kg of salt in tanks 1, 2, 3), enter row 1 of A as [a, b, c].",
+   "answer": [
+    -0.5,
+    0,
+    0.5
+   ],
+   "why": "Tank 1 loses 5·x₁/10 to tank 2 and gains 5·x₃/10 from tank 3: x₁′ = −0.5x₁ + 0.5x₃. Tank 2 pumps nothing into tank 1, so the middle entry is 0."
+  },
+  {
+   "sec": 6,
+   "type": "Course material: long-run limit of a closed tank system",
+   "kind": "num",
+   "prompt": "For the two-tank system x₁′ = −0.6x₁ + 0.2x₂, x₂′ = 0.6x₁ − 0.2x₂ (tank volumes 10 L and 30 L) with x(0) = (12, 0), find the limit of x₂(t) as t → ∞.",
+   "answer": 9,
+   "why": "Eigenvalues are 0 and −0.8 (trace −0.8, det 0). The −0.8 mode dies, leaving the 0-eigenvector component. Nul A is spanned by (1, 3) (equal concentrations x₁/10 = x₂/30). Total salt stays 12, so the limit is (3, 9)."
+  },
+  {
+   "sec": 6,
+   "type": "Course material: long-run limit of a closed tank system",
+   "kind": "num",
+   "prompt": "Three 10 L tanks in a loop (1 → 2 → 3 → 1, each 5 L/min), so A = 0.5·[−1 0 1; 1 −1 0; 0 1 −1]. Initially 6 kg of salt is in tank 1 and none in the others. Find the limit of x₃(t) as t → ∞.",
+   "answer": 2,
+   "why": "The eigenvalues are 0 and −3/4 ± (√3/4)i, so every mode except λ = 0 decays (spirals in). The 0-eigenvector is (1, 1, 1), and x₁ + x₂ + x₃ = 6 is conserved, so x(t) → (2, 2, 2)."
+  }
+ ],
+ "54-14": [
+  {
+   "sec": 0,
+   "type": "Course material: fundamental period of a trig sum",
+   "kind": "num",
+   "prompt": "The fundamental period of sin(4x) + cos(6x) is kπ. Enter k.",
+   "answer": 1,
+   "why": "sin 4x has period π/2 and cos 6x has period π/3. The smallest common multiple is π (= 2·π/2 = 3·π/3), so k = 1."
+  },
+  {
+   "sec": 0,
+   "type": "Course material: fundamental period of a trig sum",
+   "kind": "num",
+   "prompt": "Find the fundamental period of cos(πx/3) + sin(πx/2).",
+   "answer": 12,
+   "why": "cos(πx/3) has period 2π/(π/3) = 6 and sin(πx/2) has period 4. The least common multiple of 6 and 4 is 12."
+  },
+  {
+   "sec": 0,
+   "type": "Course material: fundamental period of a trig sum",
+   "kind": "num",
+   "prompt": "The fundamental period of sin x + sin(x/3) is kπ. Enter k.",
+   "answer": 6,
+   "why": "sin x has period 2π and sin(x/3) has period 6π. 6π is a multiple of 2π, so the sum has period 6π: k = 6."
+  }
+ ]
+}
