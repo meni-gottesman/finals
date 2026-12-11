@@ -415,7 +415,9 @@ function wrQ(sp){ const D=CONTENT[sp.u], p=D&&(D.parsons||[])[sp.pi]; if(!p||!p.
 function qFrom(sp){ const Q=qFrom0(sp); if(Q&&typeof Q==='object') Q.sp=sp; return Q; }
 function qFrom0(sp){ if(!sp) return null; if(sp.gp) return gpQ(sp); if(sp.wr) return wrQ(sp); if(sp.hp) return hpQ(sp); if(sp.pf) return pfQ(sp); if(sp.pz) return pzFrom(sp); if(sp.syn) return synQ(sp); if(sp.mq) return mqQ(sp); const g=(G[sp.u]||[]).find(x=>x.id===sp.g); if(!g) return null;
   try{ const Q=g.make(makeRng(sp.s1)); if(!Q||!Q.prompt) return null; Q.gen=g.id; Q.unit=sp.u; Q.type=g.type; if(Q.kind==='mc') Q.order=makeRng(sp.s2).shuffle(Q.choices.map((c,i)=>i)); return Q; }catch(e){ return null; } }
-function makeSpec(u,type,gid){ let gs=(G[u]||[]).filter(g=>gid?g.id===gid:(!type||g.type===type)); if(!gs.length) gs=(G[u]||[]).filter(g=>!type||g.type===type); if(!gs.length) return null;
+function posOf(u,k){ const c=courseOfUnit(u); return unitsOf(c).indexOf(u)*1000+k; }
+function genOK(id,at){ const lim=(XSEC._gen||{})[id]; if(!lim||!at) return true; const [lu,lk]=lim.split('#'), [au,ak]=at.split('#'); return posOf(au,+ak)>=posOf(lu,+lk); }
+function makeSpec(u,type,gid,at){ let gs=(G[u]||[]).filter(g=>(gid?g.id===gid:(!type||g.type===type))&&genOK(g.id,at)); if(!gs.length&&at) return null; if(!gs.length) gs=(G[u]||[]).filter(g=>!type||g.type===type); if(!gs.length) return null;
   for(let i=0;i<25;i++){ const g=makeRng(seed()).pick(gs), sp={u,g:g.id,s1:seed(),s2:seed()}; if(qFrom(sp)) return sp; } return null; }
 function makeQ(u,type,gid){ if(type&&type.startsWith(MQP)) return qFrom(mqSpec(u,type.slice(MQP.length))); return qFrom(makeSpec(u,type,gid)); }
 const LOGKEY=KEY+'-log'; let LOG=[]; try{ LOG=JSON.parse(localStorage.getItem(LOGKEY)||'[]'); }catch(e){ LOG=[]; }
@@ -686,12 +688,12 @@ function extraReqs(u,i){ const here=u+'#'+i;
   const pf=(PROOFS[u]||[]).map((it,pi)=>({it,pi})).filter(x=>x.it.sec===i).map(x=>({unit:u,type:(x.it.type||'Proof')+' #'+(x.pi+1),pf:true,pi:x.pi,gid:'pf'+x.pi,need:1}));
   const gp=(GAPS[u]||[]).map((it,gi)=>({it,gi})).filter(x=>x.it.sec===i).map(x=>({unit:u,type:(x.it.type||'Exam skill')+' #'+(x.gi+1),gp:true,gi:x.gi,gid:'gp'+x.gi,need:1}));
   const xt=(XSEC[here]||[]).map(x=>{ const [ou,...rest]=x.split('|'), ty=rest.join('|'); return (G[ou]||[]).some(g=>g.type===ty)?{unit:ou,type:ty,need:2}:null; }).filter(Boolean);
-  return hp.concat(pf,gp,xt); }
-function subReqsFor(u,i){ const base=subReqsBase(u,i); if(!base.length&&!(CONTENT[u]&&CONTENT[u].lesson[i]&&!/not on the final/i.test(CONTENT[u].lesson[i].title))) return base; return base.concat(extraReqs(u,i)); }
+  return hp.concat(pf,gp,xt).map(r=>Object.assign(r,{at:here})); }
+function subReqsFor(u,i){ const base=subReqsBase(u,i).map(r=>Object.assign(r,{at:u+'#'+i})).filter(r=>r.syn||r.mq||(G[r.unit]||[]).some(g=>(r.gid?g.id===r.gid:g.type===r.type)&&genOK(g.id,r.at))); if(!base.length&&!(CONTENT[u]&&CONTENT[u].lesson[i]&&!/not on the final/i.test(CONTENT[u].lesson[i].title))) return base; return base.concat(extraReqs(u,i)); }
 function subReqsBase(u,i){ const D=CONTENT[u]; if(!D||!D.lesson[i]||/not on the final/i.test(D.lesson[i].title)) return []; const types=secTypes(u,i);
   if(types.length) return types.map(ty=>({unit:u,type:ty,need:2})).concat((G[u]||[]).filter(g=>g.level==='hard'&&types.includes(g.type)).map(g=>({unit:u,type:g.type,need:1,gid:g.id}))).concat(types.filter(ty=>((FASTD[u+'|'+ty]||{}).quiz||[]).length).map(ty=>({unit:u,type:MQP+ty,need:1,mq:ty})));
   const pool=synPool(u,i); return makeRng(hashStr('L:'+u+i)).sample(pool.map((p,j)=>j),Math.min(8,pool.length)).map(j=>({unit:u,type:pool[j].t==='tf'?'True/False traps':(pool[j].t==='def'?'Definitions':'Recall'),need:1,syn:true,k:i,j,gid:'syn'+i+'.'+j})); }
-function specFor(r){ return r.gp?{gp:1,u:r.unit,i:r.gi,s1:seed()}:r.wr?{wr:1,u:r.unit,pi:r.pi}:r.hp?{hp:1,u:r.unit,hi:r.hi,s1:seed()}:r.pf?{pf:1,u:r.unit,i:r.pi,s1:seed()}:r.pz?{pz:1,u:r.unit,pi:r.pi,s1:seed()}:r.syn?{syn:1,u:r.unit,k:r.k,j:r.j,s1:seed()}:r.mq?mqSpec(r.unit,r.mq,r.qi):(makeSpec(r.unit,r.type,r.gid)||makeSpec(r.unit,r.type)); }
+function specFor(r){ return r.gp?{gp:1,u:r.unit,i:r.gi,s1:seed()}:r.wr?{wr:1,u:r.unit,pi:r.pi}:r.hp?{hp:1,u:r.unit,hi:r.hi,s1:seed()}:r.pf?{pf:1,u:r.unit,i:r.pi,s1:seed()}:r.pz?{pz:1,u:r.unit,pi:r.pi,s1:seed()}:r.syn?{syn:1,u:r.unit,k:r.k,j:r.j,s1:seed()}:r.mq?mqSpec(r.unit,r.mq,r.qi):(makeSpec(r.unit,r.type,r.gid,r.at)||makeSpec(r.unit,r.type,null,r.at)); }
 // ===== The Run: every sub-chapter from the very start, in order, cumulative; it stops at your first miss =====
 function runFlat(c){ const out=[]; unitsOf(c).forEach(u=>{ for(let k=0;k<nSubs(u);k++) out.push({u,k}); }); return out; }
 function runState(c){ S.gx=S.gx||{}; return S.gx[c]=S.gx[c]||{i:0,reqs:null,streak:{},q:null,n:0,run:0,best:0,stop:null,redo:[],cleared:0}; }
@@ -714,7 +716,7 @@ async function runView(c){ VIEW='run'; chrome('',false); const g=runState(c), fl
       else { const x=R.pick(earlier); const rs=subReqsFor(x.u,x.k), hard=rs.filter(y=>y.gid&&!y.syn); r=hard.length&&R.float()<0.5?R.pick(hard):R.pick(rs); review=x; } }
     else if(!allDone){ const rk2=x=>x.unit+'|'+x.type+'|'+(x.gid||''); const open=g.reqs.filter(x=>(g.streak[rk2(x)]||0)<x.need); r=makeRng(seed()).pick(open); }
     if(!r){ $('main').innerHTML=`<div class="narrow"><div class="card"><h1>${CN[c]}: nothing to ask yet</h1><button class="btn" onclick="go('course')">Back</button></div></div>`; return; }
-    const sp=specFor(r); if(!sp){ g.n++; save(); return runView(c); }
+    const sp=specFor(r); if(!sp){ if(g.focus&&r===g.focus.r) g.focus=null; else if(!review&&r.need){ g.streak[r.unit+'|'+r.type+'|'+(r.gid||'')]=r.need; } g.nullTries=(g.nullTries||0)+1; g.n++; save(); if(g.nullTries>50){ g.nullTries=0; $('main').innerHTML='<div class="narrow"><div class="card"><p>Couldn’t build a question here. Reload the page; nothing was lost.</p></div></div>'; return; } return runView(c); } g.nullTries=0;
     g.q={sp,rk:r.unit+'|'+r.type+'|'+(r.gid||''),review,seg,answered:false,focus:!!(g.focus&&r===g.focus.r)}; save(); }
   const Q=qFrom(g.q.sp); if(!Q){ g.q=null; g.n++; save(); return runView(c); }
   const seg=g.q.seg, here=flat[Math.min(seg,flat.length-1)], D=CONTENT[here.u], subT=D.lesson[here.k]?D.lesson[here.k].title:'';
@@ -1105,7 +1107,7 @@ function checkView(t,nx){ const C=S.check[t.key], reqs=C.reqs||[];
     if(C.chapter){ delete S.check[t.key]; S.q=null; S.retake=S.retake||{}; S.retake[t.key]=(S.retake[t.key]||0)+1; save(); return render(); }
     if(t.t==='M'){ delete S.check[t.key]; S.retake=S.retake||{}; S.retake[t.key]=(S.retake[t.key]||0)+1; save(); return render(); } // repair done → retake the exam
     return finish(t,nx); }
-  if(!S.q||S.q.task!==t.key){ const r=makeRng(seed()).pick(open); let sp=r.syn?{syn:1,u:r.unit,k:r.k,j:r.j,s1:seed()}:r.mq?mqSpec(r.unit,r.mq):(makeSpec(r.unit,r.type,r.gid)||makeSpec(r.unit,r.type));
+  if(!S.q||S.q.task!==t.key){ const r=makeRng(seed()).pick(open); let sp=r.syn?{syn:1,u:r.unit,k:r.k,j:r.j,s1:seed()}:r.mq?mqSpec(r.unit,r.mq):(makeSpec(r.unit,r.type,r.gid,r.at)||makeSpec(r.unit,r.type,null,r.at));
     if(!sp){ $('main').innerHTML=`<div class="card">${head(t,nx)}<div class="note bad">A question failed to load. Reload the page; nothing was skipped.</div></div>`; return; }
     S.q={task:t.key,req:rk(r),sp,answered:false}; save(); }
   const Q=qFrom(S.q.sp); if(!Q){ S.q=null; save(); return render(); }
