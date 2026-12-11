@@ -610,6 +610,30 @@
    "prompt": "A = [2 1 3; 0 1 1; 1 0 2]. Find the (1, 3) entry of A⁻¹ using det A and one cofactor.",
    "answer": -1,
    "why": "det A = 2(2 − 0) − 1(0 − 1) + 3(0 − 1) = 2. (A⁻¹)₁₃ = C₃₁/det A. C₃₁ = (−1)⁴ det[1 3; 1 1] = −2, so (A⁻¹)₁₃ = −2/2 = −1. (Using C₁₃ = −1 instead would give −1/2.)"
+  },
+  {
+   "sec": 4,
+   "type": "Lecture: Volume of the image of a ball",
+   "kind": "num",
+   "prompt": "D is the unit ball x² + y² + z² ≤ 1 in ℝ³ (volume 4π/3). T(x) = Ax with A = [2 0 0; 0 1 0; 0 0 3]. The volume of T(D) is kπ. Enter k.",
+   "answer": 8,
+   "why": "vol T(D) = |det A|·vol D. det A = 2·1·3 = 6, so vol T(D) = 6·(4π/3) = 8π. (T(D) is the ellipsoid (x/2)² + y² + (z/3)² ≤ 1.)"
+  },
+  {
+   "sec": 4,
+   "type": "Lecture: Volume of the image of a ball",
+   "kind": "num",
+   "prompt": "The solid ellipsoid E: x²/4 + y²/9 + z²/25 ≤ 1 is the image of the unit ball under a diagonal linear map. Its volume is kπ. Enter k.",
+   "answer": 40,
+   "why": "E = T(D) for A = diag(2, 3, 5) (x = 2u, y = 3v, z = 5w with u² + v² + w² ≤ 1). vol E = |det A|·(4π/3) = 30·4π/3 = 40π."
+  },
+  {
+   "sec": 4,
+   "type": "Lecture: Volume of the image of a ball",
+   "kind": "num",
+   "prompt": "T(x) = Ax with A = [1 1 0; 0 2 1; 1 0 1]. D is the unit ball in ℝ³. The volume of T(D) is kπ. Enter k.",
+   "answer": 4,
+   "why": "Expand along row 1: det A = 1(2·1 − 1·0) − 1(0·1 − 1·1) + 0 = 2 + 1 = 3. vol T(D) = |det A|·(4π/3) = 3·4π/3 = 4π."
   }
  ],
  "54-5": [
@@ -1292,6 +1316,74 @@
    "prompt": "On ℙ₂ use ⟨p, q⟩ = p(−1)q(−1) + p(0)q(0) + p(1)q(1). Find the distance between p(t) = 1 + 2t and q(t) = t².",
    "answer": 3,
    "why": "r = p − q = 1 + 2t − t² has r(−1) = −2, r(0) = 1, r(1) = 2. So ‖p − q‖² = 4 + 1 + 4 = 9 and the distance is 3."
+  },
+  {
+   "sec": 4,
+   "type": "Lecture: Orthogonality depends on the inner product",
+   "kind": "tf",
+   "prompt": "In ℙ₂ with ⟨p, q⟩ = p(0)q(0) + p(1)q(1) + p(2)q(2), the polynomials p(t) = 2 − t and q(t) = t² − t are orthogonal.",
+   "answer": true,
+   "why": "p(0)q(0) = 2·0 = 0, p(1)q(1) = 1·0 = 0, p(2)q(2) = 0·2 = 0, so ⟨p, q⟩ = 0. Note: with ⟨p, q⟩ = ∫₋₁¹ p q dt they are NOT orthogonal (∫₋₁¹ (3t² − 2t − t³) dt = 2), so orthogonality depends on the inner product."
+  },
+  {
+   "sec": 4,
+   "type": "Lecture: Orthogonality depends on the inner product",
+   "kind": "mc",
+   "prompt": "Under which inner product are p(t) = t and q(t) = t² orthogonal?",
+   "choices": [
+    "⟨p, q⟩ = ∫₀¹ p(t)q(t) dt",
+    "⟨p, q⟩ = ∫₋₁¹ p(t)q(t) dt",
+    "⟨p, q⟩ = p(0)q(0) + p(1)q(1) + p(2)q(2)",
+    "⟨p, q⟩ = p(1)q(1) + p(2)q(2) + p(3)q(3)",
+    "⟨p, q⟩ = ∫₀² p(t)q(t) dt"
+   ],
+   "answer": 1,
+   "why": "⟨t, t²⟩ is ∫ t³ dt or Σ t³. ∫₋₁¹ t³ dt = 0 (odd integrand on a symmetric interval). The others: ∫₀¹ t³ = 1/4, 0 + 1 + 8 = 9, 1 + 8 + 27 = 36, ∫₀² t³ = 4."
+  },
+  {
+   "sec": 4,
+   "type": "Lecture: Best approximation in C[a, b]",
+   "kind": "list",
+   "prompt": "In C[−1, 1] with ⟨f, g⟩ = ∫₋₁¹ f(t)g(t) dt, find the best approximation to f(t) = t² by elements of W = Span{1, t}. Enter [c₀, c₁] for c₀ + c₁t.",
+   "answer": [
+    "1/3",
+    0
+   ],
+   "why": "{1, t} is orthogonal (∫₋₁¹ t dt = 0), so proj_W f = (⟨t², 1⟩/⟨1, 1⟩)·1 + (⟨t², t⟩/⟨t, t⟩)·t = ((2/3)/2)·1 + (0/(2/3))·t = 1/3."
+  },
+  {
+   "sec": 4,
+   "type": "Lecture: Best approximation in C[a, b]",
+   "kind": "list",
+   "prompt": "In C[−1, 1] with ⟨f, g⟩ = ∫₋₁¹ f(t)g(t) dt, find the best approximation to f(t) = t³ by elements of W = Span{1, t}. Enter [c₀, c₁] for c₀ + c₁t.",
+   "answer": [
+    0,
+    "3/5"
+   ],
+   "why": "{1, t} is orthogonal. ⟨t³, 1⟩ = ∫₋₁¹ t³ dt = 0; ⟨t³, t⟩ = ∫₋₁¹ t⁴ dt = 2/5; ⟨t, t⟩ = 2/3. So proj = 0·1 + ((2/5)/(2/3))t = (3/5)t."
+  },
+  {
+   "sec": 0,
+   "type": "Lecture: Gram–Schmidt on a dependent list",
+   "kind": "mc",
+   "prompt": "Run Gram–Schmidt on x₁ = (1, 1, 0), x₂ = (1, 0, 1), x₃ = (2, 1, 1) in this order. What is v₃?",
+   "choices": [
+    "v₃ = 0, so x₃ ∈ Span{x₁, x₂}: discard it; Span{x₁, x₂, x₃} is 2-dimensional",
+    "v₃ = (1, −1, −1)/3",
+    "v₃ = (2, 1, 1)",
+    "v₃ = (−1, 1, 1)",
+    "Gram–Schmidt cannot start because x₁ and x₂ are not orthogonal"
+   ],
+   "answer": 0,
+   "why": "v₁ = x₁, v₂ = x₂ − (1/2)x₁ = (1/2, −1/2, 1). x₃ = x₁ + x₂ lies in Span{v₁, v₂}, so subtracting its projections leaves v₃ = x₃ − (3/2)v₁ − 1·v₂ = 0. A zero vector from Gram–Schmidt means the input was dependent; drop it."
+  },
+  {
+   "sec": 0,
+   "type": "Lecture: Gram–Schmidt on a dependent list",
+   "kind": "num",
+   "prompt": "Gram–Schmidt is run on the columns x₁ = (1, 1, 1, 1), x₂ = (1, 2, 3, 4), x₃ = (2, 3, 4, 5), x₄ = (1, 0, 0, 0) of A, discarding any zero vector it produces. How many vectors are in the resulting orthogonal basis of Col A?",
+   "answer": 3,
+   "why": "x₃ = x₁ + x₂, so step 3 gives v₃ = 0 and it is discarded. x₄ is not in Span{x₁, x₂} (it is not of the form (a, a + b, a + 2b, a + 3b)), so v₄ ≠ 0. Basis size = rank A = 3."
   }
  ],
  "54-13": [
@@ -1332,6 +1424,42 @@
    "prompt": "True or false: the system x′ = x·y + t, y′ = x can be written in the form <b>x</b>′ = A(t)<b>x</b> + <b>f</b>(t).",
    "answer": false,
    "why": "The term x·y is a product of unknowns, so the system is nonlinear; in A(t)x + f(t) every entry of A depends only on t."
+  },
+  {
+   "sec": 0,
+   "type": "Lecture: Mixing-tank system x′ = Ax",
+   "kind": "list",
+   "prompt": "Tanks A and B each hold 100 L of well-stirred brine. Pure water enters A at 4 L/min; brine flows A → B at 6 L/min and B → A at 2 L/min; B drains at 4 L/min. With x₁(t), x₂(t) the kg of salt in A and B, x′ = Mx. Enter [m₁₁, m₁₂, m₂₁, m₂₂].",
+   "answer": [
+    "-3/50",
+    "1/50",
+    "3/50",
+    "-3/50"
+   ],
+   "why": "Rate = concentration × flow. Tank A: in from B (x₂/100)·2, out to B (x₁/100)·6, so x₁′ = −(6/100)x₁ + (2/100)x₂. Tank B: in from A (x₁/100)·6, out (x₂/100)(2 + 4), so x₂′ = (6/100)x₁ − (6/100)x₂. Volumes stay 100 L (A: 4 + 2 in, 6 out; B: 6 in, 6 out)."
+  },
+  {
+   "sec": 0,
+   "type": "Lecture: Mixing-tank system x′ = Ax",
+   "kind": "num",
+   "prompt": "Tank A holds 50 L and tank B 25 L of brine. Pure water enters A at 3 L/min; A → B at 5 L/min; B → A at 2 L/min; B drains at 3 L/min. With x₁, x₂ the kg of salt in A and B, x′ = Mx. Find the entry m₁₂ (the coefficient of x₂ in x₁′).",
+   "answer": "2/25",
+   "why": "Salt enters A from B at concentration x₂/25 kg/L times 2 L/min = (2/25)x₂. (Full system: x₁′ = −(5/50)x₁ + (2/25)x₂, x₂′ = (5/50)x₁ − (5/25)x₂.)"
+  },
+  {
+   "sec": 0,
+   "type": "Lecture: Mixing-tank system x′ = Ax",
+   "kind": "mc",
+   "prompt": "Tank A holds 50 L and tank B 25 L of brine; pure water enters A at 3 L/min; A → B at 5 L/min, B → A at 2 L/min, B drains at 3 L/min. Which equation is correct for tank B?",
+   "choices": [
+    "x₂′ = (1/10)x₁ − (1/5)x₂",
+    "x₂′ = (1/10)x₁ − (3/25)x₂",
+    "x₂′ = (1/5)x₁ − (1/10)x₂",
+    "x₂′ = 5x₁ − 5x₂",
+    "x₂′ = (1/10)x₁ + (2/25)x₂ − (3/25)x₂"
+   ],
+   "answer": 0,
+   "why": "In: (x₁/50)·5 = x₁/10. Out: both outflows from B, (x₂/25)·(2 + 3) = x₂/5. Forgetting the B → A outflow gives −(3/25)x₂; using flow rates without dividing by volume gives 5x₁ − 5x₂."
   }
  ],
  "54-14": [
@@ -1380,6 +1508,37 @@
    "prompt": "On [−1, 1] with ⟨f, g⟩ = ∫₋₁¹ fg dx, find c so that c·x is the best approximation of x³ by a multiple of x.",
    "answer": "3/5",
    "why": "c = ⟨x³, x⟩/⟨x, x⟩ = (2/5)/(2/3) = 3/5."
+  },
+  {
+   "sec": 3,
+   "type": "Lecture: Differentiating a Fourier series term by term",
+   "kind": "mc",
+   "prompt": "For which f on [−π, π] is term-by-term differentiation of its Fourier series guaranteed to give the Fourier series of f′ (by the theorem: 2π-periodic extension continuous, f′ and f″ piecewise continuous)?",
+   "choices": [
+    "f(x) = |x|",
+    "f(x) = x",
+    "f(x) = sign(x) (the square wave)",
+    "f(x) = eˣ",
+    "f(x) = x³"
+   ],
+   "answer": 0,
+   "why": "The periodic extension of |x| is continuous (|−π| = |π|) and f′, f″ are piecewise continuous, so the theorem applies (the derivative series is the square-wave series). x, eˣ and x³ take different values at −π and π, so their extensions jump; sign(x) already jumps at 0."
+  },
+  {
+   "sec": 3,
+   "type": "Lecture: Differentiating a Fourier series term by term",
+   "kind": "num",
+   "prompt": "On [−π, π], x² ~ π²/3 + Σ 4(−1)ⁿ cos(nx)/n². Differentiate term by term to get the Fourier series of 2x. What is the coefficient of sin(3x)?",
+   "answer": "4/3",
+   "why": "The extension of x² is continuous, so term-by-term differentiation is allowed: d/dx[4(−1)ⁿcos(nx)/n²] = −4(−1)ⁿ sin(nx)/n. For n = 3: −4(−1)/3 = 4/3. Check directly: bₙ for 2x is (1/π)∫₋π^π 2x sin(nx) dx = 4(−1)ⁿ⁺¹/n."
+  },
+  {
+   "sec": 3,
+   "type": "Lecture: Differentiating a Fourier series term by term",
+   "kind": "tf",
+   "prompt": "True or false: differentiating the square-wave series (4/π)Σ sin((2n − 1)x)/(2n − 1) term by term gives the Fourier series of its derivative (which is 0 away from the jumps).",
+   "answer": false,
+   "why": "The square wave jumps at 0 and ±π, so the theorem does not apply. Term by term you get (4/π)Σ cos((2n − 1)x), which does not converge to 0 (its terms do not even tend to 0)."
   }
  ],
  "54-9": [
@@ -1421,6 +1580,39 @@
    "prompt": "W is a subspace of ℝⁿ and z₁, z₂ ∈ W⊥. True or false: 3z₁ − 2z₂ ∈ W⊥.",
    "answer": true,
    "why": "For every w ∈ W, (3z₁ − 2z₂)·w = 3(z₁·w) − 2(z₂·w) = 0 − 0 = 0. W⊥ contains 0 and is closed under sums and scalar multiples, so it is a subspace."
+  }
+ ],
+ "54-8": [
+  {
+   "sec": 2,
+   "type": "Lecture: Linear dependence over ℂ",
+   "kind": "tf",
+   "prompt": "True or false: the vectors (1, i) and (i, −1) in ℂ² are linearly independent over ℂ.",
+   "answer": false,
+   "why": "i·(1, i) = (i, i²) = (i, −1), so the second vector is a complex multiple of the first: they are dependent over ℂ even though neither is a real multiple of the other."
+  },
+  {
+   "sec": 2,
+   "type": "Lecture: Linear dependence over ℂ",
+   "kind": "mc",
+   "prompt": "For which complex number c are (1, 2 − i) and (c, 1 + 2i) linearly dependent over ℂ?",
+   "choices": [
+    "c = i",
+    "c = −i",
+    "c = 1",
+    "c = 2 + i",
+    "c = 1/2"
+   ],
+   "answer": 0,
+   "why": "Dependent ⇔ (c, 1 + 2i) = k(1, 2 − i). From the 2nd entry k = (1 + 2i)/(2 − i) = (1 + 2i)(2 + i)/5 = (2 + i + 4i − 2)/5 = i. Then c = k·1 = i."
+  },
+  {
+   "sec": 2,
+   "type": "Lecture: Linear dependence over ℂ",
+   "kind": "num",
+   "prompt": "v = (1, 2 − i) is an eigenvector of a real 2×2 matrix for a non-real eigenvalue. Compute det[Re v  Im v] (columns Re v and Im v).",
+   "answer": -1,
+   "why": "Re v = (1, 2), Im v = (0, −1). det[1 0; 2 −1] = −1 ≠ 0. This matches the fact: v and v̄ belong to different eigenvalues λ ≠ λ̄, so they are independent over ℂ and P = [Re v  Im v] is invertible."
   }
  ]
 }
