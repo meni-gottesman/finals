@@ -405,10 +405,13 @@ function mqQ(sp){ const f=FASTD[sp.u+'|'+sp.ty], qz=f&&(f.quiz||[])[sp.i]; if(!q
 function hpQ(sp){ const D=CONTENT[sp.u], h=D&&D.hard[sp.hi], P=PARTS[sp.u+'#'+sp.hi]; if(!h||!P||!(P.parts||[]).length) return null;
   const parts=P.parts.map((p,i)=>Object.assign({},p,{prompt:p.label||'',order:p.kind==='mc'?makeRng((sp.s1||1)+i).shuffle(p.choices.map((c,k)=>k)):undefined}));
   return {kind:'hp',unit:sp.u,sec:P.sec,type:'Exam problem: '+plain(h.title),prompt:`<div class="lesson">${blocks(h.prompt)}</div>`,parts,solution:`<div><b>Answer:</b> ${h.answer}</div><div class="lesson">${blocks(h.solution)}</div>`,gen:null,full:1}; }
+function gpQ(sp){ const it=(GAPS[sp.u]||[])[sp.i]; if(!it) return null;
+  if(it.kind==='wr') return {kind:'wr',unit:sp.u,sec:it.sec,type:it.type||'Write code',prompt:`<b>${it.title||''}</b><p>${it.prompt}</p><p class="small muted">Write the code from scratch. It is compiled and run against hidden tests.</p>`,starter:it.starter||'',harness:it.harness,expected:it.expected,solution:'<pre class="code">'+esc(it.solution||'')+'</pre>'+(it.why?'<p>'+it.why+'</p>':''),gen:null,full:1};
+  const Q=Object.assign({},it,{unit:sp.u,type:it.type||'Exam skill',solution:it.why||it.solution||'',gen:null,full:1}); if(Q.kind==='mc') Q.order=makeRng(sp.s1).shuffle(Q.choices.map((c,k)=>k)); return Q; }
 function pfQ(sp){ const it=(PROOFS[sp.u]||[])[sp.i]; if(!it) return null; return {kind:'mc',unit:sp.u,sec:it.sec,type:it.type||'Proof',prompt:it.prompt,choices:it.choices,answer:it.answer,order:makeRng(sp.s1).shuffle(it.choices.map((c,k)=>k)),solution:it.why||'',gen:null,full:1}; }
 function wrQ(sp){ const D=CONTENT[sp.u], p=D&&(D.parsons||[])[sp.pi]; if(!p||!p.test) return null;
   return {kind:'wr',unit:sp.u,type:'Write: '+plain(p.title),prompt:`<b>${p.title}</b><p>${p.goal}</p><p class="small muted">Write the code from scratch. It is compiled and run against hidden tests.</p>`,starter:unent(p.test.starter),harness:unent(p.test.harness),expected:p.test.expected,solution:'<pre class="code">'+esc(p.lines.map(unent).join('\n'))+'</pre>',gen:null,full:1}; }
-function qFrom(sp){ if(!sp) return null; if(sp.wr) return wrQ(sp); if(sp.hp) return hpQ(sp); if(sp.pf) return pfQ(sp); if(sp.pz) return pzFrom(sp); if(sp.syn) return synQ(sp); if(sp.mq) return mqQ(sp); const g=(G[sp.u]||[]).find(x=>x.id===sp.g); if(!g) return null;
+function qFrom(sp){ if(!sp) return null; if(sp.gp) return gpQ(sp); if(sp.wr) return wrQ(sp); if(sp.hp) return hpQ(sp); if(sp.pf) return pfQ(sp); if(sp.pz) return pzFrom(sp); if(sp.syn) return synQ(sp); if(sp.mq) return mqQ(sp); const g=(G[sp.u]||[]).find(x=>x.id===sp.g); if(!g) return null;
   try{ const Q=g.make(makeRng(sp.s1)); if(!Q||!Q.prompt) return null; Q.gen=g.id; Q.unit=sp.u; Q.type=g.type; if(Q.kind==='mc') Q.order=makeRng(sp.s2).shuffle(Q.choices.map((c,i)=>i)); return Q; }catch(e){ return null; } }
 function makeSpec(u,type,gid){ let gs=(G[u]||[]).filter(g=>gid?g.id===gid:(!type||g.type===type)); if(!gs.length) gs=(G[u]||[]).filter(g=>!type||g.type===type); if(!gs.length) return null;
   for(let i=0;i<25;i++){ const g=makeRng(seed()).pick(gs), sp={u,g:g.id,s1:seed(),s2:seed()}; if(qFrom(sp)) return sp; } return null; }
@@ -422,7 +425,7 @@ function exportAnswers(){ const blob=new Blob([JSON.stringify({exported:new Date
 // ----- fastest exam method per question type (content/fast-<course>.json) -----
 var FASTD={}, FASTLOADED=false; const FASTREADY=window.FASTREADY_=Promise.all(['54','55','B'].map(c=>fetch('content/fast-'+c+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>Object.assign(FASTD,j)).catch(()=>{}))).then(()=>{ FASTLOADED=true; });
 const fastFor=Q=>Q&&FASTD[Q.unit+'|'+Q.type];
-var PARTS={}, PROOFS={}; const EXTRAREADY=Promise.all(['parts-54','parts-55','parts-B','proofs'].map(f=>fetch('content/'+f+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{ if(f==='proofs') Object.assign(PROOFS,j); else Object.assign(PARTS,j); }).catch(()=>{})));
+var PARTS={}, PROOFS={}, GAPS={}; const EXTRAREADY=Promise.all(['parts-54','parts-55','parts-B','proofs','gaps'].map(f=>fetch('content/'+f+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{ if(f==='proofs') Object.assign(PROOFS,j); else if(f==='gaps') Object.assign(GAPS,j); else Object.assign(PARTS,j); }).catch(()=>{})));
 function methodsHTML(f){ if(!f) return ''; const M=f.methods||[], b=f.best;
   return `<div class="note info small" style="margin-top:10px"><b>Ways to solve this</b>${M.length?` · ${M.length} methods, best: <b>${M[b]?M[b].name:''}</b>`:''}
     ${M.length?`<ol style="margin:6px 0 4px 18px;padding:0">${M.map((m,k)=>`<li>${k===b?'<b>★ '+m.name+' (optimal)</b>':'<b>'+m.name+'</b>'}: ${m.how}${m.when?`<br><span class="muted"><b>${k===b?'When it’s best':'Why it’s less optimal'}:</b> ${m.when}</span>`:''}</li>`).join('')}</ol>`:''}
@@ -671,12 +674,13 @@ function redoHard(h){ const t=byKey['H:'+h.unit]; if(!t) return; const k=t.key+'
   if(S.done[t.key]){ S.redoH=S.redoH||{}; S.redoH[t.key]=1; } S.stage[t.key]='work'; S.hp[t.key]=h.idx; S.open=t.key; S.course=t.c; save(); VIEW='task'; render(); }
 function extraReqs(u,i){ const D=CONTENT[u]; const hp=(D.hard||[]).map((h,hi)=>({h,hi})).filter(x=>{ const P=PARTS[u+'#'+x.hi]; return P&&P.sec===i&&(P.parts||[]).length; }).map(x=>({unit:u,type:'Exam problem: '+plain(x.h.title),hp:true,hi:x.hi,gid:'hp'+x.hi,need:1}));
   const pf=(PROOFS[u]||[]).map((it,pi)=>({it,pi})).filter(x=>x.it.sec===i).map(x=>({unit:u,type:(x.it.type||'Proof')+' #'+(x.pi+1),pf:true,pi:x.pi,gid:'pf'+x.pi,need:1}));
-  return hp.concat(pf); }
+  const gp=(GAPS[u]||[]).map((it,gi)=>({it,gi})).filter(x=>x.it.sec===i).map(x=>({unit:u,type:(x.it.type||'Exam skill')+' #'+(x.gi+1),gp:true,gi:x.gi,gid:'gp'+x.gi,need:1}));
+  return hp.concat(pf,gp); }
 function subReqsFor(u,i){ const base=subReqsBase(u,i); if(!base.length&&!(CONTENT[u]&&CONTENT[u].lesson[i]&&!/not on the final/i.test(CONTENT[u].lesson[i].title))) return base; return base.concat(extraReqs(u,i)); }
 function subReqsBase(u,i){ const D=CONTENT[u]; if(!D||!D.lesson[i]||/not on the final/i.test(D.lesson[i].title)) return []; const types=secTypes(u,i);
   if(types.length) return types.map(ty=>({unit:u,type:ty,need:2})).concat((G[u]||[]).filter(g=>g.level==='hard'&&types.includes(g.type)).map(g=>({unit:u,type:g.type,need:1,gid:g.id}))).concat(types.filter(ty=>((FASTD[u+'|'+ty]||{}).quiz||[]).length).map(ty=>({unit:u,type:MQP+ty,need:1,mq:ty})));
   const pool=synPool(u,i); return makeRng(hashStr('L:'+u+i)).sample(pool.map((p,j)=>j),Math.min(8,pool.length)).map(j=>({unit:u,type:pool[j].t==='tf'?'True/False traps':(pool[j].t==='def'?'Definitions':'Recall'),need:1,syn:true,k:i,j,gid:'syn'+i+'.'+j})); }
-function specFor(r){ return r.wr?{wr:1,u:r.unit,pi:r.pi}:r.hp?{hp:1,u:r.unit,hi:r.hi,s1:seed()}:r.pf?{pf:1,u:r.unit,i:r.pi,s1:seed()}:r.pz?{pz:1,u:r.unit,pi:r.pi,s1:seed()}:r.syn?{syn:1,u:r.unit,k:r.k,j:r.j,s1:seed()}:r.mq?mqSpec(r.unit,r.mq,r.qi):(makeSpec(r.unit,r.type,r.gid)||makeSpec(r.unit,r.type)); }
+function specFor(r){ return r.gp?{gp:1,u:r.unit,i:r.gi,s1:seed()}:r.wr?{wr:1,u:r.unit,pi:r.pi}:r.hp?{hp:1,u:r.unit,hi:r.hi,s1:seed()}:r.pf?{pf:1,u:r.unit,i:r.pi,s1:seed()}:r.pz?{pz:1,u:r.unit,pi:r.pi,s1:seed()}:r.syn?{syn:1,u:r.unit,k:r.k,j:r.j,s1:seed()}:r.mq?mqSpec(r.unit,r.mq,r.qi):(makeSpec(r.unit,r.type,r.gid)||makeSpec(r.unit,r.type)); }
 // ===== The Run: every sub-chapter from the very start, in order, cumulative; it stops at your first miss =====
 function runFlat(c){ const out=[]; unitsOf(c).forEach(u=>{ for(let k=0;k<nSubs(u);k++) out.push({u,k}); }); return out; }
 function runState(c){ S.gx=S.gx||{}; return S.gx[c]=S.gx[c]||{i:0,reqs:null,streak:{},q:null,n:0,run:0,best:0,stop:null,redo:[],cleared:0}; }
