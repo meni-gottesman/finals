@@ -417,8 +417,8 @@ function qFrom0(sp){ if(!sp) return null; if(sp.gp) return gpQ(sp); if(sp.wr) re
   try{ const Q=g.make(makeRng(sp.s1)); if(!Q||!Q.prompt) return null; Q.gen=g.id; Q.unit=sp.u; Q.type=g.type; if(Q.kind==='mc') Q.order=makeRng(sp.s2).shuffle(Q.choices.map((c,i)=>i)); return Q; }catch(e){ return null; } }
 function posOf(u,k){ const c=courseOfUnit(u); return unitsOf(c).indexOf(u)*1000+k; }
 function genOK(id,at){ const lim=(XSEC._gen||{})[id]; if(!lim||!at) return true; const [lu,lk]=lim.split('#'), [au,ak]=at.split('#'); return posOf(au,+ak)>=posOf(lu,+lk); }
-function makeSpec(u,type,gid,at){ let gs=(G[u]||[]).filter(g=>(gid?g.id===gid:(!type||g.type===type))&&genOK(g.id,at)); if(!gs.length&&at) return null;
-  if(!gid){ const hard=gs.filter(g=>g.level==='hard'); if(hard.length&&makeRng(seed()).float()<0.7) gs=hard; } if(!gs.length) gs=(G[u]||[]).filter(g=>!type||g.type===type); if(!gs.length) return null;
+function makeSpec(u,type,gid,at,hardOnly){ let gs=(G[u]||[]).filter(g=>(gid?g.id===gid:(!type||g.type===type))&&genOK(g.id,at)); if(!gs.length&&at) return null;
+  if(!gid){ const hard=gs.filter(g=>g.level==='hard'); if(hard.length&&(hardOnly||makeRng(seed()).float()<0.7)) gs=hard; } if(!gs.length) gs=(G[u]||[]).filter(g=>!type||g.type===type); if(!gs.length) return null;
   for(let i=0;i<25;i++){ const g=makeRng(seed()).pick(gs), sp={u,g:g.id,s1:seed(),s2:seed()}; if(qFrom(sp)) return sp; } return null; }
 function makeQ(u,type,gid){ if(type&&type.startsWith(MQP)) return qFrom(mqSpec(u,type.slice(MQP.length))); return qFrom(makeSpec(u,type,gid)); }
 const LOGKEY=KEY+'-log'; let LOG=[]; try{ LOG=JSON.parse(localStorage.getItem(LOGKEY)||'[]'); }catch(e){ LOG=[]; }
@@ -697,7 +697,7 @@ function subReqsFor(u,i){ const base=subReqsBase(u,i).map(r=>Object.assign(r,{at
 function subReqsBase(u,i){ const D=CONTENT[u]; if(!D||!D.lesson[i]||/not on the final/i.test(D.lesson[i].title)) return []; const types=secTypes(u,i);
   if(types.length) return types.map(ty=>({unit:u,type:ty,need:2})).concat((G[u]||[]).filter(g=>g.level==='hard'&&types.includes(g.type)).map(g=>({unit:u,type:g.type,need:1,gid:g.id}))).concat(types.filter(ty=>((FASTD[u+'|'+ty]||{}).quiz||[]).length).map(ty=>({unit:u,type:MQP+ty,need:1,mq:ty})));
   const pool=synPool(u,i); return makeRng(hashStr('L:'+u+i)).sample(pool.map((p,j)=>j),Math.min(5,pool.length)).map(j=>({unit:u,type:pool[j].t==='tf'?'True/False traps':(pool[j].t==='def'?'Definitions':'Recall'),need:1,syn:true,k:i,j,gid:'syn'+i+'.'+j})); }
-function specFor(r){ return r.gp?{gp:1,src:r.src,u:r.unit,i:r.items?makeRng(seed()).pick(r.items):r.gi,s1:seed()}:r.wr?{wr:1,u:r.unit,pi:r.pi}:r.hp?{hp:1,u:r.unit,hi:r.hi,s1:seed()}:r.pf?{pf:1,u:r.unit,i:r.pi,s1:seed()}:r.pz?{pz:1,u:r.unit,pi:r.pi,s1:seed()}:r.syn?{syn:1,u:r.unit,k:r.k,j:r.j,s1:seed()}:r.mq?mqSpec(r.unit,r.mq,r.qi):(makeSpec(r.unit,r.type,r.gid,r.at)||makeSpec(r.unit,r.type,null,r.at)); }
+function specFor(r){ return r.gp?{gp:1,src:r.src,u:r.unit,i:r.items?makeRng(seed()).pick(r.items):r.gi,s1:seed()}:r.wr?{wr:1,u:r.unit,pi:r.pi}:r.hp?{hp:1,u:r.unit,hi:r.hi,s1:seed()}:r.pf?{pf:1,u:r.unit,i:r.pi,s1:seed()}:r.pz?{pz:1,u:r.unit,pi:r.pi,s1:seed()}:r.syn?{syn:1,u:r.unit,k:r.k,j:r.j,s1:seed()}:r.mq?mqSpec(r.unit,r.mq,r.qi):(makeSpec(r.unit,r.type,r.gid,r.at,r.hardOnly)||makeSpec(r.unit,r.type,null,r.at,r.hardOnly)); }
 // ===== The Run: every sub-chapter from the very start, in order, cumulative; it stops at your first miss =====
 function runFlat(c){ const out=[]; unitsOf(c).forEach(u=>{ for(let k=0;k<nSubs(u);k++) out.push({u,k}); }); return out; }
 function runState(c){ S.gx=S.gx||{}; return S.gx[c]=S.gx[c]||{i:0,reqs:null,streak:{},q:null,n:0,run:0,best:0,stop:null,redo:[],cleared:0}; }
@@ -711,13 +711,15 @@ async function runView(c){ VIEW='run'; chrome('',false); const g=runState(c), fl
     if((g.redo||[]).length){ g.redo=[]; if(g.stash&&g.stash.seg===g.i){ g.reqs=g.stash.reqs; g.streak=g.stash.streak; g.reqsSeg=g.i; } else { g.reqs=null; g.streak={}; } delete g.stash; g.q=null; }
     if(g.focus&&g.focus.review) g.focus=null; g.focusQ=(g.focusQ||[]).filter(f=>!f.review); if(!g.focus&&g.focusQ.length) g.focus=g.focusQ.shift();
     if(g.q&&g.q.review&&!g.q.answered) g.q=null; delete g.fin; g.noReview=1; save(); }
-  if(!g.reqsV){ const cap=L=>(L||[]).forEach(r=>{ if(!(r.syn||r.mq||r.gp||r.pf||r.hp||r.pz||r.wr)) r.need=Math.min(r.need,r.gid?1:2); }); cap(g.reqs); if(g.stash) cap(g.stash.reqs); g.reqsV=2; save(); }
+  if(!g.reqsV){ g.reqsV=2; }
+  if(g.reqsV<3){ const mig=L=>L?L.filter(r=>!isGenGid(r)).map(r=>(r.syn||r.mq||r.gp||r.pf||r.hp||r.pz||r.wr)?r:Object.assign(r,{need:1,hardOnly:hasHard(Object.assign({at:r.at||(flat[g.reqsSeg!=null?g.reqsSeg:g.i]?flat[g.reqsSeg!=null?g.reqsSeg:g.i].u+'#'+flat[g.reqsSeg!=null?g.reqsSeg:g.i].k:null)},r))})):L;
+    g.reqs=mig(g.reqs); if(g.stash) g.stash.reqs=mig(g.stash.reqs); g.reqsV=3; save(); }
   // requirements cached before a re-clear started belong to the frontier: keep them aside, re-clear with the right sub-chapter's set
   if(g.reqs&&g.reqsSeg==null){ if(g.redo.length){ if(!g.stash) g.stash={reqs:g.reqs,streak:g.streak,seg:g.i}; g.reqs=null; g.streak={}; } else g.reqsSeg=g.i; save(); }
   if(g.reqs&&g.reqsSeg!=null&&g.reqsSeg!==segI()){ if(g.reqsSeg===g.i&&g.redo.length&&!g.stash) g.stash={reqs:g.reqs,streak:g.streak,seg:g.i}; g.reqs=null; g.streak={}; save(); }
   // pick / restore the current question
   if(!g.q){ let seg=segI();
-    while(seg<flat.length){ if(!g.reqs){ const fu=flat[seg].u, PZ=(CONTENT[fu].parsons||[]), last=flat[seg].k===nSubs(fu)-1; g.reqs=(last?PZ.map((p,pi)=>({unit:fu,type:'Build: '+plain(p.title),pz:true,pi,gid:'pz'+pi,need:1})).concat(PZ.map((p,pi)=>p.test?{unit:fu,type:'Write: '+plain(p.title),wr:true,pi,gid:'wr'+pi,need:1}:null).filter(Boolean)):[]).concat(...subReqsFor(flat[seg].u,flat[seg].k).map(x=>x.mq?[Object.assign({},x,{need:1,qi:undefined})]:[Object.assign({},x,{need:x.syn||x.gp||x.pf||x.hp?x.need:(x.gid?1:2)})])); g.streak={}; g.reqsSeg=seg; } if(g.reqs.length&&!g.reqs.every(x=>(g.streak[(x=>x.unit+'|'+x.type+'|'+(x.gid||''))(x)]||0)>=x.need)) break; runClear(g,flat,seg); seg=segI(); }
+    while(seg<flat.length){ if(!g.reqs){ const fu=flat[seg].u, PZ=(CONTENT[fu].parsons||[]), last=flat[seg].k===nSubs(fu)-1; g.reqs=(last?PZ.map((p,pi)=>({unit:fu,type:'Build: '+plain(p.title),pz:true,pi,gid:'pz'+pi,need:1})).concat(PZ.map((p,pi)=>p.test?{unit:fu,type:'Write: '+plain(p.title),wr:true,pi,gid:'wr'+pi,need:1}:null).filter(Boolean)):[]).concat(...subReqsFor(flat[seg].u,flat[seg].k).map(x=>x.mq?[Object.assign({},x,{need:1,qi:undefined})]:(x.syn||x.gp||x.pf||x.hp)?[Object.assign({},x)]:isGenGid(x)?[]:[Object.assign({},x,{need:1,hardOnly:hasHard(x)})])); g.streak={}; g.reqsSeg=seg; } if(g.reqs.length&&!g.reqs.every(x=>(g.streak[(x=>x.unit+'|'+x.type+'|'+(x.gid||''))(x)]||0)>=x.need)) break; runClear(g,flat,seg); seg=segI(); }
     const allDone=seg>=flat.length; if(allDone&&!g.complete&&testCleared(c)>=flat.length) g.complete=today();
     if(allDone&&!g.practice){ $('main').innerHTML=`<div class="narrow c${c}">${modeBar(c,'test')}<div class="card"><div class="kicker">${CN[c]}</div><h1>Course complete ✓</h1><p>Every sub-chapter is cleared. Nothing comes back unless you ask for it.</p><button class="btn ghost" id="gpr">Optional: practice mixed questions from the whole course</button></div></div>`; $('gpr').onclick=()=>{ g.practice=1; save(); runView(c); }; return; } const earlier=flat.slice(0,Math.min(seg,flat.length)).filter(x=>subReqsFor(x.u,x.k).length);
     let r=null, review=null;
@@ -824,6 +826,8 @@ function freshSpec(g,r){ g.seen=g.seen||[]; g.usedGen=g.usedGen||[]; let best=nu
   for(let t=0;t<14;t++){ const sp=specFor(r); if(!sp) return ok2||best; const h=qHash(sp); const newTpl=!sp.g||!g.usedGen.includes(sp.g);
     if(!g.seen.includes(h)&&newTpl) return sp; if(!g.seen.includes(h)&&!ok2) ok2=sp; if(!best) best=sp; }
   return ok2||best; }
+const isGenGid=x=>!!(x.gid&&!x.syn&&!x.mq&&!x.gp&&!x.pf&&!x.hp&&(G[x.unit]||[]).some(g=>g.id===x.gid));
+const hasHard=x=>(G[x.unit]||[]).some(g=>g.type===x.type&&g.level==='hard'&&genOK(g.id,x.at));
 function runClear(g,flat,seg){ const x=flat[seg]; S.subok=S.subok||{}; S.subok['L:'+x.u+'|'+x.k]=1; S.tok=S.tok||{}; S.tok[x.u+'|'+x.k]=1; g.cleared=(g.cleared||0)+1;
   if(g.redo.length&&g.redo[0]===seg) g.redo.shift(); else g.i=Math.max(g.i,seg+1);
   g.reqs=null; g.streak={}; g.reqsSeg=null; g.seen=[]; g.recentT=[]; g.asked={}; g.lastN={}; g.usedGen=[];
@@ -1141,7 +1145,7 @@ function checkView(t,nx){ const C=S.check[t.key], reqs=C.reqs||[];
     if(C.chapter){ delete S.check[t.key]; S.q=null; S.retake=S.retake||{}; S.retake[t.key]=(S.retake[t.key]||0)+1; save(); return render(); }
     if(t.t==='M'){ delete S.check[t.key]; S.retake=S.retake||{}; S.retake[t.key]=(S.retake[t.key]||0)+1; save(); return render(); } // repair done → retake the exam
     return finish(t,nx); }
-  if(!S.q||S.q.task!==t.key){ const r=makeRng(seed()).pick(open); let sp=r.syn?{syn:1,u:r.unit,k:r.k,j:r.j,s1:seed()}:r.mq?mqSpec(r.unit,r.mq):(makeSpec(r.unit,r.type,r.gid,r.at)||makeSpec(r.unit,r.type,null,r.at));
+  if(!S.q||S.q.task!==t.key){ const r=makeRng(seed()).pick(open); let sp=r.syn?{syn:1,u:r.unit,k:r.k,j:r.j,s1:seed()}:r.mq?mqSpec(r.unit,r.mq):(makeSpec(r.unit,r.type,r.gid,r.at,r.hardOnly)||makeSpec(r.unit,r.type,null,r.at,r.hardOnly));
     if(!sp){ $('main').innerHTML=`<div class="card">${head(t,nx)}<div class="note bad">A question failed to load. Reload the page; nothing was skipped.</div></div>`; return; }
     S.q={task:t.key,req:rk(r),sp,answered:false}; save(); }
   const Q=qFrom(S.q.sp); if(!Q){ S.q=null; save(); return render(); }
