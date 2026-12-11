@@ -61,7 +61,8 @@
     1,
     2
    ],
-   "why": "If exactly k are false, then statement n is true exactly when n ≤ k, so k statements are true and 4 − k are false. That needs k = 4 − k, so k = 2: statements 1 and 2 are true, and 3 and 4 are false."
+   "why": "If exactly k are false, then statement n is true exactly when n ≤ k, so k statements are true and 4 − k are false. That needs k = 4 − k, so k = 2: statements 1 and 2 are true, and 3 and 4 are false.",
+   "unordered": true
   },
   {
    "sec": 1,
@@ -194,6 +195,28 @@
    ],
    "answer": 2,
    "why": "∃x P(x) → ∀y Q(y) ≡ ¬∃x P(x) ∨ ∀y Q(y) ≡ ∀x ¬P(x) ∨ ∀y Q(y) ≡ ∀x ∀y (¬P(x) ∨ Q(y)). The ∃ in a hypothesis becomes ∀ when it is pulled out."
+  },
+  {
+   "sec": 0,
+   "type": "Textbook: Boolean searches",
+   "kind": "mc",
+   "prompt": "A search engine reads AND, OR, NOT as ∧, ∨, ¬, with NOT before AND before OR (like the logic precedence). You want pages that mention BERKELEY or STANFORD, mention ROWING, and do not mention FOOTBALL. Which query works?",
+   "choices": [
+    "(BERKELEY OR STANFORD) AND ROWING AND NOT FOOTBALL",
+    "BERKELEY OR STANFORD AND ROWING AND NOT FOOTBALL",
+    "(BERKELEY AND STANFORD) AND ROWING AND NOT FOOTBALL",
+    "(BERKELEY OR STANFORD) AND (ROWING OR NOT FOOTBALL)"
+   ],
+   "answer": 0,
+   "why": "We need (B ∨ S) ∧ R ∧ ¬F. Without parentheses, AND binds tighter, so the second query means B ∨ (S ∧ R ∧ ¬F) and returns every Berkeley page, even football ones. The third demands both schools; the fourth accepts pages with no rowing at all."
+  },
+  {
+   "sec": 0,
+   "type": "Textbook: Boolean searches",
+   "kind": "num",
+   "prompt": "Six pages contain these keywords: P1 {A, C}, P2 {B}, P3 {A, B}, P4 {C}, P5 {A, B, C}, P6 {} (none). How many pages match the query (A OR B) AND NOT C?",
+   "answer": 2,
+   "why": "A page matches when it has A or B and does not have C. P1, P5 have C; P4 has C; P6 has neither A nor B. Only P2 and P3 match."
   }
  ],
  "55-B": [
@@ -243,7 +266,8 @@
    "answer": [
     1
    ],
-   "why": "x² + 2x − 3 = (x + 3)(x − 1), so the candidates are 1 and −3. Check: x = 1 gives √9 = 3 = 1 + 2. ✓ But x = −3 gives √1 = 1, while x + 2 = −1. ✗ Squaring is not reversible (a² = b² does not give a = b), so every candidate must be checked."
+   "why": "x² + 2x − 3 = (x + 3)(x − 1), so the candidates are 1 and −3. Check: x = 1 gives √9 = 3 = 1 + 2. ✓ But x = −3 gives √1 = 1, while x + 2 = −1. ✗ Squaring is not reversible (a² = b² does not give a = b), so every candidate must be checked.",
+   "unordered": true
   },
   {
    "sec": 6,
@@ -294,7 +318,8 @@
     6,
     9
    ],
-   "why": "The last digit of n² depends only on the last digit d of n. Check the 10 cases: d² ends in 0, 1, 4, 9, 6, 5, 6, 9, 4, 1 for d = 0, …, 9. So the possible last digits are 0, 1, 4, 5, 6, 9."
+   "why": "The last digit of n² depends only on the last digit d of n. Check the 10 cases: d² ends in 0, 1, 4, 9, 6, 5, 6, 9, 4, 1 for d = 0, …, 9. So the possible last digits are 0, 1, 4, 5, 6, 9.",
+   "unordered": true
   },
   {
    "sec": 3,
@@ -307,7 +332,36 @@
     5,
     6
    ],
-   "why": "n⁴ = (n²)², so square the possible last digits 0, 1, 4, 5, 6, 9 of n². They give last digits 0, 1, 6, 5, 6, 1. So n⁴ ends in 0, 1, 5 or 6."
+   "why": "n⁴ = (n²)², so square the possible last digits 0, 1, 4, 5, 6, 9 of n². They give last digits 0, 1, 6, 5, 6, 1. So n⁴ ends in 0, 1, 5 or 6.",
+   "unordered": true
+  },
+  {
+   "sec": 0,
+   "type": "Lecture: theorem, lemma, corollary, conjecture",
+   "kind": "mc",
+   "prompt": "A statement that mathematicians believe is true but that nobody has proved yet (for example, “there are infinitely many primes p with p + 2 also prime”) is called a…",
+   "choices": [
+    "theorem",
+    "lemma",
+    "corollary",
+    "conjecture"
+   ],
+   "answer": 3,
+   "why": "A conjecture is believed but unproved. Theorems, lemmas and corollaries all have proofs; they differ only in role (main result, helper result, quick consequence)."
+  },
+  {
+   "sec": 0,
+   "type": "Lecture: theorem, lemma, corollary, conjecture",
+   "kind": "mc",
+   "prompt": "You have proved the triangle inequality |x + y| ≤ |x| + |y|. You then note in one line that it gives |a| − |b| ≤ |a − b| (put x = a − b, y = b). In the course’s terminology, this second fact is a…",
+   "choices": [
+    "lemma",
+    "corollary",
+    "conjecture",
+    "definition"
+   ],
+   "answer": 1,
+   "why": "A corollary is a result that follows easily from a theorem already proved. A lemma is a helper proved in order to prove a bigger theorem; here the new fact comes after, as a consequence."
   }
  ],
  "55-C": [
@@ -322,7 +376,8 @@
     4,
     6
    ],
-   "why": "A ⊕ B = (A − B) ∪ (B − A), the elements in exactly one of the sets. A − B = {1, 3} and B − A = {4, 6}."
+   "why": "A ⊕ B = (A − B) ∪ (B − A), the elements in exactly one of the sets. A − B = {1, 3} and B − A = {4, 6}.",
+   "unordered": true
   },
   {
    "sec": 1,
@@ -342,7 +397,8 @@
     4,
     9
    ],
-   "why": "A has 1s in positions 1, 3, 4, 8, 9, so A = {1, 3, 4, 8, 9}. B = {2, 3, 6, 8}. A − B is the bitwise AND of A with the complement of B, which keeps 1, 4 and 9."
+   "why": "A has 1s in positions 1, 3, 4, 8, 9, so A = {1, 3, 4, 8, 9}. B = {2, 3, 6, 8}. A − B is the bitwise AND of A with the complement of B, which keeps 1, 4 and 9.",
+   "unordered": true
   },
   {
    "sec": 1,
@@ -369,7 +425,8 @@
     5,
     9
    ],
-   "why": "B is the disjoint union of B − A and A ∩ B, so B = {2, 9} ∪ {3, 5}."
+   "why": "B is the disjoint union of B − A and A ∩ B, so B = {2, 9} ∪ {3, 5}.",
+   "unordered": true
   },
   {
    "sec": 1,
@@ -450,7 +507,8 @@
     2,
     3
    ],
-   "why": "f(x) = 0 gives x(x − 2) = 0, so x = 0 or 2. f(x) = 3 gives (x − 3)(x + 1) = 0, so x = 3 or −1. f(x) = 5 gives x = 1 ± √6, which is not an integer. A preimage of a set exists even when f has no inverse function."
+   "why": "f(x) = 0 gives x(x − 2) = 0, so x = 0 or 2. f(x) = 3 gives (x − 3)(x + 1) = 0, so x = 3 or −1. f(x) = 5 gives x = 1 ± √6, which is not an integer. A preimage of a set exists even when f has no inverse function.",
+   "unordered": true
   },
   {
    "sec": 2,
@@ -463,7 +521,255 @@
     2,
     3
    ],
-   "why": "|x| − 1 = 1 gives x = ±2, and |x| − 1 = 2 gives x = ±3."
+   "why": "|x| − 1 = 1 gives x = ±2, and |x| − 1 = 2 gives x = ±3.",
+   "unordered": true
+  },
+  {
+   "sec": 0,
+   "type": "Lecture: sets vs multisets vs sequences",
+   "kind": "mc",
+   "prompt": "Which of these are equal?<br>I. {3, 1, 1, 2} and {1, 2, 3}, as sets.<br>II. {3, 1, 1, 2} and {1, 2, 3}, as multisets.<br>III. (1, 2, 3) and (3, 2, 1), as sequences.",
+   "choices": [
+    "Only I",
+    "Only II",
+    "I and II",
+    "I and III",
+    "None of them"
+   ],
+   "answer": 0,
+   "why": "Sets ignore order and repetition, so I is equal. Multisets keep repetition (1 appears twice on the left, once on the right), so II is not. Sequences keep order, so III is not."
+  },
+  {
+   "sec": 0,
+   "type": "Lecture: sets vs multisets vs sequences",
+   "kind": "num",
+   "prompt": "How many elements does the set {2, 4, 2, {2}, 4, ∅, {∅}} have?",
+   "answer": 5,
+   "why": "Repeats do not count in a set: the elements are 2, 4, {2}, ∅, {∅}. Note {2} ≠ 2 and {∅} ≠ ∅, so all five are different."
+  },
+  {
+   "sec": 0,
+   "type": "Lecture: von Neumann’s natural numbers",
+   "kind": "mc",
+   "prompt": "Von Neumann defines 0 = ∅ and each number as the set of all smaller numbers: 1 = {0}, 2 = {0, 1}, 3 = {0, 1, 2}, 4 = {0, 1, 2, 3}. Which statement is FALSE?",
+   "choices": [
+    "2 ∈ 4",
+    "2 ⊆ 4",
+    "∅ ∈ 1",
+    "{1} ∈ 3",
+    "{1} ⊆ 3"
+   ],
+   "answer": 3,
+   "why": "{1} = {{∅}}. The elements of 3 are 0 = ∅, 1 = {∅}, 2 = {∅, {∅}}, and none of them equals {{∅}}, so {1} ∉ 3. But 1 ∈ 3, so {1} ⊆ 3. Also 2 ∈ 4 (2 is smaller than 4) and 2 = {0, 1} ⊆ 4; ∅ = 0 ∈ 1."
+  },
+  {
+   "sec": 0,
+   "type": "Lecture: von Neumann’s natural numbers",
+   "kind": "num",
+   "prompt": "With von Neumann’s definitions (0 = ∅, n = {0, 1, …, n − 1}), how many of the sets 0, 1, 2, 3, 4 are elements of 𝒫(3)?",
+   "answer": 4,
+   "why": "X ∈ 𝒫(3) means X ⊆ 3 = {0, 1, 2}. The sets 0 = ∅, 1 = {0}, 2 = {0, 1}, 3 = {0, 1, 2} are subsets of 3, but 4 = {0, 1, 2, 3} contains 3 ∉ 3. So 4 of them. (In general m ⊆ n exactly when m ≤ n.)"
+  },
+  {
+   "sec": 0,
+   "type": "Lecture: Russell’s paradox",
+   "kind": "mc",
+   "prompt": "Suppose R = {x : x ∉ x} were a set. What happens?",
+   "choices": [
+    "R ∈ R, so R is a member of itself",
+    "R ∉ R, so R is not a member of itself",
+    "Both R ∈ R and R ∉ R lead to contradictions, so no such set exists",
+    "R = ∅, since no set is a member of itself"
+   ],
+   "answer": 2,
+   "why": "If R ∈ R, then R fails the condition x ∉ x, so R ∉ R. If R ∉ R, then R meets the condition, so R ∈ R. Either case is a contradiction, so naive set-builder notation over “all sets” is inconsistent."
+  },
+  {
+   "sec": 0,
+   "type": "Lecture: Russell’s paradox",
+   "kind": "mc",
+   "prompt": "How does modern set theory (ZFC) avoid Russell’s paradox?",
+   "choices": [
+    "Set-builder notation may only cut out a subset of a set that already exists: {x ∈ A : P(x)}",
+    "It forbids sets whose elements are sets",
+    "It forbids the empty set",
+    "It takes R ∈ R as an axiom"
+   ],
+   "answer": 0,
+   "why": "In ZFC you may only form {x ∈ A : P(x)} for an existing set A; other axioms (power set, union, …) build new sets. Sets of sets and ∅ are allowed."
+  },
+  {
+   "sec": 0,
+   "type": "Lecture: Russell’s paradox",
+   "kind": "tf",
+   "prompt": "True or false: for every set A, the set B = {x ∈ A : x ∉ x} is not an element of A.",
+   "answer": true,
+   "why": "B is a legal set. If B ∈ A, ask whether B ∈ B: B ∈ B ⇒ B ∉ B, and B ∉ B (with B ∈ A) ⇒ B ∈ B. Contradiction either way, so B ∉ A. So no set contains every set."
+  },
+  {
+   "sec": 0,
+   "type": "Textbook: Truth sets",
+   "kind": "list",
+   "prompt": "The truth set of a predicate P is {x in the domain : P(x) is true}. Domain ℤ, P(x): x² &lt; 10. List the truth set.",
+   "answer": [
+    -3,
+    -2,
+    -1,
+    0,
+    1,
+    2,
+    3
+   ],
+   "why": "x² &lt; 10 holds for |x| ≤ 3 (9 &lt; 10) and fails for |x| ≥ 4 (16 ≥ 10). So the truth set is {−3, −2, −1, 0, 1, 2, 3}.",
+   "unordered": true
+  },
+  {
+   "sec": 0,
+   "type": "Textbook: Truth sets",
+   "kind": "num",
+   "prompt": "Domain {1, 2, …, 30}. P(x): “x is a perfect square or x is a multiple of 7.” How many elements does the truth set of P have?",
+   "answer": 9,
+   "why": "Squares: 1, 4, 9, 16, 25 (5 of them). Multiples of 7: 7, 14, 21, 28 (4). No number is in both lists, so 5 + 4 = 9."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Multiset operations",
+   "kind": "num",
+   "prompt": "A multiset counts repeats. For multisets, A ∪ B takes each element with the larger of its two multiplicities. A = {a, a, a, b, c, c}, B = {a, b, b, c, c, c, d}. How many elements (counted with multiplicity) does A ∪ B have?",
+   "answer": 9,
+   "why": "Multiplicities: a: max(3, 1) = 3, b: max(1, 2) = 2, c: max(2, 3) = 3, d: max(0, 1) = 1. Total 3 + 2 + 3 + 1 = 9."
+  },
+  {
+   "sec": 1,
+   "type": "Textbook: Multiset operations",
+   "kind": "num",
+   "prompt": "For multisets, A ∩ B takes the smaller multiplicity and A − B takes max(m<sub>A</sub> − m<sub>B</sub>, 0). With A = {a, a, a, b, c, c} and B = {a, b, b, c, c, c, d}, what is |A ∩ B| + |A − B| (counting multiplicity)?",
+   "answer": 6,
+   "why": "A ∩ B: a 1, b 1, c 2, d 0 → 4 elements. A − B: a 3 − 1 = 2, b 0, c 0, d 0 → 2 elements. Total 6 (which equals |A|, as it should: each copy in A is either matched in B or left over)."
+  },
+  {
+   "sec": 2,
+   "type": "Lecture: the graph of a function",
+   "kind": "mc",
+   "prompt": "The graph of f : A → B is {(a, f(a)) : a ∈ A} ⊆ A × B. Which set is the graph of a function from {1, 2, 3} to {a, b}?",
+   "choices": [
+    "{(1, a), (2, a), (3, b)}",
+    "{(1, a), (2, b)}",
+    "{(1, a), (1, b), (2, a), (3, b)}",
+    "{(a, 1), (b, 2), (b, 3)}"
+   ],
+   "answer": 0,
+   "why": "A graph needs exactly one pair (x, y) for each x in the domain. The second misses 3, the third gives 1 two values, the fourth lies in {a, b} × {1, 2, 3}, not A × B. Two inputs may share an output."
+  },
+  {
+   "sec": 2,
+   "type": "Lecture: the graph of a function",
+   "kind": "num",
+   "prompt": "f : {0, 1, 2, 3} → ℤ, f(x) = x² − 2x. How many points of the graph of f have second coordinate 0?",
+   "answer": 2,
+   "why": "The graph is {(0, 0), (1, −1), (2, 0), (3, 3)}. The pairs (0, 0) and (2, 0) have second coordinate 0."
+  },
+  {
+   "sec": 5,
+   "type": "Lecture: Hilbert’s hotel",
+   "kind": "mc",
+   "prompt": "Hilbert’s hotel has rooms 1, 2, 3, …, all full. A bus arrives with infinitely many passengers in seats 1, 2, 3, …. Which plan gives everyone a room with no two people sharing?",
+   "choices": [
+    "Guest in room n → room n + 1; seat s → room s",
+    "Guest in room n → room 2n; seat s → room s + 1",
+    "Guest in room n → room 2n; seat s → room 2s − 1",
+    "Guest in room n → room 2n − 1; seat s → room 2s + 1"
+   ],
+   "answer": 2,
+   "why": "Guests take the even rooms 2n and passengers the odd rooms 2s − 1; both maps are injective and their ranges do not overlap. The others collide: n + 1 and s both hit room 2; 2n and s + 1 both hit room 2 (n = 1, s = 1); 2n − 1 and 2s + 1 both hit room 3 (n = 2, s = 1)."
+  },
+  {
+   "sec": 5,
+   "type": "Lecture: Hilbert’s hotel",
+   "kind": "num",
+   "prompt": "Rooms 1, 2, 3, … are full and three infinite buses (numbered k = 1, 2, 3, seats s = 1, 2, 3, …) arrive. The guest in room n moves to room 4n, and the passenger in seat s of bus k goes to room 4s − 4 + k. Which room does the passenger in seat 5 of bus 2 get?",
+   "answer": 18,
+   "why": "4·5 − 4 + 2 = 18. The plan works: old guests get multiples of 4, and bus k gets the rooms that leave remainder k on division by 4, so nobody shares."
+  },
+  {
+   "sec": 6,
+   "type": "Lecture: 0.999… = 1 and the diagonal argument",
+   "kind": "tf",
+   "prompt": "True or false: 0.24999… (9 repeating forever) and 0.25 are two different real numbers.",
+   "answer": false,
+   "why": "Let x = 0.24999…. Then 100x = 24.999… = 24 + 0.999… = 25, so x = 0.25. Some reals have two decimal expansions; there is no infinitely small gap between them."
+  },
+  {
+   "sec": 6,
+   "type": "Lecture: 0.999… = 1 and the diagonal argument",
+   "kind": "mc",
+   "prompt": "In the diagonal argument, a student builds y by making its n-th digit 9 − (n-th digit of the n-th number). What can go wrong?",
+   "choices": [
+    "y could end in all 0s or all 9s and so equal a listed number written with a different expansion",
+    "y might not be between 0 and 1",
+    "y could equal the first number in the list exactly digit for digit",
+    "Nothing; any rule that changes each diagonal digit works"
+   ],
+   "answer": 0,
+   "why": "y differs from each listed expansion in a digit, but one number can have two expansions (0.5000… = 0.4999…). If y ends in 0s or 9s it might still equal a listed number. Using only the digits 4 and 5 (as Rosen does) avoids this."
+  },
+  {
+   "sec": 6,
+   "type": "Lecture: algebraic and non-algebraic reals",
+   "kind": "mc",
+   "prompt": "A real number is algebraic if it is a root of a nonzero polynomial with integer coefficients. Cantor showed the algebraic numbers are countable. What follows?",
+   "choices": [
+    "Some real numbers are not algebraic",
+    "Every real number is algebraic",
+    "The algebraic numbers are uncountable",
+    "Every irrational number is not algebraic"
+   ],
+   "answer": 0,
+   "why": "ℝ is uncountable, so a countable subset cannot be all of ℝ. (√2 is irrational yet algebraic, root of x² − 2, so the last choice is false.)"
+  },
+  {
+   "sec": 6,
+   "type": "Lecture: algebraic and non-algebraic reals",
+   "kind": "tf",
+   "prompt": "True or false: the set of real numbers that are NOT algebraic is uncountable.",
+   "answer": true,
+   "why": "ℝ = (algebraic) ∪ (non-algebraic). If the non-algebraic reals were countable, ℝ would be a union of two countable sets, hence countable. Contradiction."
+  },
+  {
+   "sec": 6,
+   "type": "Lecture: algebraic and non-algebraic reals",
+   "kind": "mc",
+   "prompt": "Which equation shows that 1 + √3 is algebraic?",
+   "choices": [
+    "x² − 2x − 2 = 0",
+    "x² + 2x − 2 = 0",
+    "x² − 2x + 2 = 0",
+    "x² − 3 = 0"
+   ],
+   "answer": 0,
+   "why": "x = 1 + √3 gives (x − 1)² = 3, so x² − 2x + 1 = 3, i.e. x² − 2x − 2 = 0, with integer coefficients."
+  },
+  {
+   "sec": 6,
+   "type": "Lecture: the continuum hypothesis",
+   "kind": "mc",
+   "prompt": "The continuum hypothesis says…",
+   "choices": [
+    "no set has cardinality strictly between |ℕ| and |ℝ|",
+    "|ℝ| = |ℕ|",
+    "|𝒫(ℝ)| = |ℝ|",
+    "every infinite set is countable"
+   ],
+   "answer": 0,
+   "why": "Cantor proved |ℕ| &lt; |ℝ| and asked whether any size lies strictly between. The other three statements are simply false (Cantor’s theorems)."
+  },
+  {
+   "sec": 6,
+   "type": "Lecture: the continuum hypothesis",
+   "kind": "tf",
+   "prompt": "True or false: Gödel (1938) and Cohen (1963) showed that the usual axioms of set theory (ZFC) can neither prove nor disprove the continuum hypothesis.",
+   "answer": true,
+   "why": "There are models of ZFC where |ℝ| is the next infinity after |ℕ| and others with sizes in between, so ZFC settles neither way."
   }
  ],
  "55-D": [
@@ -540,7 +846,8 @@
     5,
     7
    ],
-   "why": "If n = ab with a, b > 1, then 2ᵃ − 1 divides 2ⁿ − 1, so n must be prime. That rules out 4, 6, 8, 9, 10. Then 3, 7, 31, 127 are prime, but 2¹¹ − 1 = 2047 = 23·89. A prime n is necessary, not sufficient."
+   "why": "If n = ab with a, b > 1, then 2ᵃ − 1 divides 2ⁿ − 1, so n must be prime. That rules out 4, 6, 8, 9, 10. Then 3, 7, 31, 127 are prime, but 2¹¹ − 1 = 2047 = 23·89. A prime n is necessary, not sufficient.",
+   "unordered": true
   },
   {
    "sec": 0,
@@ -559,7 +866,8 @@
     4,
     10
    ],
-   "why": "Factor: 2x² + 5x + 3 = (2x + 3)(x + 1). Since 11 is prime, one factor must be ≡ 0. x + 1 ≡ 0 gives x = 10. 2x ≡ −3 ≡ 8 gives x ≡ 4, using 2⁻¹ = 6 mod 11. Check: 2·16 + 20 + 3 = 55 ≡ 0."
+   "why": "Factor: 2x² + 5x + 3 = (2x + 3)(x + 1). Since 11 is prime, one factor must be ≡ 0. x + 1 ≡ 0 gives x = 10. 2x ≡ −3 ≡ 8 gives x ≡ 4, using 2⁻¹ = 6 mod 11. Check: 2·16 + 20 + 3 = 55 ≡ 0.",
+   "unordered": true
   },
   {
    "sec": 3,
@@ -570,7 +878,66 @@
     1,
     9
    ],
-   "why": "Multiply by 5⁻¹ = 8: 40x² + 16x + 48 ≡ x² + 3x + 9 (mod 13). Trying values, x = 1 gives 5 + 2 + 6 = 13 ≡ 0. The roots of x² + 3x + 9 add to −3, so the other is −3 − 1 = −4 ≡ 9. Check: 5·81 + 18 + 6 = 429 = 33·13."
+   "why": "Multiply by 5⁻¹ = 8: 40x² + 16x + 48 ≡ x² + 3x + 9 (mod 13). Trying values, x = 1 gives 5 + 2 + 6 = 13 ≡ 0. The roots of x² + 3x + 9 add to −3, so the other is −3 − 1 = −4 ≡ 9. Check: 5·81 + 18 + 6 = 429 = 33·13.",
+   "unordered": true
+  },
+  {
+   "sec": 0,
+   "type": "Lecture: the sieve of Eratosthenes",
+   "kind": "num",
+   "prompt": "You use the sieve of Eratosthenes to find all primes ≤ 150. What is the largest prime whose multiples you actually need to cross out?",
+   "answer": 11,
+   "why": "A composite n ≤ 150 has a prime factor ≤ √150 ≈ 12.2. The primes up to 12 are 2, 3, 5, 7, 11, so after crossing out multiples of 11 everything left is prime."
+  },
+  {
+   "sec": 0,
+   "type": "Lecture: the sieve of Eratosthenes",
+   "kind": "list",
+   "prompt": "Run the sieve on 2, 3, …, 60 but stop after crossing out the multiples of 2 and of 3 (keeping 2 and 3 themselves). Which composite numbers are still not crossed out?",
+   "answer": [
+    25,
+    35,
+    49,
+    55
+   ],
+   "why": "Survivors are 2, 3 and the numbers not divisible by 2 or 3. The composites among them have smallest prime factor 5 or 7: 25 = 5², 35 = 5·7, 49 = 7², 55 = 5·11.",
+   "unordered": true
+  },
+  {
+   "sec": 0,
+   "type": "Lecture: what is known about the primes",
+   "kind": "mc",
+   "prompt": "Which of these is still an open problem?",
+   "choices": [
+    "There are infinitely many primes p with p + 2 also prime",
+    "There are infinitely many primes",
+    "For every n ≥ 2 there is a prime p with n &lt; p &lt; 2n",
+    "π(x) / (x / ln x) → 1 as x → ∞"
+   ],
+   "answer": 0,
+   "why": "The twin prime conjecture is unproved. Euclid proved infinitely many primes, Bertrand’s postulate (n &lt; p &lt; 2n) is a theorem, and the last is the prime number theorem (1896)."
+  },
+  {
+   "sec": 0,
+   "type": "Lecture: what is known about the primes",
+   "kind": "mc",
+   "prompt": "By the prime number theorem, π(x) ≈ x / ln x. Which is closest to this estimate for π(10⁶), the number of primes up to one million?",
+   "choices": [
+    "7,200",
+    "72,000",
+    "145,000",
+    "500,000"
+   ],
+   "answer": 1,
+   "why": "10⁶ / ln(10⁶) = 10⁶ / 13.8 ≈ 72,400. (The true value is 78,498; the estimate is off by under 10%.)"
+  },
+  {
+   "sec": 0,
+   "type": "Lecture: what is known about the primes",
+   "kind": "tf",
+   "prompt": "True or false: Bertrand’s postulate (for every n ≥ 2 there is a prime p with n &lt; p &lt; 2n) by itself implies there are infinitely many primes.",
+   "answer": true,
+   "why": "Given any prime q, apply it with n = q to get a prime strictly larger than q. So there is no largest prime."
   }
  ],
  "55-F": [
@@ -771,7 +1138,8 @@
     13,
     18
    ],
-   "why": "Only the chain 3 → 8 → 13 → 18 → … is forced. To cover every n ≥ 3 you would need five base cases P(3), …, P(7)."
+   "why": "Only the chain 3 → 8 → 13 → 18 → … is forced. To cover every n ≥ 3 you would need five base cases P(3), …, P(7).",
+   "unordered": true
   },
   {
    "sec": 1,
@@ -788,6 +1156,66 @@
    "prompt": "Compute 1·1! + 2·2! + 3·3! + 4·4! + 5·5! + 6·6!.",
    "answer": 5039,
    "why": "The partial sums 1, 5, 23, 119 are each one less than a factorial, which suggests Σ_{k=1}^{n} k·k! = (n + 1)! − 1. Induction: (n + 1)! − 1 + (n + 1)(n + 1)! = (n + 2)! − 1. For n = 6: 7! − 1 = 5039."
+  },
+  {
+   "sec": 0,
+   "type": "Textbook: Product notation",
+   "kind": "num",
+   "prompt": "∏ means product, as Σ means sum. Evaluate ∏<sub>k=1</sub><sup>5</sup> (k + 1)/k.",
+   "answer": 6,
+   "why": "(2/1)(3/2)(4/3)(5/4)(6/5): each numerator cancels the next denominator (telescoping), leaving 6/1 = 6."
+  },
+  {
+   "sec": 0,
+   "type": "Textbook: Product notation",
+   "kind": "num",
+   "prompt": "Evaluate ∏<sub>j=0</sub><sup>3</sup> 2<sup>j</sup>.",
+   "answer": 64,
+   "why": "2⁰·2¹·2²·2³ = 2<sup>0+1+2+3</sup> = 2⁶ = 64. A product of powers of 2 is 2 to the sum of the exponents."
+  },
+  {
+   "sec": 2,
+   "type": "Lecture: Pie fights (induction on odd n)",
+   "kind": "mc",
+   "prompt": "Claim: if n ≥ 3 is odd and n people stand so that all pairwise distances are different, and each throws a pie at the nearest person, then someone is not hit. An induction proof of this claim should use which base case and step?",
+   "choices": [
+    "Base n = 1; step k → k + 1",
+    "Base n = 3; step k → k + 1",
+    "Base n = 3; step k → k + 2 (odd k)",
+    "Base n = 2; step k → 2k"
+   ],
+   "answer": 2,
+   "why": "The claim is only about odd n, so the step must go from one odd number to the next, k → k + 2, starting at the smallest case n = 3. (A k → k + 1 step would have to handle even n, where the claim is false.)"
+  },
+  {
+   "sec": 2,
+   "type": "Lecture: Pie fights (induction on odd n)",
+   "kind": "mc",
+   "prompt": "In the inductive step of the pie-fight proof (k + 2 people, k odd), let A and B be the two people who are closest together. What is the key case split?",
+   "choices": [
+    "Either someone else throws at A or B, so k + 2 pies hit at most k + 1 people; or nobody else does, so remove A and B and use the hypothesis on the other k people",
+    "Either A throws at B or B throws at A, so one of them is not hit",
+    "Remove one person at random and use the hypothesis on the other k + 1 people",
+    "Pair everyone up with their nearest person; since k + 2 is odd one person is left unpaired and is not hit"
+   ],
+   "answer": 0,
+   "why": "A and B throw at each other. If someone else also throws at A or B, two pies land on one person, so the k + 2 pies hit at most k + 1 people. If not, the other k people throw only among themselves (their nearest people are unchanged), and the hypothesis for k gives someone not hit. The last option is wrong because nearest-neighbour relations need not form pairs."
+  },
+  {
+   "sec": 2,
+   "type": "Lecture: Pie fights (induction on odd n)",
+   "kind": "num",
+   "prompt": "Five people stand on a line at positions 0, 1, 3, 7 and 15 (all pairwise distances are different). Each throws a pie at the nearest person. How many people are not hit?",
+   "answer": 1,
+   "why": "0 → 1, 1 → 0, 3 → 1, 7 → 3, 15 → 7. The hit people are 0, 1, 3 and 7, so only the person at 15 is not hit: <b>1</b>."
+  },
+  {
+   "sec": 2,
+   "type": "Lecture: Pie fights (induction on odd n)",
+   "kind": "tf",
+   "prompt": "True or false: with an even number of people (all distances different), it is possible that everyone is hit by a pie.",
+   "answer": true,
+   "why": "True. For example, 4 people at positions 0, 1, 10 and 12 on a line: 0 and 1 throw at each other, and 10 and 12 throw at each other. This is why the theorem needs n odd."
   }
  ],
  "55-H": [
@@ -866,6 +1294,22 @@
    "prompt": "lsearch(i): if aᵢ = x return i; if i = n return 0; else return lsearch(i + 1). With n = 10 and x not in the list, how many calls are made, starting with lsearch(1)?",
    "answer": 10,
    "why": "Each call checks one position and recurses until i = n. Calls i = 1, …, 10 all happen, and the 10th returns 0."
+  },
+  {
+   "sec": 0,
+   "type": "Textbook: Recurrence models (interest, population)",
+   "kind": "num",
+   "prompt": "An account starts with $2000. Each year it earns 5% interest, and then $100 is added. So a<sub>0</sub> = 2000 and a<sub>n</sub> = 1.05·a<sub>n−1</sub> + 100. Find a<sub>3</sub> (in dollars).",
+   "answer": 2630.5,
+   "why": "a₁ = 2100 + 100 = 2200, a₂ = 2310 + 100 = 2410, a₃ = 2530.5 + 100 = 2630.5."
+  },
+  {
+   "sec": 0,
+   "type": "Textbook: Recurrence models (interest, population)",
+   "kind": "num",
+   "prompt": "A fish population triples each year, and then 50 fish are removed: p<sub>n</sub> = 3p<sub>n−1</sub> − 50, with p<sub>0</sub> = 40. Find p<sub>3</sub>.",
+   "answer": 430,
+   "why": "p₁ = 120 − 50 = 70, p₂ = 210 − 50 = 160, p₃ = 480 − 50 = 430."
   }
  ],
  "55-I": [
@@ -916,6 +1360,82 @@
    "prompt": "A convex polygon has exactly 35 diagonals. How many sides does it have?",
    "answer": 10,
    "why": "n(n − 3)/2 = 35 gives n² − 3n − 70 = 0 = (n − 10)(n + 7), so n = 10."
+  },
+  {
+   "sec": 3,
+   "type": "Lecture: A multiple written with 0s and 1s",
+   "kind": "num",
+   "prompt": "The pigeonhole proof that 12 has a positive multiple written only with 0s and 1s looks at 1, 11, 111, 1111, … mod 12 and stops at the first repeated remainder. Subtracting the two numbers with the same remainder gives which multiple of 12?",
+   "answer": 11100,
+   "why": "Remainders mod 12: 1 → 1, 11 → 11, 111 → 3, 1111 → 7, 11111 → 11. The first repeat is 11 and 11111, so 11111 − 11 = <b>11100</b> = 12 · 925, written with 0s and 1s."
+  },
+  {
+   "sec": 3,
+   "type": "Lecture: A multiple written with 0s and 1s",
+   "kind": "mc",
+   "prompt": "To show every positive integer n has a positive multiple written only with 0s and 1s, the proof takes the numbers 1, 11, 111, … with up to n + 1 ones. Why n + 1 of them?",
+   "choices": [
+    "There are only n possible remainders mod n, so two of the n + 1 numbers share a remainder and their difference is divisible by n",
+    "One of them must itself be divisible by n",
+    "Their sum is divisible by n + 1",
+    "The n + 1 numbers are pairwise relatively prime"
+   ],
+   "answer": 0,
+   "why": "n + 1 pigeons (the numbers) into n pigeonholes (remainders 0, …, n − 1). If a and b (b > a) share a remainder, n divides b − a, and b − a is a block of 1s followed by 0s."
+  },
+  {
+   "sec": 3,
+   "type": "Lecture: A multiple written with 0s and 1s",
+   "kind": "num",
+   "prompt": "What is the smallest positive multiple of 6 whose decimal digits are all 0s and 1s?",
+   "answer": 1110,
+   "why": "It must be even (last digit 0) and divisible by 3 (digit sum a multiple of 3, so at least three 1s). The smallest such number is <b>1110</b> = 6 · 185."
+  },
+  {
+   "sec": 3,
+   "type": "Lecture: No perfect compression",
+   "kind": "num",
+   "prompt": "How many bit strings have length at most 9 (counting the empty string)?",
+   "answer": 1023,
+   "why": "2⁰ + 2¹ + ⋯ + 2⁹ = 2¹⁰ − 1 = <b>1023</b>. This is fewer than the 2¹⁰ = 1024 files of length 10, so no one-to-one compressor can shorten every 10-bit file (pigeonhole)."
+  },
+  {
+   "sec": 3,
+   "type": "Lecture: No perfect compression",
+   "kind": "num",
+   "prompt": "A lossless compressor is one-to-one on the 4096 files of exactly 12 bits. At least how many of these files must be sent to an output of length 12 or more?",
+   "answer": 1,
+   "why": "There are only 2⁰ + ⋯ + 2¹¹ = 2¹² − 1 = 4095 strings shorter than 12 bits. Being one-to-one, at most 4095 files can go to them, so at least <b>1</b> file is not shortened."
+  },
+  {
+   "sec": 4,
+   "type": "Lecture: How big is n!?",
+   "kind": "mc",
+   "prompt": "Which bounds on n! hold for <b>every</b> n ≥ 1 (as stated in lecture)?",
+   "choices": [
+    "(n/3)ⁿ ≤ n! ≤ nⁿ",
+    "(n/2)ⁿ ≤ n! ≤ nⁿ",
+    "nⁿ ≤ n! ≤ (2n)ⁿ",
+    "(n/3)ⁿ ≤ n! ≤ (n/2)ⁿ"
+   ],
+   "answer": 0,
+   "why": "n! = n(n − 1)⋯1 ≤ n·n⋯n = nⁿ, and (n/3)ⁿ ≤ n! (proved by induction). (n/2)ⁿ ≤ n! fails at n = 6: 3⁶ = 729 > 720 = 6!. n! ≤ (n/2)ⁿ fails at n = 1."
+  },
+  {
+   "sec": 4,
+   "type": "Lecture: How big is n!?",
+   "kind": "num",
+   "prompt": "Use the lower bound (n/3)ⁿ ≤ n! with n = 30. It gives 30! ≥ 10<sup>k</sup>. What is the largest k this bound gives directly?",
+   "answer": 30,
+   "why": "(30/3)³⁰ = 10³⁰, so 30! ≥ 10³⁰: at least 31 digits. (In fact 30! ≈ 2.65 × 10³², which has 33 digits, and the upper bound 30³⁰ ≈ 2 × 10⁴⁴ is much weaker.)"
+  },
+  {
+   "sec": 4,
+   "type": "Lecture: How big is n!?",
+   "kind": "tf",
+   "prompt": "True or false: (n/2)ⁿ ≤ n! for every n ≥ 1.",
+   "answer": false,
+   "why": "False. At n = 6: (6/2)⁶ = 729 but 6! = 720. The lecture’s lower bound uses n/3 instead."
   }
  ],
  "55-J": [
@@ -1060,6 +1580,92 @@
    "prompt": "A word appears in 10% of spam and 5% of non-spam. 40% of all messages are spam. Given that a message contains the word, what is the probability it is spam? (a/b)",
    "answer": "4/7",
    "why": "p(S | w) = 0.10·0.4/(0.10·0.4 + 0.05·0.6) = 0.04/0.07 = 4/7. The prior matters: with a 50/50 prior the answer would be 2/3."
+  },
+  {
+   "sec": 0,
+   "type": "Lecture: Poker hands",
+   "kind": "num",
+   "prompt": "A deck has 9 ranks in each of 4 suits (36 cards). A 5-card hand is dealt, all hands equally likely. What is the probability of a <b>full house</b> (3 cards of one rank and 2 of another)? (a/b in lowest terms)",
+   "answer": "6/1309",
+   "why": "Choose the rank for the triple (9) and its suits C(4, 3) = 4, then the rank for the pair (8) and its suits C(4, 2) = 6: 9·4·8·6 = 1728 hands. C(36, 5) = 376992, and 1728/376992 = <b>6/1309</b>."
+  },
+  {
+   "sec": 0,
+   "type": "Lecture: Poker hands",
+   "kind": "num",
+   "prompt": "Same 36-card deck (9 ranks × 4 suits), 5-card hand. What is the probability of <b>two pair</b> (two cards of one rank, two of a second rank, and a fifth card of a third rank)? (a/b in lowest terms)",
+   "answer": "18/187",
+   "why": "Choose the two pair ranks as a set: C(9, 2) = 36 (not 9·8, which counts each hand twice). Suits for each pair: C(4, 2)² = 36. The fifth card is any of the 36 − 8 = 28 cards of other ranks. 36·36·28 = 36288, and 36288/376992 = <b>18/187</b>."
+  },
+  {
+   "sec": 2,
+   "type": "Lecture: Monty Hall",
+   "kind": "num",
+   "prompt": "Monty Hall with 4 doors: one car, three goats. You pick a door. The host, who knows where the car is, opens one of the other three doors showing a goat. You then switch to one of the two remaining closed doors, chosen at random. What is the probability you win the car? (a/b)",
+   "answer": "3/8",
+   "why": "Total probability over your first pick. If it was the car (probability 1/4), switching loses. If it was a goat (probability 3/4), the car is behind one of the 2 doors you might switch to, so you win with probability 1/2. p(win) = 1/4·0 + 3/4·1/2 = <b>3/8</b>, better than the 1/4 for staying."
+  },
+  {
+   "sec": 2,
+   "type": "Lecture: Monty Hall",
+   "kind": "num",
+   "prompt": "Three doors, one car. You pick door 1. This time the host does <b>not</b> know where the car is: he opens door 2 or door 3 at random, and it happens to show a goat. Given that, what is the probability you win by switching? (a/b)",
+   "answer": "1/2",
+   "why": "Outcomes (car, door opened), each with probability 1/6: (1,2), (1,3), (2,3), (3,2) show a goat; (2,2) and (3,3) reveal the car. Among the 4 goat outcomes, switching wins in (2,3) and (3,2): 2/4 = <b>1/2</b>. The 2/3 answer needs a host who always shows a goat on purpose."
+  },
+  {
+   "sec": 2,
+   "type": "Lecture: Randomized response surveys",
+   "kind": "num",
+   "prompt": "Survey: each person secretly rolls a fair die. On 1 or 2 they answer “yes” no matter what; otherwise they answer the sensitive question honestly. 45% of answers are “yes”. Estimate p(honest answer is yes). (a/b)",
+   "answer": "7/40",
+   "why": "Total probability: p(yes) = p(yes | 1 or 2)·1/3 + p(yes | 3–6)·2/3, so 0.45 = 1/3 + (2/3)x. Then x = (0.45 − 1/3)·3/2 = 0.175 = <b>7/40</b>."
+  },
+  {
+   "sec": 2,
+   "type": "Lecture: Randomized response surveys",
+   "kind": "num",
+   "prompt": "Survey: each person flips a fair coin. Heads: answer “no” no matter what. Tails: answer honestly. 30% of all answers are “yes”. Estimate p(honest answer is yes). (a/b)",
+   "answer": "3/5",
+   "why": "Only tails-flippers can say yes: p(yes) = x·1/2 + 0·1/2 = 0.30, so x = <b>3/5</b>."
+  },
+  {
+   "sec": 6,
+   "type": "Lecture: Birthday rule of thumb",
+   "kind": "num",
+   "prompt": "50 people each pick a number from 1 to 10000 uniformly and independently. Use the union bound over pairs to give an upper bound on the probability that some two pick the same number. (a/b in lowest terms)",
+   "answer": "49/400",
+   "why": "Each of the C(50, 2) = 1225 pairs matches with probability 1/10000, so p(some match) ≤ 1225/10000 = <b>49/400</b> ≈ 0.12. This is the rule of thumb C(n, 2)/d."
+  },
+  {
+   "sec": 6,
+   "type": "Lecture: Birthday rule of thumb",
+   "kind": "mc",
+   "prompt": "Random 40-bit IDs are generated (d = 2⁴⁰ possible IDs). By the rule of thumb (collision becomes likely once C(n, 2) is about d), roughly how many IDs can you make before a repeat becomes likely?",
+   "choices": [
+    "About 2²⁰ (around a million)",
+    "About 2⁴⁰",
+    "About 2³⁹",
+    "About 40"
+   ],
+   "answer": 0,
+   "why": "C(n, 2) ≈ n²/2 ≈ 2⁴⁰ when n ≈ 2^20.5, so on the order of 2²⁰ ≈ 10⁶. Repeats show up around √d, far sooner than d."
+  },
+  {
+   "sec": 6,
+   "type": "Lecture: Squarefree numbers and infinitely many primes",
+   "kind": "num",
+   "prompt": "A number is squarefree if no k² with k ≥ 2 divides it. Suppose (for a contradiction) the only primes were 2, 3, 5, 7. How many positive squarefree integers would there be (counting 1)?",
+   "answer": 16,
+   "why": "A squarefree number is a product of distinct primes, so it is determined by which of the 4 primes divide it: 2⁴ = <b>16</b>. The probabilistic argument then shows a random number in 1..n is squarefree with probability bounded away from 0, which is impossible if there are only 16 of them and n is large."
+  },
+  {
+   "sec": 6,
+   "type": "Lecture: Squarefree numbers and infinitely many primes",
+   "kind": "num",
+   "prompt": "How many of the integers 1, 2, …, 100 are squarefree?",
+   "answer": 61,
+   "why": "Non-squarefree numbers ≤ 100 are divisible by 4, 9, 25 or 49: 25 + 11 + 4 + 2 = 42, minus overlaps 36 (2), 100 (1): 42 − 3 = 39. So 100 − 39 = <b>61</b>."
   }
  ],
  "55-L": [
@@ -1067,7 +1673,7 @@
    "sec": 1,
    "type": "Textbook: Law of total expectation",
    "kind": "num",
-   "prompt": "Flip a fair coin. On heads roll one fair die and record its value; on tails roll two fair dice and record their sum. What is the expected recorded value? (a/b)",
+   "prompt": "Flip a fair coin. On heads roll one fair die and record its value; on tails roll two fair dice and record their sum. Using the law of total expectation, E(X) = E(X | H)p(H) + E(X | T)p(T), what is the expected recorded value? (a/b)",
    "answer": "21/4",
    "why": "E(X) = E(X | H)p(H) + E(X | T)p(T) = 3.5·(1/2) + 7·(1/2) = 5.25 = 21/4."
   },
@@ -1075,7 +1681,7 @@
    "sec": 1,
    "type": "Textbook: Law of total expectation",
    "kind": "num",
-   "prompt": "You choose urn A with probability 1/3 or urn B with probability 2/3. The value drawn from A has mean 4 and from B has mean 10. What is the expected value drawn?",
+   "prompt": "You choose urn A with probability 1/3 or urn B with probability 2/3. The value drawn from A has mean 4 and from B has mean 10. Using the law of total expectation, E(X) = E(X | A)p(A) + E(X | B)p(B), what is the expected value drawn?",
    "answer": 8,
    "why": "E(X) = 4·(1/3) + 10·(2/3) = 4/3 + 20/3 = 8."
   },
@@ -1094,6 +1700,46 @@
    "prompt": "Linear search on a list of 8 items uses i comparisons if x is the i-th item and 8 comparisons if x is absent. x is present with probability 3/4 (then at a uniformly random position). Expected number of comparisons? (a/b)",
    "answer": "43/8",
    "why": "E = (3/4)·(1 + ⋯ + 8)/8 + (1/4)·8 = (3/4)(9/2) + 2 = 27/8 + 16/8 = 43/8."
+  },
+  {
+   "sec": 1,
+   "type": "Lecture: Chasing losses (the martingale)",
+   "kind": "num",
+   "prompt": "Bob bets $1 on a game he wins with probability 2/5 (a win pays the amount bet). After each loss he doubles the bet; he stops at his first win. He has $15, so he can afford the bets 1, 2, 4, 8. Find his expected profit in dollars. (a/b)",
+   "answer": "-671/625",
+   "why": "He nets +$1 unless he loses all four bets, which has probability (3/5)⁴ = 81/625; then he loses 1 + 2 + 4 + 8 = $15. E = 1·(544/625) − 15·(81/625) = (544 − 1215)/625 = <b>−671/625</b> ≈ −$1.07."
+  },
+  {
+   "sec": 1,
+   "type": "Lecture: Chasing losses (the martingale)",
+   "kind": "num",
+   "prompt": "Same doubling strategy, now on a fair coin (win probability 1/2), with $63 so he can afford bets 1, 2, 4, 8, 16, 32. What is his expected profit?",
+   "answer": 0,
+   "why": "He wins $1 with probability 1 − 1/64 and loses $63 with probability (1/2)⁶ = 1/64. E = 63/64 − 63/64 = <b>0</b>. Doubling cannot turn a fair game into a winning one; it trades many small wins for a rare large loss."
+  },
+  {
+   "sec": 6,
+   "type": "Lecture: Chebyshev for polls (p(1 − p) ≤ 1/4)",
+   "kind": "num",
+   "prompt": "500 people are chosen at random and asked a yes/no question; each says yes independently with an unknown probability p. Let X be the number of yes answers. Using Chebyshev’s inequality p(|X − E(X)| ≥ r) ≤ V(X)/r² and the fact that p(1 − p) ≤ 1/4, give an upper bound, valid for every p, on the probability that the proportion X/500 differs from p by at least 0.1.",
+   "answer": 0.05,
+   "why": "X is binomial: E(X) = 500p, V(X) = 500p(1 − p) ≤ 125. The proportion is off by ≥ 0.1 exactly when |X − 500p| ≥ 50, so the probability is at most 125/50² = 125/2500 = 0.05."
+  },
+  {
+   "sec": 6,
+   "type": "Lecture: Chebyshev for polls (p(1 − p) ≤ 1/4)",
+   "kind": "num",
+   "prompt": "A pollster wants Chebyshev’s inequality to guarantee, whatever the true yes-probability p is, that the sample proportion X/n is within 0.04 of p except with probability at most 0.1. Using p(1 − p) ≤ 1/4, what is the smallest number n of randomly chosen people that works?",
+   "answer": 1563,
+   "why": "p(|X/n − p| ≥ 0.04) = p(|X − np| ≥ 0.04n) ≤ np(1 − p)/(0.04n)² ≤ 1/(4·0.0016·n) = 156.25/n. Need 156.25/n ≤ 0.1, i.e. n ≥ 1562.5, so n = 1563."
+  },
+  {
+   "sec": 6,
+   "type": "Lecture: Chebyshev for polls (p(1 − p) ≤ 1/4)",
+   "kind": "tf",
+   "prompt": "True or false: the Chebyshev bound for a random poll of n people needs a larger n when the whole population is larger (say a country instead of a city), even if the sample is chosen at random.",
+   "answer": false,
+   "why": "The bound V(X)/r² = np(1 − p)/r² ≤ n/(4r²) involves only n, p and the error r, never the population size. A random sample of the same size gives the same guarantee for a city or a country."
   }
  ],
  "55-M": [
@@ -1107,7 +1753,8 @@
     5,
     6
    ],
-   "why": "2 is not linear (a square). 3 is not homogeneous (the + 1). 4 does not have a constant coefficient (n). 1, 5 and 6 have the form c₁aₙ₋₁ + ⋯ + cₖaₙ₋ₖ with constant c’s."
+   "why": "2 is not linear (a square). 3 is not homogeneous (the + 1). 4 does not have a constant coefficient (n). 1, 5 and 6 have the form c₁aₙ₋₁ + ⋯ + cₖaₙ₋ₖ with constant c’s.",
+   "unordered": true
   },
   {
    "sec": 2,
@@ -1176,6 +1823,70 @@
    "prompt": "Catalan numbers satisfy C₀ = 1 and Cₙ = C₀Cₙ₋₁ + C₁Cₙ₋₂ + ⋯ + Cₙ₋₁C₀. Given C₀, …, C₄ = 1, 1, 2, 5, 14, compute C₅.",
    "answer": 42,
    "why": "C₅ = 1·14 + 1·5 + 2·2 + 5·1 + 14·1 = 14 + 5 + 4 + 5 + 14 = 42."
+  },
+  {
+   "sec": 3,
+   "type": "Lecture: Fibonacci closed form (f₀ = f₁ = 1)",
+   "kind": "mc",
+   "prompt": "With the course’s convention f₀ = f₁ = 1 and fₙ = fₙ₋₁ + fₙ₋₂, write fₙ = α₁φⁿ + α₂ψⁿ where φ = (1 + √5)/2 and ψ = (1 − √5)/2. What is α₁?",
+   "choices": [
+    "1/√5",
+    "(1 + √5)/(2√5)",
+    "(√5 − 1)/(2√5)",
+    "1/2"
+   ],
+   "answer": 1,
+   "why": "f₀ = 1 gives α₁ + α₂ = 1 and f₁ = 1 gives α₁φ + α₂ψ = 1. Subtracting ψ times the first equation: α₁(φ − ψ) = 1 − ψ = φ, and φ − ψ = √5, so α₁ = φ/√5 = (1 + √5)/(2√5). (1/√5 is the answer for the other convention f₀ = 0, f₁ = 1.)"
+  },
+  {
+   "sec": 3,
+   "type": "Lecture: Fibonacci closed form (f₀ = f₁ = 1)",
+   "kind": "mc",
+   "prompt": "Let φ = (1 + √5)/2 and ψ = (1 − √5)/2. Which closed form gives the course’s Fibonacci numbers f₀ = f₁ = 1, f₂ = 2, f₃ = 3, … for every n ≥ 0?",
+   "choices": [
+    "(φⁿ − ψⁿ)/√5",
+    "(φⁿ⁺¹ − ψⁿ⁺¹)/√5",
+    "(φⁿ⁻¹ − ψⁿ⁻¹)/√5",
+    "(φⁿ⁺¹ + ψⁿ⁺¹)/√5"
+   ],
+   "answer": 1,
+   "why": "Since α₁ = φ/√5 and α₂ = −ψ/√5, fₙ = (φ·φⁿ − ψ·ψⁿ)/√5 = (φⁿ⁺¹ − ψⁿ⁺¹)/√5. Check: n = 0 gives (φ − ψ)/√5 = 1 and n = 1 gives (φ² − ψ²)/√5 = (φ + ψ)(φ − ψ)/√5 = 1. The form (φⁿ − ψⁿ)/√5 gives 0 at n = 0, the other convention."
+  },
+  {
+   "sec": 3,
+   "type": "Lecture: Fibonacci closed form (f₀ = f₁ = 1)",
+   "kind": "num",
+   "prompt": "A fair coin is flipped 12 times. Let aₙ be the number of length-n flip sequences with no two heads in a row (a₀ = 1, a₁ = 2, aₙ = aₙ₋₁ + aₙ₋₂). How many of the 2¹² sequences of 12 flips have no two heads in a row?",
+   "answer": 377,
+   "why": "A good sequence starts with T followed by any good sequence of length n − 1, or with HT followed by any good sequence of length n − 2, so aₙ = aₙ₋₁ + aₙ₋₂. With a₀ = 1, a₁ = 2 this is aₙ = fₙ₊₁ in the course’s numbering: 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, so a₁₂ = 377."
+  },
+  {
+   "sec": 5,
+   "type": "Textbook: General solution from the roots",
+   "kind": "mc",
+   "prompt": "The recurrence aₙ = 3aₙ₋₁ − 4aₙ₋₃ has characteristic equation r³ − 3r² + 4 = (r − 2)²(r + 1) = 0. What is its general solution?",
+   "choices": [
+    "α₁2ⁿ + α₂(−1)ⁿ",
+    "(α₁ + α₂n)2ⁿ + α₃(−1)ⁿ",
+    "α₁2ⁿ + α₂2ⁿ + α₃(−1)ⁿ",
+    "α₁2ⁿ + (α₂ + α₃n)(−1)ⁿ"
+   ],
+   "answer": 1,
+   "why": "2 is a double root, so 2ⁿ and n·2ⁿ are both solutions; −1 is a simple root giving (−1)ⁿ. Three roots counted with multiplicity give three free constants: aₙ = (α₁ + α₂n)2ⁿ + α₃(−1)ⁿ. Writing α₁2ⁿ + α₂2ⁿ only has two independent constants."
+  },
+  {
+   "sec": 5,
+   "type": "Textbook: General solution from the roots",
+   "kind": "mc",
+   "prompt": "A linear homogeneous recurrence with constant coefficients has characteristic roots 3 (multiplicity 3), −2 (multiplicity 2) and 1 (multiplicity 1). Which term does NOT appear in its general solution?",
+   "choices": [
+    "n²·3ⁿ",
+    "n·(−2)ⁿ",
+    "1 (the root 1 to the power n)",
+    "n³·3ⁿ"
+   ],
+   "answer": 3,
+   "why": "A root r of multiplicity m contributes rⁿ, n·rⁿ, …, nᵐ⁻¹·rⁿ. For 3 (m = 3): 3ⁿ, n3ⁿ, n²3ⁿ; for −2: (−2)ⁿ, n(−2)ⁿ; for 1: 1ⁿ = 1. The power n³ would need multiplicity 4."
   }
  ],
  "55-N": [
@@ -1209,7 +1920,7 @@
    "kind": "num",
    "prompt": "In the inclusion–exclusion formula for the union of 7 sets, how many terms are intersections of exactly 3 sets?",
    "answer": 35,
-   "why": "One for each 3-element subset of the 7 sets: C(7, 3) = 35. Each of them has sign (−1)^{3+1} = +."
+   "why": "One for each 3-element subset of the 7 sets: C(7, 3) = 35. Each of them has sign (−1)<sup>3+1</sup> = +."
   },
   {
    "sec": 2,
@@ -1249,7 +1960,7 @@
    "kind": "num",
    "prompt": "How many permutations of the 8 letters A, B, C, D, E, F, G, H contain neither the block ABC nor the block FG (as consecutive letters in that order)?",
    "answer": 34680,
-   "why": "Glue each block into one symbol. With ABC: 6 symbols, 6! = 720. With FG: 7!, = 5040. With both: 5! = 120. Bad: 720 + 5040 − 120 = 5640, so 40320 − 5640 = 34680."
+   "why": "Glue each block into one symbol. With ABC: 6 symbols, 6! = 720. With FG: 7! = 5040. With both: 5! = 120. Bad: 720 + 5040 − 120 = 5640, so 40320 − 5640 = 34680."
   },
   {
    "sec": 2,
@@ -1258,6 +1969,28 @@
    "prompt": "How many permutations of the digits 0–9 contain the block 123 or the block 234 (or both)?",
    "answer": 75600,
    "why": "Each block alone: 8 symbols, 8! = 40320. Both happen exactly when the permutation contains 1234 (the blocks overlap in 23): 7! = 5040. Union: 2·40320 − 5040 = 75600. Gluing 123 and 234 as separate blocks would be wrong, since they share digits."
+  },
+  {
+   "sec": 1,
+   "type": "Lecture: Venn diagrams for n sets",
+   "kind": "num",
+   "prompt": "A true Venn diagram for n sets must have one region for every possible combination of “in” or “not in” each set (counting the region outside all of them). How many regions must a Venn diagram for 5 sets have?",
+   "answer": 32,
+   "why": "Each region corresponds to a choice, for each of the 5 sets, of inside or outside: 2⁵ = 32 regions (31 inside at least one set plus the outside)."
+  },
+  {
+   "sec": 1,
+   "type": "Lecture: Venn diagrams for n sets",
+   "kind": "mc",
+   "prompt": "A Venn diagram for n sets is rotationally symmetric if turning it by 1/n of a full turn sends each set’s curve to the next one. Why can there be no such diagram for n = 6?",
+   "choices": [
+    "Because 2⁶ = 64 regions cannot be drawn in the plane",
+    "Because the 15 regions lying in exactly 2 of the sets would have to be split into orbits of size 6, but 6 ∤ 15",
+    "Because 6 is even, so the rotation would fix one of the curves",
+    "Because C(6, 1) = 6 is divisible by 6"
+   ],
+   "answer": 1,
+   "why": "The rotation permutes the regions lying in exactly r sets in cycles of length n, so n must divide C(n, r) for 1 ≤ r ≤ n − 1. For n = 6, C(6, 2) = 15 is not divisible by 6. (The same argument shows n must be prime.) C(6, 1) = 6 being divisible is no obstruction."
   }
  ],
  "55-O": [
@@ -1271,7 +2004,8 @@
     4,
     5
    ],
-   "why": "Asymmetric forbids both directions of a pair and also forbids loops (take a = b). R₂ and R₆ have loops, and R₃ has (1,2) and (2,1). R₅ = ∅ is vacuously asymmetric."
+   "why": "Asymmetric forbids both directions of a pair and also forbids loops (take a = b). R₂ and R₆ have loops, and R₃ has (1,2) and (2,1). R₅ = ∅ is vacuously asymmetric.",
+   "unordered": true
   },
   {
    "sec": 1,
@@ -1282,7 +2016,7 @@
    "why": "Loops are forbidden. For each of the C(4, 2) = 6 pairs {a, b} of distinct elements there are 3 options: neither, (a, b) only, or (b, a) only. So 3⁶ = 729."
   },
   {
-   "sec": 2,
+   "sec": 3,
    "type": "Textbook: Inverse and complementary relations",
    "kind": "mc",
    "prompt": "R = {(1, 2), (1, 3), (3, 3)} on {1, 2, 3}. What is the inverse relation R⁻¹?",
@@ -1296,7 +2030,7 @@
    "why": "R⁻¹ = {(b, a) : (a, b) ∈ R}: reverse every pair. Its matrix is the transpose of the matrix of R. The complement R̄ is a different thing: all 9 − 3 = 6 pairs not in R."
   },
   {
-   "sec": 2,
+   "sec": 3,
    "type": "Textbook: Inverse and complementary relations",
    "kind": "num",
    "prompt": "R = {(1, 2), (1, 3), (3, 3)} on {1, 2, 3}. How many pairs are in R̄ ∩ R⁻¹ (the complement of R intersected with the inverse of R)?",
@@ -1362,7 +2096,8 @@
     1,
     3
    ],
-   "why": "ℤ has no least element. {1, 1/2, 1/3, …} has no least element. (0, 1] ⊆ [0, 1] has none. (ℤ⁺, ≥) has no ≥-least element, since it would be a largest integer. A lexicographic order on a product of well-ordered sets is well-ordered."
+   "why": "ℤ has no least element. {1, 1/2, 1/3, …} has no least element. (0, 1] ⊆ [0, 1] has none. (ℤ⁺, ≥) has no ≥-least element, since it would be a largest integer. A lexicographic order on a product of well-ordered sets is well-ordered.",
+   "unordered": true
   },
   {
    "sec": 6,
@@ -1443,7 +2178,8 @@
     7,
     9
    ],
-   "why": "Kₙ is connected and every vertex has degree n − 1. An Euler circuit needs all degrees even, so n must be odd."
+   "why": "Kₙ is connected and every vertex has degree n − 1. An Euler circuit needs all degrees even, so n must be odd.",
+   "unordered": true
   },
   {
    "sec": 11,
