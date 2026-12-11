@@ -434,7 +434,7 @@ function exportAnswers(){ const blob=new Blob([JSON.stringify({exported:new Date
 // ----- fastest exam method per question type (content/fast-<course>.json) -----
 var FASTD={}, FASTLOADED=false; const FASTREADY=window.FASTREADY_=Promise.all(['54','55','B'].map(c=>fetch('content/fast-'+c+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>Object.assign(FASTD,j)).catch(()=>{}))).then(()=>{ FASTLOADED=true; });
 const fastFor=Q=>Q&&FASTD[Q.unit+'|'+Q.type];
-var PARTS={}, PROOFS={}, GAPS={}; const EXTRAREADY=Promise.all(['parts-54','parts-55','parts-B','proofs','gaps'].map(f=>fetch('content/'+f+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{ if(f==='proofs') Object.assign(PROOFS,j); else if(f==='gaps') Object.assign(GAPS,j); else Object.assign(PARTS,j); }).catch(()=>{})));
+var PARTS={}, PROOFS={}, GAPS={}, XSEC={}; const EXTRAREADY=Promise.all(['parts-54','parts-55','parts-B','proofs','gaps','xsections'].map(f=>fetch('content/'+f+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{ if(f==='proofs') Object.assign(PROOFS,j); else if(f==='gaps') Object.assign(GAPS,j); else if(f==='xsections') Object.assign(XSEC,j); else Object.assign(PARTS,j); }).catch(()=>{})));
 function methodsHTML(f){ if(!f) return ''; const M=f.methods||[], b=f.best;
   return `<div class="note info small" style="margin-top:10px"><b>Ways to solve this</b>${M.length?` · ${M.length} methods, best: <b>${M[b]?M[b].name:''}</b>`:''}
     ${M.length?`<ol style="margin:6px 0 4px 18px;padding:0">${M.map((m,k)=>`<li>${k===b?'<b>★ '+m.name+' (optimal)</b>':'<b>'+m.name+'</b>'}: ${m.how}${m.when?`<br><span class="muted"><b>${k===b?'When it’s best':'Why it’s less optimal'}:</b> ${m.when}</span>`:''}</li>`).join('')}</ol>`:''}
@@ -685,7 +685,8 @@ function extraReqs(u,i){ const here=u+'#'+i;
   const hp=Object.entries(PARTS).filter(([k,P])=>(P.parts||[]).length&&(P.at?P.at===here:(k.split('#')[0]===u&&P.sec===i))).map(([k,P])=>{ const ou=k.split('#')[0], hi=+k.split('#')[1], h=CONTENT[ou]&&CONTENT[ou].hard[hi]; return h?{unit:ou,type:'Exam problem: '+plain(h.title),hp:true,hi,gid:'hp'+hi,need:1}:null; }).filter(Boolean);
   const pf=(PROOFS[u]||[]).map((it,pi)=>({it,pi})).filter(x=>x.it.sec===i).map(x=>({unit:u,type:(x.it.type||'Proof')+' #'+(x.pi+1),pf:true,pi:x.pi,gid:'pf'+x.pi,need:1}));
   const gp=(GAPS[u]||[]).map((it,gi)=>({it,gi})).filter(x=>x.it.sec===i).map(x=>({unit:u,type:(x.it.type||'Exam skill')+' #'+(x.gi+1),gp:true,gi:x.gi,gid:'gp'+x.gi,need:1}));
-  return hp.concat(pf,gp); }
+  const xt=(XSEC[here]||[]).map(x=>{ const [ou,...rest]=x.split('|'), ty=rest.join('|'); return (G[ou]||[]).some(g=>g.type===ty)?{unit:ou,type:ty,need:2}:null; }).filter(Boolean);
+  return hp.concat(pf,gp,xt); }
 function subReqsFor(u,i){ const base=subReqsBase(u,i); if(!base.length&&!(CONTENT[u]&&CONTENT[u].lesson[i]&&!/not on the final/i.test(CONTENT[u].lesson[i].title))) return base; return base.concat(extraReqs(u,i)); }
 function subReqsBase(u,i){ const D=CONTENT[u]; if(!D||!D.lesson[i]||/not on the final/i.test(D.lesson[i].title)) return []; const types=secTypes(u,i);
   if(types.length) return types.map(ty=>({unit:u,type:ty,need:2})).concat((G[u]||[]).filter(g=>g.level==='hard'&&types.includes(g.type)).map(g=>({unit:u,type:g.type,need:1,gid:g.id}))).concat(types.filter(ty=>((FASTD[u+'|'+ty]||{}).quiz||[]).length).map(ty=>({unit:u,type:MQP+ty,need:1,mq:ty})));
