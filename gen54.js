@@ -3068,7 +3068,7 @@ mkH('54-12-hard-reduction','54-12',6,r=>{
   const c2=[0,0,D], c1=pscale([0,-2*m,aF.neg()],D).concat([F0]).slice(0,3), c0=pscale([m*(m+1),aF.mul(m)],D);
   const y1S=m===1?'t':m===2?'t²':'t⁻¹'; const y2v=Math.pow(t1,m)*(Math.exp(aF.toNum()*t1)-1)/aF.toNum();
   const term=(pc,nm,first)=>{ const s=poly(pnorm(pc)); if(s==='0') return ''; return (first?'':' + ')+`(${s})${nm}`; };
-  return { prompt:`<p>y₁ = ${y1S} solves ${term(c2,'y″',true)}${term(c1,'y′')}${term(c0,'y')} = 0 for t > 0. Use reduction of order, y₂ = v·y₁, choosing v with v(0) = 0. Find y₂(${t1}) to three decimal places.</p>`,
+  return { prompt:`<p>y₁ = ${y1S} solves ${term(c2,'y″',true)}${term(c1,'y′')}${term(c0,'y')} = 0 for t > 0. Use reduction of order, y₂ = v·y₁, taking v′ = e<sup>−∫p dt</sup>/y₁² exactly (p = coefficient of y′ after dividing by the y″ coefficient; antiderivative with constant 0; no extra constant factor) and v(0) = 0. Find y₂(${t1}) to three decimal places.</p>`,
     kind:'num', answer: y2v, hint:'Standard form y″ + p y′ + q y = 0; then v′ = e^{−∫p}/y₁².',
     solution:`<p>Step 1. Standard form: divide by ${fs(D)}t²: p(t) = −${m===1?'2':m===2?'4':'(−2)'}/t − ${fsp(aF)}, so −∫p dt = ${fs(2*m)} ln t + ${fsp(aF)}t and e<sup>−∫p</sup> = t${sup(2*m)}e<sup>${fs(aF)}t</sup>.</p><p>Step 2. v′ = e<sup>−∫p</sup>/y₁² = t${sup(2*m)}e<sup>${fs(aF)}t</sup>/t${sup(2*m)} = e<sup>${fs(aF)}t</sup>.</p><p>Step 3. v = (e<sup>${fs(aF)}t</sup> − 1)/${fsp(aF)} (so v(0) = 0), y₂ = ${y1S}·(e<sup>${fs(aF)}t</sup> − 1)/${fsp(aF)}.</p><p>Step 4. y₂(${t1}) = ${Math.pow(t1,m)===1?'':fs(m<0?fr(1,Math.pow(t1,-m)):Math.pow(t1,m))+'·'}(e<sup>${fs(aF.mul(t1))}</sup> − 1)/${fsp(aF)} ≈ ${e3(y2v)}.</p>`,
     _d:{m, a:aF.toNum(), t1} };
