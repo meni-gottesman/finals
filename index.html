@@ -158,7 +158,7 @@ aside.toc .trow{font-size:.84rem;min-height:34px}
 </div></div>
 <main id="main" tabindex="-1"></main>
 <div id="ov"></div>
-<script src="course.js?v=1796945084"></script>
+<script src="course.js?v=1796976951"></script>
 <script src="gen54.js?v=1796945084"></script>
 <script src="gen55.js?v=1796945084"></script>
 <script src="gen61b.js?v=1796945084"></script>
@@ -645,7 +645,7 @@ async function learnView(t,nx){ const D=await loadOr(t,t.u); if(!D||VIEW!=='task
   $('main').innerHTML=`<div class="tasklayout">${side}<div class="card">${head(t,nx)}<div class="narrowonly">${toc}</div>
     ${i===0?`<div class="note info">${D.summary}</div>`:''}
     ${subHead}
-    ${hasCheck&&!subOK(i)?((S.toFailSub||{})[key+'|'+i]?`<div class="note warn small">Test-out missed a question, so learn this sub-chapter properly: read it, do its flashcards, pass its check.</div>`:`<details class="fold"><summary><b>Already know this sub-chapter? Test out</b></summary><p class="small"><b>One try:</b> one wrong answer, or leaving before it’s done, ends it. Fresh questions on ${types.length?`its ${types.length} question type${types.length>1?'s':''}, each right twice`:'everything in it'}${(G[t.u]||[]).some(g=>g.level==='hard'&&types.includes(g.type))?', plus its exam-hard questions':''}. <b>No misses allowed.</b> Pass and this sub-chapter is done; one miss and you learn it normally.</p><button class="btn ghost" id="sto">Start the test-out</button></details>`):''}
+    ${hasCheck&&!subOK(i)?((S.toFailSub||{})[key+'|'+i]?`<div class="note warn small">Test-out ended (a miss, or you left before finishing), so learn this sub-chapter properly: read it, do its flashcards, pass its check.</div>`:`<details class="fold"><summary><b>Already know this sub-chapter? Test out</b></summary><p class="small"><b>One try:</b> one wrong answer, or leaving before it’s done, ends it. Fresh questions on ${types.length?`its ${types.length} question type${types.length>1?'s':''}, each right twice`:'everything in it'}${(G[t.u]||[]).some(g=>g.level==='hard'&&types.includes(g.type))?', plus its exam-hard questions':''}. <b>No misses allowed.</b> Pass and this sub-chapter is done; one miss and you learn it normally.</p><button class="btn ghost" id="sto">Start the test-out</button></details>`):''}
     <div class="lesson">${blocks(s.blocks)}</div>
     <details class="fold"><summary><b>Workspace</b> <span class="small muted">· try every worked example here before reading its steps</span></summary><textarea class="in" id="ws" style="min-height:140px">${esc((S.ws||{})[key+'|'+i]||'')}</textarea></details>
     <div class="row stickybar"><button class="btn ghost" id="pv" ${i===0?'disabled':''}>← Previous</button><button class="btn" id="nx">${nextLabel}</button></div></div></div>`;
