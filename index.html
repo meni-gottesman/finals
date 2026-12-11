@@ -800,7 +800,7 @@ function studySection(c,u,k){ S.ret=c; const key='L:'+u; leaveCheck(key); S.open
 function learnPct(c){ const ss=subStats(c); return Math.round(100*ss.k/Math.max(1,ss.n)); }
 const tokOf=(u,k)=>!!(S.tok||{})[u+'|'+k];
 function testCleared(c){ return runFlat(c).filter(x=>tokOf(x.u,x.k)).length; }
-function testPct(c){ const g=(S.gx||{})[c], n=runFlat(c).length; if(!g) return 0; if(g.complete) return 100; return Math.min(99,Math.floor(95*testCleared(c)/Math.max(1,n)+(g.fin?5*g.fin.n/g.fin.need:0))); }
+function testPct(c){ const g=(S.gx||{})[c], n=runFlat(c).length; if(!g) return 0; if(g.complete) return 100; const v=95*testCleared(c)/Math.max(1,n)+(g.fin?5*g.fin.n/g.fin.need:0); return Math.min(99,v>0?Math.max(1,Math.round(v)):0); }
 function chapLabel(c,u,k){ const ci=unitsOf(c).indexOf(u), D=CONTENT[u]; return `Chapter ${ci+1}, sub-chapter ${ci+1}.${k+1}${D&&D.lesson[k]?': '+plain(D.lesson[k].title):''}`; }
 function modeBar(c,on){ return `<div class="modebar" role="tablist"><button role="tab" aria-selected="${on==='learn'}" class="${on==='learn'?'on':''}" data-mode="learn"><b>Learn</b><small>read any sub-chapter</small></button><button role="tab" aria-selected="${on==='test'}" class="${on==='test'?'on':''}" data-mode="test"><b>Test</b><small>${testPct(c)}% · pass it all to finish</small></button></div>`; }
 document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('#rtt')){ go('run'); return; } const b=e.target.closest&&e.target.closest('[data-mode]'); if(!b) return; const c=S.course||'54';
