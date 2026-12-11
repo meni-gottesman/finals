@@ -735,7 +735,7 @@ async function runView(c){ VIEW='run'; chrome('',false); const g=runState(c), fl
     const sp=freshSpec(g,r); if(!sp){ if(g.focus&&r===g.focus.r) g.focus=null; else if(!review&&r.need){ g.streak[r.unit+'|'+r.type+'|'+(r.gid||'')]=r.need; } g.nullTries=(g.nullTries||0)+1; g.n++; save(); if(g.nullTries>50){ g.nullTries=0; $('main').innerHTML='<div class="narrow"><div class="card"><p>Couldn’t build a question here. Reload the page; nothing was lost.</p></div></div>'; return; } return runView(c); } g.nullTries=0;
     const isFocus=!!(g.focus&&r&&g.focus.r&&r.unit===g.focus.r.unit&&r.type===g.focus.r.type&&(r.gid||'')===(g.focus.r.gid||'')&&(r===g.focus.r||review===g.focus.review));
     g.q={sp,rk:r.unit+'|'+r.type+'|'+(r.gid||''),r:JSON.parse(JSON.stringify(r)),review,seg,answered:false,focus:isFocus};
-    g.seen=(g.seen||[]).concat([qHash(sp)]).slice(-60); g.recentT=(g.recentT||[]).concat([String(r.type).replace(MQP,'')]).slice(-4); g.asked=g.asked||{}; g.asked[g.q.rk]=(g.asked[g.q.rk]||0)+1; g.lastN=g.lastN||{}; g.lastN[g.q.rk]=g.n; save(); }
+    g.seen=(g.seen||[]).concat([qHash(sp)]).slice(-60); g.recentT=(g.recentT||[]).concat([String(r.type).replace(MQP,'')]).slice(-4); g.asked=g.asked||{}; g.asked[g.q.rk]=(g.asked[g.q.rk]||0)+1; g.lastN=g.lastN||{}; g.lastN[g.q.rk]=g.n; if(sp.g){ g.usedGen=(g.usedGen||[]).concat([sp.g]).slice(-40); } save(); }
   if(g.q&&!g.q.focus&&g.q.review&&flat[g.q.seg]&&g.q.review.u===flat[g.q.seg].u&&g.q.review.k===flat[g.q.seg].k){ g.q.review=null; save(); }
   const Q=qFrom(g.q.sp); if(!Q){ g.q=null; g.n++; save(); return runView(c); }
   const seg=g.q.seg, here=flat[Math.min(seg,flat.length-1)], D=CONTENT[here.u], subT=D.lesson[here.k]?D.lesson[here.k].title:'';
@@ -818,10 +818,13 @@ async function runView(c){ VIEW='run'; chrome('',false); const g=runState(c), fl
   focusMain(); }
 const qHash=sp=>{ const Q=qFrom(sp); return Q?String(hashStr(plain(String(Q.prompt||''))+'|'+(Q.choices||[]).map(c=>plain(String(c))).join('|'))):''; };
 // build a question for a requirement that you haven't seen in this sub-chapter (new numbers / another item), when possible
-function freshSpec(g,r){ g.seen=g.seen||[]; let best=null; for(let t=0;t<8;t++){ const sp=specFor(r); if(!sp) return best; const h=qHash(sp); if(!g.seen.includes(h)) return sp; if(!best) best=sp; } return best; }
+function freshSpec(g,r){ g.seen=g.seen||[]; g.usedGen=g.usedGen||[]; let best=null, ok2=null;
+  for(let t=0;t<14;t++){ const sp=specFor(r); if(!sp) return ok2||best; const h=qHash(sp); const newTpl=!sp.g||!g.usedGen.includes(sp.g);
+    if(!g.seen.includes(h)&&newTpl) return sp; if(!g.seen.includes(h)&&!ok2) ok2=sp; if(!best) best=sp; }
+  return ok2||best; }
 function runClear(g,flat,seg){ const x=flat[seg]; S.subok=S.subok||{}; S.subok['L:'+x.u+'|'+x.k]=1; S.tok=S.tok||{}; S.tok[x.u+'|'+x.k]=1; g.cleared=(g.cleared||0)+1;
   if(g.redo.length&&g.redo[0]===seg) g.redo.shift(); else g.i=Math.max(g.i,seg+1);
-  g.reqs=null; g.streak={}; g.reqsSeg=null; g.seen=[]; g.recentT=[]; g.asked={}; g.lastN={};
+  g.reqs=null; g.streak={}; g.reqsSeg=null; g.seen=[]; g.recentT=[]; g.asked={}; g.lastN={}; g.usedGen=[];
   if(!g.redo.length&&g.stash){ if(g.stash.seg===g.i){ g.reqs=g.stash.reqs; g.streak=g.stash.streak; g.reqsSeg=g.i; } delete g.stash; } }
 function studySection(c,u,k){ S.ret=c; const key='L:'+u; leaveCheck(key); S.open=key; S.course=c; S.stage[key]='lesson'; S.sec[key]=k; S.ss=S.ss||{}; S.ss[key+'|'+k]='read'; save(); VIEW='task'; render(); window.scrollTo(0,0); }
 function learnPct(c){ const ss=subStats(c); return Math.round(100*ss.k/Math.max(1,ss.n)); }
