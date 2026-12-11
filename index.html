@@ -1001,7 +1001,7 @@ function guardLoops(src){ let out='', i=0; const n=src.length;
     else { const parts=inner.split(';'); if(parts.length===3) out+='for ('+parts[0]+'; __G.t() && ('+(parts[1].trim()||'true')+');'+parts[2]+')'; else out+='for ('+inner+')'; }
     i=end+1; }
   return out; }
-const GUARD='\nclass __G { static long n; static boolean t(){ if(++n>30000000L) throw new Error("__TIMEOUT__"); return true; } }\n';
+const GUARD='\nclass __G { static long n; static final long T0=System.currentTimeMillis(); static boolean t(){ if(++n>50000000L||((n&1023)==0&&System.currentTimeMillis()-T0>6000)) throw new Error("__TIMEOUT__"); return true; } }\n';
 const normOut=x=>String(x).replace(/\r/g,'').split('\n').map(l=>l.replace(/\s+$/,'')).join('\n').replace(/\n+$/,'');
 function writeIt(t,nx,PZ,stages,on,done,P,p){ const K=t.key+'|w'+P.i; S.ws=S.ws||{}; if(S.ws[K]==null) S.ws[K]=unent(p.test.starter);
   $('main').innerHTML=`<div class="card">${head(t,nx,stages,on)}<div class="kicker">Write ${P.i+1} of ${PZ.length} · graded by compiling and running hidden tests</div><h2>${p.title}</h2><p>${p.goal}</p>
