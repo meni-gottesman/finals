@@ -466,7 +466,8 @@ function readiness(){ chrome('',false); const td=today(); const fin={}; exams.fo
   document.querySelectorAll('[data-drill]').forEach(b=>b.onclick=()=>{ const [u,ty]=b.dataset.drill.split('|'); S.drill={u,ty}; go('drill'); });
   focusMain(); }
 // Drill: an untracked-gate practice round on one weak question type (counts toward accuracy stats, nothing else)
-function drill(u,ty){ chrome('',false); let q=makeQ(u,ty), streak=0;
+function drill(u,ty){ chrome('',false); let q=null; try{ q=makeQ(u,ty); }catch(e){} let streak=0;
+  if(!q){ $('main').innerHTML=`<div class="narrow"><div class="card"><h1>Drill unavailable</h1><p>That question type no longer exists.</p><button class="btn" onclick="go('ready')">Back to Readiness</button></div></div>`; return; }
   const draw=()=>{ $('main').innerHTML=`<div class="narrow"><div class="card"><div class="crumb"><a href="#" onclick="event.preventDefault();go('ready')">Readiness</a> › Drill</div><h1>${esc(ty)}</h1><p class="small muted">${esc(uname(u))} · fresh questions until you get 5 in a row · streak ${streak}/5</p>
     <form id="df"><div class="q">${q.prompt}</div>${inputHTML(q,'da',null)}<button class="btn" type="submit">Submit</button></form><div id="dfb"></div></div></div>`;
     $('df').onsubmit=e=>{ e.preventDefault(); const v=readInput(q,'da'); if(v==null) return; const ok=grade(q,v); track(q,ok); if(!ok) logMiss(q); streak=ok?streak+1:0; save();
