@@ -678,7 +678,7 @@ async function hardView(t,nx){ const D=await loadOr(t,t.u); if(!D||VIEW!=='task'
   const H=D.hard, n=H.length, PZ=D.parsons||[], st=S.stage[t.key]||'work', stages=PZ.length?['Problems','Build it','Check','Chapter test']:['Problems','Check','Chapter test'];
   let i=Math.min(S.hp[t.key]||0,n-1);
   const k_=k=>t.key+'|'+k, ok=k=>!!S.hrev[k_(k)];
-  if(st==='work'){ const h=H[i], rev=S.hrev[k_(i)], ans=S.hans[k_(i)], num=numericAnswer(h.answer);
+  if(st==='work'){ const h=H[i], rev=S.hrev[k_(i)], ans=S.hans[k_(i)], num=numericAnswer(h.answer), tfA=!num&&/^(\s*\d+\s*[TF]\s*,?)+$/.test(plain(h.answer)), gradable=!!num||tfA, tfSeq=x=>(plain(x).toUpperCase().replace(/\d+/g,'').match(/[TF]/g)||[]).join('');
     $('main').innerHTML=`<div class="card">${head(t,nx,stages,0)}
       <div class="prog">${H.map((x,k)=>`<i class="${ok(k)?'ok':(k===i?'on':'')}"></i>`).join('')}</div>
       <div class="kicker">Problem ${i+1} of ${n} · ${h.level}</div><h2>${h.title}</h2><div class="lesson">${blocks(h.prompt)}</div>
@@ -686,7 +686,7 @@ async function hardView(t,nx){ const D=await loadOr(t,t.u); if(!D||VIEW!=='task'
       ${rev?`<div class="b-example"><span class="lab">Your answer</span>${esc(ans&&ans.v||'')} ${ans&&ans.graded!=null?(ans.graded?'<b style="color:var(--ok)"> ✓ correct</b>':'<b style="color:var(--bad)"> ✗ — this problem comes back in 2 days</b>'):''}
         <span class="lab" style="margin-top:10px">Answer</span><b>${h.answer}</b><span class="lab" style="margin-top:10px">Full solution</span><div class="lesson">${blocks(h.solution)}</div></div>`
        :`<label class="small muted" for="hw">Your full solution</label><textarea class="in" id="hw" style="min-height:200px" placeholder="Every step, as on the exam">${esc(ans&&ans.work||'')}</textarea>
-        <label class="small muted" for="ha">Your final answer${num?' (a number: graded)':''}</label><textarea class="in" id="ha" placeholder="Final answer">${esc(ans&&ans.draft||'')}</textarea>
+        <label class="small muted" for="ha">Your final answer${gradable?' (graded: '+(num?'a number':'T/F for each statement, e.g. 1 T, 2 F, …')+' · 2 tries before the solution is shown)':' (multi-part: not auto-graded here; the graded Check comes next)'}</label>${ans&&ans.tries?`<div class="fb bad small">Not right${ans.last?': “'+esc(ans.last)+'”':''}. One more try before the solution is shown.</div>`:''}<textarea class="in" id="ha" placeholder="Final answer">${esc(ans&&ans.draft||'')}</textarea>
         <button class="btn" id="rv">Submit answer and see the solution</button><p class="small muted" id="rvn" role="status"></p>`}
       <div class="row"><button class="btn ghost" id="pv" ${i===0?'disabled':''}>← Back</button><button class="btn" id="nx">${i<n-1?'Next problem →':(PZ.length?'Build the proofs →':'Go to the check →')}</button></div><p class="small muted" id="gl"></p></div>`;
     const upd=()=>{ if($('rv')){ const w=$('hw').value.trim(), a=$('ha').value.trim(); $('rv').disabled=!a||w.length<40; $('rvn').textContent=(!a||w.length<40)?'Write your solution and final answer to unlock the full solution.':''; }
@@ -695,7 +695,10 @@ async function hardView(t,nx){ const D=await loadOr(t,t.u); if(!D||VIEW!=='task'
     const keepH=()=>{ S.hans[k_(i)]={draft:$('ha').value,work:$('hw').value}; save(); upd(); };
     if($('ha')){ $('ha').oninput=keepH; $('hw').oninput=keepH; }
     if($('rv')) $('rv').onclick=()=>{ const v=$('ha').value.trim(); if(!v) return; let g=null;
-      if(num){ g=numEq(v.replace(/[^\d.\/−-]/g,''),num); if(!g) S.hmiss.push({unit:t.u,idx:i,title:h.title,due:addDays(today(),2),cleared:false,hits:0}); }
+      if(gradable){ g=num?numEq(v.replace(/[^\d.\/−-]/g,''),num):tfSeq(v)===tfSeq(h.answer); logAns({ctx:'problem:'+t.key,u:t.u,ty:'hard problem',q:plain(h.title),a:v,ok:g,right:plain(h.answer)});
+        if(!g&&!((ans&&ans.tries)>=1)){ S.hans[k_(i)]={draft:'',work:$('hw').value,tries:1,last:v}; save(); render(); return; }
+        if(!g) S.hmiss.push({unit:t.u,idx:i,title:h.title,due:addDays(today(),2),cleared:false,hits:0}); }
+      else logAns({ctx:'problem:'+t.key,u:t.u,ty:'hard problem (ungraded)',q:plain(h.title),a:v,ok:null,right:plain(h.answer)});
       S.hans[k_(i)]={v,graded:g,work:$('hw').value}; S.hrev[k_(i)]=Date.now(); save(); render(); };
     $('pv').onclick=()=>{ S.hp[t.key]=i-1; save(); render(); window.scrollTo(0,0); };
     $('nx').onclick=()=>{ if(i<n-1) S.hp[t.key]=i+1; else S.stage[t.key]=PZ.length?'proofs':'check'; save(); render(); window.scrollTo(0,0); };
