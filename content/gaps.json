@@ -1,0 +1,1018 @@
+{
+ "B-5": [
+  {
+   "kind": "mc",
+   "sec": 3,
+   "type": "Runtime of an invented sort",
+   "prompt": "A recursive ‘sort’ on N items does constant work and then makes three recursive calls, each on a subarray of size 2N/3 (with no other loops). Which runtime is correct?",
+   "choices": [
+    "Θ(N log N)",
+    "Θ(N²)",
+    "Θ(N<sup>log<sub>1.5</sub>3</sup>) ≈ Θ(N<sup>2.71</sup>)",
+    "Θ(N³)",
+    "Θ(3ᴺ)"
+   ],
+   "answer": 2,
+   "why": "T(N) = 3T(2N/3) + Θ(1). Level i has 3ⁱ calls; the depth is log<sub>1.5</sub>N, so the leaves dominate: 3^(log<sub>1.5</sub>N) = N^(log<sub>1.5</sub>3) ≈ N^2.71 (log<sub>1.5</sub>3 = ln3/ln1.5 ≈ 2.7095)."
+  },
+  {
+   "kind": "mc",
+   "sec": 3,
+   "type": "Space of recursion",
+   "prompt": "<code>int fib(int n) { if (n &lt; 2) return n; return fib(n - 1) + fib(n - 2); }</code> What are its time and its space (maximum call-stack depth) in terms of n?",
+   "choices": [
+    "Time Θ(φⁿ), space Θ(φⁿ)",
+    "Time Θ(φⁿ), space Θ(n)",
+    "Time Θ(n), space Θ(n)",
+    "Time Θ(2ⁿ), space Θ(1)"
+   ],
+   "answer": 1,
+   "why": "Space counts only frames alive at the same time: the deepest chain is fib(n) → fib(n−1) → ⋯ → fib(1), n frames. Finished calls free their frames, so the exponentially many calls never coexist."
+  }
+ ],
+ "B-7": [
+  {
+   "kind": "wr",
+   "sec": 0,
+   "type": "Recursive BST methods",
+   "title": "size and height of a BST",
+   "prompt": "Using <code>static class Node { int key; Node left, right; }</code>, write recursive <code>size(t)</code> (number of nodes) and <code>height(t)</code> (edges on the longest root-to-leaf path; an empty tree has height −1 and a single node has height 0).",
+   "starter": "static int size(Node t) {\n    // TODO\n}\n\nstatic int height(Node t) {\n    // TODO\n}",
+   "harness": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static void t(String name, Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    static class Node {\n        int key; Node left, right;\n        Node(int k) { key = k; }\n    }\n    static Node ins(Node t, int k) {\n        if (t == null) return new Node(k);\n        if (k < t.key) t.left = ins(t.left, k); else if (k > t.key) t.right = ins(t.right, k);\n        return t;\n    }\n    static Node tree(int... ks) { Node r = null; for (int k : ks) r = ins(r, k); return r; }\n    static String inorder(Node t) { StringBuilder sb = new StringBuilder(\"[\"); io(t, sb); return sb.append(\"]\").toString().replace(\" ]\", \"]\"); }\n    static void io(Node t, StringBuilder sb) { if (t == null) return; io(t.left, sb); sb.append(t.key).append(' '); io(t.right, sb); }\n//@@STUDENT@@\n\n    public static void main(String[] args) {\n        t(\"empty\", () -> size(null) + \" \" + height(null));\n        t(\"single\", () -> size(tree(5)) + \" \" + height(tree(5)));\n        t(\"balanced 7\", () -> { Node r = tree(4, 2, 6, 1, 3, 5, 7); return size(r) + \" \" + height(r); });\n        t(\"left spine\", () -> { Node r = tree(5, 4, 3, 2, 1); return size(r) + \" \" + height(r); });\n        t(\"deep right branch only\", () -> { Node r = tree(10, 5, 20, 30, 40); return size(r) + \" \" + height(r); });\n        t(\"duplicates ignored\", () -> { Node r = tree(2, 2, 1, 1, 3); return size(r) + \" \" + height(r); });\n        t(\"sorted 3000 (spindly)\", () -> { Node r = null; for (int i = 0; i < 3000; i++) r = ins(r, i); return size(r) + \" \" + height(r); });\n    }\n}\n",
+   "expected": "empty: 0 -1\nsingle: 1 0\nbalanced 7: 7 2\nleft spine: 5 4\ndeep right branch only: 5 3\nduplicates ignored: 3 1\nsorted 3000 (spindly): 3000 2999\n",
+   "solution": "static int size(Node t) {\n    if (t == null) return 0;\n    return 1 + size(t.left) + size(t.right);\n}\n\nstatic int height(Node t) {\n    if (t == null) return -1;\n    return 1 + Math.max(height(t.left), height(t.right));\n}",
+   "why": "Both follow the same template: base case for null, then combine the two subtrees. Height(null) = −1 makes a leaf come out as 1 + max(−1, −1) = 0. Returning 0 for null counts nodes instead of edges; following only one side misses the deeper branch."
+  },
+  {
+   "kind": "wr",
+   "sec": 0,
+   "type": "Recursive BST methods",
+   "title": "max and deleteMin",
+   "prompt": "Using <code>static class Node { int key; Node left, right; }</code>, write recursive <code>max(t)</code> returning the largest key (<code>null</code> for an empty tree) and <code>deleteMin(t)</code> that removes the smallest key and returns the new root (an empty tree stays <code>null</code>).",
+   "starter": "static Integer max(Node t) {\n    // TODO\n}\n\nstatic Node deleteMin(Node t) {\n    // TODO\n}",
+   "harness": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static void t(String name, Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    static class Node {\n        int key; Node left, right;\n        Node(int k) { key = k; }\n    }\n    static Node ins(Node t, int k) {\n        if (t == null) return new Node(k);\n        if (k < t.key) t.left = ins(t.left, k); else if (k > t.key) t.right = ins(t.right, k);\n        return t;\n    }\n    static Node tree(int... ks) { Node r = null; for (int k : ks) r = ins(r, k); return r; }\n    static String inorder(Node t) { StringBuilder sb = new StringBuilder(\"[\"); io(t, sb); return sb.append(\"]\").toString().replace(\" ]\", \"]\"); }\n    static void io(Node t, StringBuilder sb) { if (t == null) return; io(t.left, sb); sb.append(t.key).append(' '); io(t.right, sb); }\n//@@STUDENT@@\n\n    public static void main(String[] args) {\n        t(\"max empty\", () -> max(null));\n        t(\"max single\", () -> max(tree(8)));\n        t(\"max root has no right child\", () -> max(tree(9, 4, 2, 6)));\n        t(\"max deep right\", () -> max(tree(5, 2, 8, 7, 9, 10)));\n        t(\"deleteMin empty\", () -> inorder(deleteMin(null)));\n        t(\"deleteMin single\", () -> inorder(deleteMin(tree(3))));\n        t(\"deleteMin root is min with right subtree\", () -> inorder(deleteMin(tree(1, 5, 3, 7))));\n        t(\"deleteMin min has right child\", () -> inorder(deleteMin(tree(10, 4, 15, 6, 5))));\n        t(\"deleteMin three times\", () -> inorder(deleteMin(deleteMin(deleteMin(tree(4, 2, 6, 1, 3, 5, 7))))));\n        t(\"drain 500 then max\", () -> { Node r = null; for (int i = 0; i < 1000; i++) r = ins(r, (i * 389) % 1000); for (int i = 0; i < 500; i++) r = deleteMin(r); return \"min=\" + inorder(r).substring(1, 4) + \" max=\" + max(r); });\n    }\n}\n",
+   "expected": "max empty: null\nmax single: 8\nmax root has no right child: 9\nmax deep right: 10\ndeleteMin empty: []\ndeleteMin single: []\ndeleteMin root is min with right subtree: [3 5 7]\ndeleteMin min has right child: [5 6 10 15]\ndeleteMin three times: [4 5 6 7]\ndrain 500 then max: min=500 max=999\n",
+   "solution": "static Integer max(Node t) {\n    if (t == null) return null;\n    if (t.right == null) return t.key;\n    return max(t.right);\n}\n\nstatic Node deleteMin(Node t) {\n    if (t == null) return null;\n    if (t.left == null) return t.right;\n    t.left = deleteMin(t.left);\n    return t;\n}",
+   "why": "The max is at the end of the right spine. The min has no left child, so deleting it means replacing it with its right subtree (<code>return t.right</code>); every ancestor relinks with <code>t.left = deleteMin(t.left)</code> and returns itself. Returning null drops the min’s right subtree; returning the recursive result instead of t loses the top of the tree."
+  },
+  {
+   "kind": "wr",
+   "sec": 0,
+   "type": "Recursive BST methods",
+   "title": "Count keys in a range",
+   "prompt": "Write recursive <code>countInRange(t, lo, hi)</code>: the number of keys k in the BST with lo ≤ k ≤ hi. Use the BST property to skip subtrees that cannot contain answers (if t.key &lt; lo, nothing on the left qualifies).",
+   "starter": "static int countInRange(Node t, int lo, int hi) {\n    // TODO\n}",
+   "harness": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static void t(String name, Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    static class Node {\n        int key; Node left, right;\n        Node(int k) { key = k; }\n    }\n    static Node ins(Node t, int k) {\n        if (t == null) return new Node(k);\n        if (k < t.key) t.left = ins(t.left, k); else if (k > t.key) t.right = ins(t.right, k);\n        return t;\n    }\n    static Node tree(int... ks) { Node r = null; for (int k : ks) r = ins(r, k); return r; }\n    static String inorder(Node t) { StringBuilder sb = new StringBuilder(\"[\"); io(t, sb); return sb.append(\"]\").toString().replace(\" ]\", \"]\"); }\n    static void io(Node t, StringBuilder sb) { if (t == null) return; io(t.left, sb); sb.append(t.key).append(' '); io(t.right, sb); }\n//@@STUDENT@@\n\n    public static void main(String[] args) {\n        Node r = tree(50, 30, 70, 20, 40, 60, 80, 35, 45, 65);\n        t(\"empty\", () -> countInRange(null, 0, 100));\n        t(\"single in\", () -> countInRange(tree(5), 5, 5));\n        t(\"single out\", () -> countInRange(tree(5), 6, 9));\n        t(\"all\", () -> countInRange(r, 0, 100));\n        t(\"inclusive bounds 35..65\", () -> countInRange(r, 35, 65));\n        t(\"left part 21..44\", () -> countInRange(r, 21, 44));\n        t(\"right part 61..79\", () -> countInRange(r, 61, 79));\n        t(\"lo > hi\", () -> countInRange(r, 60, 40));\n        t(\"sorted 5000, 1000..1999\", () -> { Node s = null; for (int i = 0; i < 5000; i++) s = ins(s, i); return countInRange(s, 1000, 1999); });\n    }\n}\n",
+   "expected": "empty: 0\nsingle in: 1\nsingle out: 0\nall: 10\ninclusive bounds 35..65: 6\nleft part 21..44: 3\nright part 61..79: 2\nlo > hi: 0\nsorted 5000, 1000..1999: 1000\n",
+   "solution": "static int countInRange(Node t, int lo, int hi) {\n    if (t == null) return 0;\n    if (t.key < lo) return countInRange(t.right, lo, hi);\n    if (t.key > hi) return countInRange(t.left, lo, hi);\n    return 1 + countInRange(t.left, lo, hi) + countInRange(t.right, lo, hi);\n}",
+   "why": "If t.key &lt; lo, t and its whole left subtree are too small, so only the right subtree can contribute (and symmetrically for &gt; hi). Otherwise count t and recurse both ways. Using ≤/≥ in the pruning tests drops keys equal to the bounds; going the wrong direction searches exactly the wrong half."
+  }
+ ],
+ "B-8": [
+  {
+   "kind": "mc",
+   "sec": 1,
+   "type": "d-ary heap runtimes",
+   "prompt": "In a d-ary min-heap (each node has up to d children) holding N items, what is the worst-case runtime of removeSmallest?",
+   "choices": [
+    "Θ(log N)",
+    "Θ(log<sub>d</sub> N)",
+    "Θ(d log<sub>d</sub> N)",
+    "Θ(d)",
+    "Θ(N/d)"
+   ],
+   "answer": 2,
+   "why": "The height is Θ(log<sub>d</sub> N). Sinking moves down one level per step, and each step must find the smallest of d children: Θ(d) per level, Θ(d log<sub>d</sub> N) total. Insert (swim) only compares with the parent: Θ(log<sub>d</sub> N)."
+  },
+  {
+   "kind": "tf",
+   "sec": 1,
+   "type": "d-ary heap trade-off",
+   "prompt": "Making d larger in a d-ary heap can only make insert faster, but can make removeSmallest slower.",
+   "answer": true,
+   "why": "Insert is Θ(log<sub>d</sub> N), which shrinks as d grows. removeSmallest is Θ(d log<sub>d</sub> N) = Θ(d/ln d · ln N), which grows for large d. That is why Dijkstra on dense graphs uses a large d: it does many decrease-key (swim) operations and only V removals."
+  },
+  {
+   "kind": "list",
+   "sec": 0,
+   "type": "d-ary heap indexing",
+   "prompt": "A 3-ary heap is stored in an array with the root at index 0. List the indices of the children of index 4.",
+   "answer": [
+    13,
+    14,
+    15
+   ],
+   "unordered": false,
+   "why": "With the root at 0, node i’s children in a d-ary heap are d·i + 1, …, d·i + d. For d = 3, i = 4: 13, 14, 15. (Check: index 0’s children are 1, 2, 3.)"
+  },
+  {
+   "kind": "num",
+   "sec": 0,
+   "type": "d-ary heap indexing",
+   "prompt": "A 4-ary heap is stored in an array with the root at index 0. What is the index of the parent of index 17?",
+   "answer": 4,
+   "why": "parent(i) = ⌊(i − 1)/d⌋ = ⌊16/4⌋ = 4. Check: 4’s children are 17, 18, 19, 20."
+  },
+  {
+   "kind": "num",
+   "sec": 0,
+   "type": "d-ary heap height",
+   "prompt": "A complete 3-ary heap holds 100 items. What is its height (number of edges on the path from the root to the deepest leaf)?",
+   "answer": 4,
+   "why": "Full levels hold 1, 3, 9, 27, 81 items; the first four levels hold 40 items, so 100 items need a fifth level (depth 4), which holds the remaining 60."
+  }
+ ],
+ "B-9": [
+  {
+   "kind": "num",
+   "sec": 3,
+   "type": "State-space BFS (parity)",
+   "prompt": "An undirected, unweighted graph has V = 50 vertices and E = 120 edges. You want the shortest walk from s to t that uses an <b>even</b> number of edges. You build a graph on states (v, p), p ∈ {0, 1} the parity of the number of edges used so far, and run BFS from (s, 0) to (t, 0). How many undirected edges does the state graph have?",
+   "answer": 240,
+   "why": "Every edge u–v flips the parity, so it becomes (u,0)–(v,1) and (u,1)–(v,0): 2 · 120 = 240 edges on 100 states. BFS still works because all edges are unweighted."
+  },
+  {
+   "kind": "num",
+   "sec": 4,
+   "type": "Longest path in a DAG",
+   "prompt": "X → Y means X must be completed in an <b>earlier</b> semester than Y. Prerequisites: A → B, B → C, B → D, E → D, C → F, D → G, F → G, H → I, B → I. You may take any number of courses per semester. What is the minimum number of semesters needed to take all nine courses?",
+   "answer": 5,
+   "why": "Semesters needed = number of vertices on the longest path. Process vertices in topological order with level(v) = 1 + max level of its prerequisites: A1, E1, H1, B2, C3, D3, I3, F4, G5. Longest chain A→B→C→F→G has 5 courses."
+  },
+  {
+   "kind": "mc",
+   "sec": 3,
+   "type": "Small integer weights → BFS",
+   "prompt": "Every edge of a graph has weight 1 or 2. Which method finds single-source shortest paths in Θ(V + E)?",
+   "choices": [
+    "Dijkstra with a binary heap",
+    "Replace each weight-2 edge by two weight-1 edges through a new middle vertex, then BFS",
+    "BFS on the original graph, ignoring weights",
+    "DFS, keeping the smallest distance seen at each vertex",
+    "Run Prim’s algorithm"
+   ],
+   "answer": 1,
+   "why": "Subdividing adds at most E vertices and E edges, so the new graph has size Θ(V + E) and all edges have weight 1, where BFS order equals distance order. Dijkstra is correct but Θ((V + E) log V)."
+  },
+  {
+   "kind": "mc",
+   "sec": 1,
+   "type": "Space of graph representations",
+   "prompt": "A sparse graph has V = 10⁶ vertices and E = 3·10⁶ edges. Roughly how many stored entries does each representation need?",
+   "choices": [
+    "Matrix ≈ 10¹², adjacency lists ≈ 7·10⁶",
+    "Matrix ≈ 3·10⁶, adjacency lists ≈ 10¹²",
+    "Both ≈ 4·10⁶",
+    "Matrix ≈ 10⁶, adjacency lists ≈ 3·10⁶"
+   ],
+   "answer": 0,
+   "why": "An adjacency matrix always has V² = 10¹² cells. Adjacency lists use Θ(V + E): V list heads plus 2E entries for an undirected graph = 10⁶ + 6·10⁶ = 7·10⁶."
+  },
+  {
+   "kind": "num",
+   "sec": 4,
+   "type": "Count topological sorts",
+   "prompt": "How many valid topological orderings does the DAG with edges A → B, A → C, B → D, C → D have?",
+   "answer": 2,
+   "why": "A must be first and D last; B and C can go in either order: ABCD, ACBD."
+  },
+  {
+   "kind": "num",
+   "sec": 4,
+   "type": "Count topological sorts",
+   "prompt": "How many valid topological orderings does the DAG on A, B, C, D, E with edges A → C, B → C, C → D, C → E have?",
+   "answer": 4,
+   "why": "A and B come before C in 2 orders, and D and E come after C in 2 orders: 2 · 2 = 4."
+  },
+  {
+   "kind": "num",
+   "sec": 4,
+   "type": "Count topological sorts",
+   "prompt": "How many valid topological orderings does the DAG with edges A → B → C and D → E → F (two separate chains, six vertices) have?",
+   "answer": 20,
+   "why": "Each chain’s order is fixed, so an ordering is just a choice of which 3 of the 6 positions belong to the first chain: C(6, 3) = 20."
+  },
+  {
+   "kind": "num",
+   "sec": 4,
+   "type": "Count topological sorts",
+   "prompt": "Vertices A–G, edges A → B, A → C, B → D, C → E, D → F, E → F; G has no edges. How many valid topological orderings?",
+   "answer": 42,
+   "why": "Ignoring G: A first, F last, and the chains B → D and C → E interleave in C(4, 2) = 6 ways. G can then be inserted into any of the 7 positions of each 6-vertex order: 6 · 7 = 42."
+  },
+  {
+   "kind": "wr",
+   "sec": 1,
+   "type": "Build an adjacency map",
+   "title": "Adjacency map from an edge list",
+   "prompt": "Write <code>buildAdj(n, edges)</code> for an <b>undirected</b> graph on vertices 0…n−1. Return a <code>Map&lt;Integer, List&lt;Integer>></code> that has a key for <b>every</b> vertex (isolated ones map to an empty list). Each neighbor list must be in ascending order with no repeats, even if an edge appears twice in <code>edges</code>. A self-loop u–u puts u in its own list once. Each edge is <code>{u, v}</code>.",
+   "starter": "static Map<Integer, List<Integer>> buildAdj(int n, int[][] edges) {\n    // TODO\n}",
+   "harness": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static void t(String name, Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n//@@STUDENT@@\n\n    static String show(Map<Integer, List<Integer>> m) { return m == null ? \"null\" : new TreeMap<Integer, List<Integer>>(m).toString(); }\n    public static void main(String[] args) {\n        t(\"no edges, 3 vertices\", () -> show(buildAdj(3, new int[][]{})));\n        t(\"zero vertices\", () -> show(buildAdj(0, new int[][]{})));\n        t(\"triangle\", () -> show(buildAdj(3, new int[][]{{0,1},{1,2},{2,0}})));\n        t(\"duplicate + reversed edge\", () -> show(buildAdj(3, new int[][]{{0,1},{1,0},{0,1},{1,2}})));\n        t(\"self-loop\", () -> show(buildAdj(2, new int[][]{{1,1},{0,1}})));\n        t(\"isolated vertex 4\", () -> show(buildAdj(5, new int[][]{{3,0},{2,0},{1,0}})));\n        t(\"star of 1000, degree of 0\", () -> buildAdj(1000, star(1000)).get(0).size());\n        t(\"star of 1000, list of 999\", () -> buildAdj(1000, star(1000)).get(999));\n    }\n    static int[][] star(int n) { int[][] e = new int[2 * (n - 1)][]; for (int i = 1; i < n; i++) { e[2*i-2] = new int[]{n - i, 0}; e[2*i-1] = new int[]{0, n - i}; } return e; }\n}\n",
+   "expected": "no edges, 3 vertices: {0=[], 1=[], 2=[]}\nzero vertices: {}\ntriangle: {0=[1, 2], 1=[0, 2], 2=[0, 1]}\nduplicate + reversed edge: {0=[1], 1=[0, 2], 2=[1]}\nself-loop: {0=[1], 1=[0, 1]}\nisolated vertex 4: {0=[1, 2, 3], 1=[0], 2=[0], 3=[0], 4=[]}\nstar of 1000, degree of 0: 999\nstar of 1000, list of 999: [0]\n",
+   "solution": "static Map<Integer, List<Integer>> buildAdj(int n, int[][] edges) {\n    Map<Integer, TreeSet<Integer>> sets = new HashMap<Integer, TreeSet<Integer>>();\n    for (int v = 0; v < n; v++) sets.put(v, new TreeSet<Integer>());\n    for (int[] e : edges) {\n        sets.get(e[0]).add(e[1]);\n        sets.get(e[1]).add(e[0]);\n    }\n    Map<Integer, List<Integer>> adj = new HashMap<Integer, List<Integer>>();\n    for (int v = 0; v < n; v++) adj.put(v, new ArrayList<Integer>(sets.get(v)));\n    return adj;\n}",
+   "why": "A <code>TreeSet</code> per vertex removes duplicate edges and keeps neighbors sorted; creating all n keys up front handles isolated vertices. Common bugs: appending to an <code>ArrayList</code> (duplicates survive) and only creating keys for vertices that appear in some edge."
+  },
+  {
+   "kind": "wr",
+   "sec": 3,
+   "type": "BFS with Maps",
+   "title": "Degrees of separation",
+   "prompt": "People are strings; <code>friends.get(p)</code> lists p’s friends (a directed adjacency map; a person may appear only inside lists and not as a key, meaning they list no friends). Write <code>separation(friends, src)</code> returning a <code>Map&lt;String, Integer></code> from every person reachable from src to the <b>fewest</b> friendship hops from src (src itself maps to 0). Unreachable people are not keys.",
+   "starter": "static Map<String, Integer> separation(Map<String, List<String>> friends, String src) {\n    // TODO\n}",
+   "harness": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static void t(String name, Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n//@@STUDENT@@\n\n    static Map<String, List<String>> g(String... e) {\n        Map<String, List<String>> m = new HashMap<String, List<String>>();\n        for (int i = 0; i < e.length; i += 2) { if (!m.containsKey(e[i])) m.put(e[i], new ArrayList<String>()); m.get(e[i]).add(e[i + 1]); }\n        return m;\n    }\n    static String show(Map<String, Integer> m) { return m == null ? \"null\" : new TreeMap<String, Integer>(m).toString(); }\n    public static void main(String[] args) {\n        t(\"no friends map\", () -> show(separation(new HashMap<String, List<String>>(), \"ann\")));\n        t(\"one edge\", () -> show(separation(g(\"ann\", \"bo\"), \"ann\")));\n        t(\"shortcut beats long path\", () -> show(separation(g(\"a\", \"b\", \"b\", \"c\", \"c\", \"d\", \"a\", \"d\"), \"a\")));\n        t(\"DFS trap\", () -> show(separation(g(\"a\", \"b\", \"a\", \"c\", \"c\", \"x\", \"x\", \"y\", \"b\", \"y\"), \"a\")));\n        t(\"cycle + unreachable\", () -> show(separation(g(\"a\", \"b\", \"b\", \"a\", \"c\", \"a\"), \"a\")));\n        t(\"sink not a key\", () -> show(separation(g(\"s\", \"t\", \"t\", \"u\"), \"s\")));\n        t(\"long path of 5000\", () -> { String[] e = new String[2 * 4999]; for (int i = 0; i < 4999; i++) { e[2*i] = \"p\" + i; e[2*i+1] = \"p\" + (i + 1); } return separation(g(e), \"p0\").get(\"p4999\"); });\n    }\n}\n",
+   "expected": "no friends map: {ann=0}\none edge: {ann=0, bo=1}\nshortcut beats long path: {a=0, b=1, c=2, d=1}\nDFS trap: {a=0, b=1, c=1, x=2, y=2}\ncycle + unreachable: {a=0, b=1}\nsink not a key: {s=0, t=1, u=2}\nlong path of 5000: 4999\n",
+   "solution": "static Map<String, Integer> separation(Map<String, List<String>> friends, String src) {\n    Map<String, Integer> dist = new HashMap<String, Integer>();\n    Deque<String> q = new ArrayDeque<String>();\n    dist.put(src, 0);\n    q.add(src);\n    while (!q.isEmpty()) {\n        String v = q.remove();\n        List<String> nbrs = friends.get(v);\n        if (nbrs == null) continue;\n        for (String w : nbrs) {\n            if (!dist.containsKey(w)) { dist.put(w, dist.get(v) + 1); q.add(w); }\n        }\n    }\n    return dist;\n}",
+   "why": "Fewest hops means BFS: a FIFO queue processes people in order of distance, so the first time w is discovered is via a shortest path. A stack (DFS) can label w through a long path first. People who are not keys have no friends list, so <code>friends.get(v)</code> is null and must be skipped."
+  },
+  {
+   "kind": "wr",
+   "sec": 4,
+   "type": "Topological sort from scratch",
+   "title": "Course order with tie-breaking",
+   "prompt": "<code>prereqs.get(c)</code> lists the prerequisites of course c (a course may appear only inside lists). Write <code>courseOrder(prereqs)</code> returning every course in an order where each course comes after all its prerequisites; whenever several courses are available, take the <b>alphabetically smallest</b> next. If the prerequisites contain a cycle, return an <b>empty</b> list.",
+   "starter": "static List<String> courseOrder(Map<String, List<String>> prereqs) {\n    // TODO\n}",
+   "harness": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static void t(String name, Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n//@@STUDENT@@\n\n    static Map<String, List<String>> p(String... e) {\n        Map<String, List<String>> m = new HashMap<String, List<String>>();\n        for (int i = 0; i < e.length; i += 2) { if (!m.containsKey(e[i])) m.put(e[i], new ArrayList<String>()); if (e[i + 1] != null) m.get(e[i]).add(e[i + 1]); }\n        return m;\n    }\n    public static void main(String[] args) {\n        t(\"empty\", () -> courseOrder(new HashMap<String, List<String>>()));\n        t(\"one course, no prereqs\", () -> courseOrder(p(\"x\", null)));\n        t(\"chain\", () -> courseOrder(p(\"c\", \"b\", \"b\", \"a\")));\n        t(\"tie-break\", () -> courseOrder(p(\"d\", \"b\", \"d\", \"c\", \"b\", \"a\", \"c\", \"a\", \"e\", null)));\n        t(\"tie-break 2\", () -> courseOrder(p(\"b\", \"z\", \"y\", \"a\", \"c\", null)));\n        t(\"cycle\", () -> courseOrder(p(\"a\", \"b\", \"b\", \"c\", \"c\", \"a\", \"d\", null)));\n        t(\"self-loop\", () -> courseOrder(p(\"a\", \"a\")));\n        t(\"wide: 26 independent\", () -> { Map<String, List<String>> m = new HashMap<String, List<String>>(); for (char c = 'z'; c >= 'a'; c--) m.put(\"\" + c, new ArrayList<String>()); return courseOrder(m); });\n    }\n}\n",
+   "expected": "empty: []\none course, no prereqs: [x]\nchain: [a, b, c]\ntie-break: [a, b, c, d, e]\ntie-break 2: [a, c, y, z, b]\ncycle: []\nself-loop: []\nwide: 26 independent: [a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t, u, v, w, x, y, z]\n",
+   "solution": "static List<String> courseOrder(Map<String, List<String>> prereqs) {\n    Map<String, Integer> indeg = new HashMap<String, Integer>();\n    Map<String, List<String>> unlocks = new HashMap<String, List<String>>();\n    for (String c : prereqs.keySet()) {\n        if (!indeg.containsKey(c)) indeg.put(c, 0);\n        for (String p : prereqs.get(c)) {\n            if (!indeg.containsKey(p)) indeg.put(p, 0);\n            indeg.put(c, indeg.get(c) + 1);\n            if (!unlocks.containsKey(p)) unlocks.put(p, new ArrayList<String>());\n            unlocks.get(p).add(c);\n        }\n    }\n    PriorityQueue<String> ready = new PriorityQueue<String>();\n    for (String c : indeg.keySet()) if (indeg.get(c) == 0) ready.add(c);\n    List<String> order = new ArrayList<String>();\n    while (!ready.isEmpty()) {\n        String c = ready.remove();\n        order.add(c);\n        if (unlocks.containsKey(c))\n            for (String d : unlocks.get(c)) {\n                indeg.put(d, indeg.get(d) - 1);\n                if (indeg.get(d) == 0) ready.add(d);\n            }\n    }\n    if (order.size() < indeg.size()) return new ArrayList<String>();\n    return order;\n}",
+   "why": "Kahn’s algorithm: count unmet prerequisites (in-degree), repeatedly take a course with none left, and decrement the courses it unlocks. A <code>PriorityQueue&lt;String></code> gives the alphabetical tie-break (a FIFO queue does not). If fewer courses come out than exist, the rest are stuck on a cycle."
+  }
+ ],
+ "B-10": [
+  {
+   "kind": "num",
+   "sec": 0,
+   "type": "State-space Dijkstra",
+   "prompt": "A directed graph has V = 100 vertices and E = 400 edges with positive weights. You hold one coupon that makes a single edge of your choice free. To find the cheapest s→t route you build a new graph whose vertices are pairs (v, b), where b ∈ {0, 1} records whether the coupon has been used, and run Dijkstra once. How many directed edges does the new graph need?",
+   "answer": 1200,
+   "why": "Each original edge u→v (weight w) becomes three edges: (u,0)→(v,0) and (u,1)→(v,1) with weight w, plus (u,0)→(v,1) with weight 0 (use the coupon here). 3 · 400 = 1200 edges on 200 vertices; the answer is min(dist(t,0), dist(t,1))."
+  },
+  {
+   "kind": "mc",
+   "sec": 0,
+   "type": "Dummy source vertex",
+   "prompt": "An undirected road network (V vertices, E edges, positive weights) contains H hospitals. You need, for <b>every</b> vertex, the distance to its nearest hospital. What is the most efficient correct approach?",
+   "choices": [
+    "Run Dijkstra from every vertex and take the minimum over hospitals: Θ(V(V+E) log V)",
+    "Run Dijkstra from each hospital and take the pointwise minimum: Θ(H(V+E) log V)",
+    "Add one new vertex z with a weight-0 edge to each hospital and run Dijkstra once from z: Θ((V+E) log V)",
+    "Run Prim’s algorithm from any hospital; MST distances are nearest-hospital distances",
+    "Run BFS from all hospitals at once, ignoring weights"
+   ],
+   "answer": 2,
+   "why": "A shortest z→v path leaves z through exactly one 0-weight edge into some hospital, so dist(z, v) = min over hospitals h of dist(h, v). One Dijkstra replaces H of them. (Equivalently: start Dijkstra with all hospitals in the PQ at distance 0.) MST paths are not shortest paths, and BFS ignores weights."
+  },
+  {
+   "kind": "num",
+   "sec": 4,
+   "type": "Dummy vertex in an MST",
+   "prompt": "Cities A, B, C, D. Building a power plant costs A: 5, B: 9, C: 8, D: 7. Possible wires (undirected) cost AB 3, BC 4, CD 6, AD 10, AC 2, BD 8. Every city must be connected by wires to at least one city that has a plant (several plants are allowed). What is the minimum total cost? (Hint: add a vertex P with edge P–v of weight equal to v’s plant cost.)",
+   "answer": 16,
+   "why": "Any valid plan is a spanning forest where each tree has a plant; adding P joined to the plant cities turns it into a spanning tree of the graph with P, with the same cost. So the answer is the MST weight of G + P. Kruskal: AC 2, AB 3, BC 4 (skip, cycle), PA 5, CD 6, then everything else makes a cycle. Total 2 + 3 + 5 + 6 = 16: one plant at A."
+  },
+  {
+   "kind": "mc",
+   "sec": 6,
+   "type": "Constrained MST",
+   "prompt": "You must find the lightest spanning tree that is <b>required</b> to contain a particular edge e = (u, v). Which method is correct?",
+   "choices": [
+    "Run Kruskal’s; if e is not chosen, no such tree exists",
+    "Union u and v first (put e in the tree), then run Kruskal’s on the remaining edges in sorted order as usual",
+    "Run Dijkstra from u and add e to the shortest-paths tree",
+    "Find the MST, add e, then delete the heaviest edge in the whole tree",
+    "Run Prim’s from u; it always includes the edges at its start vertex"
+   ],
+   "answer": 1,
+   "why": "Kruskal’s correctness argument still works after e is forced in: every later edge is the lightest one crossing a cut that respects the forest built so far. Removing the heaviest edge of the whole tree may disconnect the wrong part; the edge to remove after adding e must be the heaviest on the cycle e creates (other than e). Prim’s from u picks the lightest edge at u, which need not be e."
+  },
+  {
+   "kind": "mc",
+   "sec": 0,
+   "type": "Shortest path through a required vertex",
+   "prompt": "Directed graph, positive weights, fixed source s and fixed checkpoint v. Many queries arrive, each asking for the shortest s → t route that passes through v (for a different t each time). What should you precompute so each query takes Θ(1)?",
+   "choices": [
+    "Dijkstra from s only; answer dist(s, t)",
+    "Dijkstra from s and Dijkstra from v; answer dist(s, v) + dist(v, t)",
+    "Dijkstra from v on the reversed graph only",
+    "An MST containing s and v; answer the tree-path length",
+    "Dijkstra from every vertex"
+   ],
+   "answer": 1,
+   "why": "A route through v is an s→v part followed by a v→t part, and the two parts can be optimized independently. Two Dijkstra runs give dist(s, v) and dist(v, ·) for every t. Dijkstra from s alone ignores the checkpoint."
+  },
+  {
+   "kind": "mc",
+   "sec": 4,
+   "type": "Bottleneck paths via the MST",
+   "prompt": "In a connected undirected weighted graph you want, for a pair s, t, a path whose <b>largest</b> edge weight is as small as possible (a minimax path). Which method works?",
+   "choices": [
+    "Dijkstra from s, since it minimizes total weight",
+    "Take the s–t path in any minimum spanning tree",
+    "BFS from s, since the fewest edges means the smallest maximum",
+    "Topological sort, then relax edges with max instead of +",
+    "Kruskal’s, but processing edges from heaviest to lightest"
+   ],
+   "answer": 1,
+   "why": "Every MST is a minimum-bottleneck tree: if some s–t path avoided an MST-path edge f of weight w by using only lighter edges, one of those edges crosses the cut made by removing f and is lighter, so swapping it in would give a lighter tree. A shortest-total path can use one very heavy edge to save on many light ones."
+  },
+  {
+   "kind": "num",
+   "sec": 0,
+   "type": "Vertex costs by splitting vertices",
+   "prompt": "A directed graph has V = 30 vertices and E = 80 edges. Edges have weights and, in addition, passing <b>through</b> a vertex v costs c(v) ≥ 0. To reuse plain Dijkstra you replace each vertex v by two vertices v<sub>in</sub> and v<sub>out</sub>. How many edges does the new graph have?",
+   "answer": 110,
+   "why": "Add v<sub>in</sub> → v<sub>out</sub> with weight c(v) for each vertex (30 edges) and turn each original u → v into u<sub>out</sub> → v<sub>in</sub> with the same weight (80 edges): 110 edges, 60 vertices."
+  },
+  {
+   "kind": "mc",
+   "sec": 0,
+   "type": "Transforming weights",
+   "prompt": "Each edge of a network succeeds independently with probability p(e) ∈ (0, 1]. You want the s → t path with the <b>largest</b> product of probabilities. Which reduction to an ordinary shortest-paths problem is correct?",
+   "choices": [
+    "Weight each edge 1 − p(e) and run Dijkstra",
+    "Weight each edge log p(e) and run Dijkstra",
+    "Weight each edge −log p(e) and run Dijkstra",
+    "Weight each edge 1/p(e) and run Dijkstra",
+    "Weight each edge −p(e) and run Dijkstra"
+   ],
+   "answer": 2,
+   "why": "Maximizing ∏p(e) is maximizing ∑log p(e), i.e. minimizing ∑(−log p(e)). Since p ≤ 1, every −log p(e) ≥ 0, so Dijkstra applies. log p(e) is negative (Dijkstra breaks), and 1 − p or 1/p turn a product into a sum that is not equivalent."
+  },
+  {
+   "kind": "num",
+   "sec": 0,
+   "type": "State-space Dijkstra (edge budget)",
+   "prompt": "A directed weighted graph has V = 20 vertices and E = 60 edges. You want the cheapest s → t route that uses <b>at most 3 edges</b>. You build a layered graph with vertices (v, j), j = 0, 1, 2, 3 the number of edges used so far, and run Dijkstra from (s, 0). How many edges does the layered graph need?",
+   "answer": 180,
+   "why": "Each original u → v becomes (u, j) → (v, j + 1) for j = 0, 1, 2 (you cannot leave layer 3): 3 · 60 = 180 edges. The answer is the minimum of dist(t, j) over j."
+  }
+ ],
+ "B-11": [
+  {
+   "kind": "wr",
+   "sec": 4,
+   "type": "O(N) with a HashSet",
+   "title": "Two entries with a given sum",
+   "prompt": "Write <code>hasPairWithSum(a, k)</code>: return true iff there are two <b>different indices</b> i ≠ j with a[i] + a[j] = k. It must run in Θ(N) expected time, so use a <code>HashSet</code> (no sorting, no nested loops).",
+   "starter": "static boolean hasPairWithSum(int[] a, int k) {\n    // TODO\n}",
+   "harness": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static void t(String name, Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n//@@STUDENT@@\n\n    public static void main(String[] args) {\n        t(\"empty\", () -> hasPairWithSum(new int[]{}, 0));\n        t(\"single 5, k=10\", () -> hasPairWithSum(new int[]{5}, 10));\n        t(\"5,5, k=10\", () -> hasPairWithSum(new int[]{5, 5}, 10));\n        t(\"5,3, k=10\", () -> hasPairWithSum(new int[]{5, 3}, 10));\n        t(\"negatives\", () -> hasPairWithSum(new int[]{-4, 9, 2, -7}, -11));\n        t(\"zero pair\", () -> hasPairWithSum(new int[]{0, 1, 0}, 0));\n        t(\"one zero, k=0\", () -> hasPairWithSum(new int[]{0, 1, 2}, 0));\n        t(\"big, pair at ends\", () -> { int[] a = new int[200000]; for (int i = 0; i < a.length; i++) a[i] = 3 * i; a[0] = 1; a[a.length - 1] = 2; return hasPairWithSum(a, 3); });\n        t(\"big, no pair\", () -> { int[] a = new int[200000]; for (int i = 0; i < a.length; i++) a[i] = 2 * i; return hasPairWithSum(a, 7); });\n    }\n}\n",
+   "expected": "empty: false\nsingle 5, k=10: false\n5,5, k=10: true\n5,3, k=10: false\nnegatives: true\nzero pair: true\none zero, k=0: false\nbig, pair at ends: true\nbig, no pair: false\n",
+   "solution": "static boolean hasPairWithSum(int[] a, int k) {\n    Set<Integer> seen = new HashSet<Integer>();\n    for (int x : a) {\n        if (seen.contains(k - x)) return true;\n        seen.add(x);\n    }\n    return false;\n}",
+   "why": "Check <code>k − x</code> against the elements seen <i>before</i> x, then add x. Adding everything first lets an element pair with itself (single 5 with k = 10); excluding x = k − x entirely misses a genuine pair of equal values (5, 5)."
+  },
+  {
+   "kind": "wr",
+   "sec": 4,
+   "type": "Find a linked structure's head",
+   "title": "Head of a list given as a map",
+   "prompt": "A singly linked list of distinct integer IDs is stored as <code>Map&lt;Integer, Integer> next</code>: <code>next.get(a) == b</code> means b follows a; the last node is not a key. The map’s iteration order is arbitrary. Write <code>findHead(next)</code> returning the first node’s ID in Θ(N) expected time, or −1 if the map is empty.",
+   "starter": "static int findHead(Map<Integer, Integer> next) {\n    // TODO\n}",
+   "harness": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static void t(String name, Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n//@@STUDENT@@\n\n    static Map<Integer, Integer> chain(int... ids) { Map<Integer, Integer> m = new HashMap<Integer, Integer>(); for (int i = 0; i + 1 < ids.length; i++) m.put(ids[i], ids[i + 1]); return m; }\n    public static void main(String[] args) {\n        t(\"empty\", () -> findHead(new HashMap<Integer, Integer>()));\n        t(\"two nodes 7->3\", () -> findHead(chain(7, 3)));\n        t(\"head is the largest id\", () -> findHead(chain(50, 10, 40, 20, 30)));\n        t(\"head is in the middle of key order\", () -> findHead(chain(3, 1, 5, 2, 4)));\n        t(\"negative ids\", () -> findHead(chain(-2, -9, 0, -1)));\n        t(\"long shuffled chain\", () -> {\n            List<Integer> ids = new ArrayList<Integer>(); for (int i = 0; i < 100000; i++) ids.add(i * 7 + 1);\n            Collections.shuffle(ids, new Random(55));\n            int[] a = new int[ids.size()]; for (int i = 0; i < a.length; i++) a[i] = ids.get(i);\n            return findHead(chain(a)) == a[0];\n        });\n    }\n}\n",
+   "expected": "empty: -1\ntwo nodes 7->3: 7\nhead is the largest id: 50\nhead is in the middle of key order: 3\nnegative ids: -2\nlong shuffled chain: true\n",
+   "solution": "static int findHead(Map<Integer, Integer> next) {\n    Set<Integer> hasPred = new HashSet<Integer>(next.values());\n    for (int a : next.keySet())\n        if (!hasPred.contains(a)) return a;\n    return -1;\n}",
+   "why": "The head is the only node with no predecessor: it is a key but never a value. Put all values in a <code>HashSet</code> (Θ(N)) and scan the keys. Checking whether a node’s successor is a key finds the second-to-last node instead; the smallest ID has nothing to do with order."
+  },
+  {
+   "kind": "wr",
+   "sec": 4,
+   "type": "O(N) with a HashSet",
+   "title": "Longest run of consecutive values",
+   "prompt": "Write <code>longestRun(a)</code>: the length of the longest set of consecutive integers x, x+1, …, x+L−1 that all occur in a (in any positions; repeats count once). Empty array → 0. Aim for Θ(N) expected time with a <code>HashSet</code>: only start counting at an x where x−1 is absent.",
+   "starter": "static int longestRun(int[] a) {\n    // TODO\n}",
+   "harness": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static void t(String name, Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n//@@STUDENT@@\n\n    public static void main(String[] args) {\n        t(\"empty\", () -> longestRun(new int[]{}));\n        t(\"single\", () -> longestRun(new int[]{7}));\n        t(\"100,4,200,1,3,2\", () -> longestRun(new int[]{100, 4, 200, 1, 3, 2}));\n        t(\"duplicates 1,2,2,3\", () -> longestRun(new int[]{1, 2, 2, 3}));\n        t(\"all equal\", () -> longestRun(new int[]{5, 5, 5, 5}));\n        t(\"negatives -1,0,1,9\", () -> longestRun(new int[]{9, 1, -1, 0}));\n        t(\"two runs, later longer\", () -> longestRun(new int[]{10, 11, 1, 2, 3, 4, 12}));\n        t(\"big shuffled 0..99999 minus 50000\", () -> {\n            List<Integer> l = new ArrayList<Integer>(); for (int i = 0; i < 100000; i++) if (i != 50000) { l.add(i); l.add(i); }\n            Collections.shuffle(l, new Random(61)); int[] a = new int[l.size()]; for (int i = 0; i < a.length; i++) a[i] = l.get(i);\n            return longestRun(a);\n        });\n    }\n}\n",
+   "expected": "empty: 0\nsingle: 1\n100,4,200,1,3,2: 4\nduplicates 1,2,2,3: 3\nall equal: 1\nnegatives -1,0,1,9: 3\ntwo runs, later longer: 4\nbig shuffled 0..99999 minus 50000: 50000\n",
+   "solution": "static int longestRun(int[] a) {\n    Set<Integer> s = new HashSet<Integer>();\n    for (int x : a) s.add(x);\n    int best = 0;\n    for (int x : s) {\n        if (s.contains(x - 1)) continue;\n        int len = 1;\n        while (s.contains(x + len)) len++;\n        best = Math.max(best, len);\n    }\n    return best;\n}",
+   "why": "Put the values in a set (removes repeats), and only walk upward from run starts (x − 1 absent). Each value is visited O(1) times, so Θ(N). Sorting is Θ(N log N) and the obvious sorted scans mishandle repeats: either a repeat breaks the run or it is counted as extra length."
+  }
+ ],
+ "B-12": [
+  {
+   "kind": "wr",
+   "sec": 1,
+   "type": "Trie variant method",
+   "title": "Count keys with a prefix",
+   "prompt": "The trie below is given (<code>root</code>, <code>Node.isKey</code>, <code>Node.next</code> a <code>TreeMap&lt;Character, Node></code>). Write <code>countPrefix(prefix)</code>: how many stored keys start with prefix. The empty prefix counts every key; a key equal to prefix counts.<br><code>static class Node { boolean isKey; TreeMap&lt;Character, Node> next; }</code><br><code>static Node root;</code>",
+   "starter": "static int countPrefix(String prefix) {\n    // TODO (a recursive helper is fine)\n}",
+   "harness": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static void t(String name, Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    static class Node {\n        boolean isKey;\n        TreeMap<Character, Node> next = new TreeMap<Character, Node>();\n    }\n    static Node root = new Node();\n    static void add(String w) {\n        Node n = root;\n        for (char c : w.toCharArray()) {\n            if (!n.next.containsKey(c)) n.next.put(c, new Node());\n            n = n.next.get(c);\n        }\n        n.isKey = true;\n    }\n    static void build(String... ws) { root = new Node(); for (String w : ws) add(w); }\n//@@STUDENT@@\n\n    public static void main(String[] args) {\n        t(\"empty trie\", () -> { build(); return countPrefix(\"\"); });\n        t(\"empty prefix\", () -> { build(\"a\", \"ab\", \"b\"); return countPrefix(\"\"); });\n        t(\"prefix is a key\", () -> { build(\"sea\", \"sell\", \"sells\", \"she\", \"sh\"); return countPrefix(\"sell\"); });\n        t(\"prefix sh\", () -> { build(\"sea\", \"sell\", \"sells\", \"she\", \"sh\"); return countPrefix(\"sh\"); });\n        t(\"prefix absent\", () -> { build(\"sea\", \"sell\"); return countPrefix(\"sex\"); });\n        t(\"prefix longer than keys\", () -> { build(\"ab\"); return countPrefix(\"abc\"); });\n        t(\"duplicates inserted\", () -> { build(\"cat\", \"cat\", \"cats\"); return countPrefix(\"ca\"); });\n        t(\"path but not a key\", () -> { build(\"abcd\"); return countPrefix(\"ab\"); });\n        t(\"many\", () -> { build(); for (int i = 0; i < 2000; i++) add(\"k\" + i); return countPrefix(\"k1\"); });\n    }\n}\n",
+   "expected": "empty trie: 0\nempty prefix: 3\nprefix is a key: 2\nprefix sh: 2\nprefix absent: 0\nprefix longer than keys: 0\nduplicates inserted: 2\npath but not a key: 1\nmany: 1111\n",
+   "solution": "static int countPrefix(String prefix) {\n    Node n = root;\n    for (char c : prefix.toCharArray()) {\n        n = n.next.get(c);\n        if (n == null) return 0;\n    }\n    return countKeys(n);\n}\nstatic int countKeys(Node n) {\n    int total = n.isKey ? 1 : 0;\n    for (Node child : n.next.values()) total += countKeys(child);\n    return total;\n}",
+   "why": "Walk down the prefix (return 0 if a link is missing), then count <code>isKey</code> nodes in that subtree, <i>including</i> the node you stopped at. Counting nodes instead of keys overcounts interior nodes; starting the count at the children misses a key equal to the prefix."
+  },
+  {
+   "kind": "wr",
+   "sec": 1,
+   "type": "Trie variant method",
+   "title": "Longest key that is a prefix",
+   "prompt": "Same trie as before (<code>root</code>, <code>isKey</code>, <code>next</code>). Write <code>longestKeyPrefixOf(query)</code>: the longest stored key that is a prefix of query, or <code>null</code> if no key is. (The empty string may itself be a key.)",
+   "starter": "static String longestKeyPrefixOf(String query) {\n    // TODO\n}",
+   "harness": "import java.util.*;\nimport java.util.function.*;\n\npublic class Main {\n    static void t(String name, Supplier<Object> s) {\n        String r;\n        try { r = String.valueOf(s.get()); } catch (Throwable e) { r = \"EXC \" + e.getClass().getSimpleName(); }\n        System.out.println(name + \": \" + r);\n    }\n    static class Node {\n        boolean isKey;\n        TreeMap<Character, Node> next = new TreeMap<Character, Node>();\n    }\n    static Node root = new Node();\n    static void add(String w) {\n        Node n = root;\n        for (char c : w.toCharArray()) {\n            if (!n.next.containsKey(c)) n.next.put(c, new Node());\n            n = n.next.get(c);\n        }\n        n.isKey = true;\n    }\n    static void build(String... ws) { root = new Node(); for (String w : ws) add(w); }\n//@@STUDENT@@\n\n    public static void main(String[] args) {\n        t(\"empty trie\", () -> { build(); return longestKeyPrefixOf(\"abc\"); });\n        t(\"no key on path\", () -> { build(\"abcd\"); return longestKeyPrefixOf(\"abcz\"); });\n        t(\"several keys on path\", () -> { build(\"a\", \"abc\", \"abcdef\", \"b\"); return longestKeyPrefixOf(\"abcdx\"); });\n        t(\"query is a key\", () -> { build(\"a\", \"abc\"); return longestKeyPrefixOf(\"abc\"); });\n        t(\"query shorter than keys\", () -> { build(\"abc\"); return longestKeyPrefixOf(\"ab\"); });\n        t(\"empty string is a key\", () -> { build(\"\", \"xyz\"); return \"[\" + longestKeyPrefixOf(\"xy\") + \"]\"; });\n        t(\"empty query\", () -> { build(\"a\"); return longestKeyPrefixOf(\"\"); });\n        t(\"ip routes\", () -> { build(\"128\", \"128.32\", \"128.32.1\", \"10\"); return longestKeyPrefixOf(\"128.32.15.9\"); });\n    }\n}\n",
+   "expected": "empty trie: null\nno key on path: null\nseveral keys on path: abc\nquery is a key: abc\nquery shorter than keys: null\nempty string is a key: []\nempty query: null\nip routes: 128.32.1\n",
+   "solution": "static String longestKeyPrefixOf(String query) {\n    Node n = root;\n    String best = n.isKey ? \"\" : null;\n    for (int i = 0; i < query.length(); i++) {\n        n = n.next.get(query.charAt(i));\n        if (n == null) break;\n        if (n.isKey) best = query.substring(0, i + 1);\n    }\n    return best;\n}",
+   "why": "Walk the query through the trie and remember the last position where <code>isKey</code> was true; stop at the first missing link. The longest <i>path</i> matched is not necessarily a key, and the root itself is a key when \"\" was inserted."
+  }
+ ],
+ "B-13": [
+  {
+   "kind": "mc",
+   "sec": 4,
+   "type": "k-way merge with a heap",
+   "prompt": "You have k sorted lists with N items in total. You keep a min-heap holding the current front item of each list; repeatedly remove the smallest, output it, and insert the next item from its list. Total runtime?",
+   "choices": [
+    "Θ(N)",
+    "Θ(N log N)",
+    "Θ(N log k)",
+    "Θ(Nk)",
+    "Θ(k log N)"
+   ],
+   "answer": 2,
+   "why": "Every one of the N items is inserted into and removed from a heap that never holds more than k items, so each operation is Θ(log k): Θ(N log k) total."
+  },
+  {
+   "kind": "mc",
+   "sec": 4,
+   "type": "Sequential merging",
+   "prompt": "k sorted lists, each of length N/k. You merge list 1 with list 2, then merge that result with list 3, then with list 4, and so on. Total runtime (as a function of N and k)?",
+   "choices": [
+    "Θ(N)",
+    "Θ(N log k)",
+    "Θ(Nk)",
+    "Θ(Nk²)",
+    "Θ(N²)"
+   ],
+   "answer": 2,
+   "why": "The i-th merge costs about i·N/k (the growing result plus one list). Summing i = 2…k gives Θ(k² · N/k) = Θ(Nk). Merging in a balanced tournament (pairs, then pairs of pairs) brings it down to Θ(N log k)."
+  },
+  {
+   "kind": "num",
+   "sec": 4,
+   "type": "Counting merge comparisons",
+   "prompt": "Merging two sorted lists of lengths a and b takes at most a + b − 1 comparisons. Four sorted lists of length 5 are merged sequentially: (list1 + list2), then + list3, then + list4. What is the worst-case total number of comparisons?",
+   "answer": 42,
+   "why": "Merges of sizes 5+5, 10+5, 15+5 cost at most 9, 14 and 19 comparisons: 9 + 14 + 19 = 42."
+  },
+  {
+   "kind": "mc",
+   "sec": 4,
+   "type": "Unbalanced mergesort",
+   "prompt": "A ‘mergesort’ splits an array of N items into a piece of size 1 and a piece of size N − 1, sorts the big piece recursively, and merges. Worst-case runtime?",
+   "choices": [
+    "Θ(N)",
+    "Θ(N log N)",
+    "Θ(N²)",
+    "Θ(N² log N)",
+    "Θ(2ᴺ)"
+   ],
+   "answer": 2,
+   "why": "T(N) = T(N − 1) + Θ(N) (the merge), so T(N) = Θ(N²). It is insertion sort in disguise: each merge inserts one element into a sorted list. Balanced splits are what give log N levels."
+  },
+  {
+   "kind": "tf",
+   "sec": 4,
+   "type": "Mergesort variant",
+   "prompt": "A 3-way mergesort (split into thirds, sort each recursively, merge the three in linear time) runs in Θ(N log N).",
+   "answer": true,
+   "why": "T(N) = 3T(N/3) + Θ(N): there are log₃N levels each doing Θ(N) work, and log₃N = Θ(log N)."
+  },
+  {
+   "kind": "mc",
+   "sec": 2,
+   "type": "Binary insertion sort",
+   "prompt": "Insertion sort is modified to find each item’s position with binary search, then insert it into an array-backed list (shifting later items right). Worst-case runtime?",
+   "choices": [
+    "Θ(N log N), because binary search needs only log N comparisons",
+    "Θ(N²), because shifting still moves up to N items per insertion",
+    "Θ(N), because each item moves once",
+    "Θ(N log² N)"
+   ],
+   "answer": 1,
+   "why": "Comparisons drop to Θ(N log N), but on reverse-sorted input every insertion shifts all items already in the list: 1 + 2 + ⋯ + (N−1) = Θ(N²) moves."
+  },
+  {
+   "kind": "mc",
+   "sec": 4,
+   "type": "Space of mergesort",
+   "prompt": "What extra space does a standard top-down mergesort of an array of N items use?",
+   "choices": [
+    "Θ(1)",
+    "Θ(log N) for the call stack only",
+    "Θ(N) for the auxiliary array (plus Θ(log N) stack)",
+    "Θ(N log N), one copy per level"
+   ],
+   "answer": 2,
+   "why": "Merging needs a buffer of size N (allocated once, or reused per level); the recursion depth adds only Θ(log N). Copies at different levels are never alive at the same time, so it is not Θ(N log N)."
+  }
+ ],
+ "B-14": [
+  {
+   "kind": "mc",
+   "sec": 2,
+   "type": "Quicksort with exact median pivot",
+   "prompt": "A quicksort variant uses a linear-time selection algorithm to find the exact median and uses it as the pivot every time. Worst-case runtime?",
+   "choices": [
+    "Θ(N)",
+    "Θ(N log N)",
+    "Θ(N log² N)",
+    "Θ(N²)"
+   ],
+   "answer": 1,
+   "why": "Each level does Θ(N) for selection plus Θ(N) for partitioning, and the median split halves the problem: T(N) = 2T(N/2) + Θ(N) = Θ(N log N) even in the worst case (with a worse constant than random pivots)."
+  },
+  {
+   "kind": "tf",
+   "sec": 2,
+   "type": "Quicksort with lopsided splits",
+   "prompt": "If every partition in quicksort puts exactly 10% of the items on one side and 90% on the other, quicksort still runs in Θ(N log N).",
+   "answer": true,
+   "why": "Each level of the recursion tree does at most Θ(N) work, and the longest path shrinks by a factor 0.9 per level, so the depth is log<sub>10/9</sub>N = Θ(log N). Only splits of constant size (like 1 : N−1) cause Θ(N²)."
+  },
+  {
+   "kind": "num",
+   "sec": 2,
+   "type": "Quicksort comparison count",
+   "prompt": "Quicksort always picks the <b>first</b> element as the pivot, and partitioning a subarray of size m compares the pivot with each of the other m − 1 elements exactly once. How many comparisons does it make on the already sorted array of 10 distinct items?",
+   "answer": 45,
+   "why": "On sorted input the first element is the minimum, so every partition leaves a piece of size m − 1: 9 + 8 + ⋯ + 1 = 45 = 10·9/2 comparisons, the Θ(N²) worst case."
+  },
+  {
+   "kind": "mc",
+   "sec": 6,
+   "type": "Radix sort with a chosen base",
+   "prompt": "You must sort N integers, each in the range [0, N³). You use LSD radix sort treating each number as written in base N (digits 0…N−1). Runtime?",
+   "choices": [
+    "Θ(N)",
+    "Θ(N log N)",
+    "Θ(N³)",
+    "Θ(N log³ N)"
+   ],
+   "answer": 0,
+   "why": "A number below N³ has 3 base-N digits, so there are 3 passes of counting sort, each Θ(N + R) = Θ(N + N): Θ(N) total. Using base 10 would need Θ(log N) passes instead."
+  },
+  {
+   "kind": "mc",
+   "sec": 2,
+   "type": "Quicksort plus insertion-sort cutoff",
+   "prompt": "Quicksort (random pivots) stops recursing on subarrays of size ≤ 16 and leaves them unsorted; at the end one insertion sort pass is run over the whole array. Expected runtime?",
+   "choices": [
+    "Θ(N log N)",
+    "Θ(N²) because of the final insertion sort",
+    "Θ(N)",
+    "Θ(N log N + 16N²)"
+   ],
+   "answer": 0,
+   "why": "After the cutoff every item is in the correct block of at most 16 items, so the insertion sort only moves each item at most 16 places: Θ(16N) = Θ(N) extra. The quicksort part is still Θ(N log N) expected."
+  },
+  {
+   "kind": "mc",
+   "sec": 2,
+   "type": "Space of quicksort",
+   "prompt": "In-place quicksort is changed to recurse on the <b>smaller</b> partition and handle the larger one with a loop. What is its worst-case extra space (call stack)?",
+   "choices": [
+    "Θ(1)",
+    "Θ(log N)",
+    "Θ(√N)",
+    "Θ(N)"
+   ],
+   "answer": 1,
+   "why": "Each recursive call is on at most half the current subarray, so the stack depth is at most log₂N. Plain quicksort recursing on both sides can reach depth Θ(N) on bad pivots."
+  }
+ ],
+ "B-15": [
+  {
+   "kind": "mc",
+   "sec": 4,
+   "type": "Design critique: information leakage",
+   "prompt": "<code>class GradeBook { private int[] scores; public int[] getScores() { return scores; } }</code> Callers across the codebase read and modify the returned array directly. The team now wants to store scores in a <code>HashMap&lt;String, Integer></code> keyed by student. What is the real problem, and the best fix?",
+   "choices": [
+    "The getter name is unclear; rename it <code>getScoresArray()</code>",
+    "The array should be declared <code>final</code> so callers cannot change it",
+    "The internal representation leaks through the interface, so every caller depends on it; replace the getter with methods for what callers actually need (e.g. <code>scoreOf(student)</code>, <code>setScore</code>, <code>average()</code>) and keep the storage private",
+    "GradeBook should extend <code>ArrayList&lt;Integer></code> so callers get more methods",
+    "Add a comment warning callers not to modify the array"
+   ],
+   "answer": 2,
+   "why": "Returning the backing array exposes a design decision (an int array), so changing it means changing every caller: information leakage causing change amplification. <code>final</code> only stops reassigning the field, not mutating the array; renaming or commenting doesn’t remove the dependency."
+  },
+  {
+   "kind": "mc",
+   "sec": 3,
+   "type": "Design critique: change amplification",
+   "prompt": "A late-penalty multiplier <code>0.85</code> is typed as a literal in nine different files. Which description and fix are right?",
+   "choices": [
+    "Unknown unknowns; fix by adding unit tests for each file",
+    "Change amplification; define the policy once (a named constant or one <code>applyLatePenalty</code> method) and use it everywhere",
+    "Cognitive load; fix by shortening the files",
+    "No problem: literals are faster than method calls"
+   ],
+   "answer": 1,
+   "why": "Changing one policy requires nine edits, and missing one silently gives inconsistent grades. Centralizing the decision makes it a one-line change. (It also risks unknown unknowns, but tests don’t fix the duplication.)"
+  },
+  {
+   "kind": "mc",
+   "sec": 4,
+   "type": "Design critique: shallow module",
+   "prompt": "<code>ConfigReader.read(file)</code> returns a <code>List&lt;String[]></code> of raw tokens per line. Every caller skips lines starting with <code>#</code>, finds the key it wants, and parses the value with <code>Integer.parseInt</code>. What is the best improvement?",
+   "choices": [
+    "Make the returned list unmodifiable",
+    "Pull the complexity down: have ConfigReader handle comments and parsing and offer <code>getInt(key)</code> / <code>getString(key)</code>",
+    "Split ConfigReader into a LineReader class and a Tokenizer class",
+    "Document the token format in a comment at every call site"
+   ],
+   "answer": 1,
+   "why": "The module is shallow: it hides almost nothing, and every caller repeats the same parsing logic. Moving that logic into the module gives a simple interface over more functionality (a deep module). Splitting it further makes it shallower still."
+  },
+  {
+   "kind": "mc",
+   "sec": 4,
+   "type": "Design critique: pass-through layer",
+   "prompt": "Every method of <code>class Library</code> is one line that forwards to <code>Catalog</code> with the same signature, e.g. <code>Book find(String t) { return catalog.find(t); }</code>. What is the real flaw?",
+   "choices": [
+    "The methods are too short and should be inlined into callers",
+    "It is a pass-through layer: it adds interface without hiding anything, so it is a shallow module; give Library a distinct abstraction or remove the layer",
+    "Library should use inheritance (<code>extends Catalog</code>) instead",
+    "The methods are not <code>static</code>"
+   ],
+   "answer": 1,
+   "why": "Pass-through methods are a red flag: two classes with the same abstraction double the interface without adding functionality. Making Library extend Catalog just exposes the same interface in a different way."
+  },
+  {
+   "kind": "mc",
+   "sec": 4,
+   "type": "Design critique: temporal decomposition",
+   "prompt": "A program has class <code>LoadPhase</code> that reads a save file and class <code>SavePhase</code> that writes it. Both contain code for the file layout (field order, separators, version number). What is the flaw and fix?",
+   "choices": [
+    "Too many classes; merge everything into Main",
+    "Information leakage from structuring by time order; put all knowledge of the file format into one module (e.g. <code>SaveFile</code> with <code>load</code> and <code>save</code>)",
+    "The classes should be interfaces",
+    "Nothing is wrong: reading and writing are different steps, so they belong in different classes"
+   ],
+   "answer": 1,
+   "why": "Decomposing by the order things happen spreads one design decision (the format) across two modules; any format change must be made twice, consistently. Organize modules around knowledge, not execution order."
+  },
+  {
+   "kind": "mc",
+   "sec": 3,
+   "type": "Design critique: obscurity",
+   "prompt": "A method is declared <code>void setTimeout(int t)</code>. Some callers pass seconds, others pass milliseconds, and the bug only appears under load. What is the main cause, and the best fix?",
+   "choices": [
+    "Obscurity: important information (the unit) is not obvious; name or type it (<code>setTimeoutMillis</code>, or take a <code>Duration</code>) and document it in the interface comment",
+    "Change amplification; fix by adding more overloads",
+    "Too much cognitive load from the int type; fix by using long",
+    "The method should be private"
+   ],
+   "answer": 0,
+   "why": "The unit is a hidden fact that every caller must know: obscurity that creates unknown unknowns. Putting the unit in the name or type (and the interface comment) makes the right usage obvious."
+  },
+  {
+   "kind": "mc",
+   "sec": 3,
+   "type": "Design critique: tactical programming",
+   "prompt": "To meet a deadline, a developer handles a customer’s bug by adding <code>if (user.equals(\"acme\")) { … }</code> branches in four methods. Each change works and passes its tests. What is the real issue?",
+   "choices": [
+    "None, the tests pass",
+    "Tactical programming: each quick special case adds a little complexity (dependencies and change amplification) that accumulates; a strategic fix would find the general cause or a single policy object",
+    "The string comparison should use == instead of equals",
+    "The methods should have been made static"
+   ],
+   "answer": 1,
+   "why": "Complexity is incremental: no single hack looks bad, but the special cases spread a hidden dependency across the code. Strategic programming spends a little more now on a clean design."
+  }
+ ],
+ "54-2": [
+  {
+   "kind": "tf",
+   "sec": 4,
+   "type": "Example or none",
+   "prompt": "There is a 3×2 matrix A such that x ↦ Ax maps ℝ² <b>onto</b> ℝ³.",
+   "answer": false,
+   "why": "Onto ℝ³ needs a pivot in every one of the 3 rows, but there are only 2 columns, so at most 2 pivots. (A 3×2 matrix can be one-to-one, though.)"
+  },
+  {
+   "kind": "mc",
+   "sec": 0,
+   "type": "Example or none",
+   "prompt": "Four linearly independent vectors in ℝ³:",
+   "choices": [
+    "Exist, e.g. e₁, e₂, e₃, e₁ + e₂",
+    "Exist as long as none of them is the zero vector",
+    "Do not exist: more vectors than entries forces a free variable, so they are dependent",
+    "Do not exist, because three vectors already span ℝ³"
+   ],
+   "answer": 2,
+   "why": "The 3×4 matrix with these columns has at most 3 pivots, so some column is not a pivot column and Ax = 0 has a nontrivial solution. (e₁ + e₂ is a combination of e₁, e₂; and the last choice’s reason is wrong: spanning sets can be dependent.)"
+  }
+ ],
+ "54-3": [
+  {
+   "kind": "mc",
+   "sec": 5,
+   "type": "Example or none",
+   "prompt": "A nonzero 2×2 matrix A with A² = 0:",
+   "choices": [
+    "Exists, e.g. A = [[0, 1], [0, 0]]",
+    "Does not exist: A² = 0 forces A = 0",
+    "Exists only if A is invertible",
+    "Does not exist because det(A²) = 0 forces det A ≠ 0"
+   ],
+   "answer": 0,
+   "why": "[[0, 1], [0, 0]]² = 0. Matrix algebra has no cancellation: AB = 0 does not force A = 0 or B = 0. (Such an A is never invertible.)"
+  },
+  {
+   "kind": "tf",
+   "sec": 4,
+   "type": "Example or none",
+   "prompt": "There are n×n matrices A and B with AB = I but BA ≠ I.",
+   "answer": false,
+   "why": "If Bx = 0 then x = ABx = 0, so B is one-to-one; for a square matrix the Invertible Matrix Theorem makes B invertible, so A = (AB)B⁻¹ = B⁻¹ and BA = I. (For non-square matrices it can happen.)"
+  }
+ ],
+ "54-4": [
+  {
+   "kind": "tf",
+   "sec": 2,
+   "type": "Example or none: idempotent determinant",
+   "prompt": "There is a 3×3 matrix A ≠ I with A² = A and det A ≠ 0.",
+   "answer": false,
+   "why": "det(A)² = det(A²) = det A gives det A ∈ {0, 1}. If det A ≠ 0, A is invertible, and multiplying A² = A by A⁻¹ gives A = I."
+  },
+  {
+   "kind": "mc",
+   "sec": 2,
+   "type": "Example or none",
+   "prompt": "For which n does a <b>real</b> n×n matrix A with A² = −I exist?",
+   "choices": [
+    "For every n",
+    "For no n",
+    "Only n = 2",
+    "Exactly the even n",
+    "Exactly the odd n"
+   ],
+   "answer": 3,
+   "why": "Odd n: det(A)² = det(−I) = (−1)ⁿ = −1, impossible for a real number. Even n: the 90° rotation [[0, −1], [1, 0]] squares to −I, and stacking n/2 of them along the diagonal works."
+  }
+ ],
+ "54-5": [
+  {
+   "kind": "tf",
+   "sec": 1,
+   "type": "Example or none",
+   "prompt": "There is a subset of ℝ² that contains <b>0</b> and is closed under addition but is not a subspace.",
+   "answer": true,
+   "why": "The first quadrant {(x, y): x ≥ 0, y ≥ 0} contains 0 and is closed under addition, but not under multiplication by −1."
+  }
+ ],
+ "54-6": [
+  {
+   "kind": "tf",
+   "sec": 2,
+   "type": "Example or none",
+   "prompt": "There is a 4×6 matrix whose null space is 1-dimensional.",
+   "answer": false,
+   "why": "Rank ≤ 4 (only 4 rows), so dim Nul A = 6 − rank ≥ 2."
+  },
+  {
+   "kind": "mc",
+   "sec": 4,
+   "type": "Example or none",
+   "prompt": "A 5×3 matrix A with Nul A = {<b>0</b>} and Col A = ℝ⁵:",
+   "choices": [
+    "Exists, e.g. the first three columns of I₅",
+    "Exists whenever A has 3 pivots",
+    "Does not exist: rank A ≤ 3, so Col A has dimension at most 3",
+    "Does not exist because Nul A is never {0} for a non-square matrix"
+   ],
+   "answer": 2,
+   "why": "Nul A = {0} is possible (rank 3), but Col A is spanned by 3 vectors, so its dimension is at most 3 &lt; 5. Non-square matrices can certainly have trivial null space."
+  },
+  {
+   "kind": "tf",
+   "sec": 2,
+   "type": "Example or none",
+   "prompt": "There is a one-to-one linear transformation T: ℙ₂ → ℝ² (ℙ₂ = polynomials of degree ≤ 2).",
+   "answer": false,
+   "why": "dim ℙ₂ = 3 > 2 = dim ℝ². The images of the basis 1, t, t² are 3 vectors in ℝ², hence dependent, so some nonzero polynomial maps to 0."
+  }
+ ],
+ "54-7": [
+  {
+   "kind": "tf",
+   "sec": 5,
+   "type": "A² = A is diagonalizable",
+   "prompt": "Every n×n matrix A with A² = A is diagonalizable.",
+   "answer": true,
+   "why": "If y = Ax then Ay = A²x = Ax = y, so Col A ⊆ E₁ (eigenspace for 1). Nul A = E₀. dim Col A + dim Nul A = n by the Rank Theorem, so the eigenspaces supply n independent eigenvectors."
+  },
+  {
+   "kind": "tf",
+   "sec": 5,
+   "type": "Example or none",
+   "prompt": "There is a 2×2 real matrix with eigenvalues 1 and 2 that is not diagonalizable.",
+   "answer": false,
+   "why": "An n×n matrix with n distinct eigenvalues is diagonalizable: eigenvectors for distinct eigenvalues are independent."
+  },
+  {
+   "kind": "mc",
+   "sec": 2,
+   "type": "Example or none",
+   "prompt": "A 3×3 matrix whose only eigenvalue is 2 but which is <b>not</b> diagonalizable:",
+   "choices": [
+    "Does not exist: a single eigenvalue means A = 2I",
+    "Exists, e.g. [[2, 1, 0], [0, 2, 0], [0, 0, 2]]",
+    "Does not exist, because triangular matrices are always diagonalizable",
+    "Exists only if det A = 0"
+   ],
+   "answer": 1,
+   "why": "For [[2, 1, 0], [0, 2, 0], [0, 0, 2]], A − 2I has rank 1, so the eigenspace is 2-dimensional &lt; 3 = algebraic multiplicity. (A diagonalizable matrix whose only eigenvalue is 2 is P(2I)P⁻¹ = 2I.)"
+  }
+ ],
+ "54-8": [
+  {
+   "kind": "tf",
+   "sec": 2,
+   "type": "Example or none",
+   "prompt": "There is a real 3×3 matrix with no real eigenvalues.",
+   "answer": false,
+   "why": "The characteristic polynomial is a real cubic, which has at least one real root. Non-real eigenvalues of real matrices come in conjugate pairs, so an odd-size real matrix always has a real eigenvalue."
+  }
+ ],
+ "54-9": [
+  {
+   "kind": "list",
+   "sec": 4,
+   "type": "Projection matrix eigenvalues",
+   "prompt": "P is the 4×4 matrix of orthogonal projection onto a 2-dimensional subspace W of ℝ⁴. List all eigenvalues of P with multiplicity.",
+   "answer": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "unordered": true,
+   "why": "Vectors in W are fixed (Px = x, eigenvalue 1, a 2-dimensional eigenspace) and vectors in W⊥ are killed (Px = 0, eigenvalue 0, dimension 4 − 2 = 2)."
+  },
+  {
+   "kind": "num",
+   "sec": 4,
+   "type": "Projection matrix determinant",
+   "prompt": "P is the 5×5 matrix of orthogonal projection onto a 3-dimensional subspace of ℝ⁵. Compute det(I + P).",
+   "answer": 8,
+   "why": "P has eigenvalues 1, 1, 1, 0, 0 (and is diagonalizable), so I + P has eigenvalues 2, 2, 2, 1, 1. det = 2³ = 8. (det P itself is 0.)"
+  },
+  {
+   "kind": "num",
+   "sec": 3,
+   "type": "Projection matrix entry",
+   "prompt": "Let P be the 3×3 matrix of orthogonal projection onto the line spanned by u = (1, 2, 2). What is the entry of P in row 2, column 3?",
+   "answer": "4/9",
+   "why": "P = uuᵀ/(uᵀu) and uᵀu = 9, so P₂₃ = u₂u₃/9 = 4/9."
+  },
+  {
+   "kind": "tf",
+   "sec": 5,
+   "type": "Example or none: non-orthogonal projection",
+   "prompt": "Every square matrix with A² = A is symmetric (an orthogonal projection).",
+   "answer": false,
+   "why": "A = [[1, 1], [0, 0]] satisfies A² = A but is not symmetric: it projects onto the x-axis along the direction (1, −1), which is not perpendicular. Only A² = A <i>and</i> Aᵀ = A give an orthogonal projection."
+  },
+  {
+   "kind": "tf",
+   "sec": 2,
+   "type": "Example or none",
+   "prompt": "There are three nonzero, mutually orthogonal vectors in a 2-dimensional subspace of ℝ⁴.",
+   "answer": false,
+   "why": "An orthogonal set of nonzero vectors is linearly independent, and a 2-dimensional subspace holds at most 2 independent vectors."
+  }
+ ],
+ "54-10": [
+  {
+   "kind": "mc",
+   "sec": 3,
+   "type": "Example or none",
+   "prompt": "A least-squares problem A<b>x</b> ≈ <b>b</b> with infinitely many least-squares solutions:",
+   "choices": [
+    "Does not exist: the least-squares solution is always unique",
+    "Exists, e.g. A = [[1, 1], [1, 1], [1, 1]] with any b",
+    "Exists only when b is in Col A",
+    "Exists only when A is square"
+   ],
+   "answer": 1,
+   "why": "The least-squares solutions are the solutions of AᵀAx = Aᵀb, which always exist; they are unique exactly when the columns of A are independent. With dependent columns, adding any vector of Nul A gives another solution."
+  }
+ ],
+ "54-11": [
+  {
+   "kind": "mc",
+   "sec": 2,
+   "type": "Symmetric idempotent",
+   "prompt": "A is a 4×4 symmetric matrix with A² = A and rank 2. Which statement must be true?",
+   "choices": [
+    "A = I",
+    "A = UUᵀ for some 4×2 matrix U with orthonormal columns",
+    "det A = 1",
+    "A has an eigenvalue −1",
+    "A is invertible"
+   ],
+   "answer": 1,
+   "why": "A symmetric ⇒ A = PDPᵀ with orthonormal P; A² = A forces each eigenvalue λ to satisfy λ² = λ, so D has two 1s and two 0s. Keeping only the two eigenvectors for 1 as the columns of U gives A = UUᵀ: projection onto Col U. det A = 0, and −1 is impossible."
+  },
+  {
+   "kind": "tf",
+   "sec": 0,
+   "type": "Example or none",
+   "prompt": "There is a real symmetric 2×2 matrix with eigenvalue i.",
+   "answer": false,
+   "why": "Real symmetric matrices have only real eigenvalues (Spectral Theorem). Directly: [[a, b], [b, d]] has discriminant (a − d)² + 4b² ≥ 0."
+  },
+  {
+   "kind": "mc",
+   "sec": 3,
+   "type": "Example or none",
+   "prompt": "A 2×2 matrix whose singular values are <b>not</b> the absolute values of its eigenvalues:",
+   "choices": [
+    "Does not exist: singular values always equal |eigenvalues|",
+    "Exists, e.g. [[0, 1], [0, 0]]: eigenvalues 0, 0 but singular values 1, 0",
+    "Exists only for non-square matrices",
+    "Exists only if A has complex eigenvalues"
+   ],
+   "answer": 1,
+   "why": "Singular values are square roots of the eigenvalues of AᵀA. For [[0, 1], [0, 0]], AᵀA = [[0, 0], [0, 1]], so σ = 1, 0, while both eigenvalues of A are 0. Singular values equal |eigenvalues| for symmetric (more generally normal) matrices."
+  }
+ ],
+ "54-12": [
+  {
+   "kind": "tf",
+   "sec": 0,
+   "type": "Example or none: Wronskian (scalar)",
+   "prompt": "There are continuous functions p, q on ℝ such that both y₁ = t and y₂ = t² solve y″ + p(t)y′ + q(t)y = 0 on ℝ.",
+   "answer": false,
+   "why": "W[t, t²] = t·2t − 1·t² = t², which is 0 at t = 0 but not identically 0. For two solutions of such an equation the Wronskian is either never zero or always zero on the interval. (They can both be solutions on t > 0, e.g. t²y″ − 2ty′ + 2y = 0.)"
+  },
+  {
+   "kind": "num",
+   "sec": 0,
+   "type": "Solution-space dimension",
+   "prompt": "y₁ = eᵗ, y₂ = e⁻ᵗ and y₃ = cosh t all solve y″ − y = 0. What is the dimension of span{y₁, y₂, y₃}?",
+   "answer": 2,
+   "why": "The solution space of a second-order linear homogeneous equation is 2-dimensional, and eᵗ, e⁻ᵗ are independent; cosh t = (eᵗ + e⁻ᵗ)/2 adds nothing."
+  }
+ ],
+ "54-13": [
+  {
+   "kind": "num",
+   "sec": 1,
+   "type": "Solution-space dimension",
+   "prompt": "The equation y⁽⁴⁾ + t y″ − (sin t) y = 0 is rewritten as a first-order system <b>x</b>′ = A(t)<b>x</b>. What is the dimension of the solution space of that system?",
+   "answer": 4,
+   "why": "A fourth-order equation becomes a system with x = (y, y′, y″, y‴), so A(t) is 4×4 and the solution space of x′ = A(t)x is 4-dimensional (n = 4)."
+  },
+  {
+   "kind": "num",
+   "sec": 1,
+   "type": "Abel–Liouville formula",
+   "prompt": "X(t) is a fundamental matrix of <b>x</b>′ = A<b>x</b> with A = [[1, 2], [3, 4]] and det X(0) = 2. Find det X(1) to 3 decimals.",
+   "answer": 296.826,
+   "why": "W(t) = W(0)e^((tr A)t) with tr A = 1 + 4 = 5, so det X(1) = 2e⁵ ≈ 296.826.",
+   "tol": 3
+  },
+  {
+   "kind": "list",
+   "sec": 1,
+   "type": "Solving an IVP with a fundamental matrix",
+   "prompt": "X(t) = [[eᵗ, e²ᵗ], [eᵗ, 2e²ᵗ]] is a fundamental matrix of a system <b>x</b>′ = A<b>x</b>. The solution with <b>x</b>(0) = (3, 4) is X(t)<b>c</b>. Give <b>c</b> = (c₁, c₂).",
+   "answer": [
+    2,
+    1
+   ],
+   "unordered": false,
+   "why": "c = X(0)⁻¹x(0): X(0) = [[1, 1], [1, 2]], so c₁ + c₂ = 3 and c₁ + 2c₂ = 4, giving c₂ = 1, c₁ = 2."
+  },
+  {
+   "kind": "tf",
+   "sec": 1,
+   "type": "Fundamental matrix times a constant",
+   "prompt": "If X(t) is a fundamental matrix of <b>x</b>′ = A<b>x</b> and C is a constant invertible matrix, then X(t)C is also a fundamental matrix.",
+   "answer": true,
+   "why": "(XC)′ = X′C = AXC, so each column of XC is a solution, and det(XC) = det X · det C ≠ 0. (CX(t) generally fails: (CX)′ = CAX, which is not A(CX) unless C and A commute.)"
+  },
+  {
+   "kind": "tf",
+   "sec": 1,
+   "type": "Example or none: Wronskian",
+   "prompt": "There are two solutions of a system <b>x</b>′ = A(t)<b>x</b> on (−1, 1), with A(t) continuous there, whose Wronskian is W(t) = t.",
+   "answer": false,
+   "why": "For solutions of one such system, W is either identically zero or never zero on the interval (Abel–Liouville: W(t) = W(0)e^(∫tr A)). W(t) = t is zero at 0 but not identically zero."
+  },
+  {
+   "kind": "mc",
+   "sec": 1,
+   "type": "Using a fundamental matrix",
+   "prompt": "X(t) is a fundamental matrix of <b>x</b>′ = A<b>x</b> (n×n). Which formula gives the solution with <b>x</b>(t₀) = <b>x</b>₀?",
+   "choices": [
+    "<b>x</b>(t) = X(t)<b>x</b>₀",
+    "<b>x</b>(t) = X(t)X(t₀)⁻¹<b>x</b>₀",
+    "<b>x</b>(t) = X(t₀)⁻¹X(t)<b>x</b>₀",
+    "<b>x</b>(t) = X(t)⁻¹<b>x</b>₀"
+   ],
+   "answer": 1,
+   "why": "Every solution is X(t)c; setting t = t₀ gives X(t₀)c = x₀, so c = X(t₀)⁻¹x₀. Matrix products don’t commute, so the order X(t)X(t₀)⁻¹ matters."
+  }
+ ]
+}
