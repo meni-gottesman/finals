@@ -94,7 +94,7 @@
        "Θ(E)"
       ],
       [
-       "Full DFS / BFS",
+       "Visit every vertex and scan all its neighbors",
        "Θ(V²)",
        "Θ(V + E)",
        "Θ(V·E)"
@@ -124,7 +124,7 @@
     {
      "type": "example",
      "title": "Exact work of a traversal",
-     "prompt": "An undirected graph has V = 3000 vertices and E = 45,000 edges. How many array slots plus list entries does a full DFS examine with adjacency lists? How many matrix entries with an adjacency matrix?",
+     "prompt": "An undirected graph has V = 3000 vertices and E = 45,000 edges. How many array slots plus list entries does a full traversal (visit every vertex once and scan its neighbors once) examine with adjacency lists? How many matrix entries with an adjacency matrix?",
      "steps": [
       "Lists: V slots for the array of lists + 2E list entries (each undirected edge appears in both endpoints’ lists).",
       "3000 + 2·45,000 = 93,000.",
@@ -139,7 +139,7 @@
     },
     {
      "type": "tip",
-     "text": "“Θ(V + E) with lists, Θ(V²) with a matrix” holds for DFS, BFS, topological sort, cycle detection and connected components alike: they all visit every vertex once and scan its neighbors once."
+     "text": "“Θ(V + E) with lists, Θ(V²) with a matrix” holds for every algorithm that visits every vertex once and scans its neighbors once; all the traversals in this unit work that way."
     }
    ]
   },
@@ -204,8 +204,7 @@
       "dfs(0): → 2 → 4 (no out-edges): post 4; back to 2: post 2; back to 0 → 5: 4 marked, post 5; post 0.",
       "Restart at 1: its only edge goes to 0 (marked): pre 1, post 1. 2 is marked.",
       "Restart at 3: → 1 marked; → 6: 6 → 1 marked, 6 → 5 marked: post 6; post 3.",
-      "Preorder 0 2 4 5 1 3 6. Postorder 4 2 5 0 1 6 3.",
-      "(Reverse postorder 3 6 1 0 5 2 4 is a topological order: this graph is a DAG.)"
+      "Preorder 0 2 4 5 1 3 6. Postorder 4 2 5 0 1 6 3."
      ],
      "answer": "pre 0 2 4 5 1 3 6; post 4 2 5 0 1 6 3 (verified by simulation)"
     },
@@ -312,7 +311,7 @@
       ],
       [
        "Finds",
-       "some path; pre/postorder; cycles; topological order",
+       "some path; pre/postorder",
        "fewest-edge paths"
       ],
       [

@@ -41,57 +41,24 @@
      "type": "steps",
      "title": "Designing a good test suite",
      "items": [
-      "Edge sizes: empty, one element, exactly full (resize boundary), one past full.",
-      "Transitions: empty → nonempty → empty → nonempty (where sentinels and front/back pointers break).",
+      "Edge sizes: empty, one element, and any size where the implementation changes behaviour (e.g. an internal array becoming full), plus one past it.",
+      "Transitions: empty → nonempty → empty → nonempty (where bookkeeping for the front and back breaks).",
       "Mix operations at both ends, then check the whole contents in order, not just one return value.",
-      "Wrap-around: for circular arrays, push the front index past 0 and the back index past the end.",
+      "Boundaries: also exercise index 0 and the last index.",
       "Keep each test small and specific so a failure points at one bug."
      ]
     },
     {
      "type": "example",
      "title": "Design a test that exposes a bug",
-     "prompt": "A DLList’s <code>removeFirst</code> updates <code>sentinel.next</code> but forgets <code>first.next.prev = sentinel</code>. Which short test fails?",
+     "prompt": "A deque’s <code>removeFirst</code> returns the right item, but it leaves stale bookkeeping that is only used later when working at the back. Which short test fails?",
      "steps": [
-      "The forward links stay correct, so tests that only add and remove at the front pass.",
-      "The stale prev pointer is only followed later, from the back. So remove at the front, then work at the back, then check the whole contents.",
+      "The front of the deque stays correct, so tests that only add and remove at the front pass.",
+      "The stale bookkeeping is only followed later, from the back. So remove at the front, then work at the back, then check the whole contents.",
       "Test: addLast(1), addLast(2), removeFirst() (returns 1), removeLast() (returns 2), addLast(3), then assert the contents are exactly [3].",
-      "Buggy run: after removeFirst, node 2’s prev still points at the removed node 1. removeLast sets sentinel.prev to node 1 and fixes node 1’s next, but sentinel.next still points at node 2. addLast(3) hangs 3 after node 1. A forward walk from the sentinel prints [2] with size 1."
+      "Buggy run: removeLast and addLast use the stale back-end information, so 3 is attached to the item that was already removed; reading the deque from the front gives [2] with size 1."
      ],
-     "answer": "addLast(1); addLast(2); removeFirst(); removeLast(); addLast(3); contents should be [3] — the buggy list gives [2] (verified)"
-    },
-    {
-     "type": "steps",
-     "title": "Which of these tests fail? (trigger filter)",
-     "items": [
-      "State exactly when the bug changes behaviour (only through get, only after a resize, only when the front is not at index 0, …).",
-      "Discard every test that never reaches that trigger: it passes.",
-      "Discard every test that never asserts on something the bug changes (size(), or removeFirst when the bug is only in get): it passes.",
-      "Trace only the survivors, comparing buggy vs correct values."
-     ]
-    },
-    {
-     "type": "example",
-     "title": "Which tests catch a buggy get?",
-     "prompt": "An array deque (capacity 8, starts with nextFirst = 3, nextLast = 4; Convention: addFirst writes at nextFirst then moves it left (wrapping); addLast writes at nextLast then moves it right; get(i) reads <code>(nextFirst + 1 + i) % cap</code>.) has the bug <code>get(i) { return items[(nextFirst + i) % items.length]; }</code>. Which tests fail? (a) <code>addLast(1); addLast(2); assertThat(d.size()).isEqualTo(2);</code> (b) <code>addFirst(1); addFirst(2); addLast(3); assertThat(d.get(2)).isEqualTo(3);</code> (c) <code>addLast(1); addLast(2); addLast(3); assertThat(d.removeFirst()).isEqualTo(1);</code> (d) <code>addFirst(5); assertThat(d.get(0)).isEqualTo(5);</code>",
-     "steps": [
-      "Trigger: the bug lives only in get; it reads one slot to the left of the right one, i.e. logical item i − 1 (or the empty slot at nextFirst when i = 0).",
-      "(a) and (c) never call get → pass.",
-      "(b): addFirst(1) at 3 (nF = 2), addFirst(2) at 2 (nF = 1), addLast(3) at 4. Buggy get(2) reads (1 + 2) % 8 = 3 → 1, not 3 → FAILS.",
-      "(d): addFirst(5) at 3 (nF = 2). Buggy get(0) reads index 2 → null, not 5 → FAILS."
-     ],
-     "answer": "(b) and (d) fail; (a) and (c) pass (verified by simulation)"
-    },
-    {
-     "type": "example",
-     "title": "Variant: a resize bug needs more than cap items AND a wrapped front",
-     "prompt": "Same deque but capacity 8 starting at nextFirst = 0, nextLast = 1, correct get, and a buggy resize that copies the old array slot by slot (<code>System.arraycopy(items, 0, a, 0, items.length)</code>) instead of in logical order. Which fail? (X) addLast 1, 2, …, 9, then <code>get(0) == 1</code>. (Y) addLast 1, …, 5, then <code>get(0) == 1</code>. (Z) addLast 1, …, 9, then <code>size() == 9</code>.",
-     "steps": [
-      "Trigger: a resize (the 9th add) while the logical front is not at physical index 0, and then a get.",
-      "(Y): only 5 adds, no resize → passes. (Z): no get, size is always right → passes.",
-      "(X): addLast 1…7 go to indices 1…7, addLast(8) wraps to index 0: physical [8, 1, 2, 3, 4, 5, 6, 7]. The 9th add resizes: buggy copy keeps that physical order, sets nextFirst = 15, so get(0) reads index 0 → 8, not 1 → FAILS."
-     ],
-     "answer": "Only (X) fails (verified by simulation)"
+     "answer": "addLast(1); addLast(2); removeFirst(); removeLast(); addLast(3); contents should be [3] — the buggy deque gives [2] (verified)"
     },
     {
      "type": "warn",
@@ -99,7 +66,7 @@
     },
     {
      "type": "tip",
-     "text": "A good test both TRIGGERS the bug and OBSERVES it. Most useless tests fail one of the two: they never resize, or they only check size()."
+     "text": "A good test both TRIGGERS the bug and OBSERVES it. Most useless tests fail one of the two: they never reach the case that breaks, or they only check size()."
     }
    ]
   },
@@ -394,7 +361,7 @@
       ],
       [
        "addFirst",
-       "Θ(n) (shift) unless circular",
+       "Θ(n) (shift everything right)",
        "Θ(1)"
       ],
       [
@@ -503,6 +470,39 @@
     {
      "type": "tip",
      "text": "Invariant check after every step: (nextLast − nextFirst − 1) mod cap = size (when not full). If it fails, you moved an index the wrong way."
+    },
+    {
+     "type": "steps",
+     "title": "Which of these tests fail? (trigger filter)",
+     "items": [
+      "State exactly when the bug changes behaviour (only through get, only after a resize, only when the front is not at index 0, …).",
+      "Discard every test that never reaches that trigger: it passes.",
+      "Discard every test that never asserts on something the bug changes (size(), or removeFirst when the bug is only in get): it passes.",
+      "Trace only the survivors, comparing buggy vs correct values."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "Which tests catch a buggy get?",
+     "prompt": "An array deque (capacity 8, starts with nextFirst = 3, nextLast = 4; Convention: addFirst writes at nextFirst then moves it left (wrapping); addLast writes at nextLast then moves it right; get(i) reads <code>(nextFirst + 1 + i) % cap</code>.) has the bug <code>get(i) { return items[(nextFirst + i) % items.length]; }</code>. Which tests fail? (a) <code>addLast(1); addLast(2); assertThat(d.size()).isEqualTo(2);</code> (b) <code>addFirst(1); addFirst(2); addLast(3); assertThat(d.get(2)).isEqualTo(3);</code> (c) <code>addLast(1); addLast(2); addLast(3); assertThat(d.removeFirst()).isEqualTo(1);</code> (d) <code>addFirst(5); assertThat(d.get(0)).isEqualTo(5);</code>",
+     "steps": [
+      "Trigger: the bug lives only in get; it reads one slot to the left of the right one, i.e. logical item i − 1 (or the empty slot at nextFirst when i = 0).",
+      "(a) and (c) never call get → pass.",
+      "(b): addFirst(1) at 3 (nF = 2), addFirst(2) at 2 (nF = 1), addLast(3) at 4. Buggy get(2) reads (1 + 2) % 8 = 3 → 1, not 3 → FAILS.",
+      "(d): addFirst(5) at 3 (nF = 2). Buggy get(0) reads index 2 → null, not 5 → FAILS."
+     ],
+     "answer": "(b) and (d) fail; (a) and (c) pass (verified by simulation)"
+    },
+    {
+     "type": "example",
+     "title": "Variant: a resize bug needs more than cap items AND a wrapped front",
+     "prompt": "Same deque but capacity 8 starting at nextFirst = 0, nextLast = 1, correct get, and a buggy resize that copies the old array slot by slot (<code>System.arraycopy(items, 0, a, 0, items.length)</code>) instead of in logical order. Which fail? (X) addLast 1, 2, …, 9, then <code>get(0) == 1</code>. (Y) addLast 1, …, 5, then <code>get(0) == 1</code>. (Z) addLast 1, …, 9, then <code>size() == 9</code>.",
+     "steps": [
+      "Trigger: a resize (the 9th add) while the logical front is not at physical index 0, and then a get.",
+      "(Y): only 5 adds, no resize → passes. (Z): no get, size is always right → passes.",
+      "(X): addLast 1…7 go to indices 1…7, addLast(8) wraps to index 0: physical [8, 1, 2, 3, 4, 5, 6, 7]. The 9th add resizes: buggy copy keeps that physical order, sets nextFirst = 15, so get(0) reads index 0 → 8, not 1 → FAILS."
+     ],
+     "answer": "Only (X) fails (verified by simulation)"
     }
    ]
   },
