@@ -729,13 +729,13 @@ async function runView(c){ VIEW='run'; chrome('',false); const g=runState(c), fl
     if(!r&&allDone&&g.practice){ const pool=flat.filter(x=>subReqsFor(x.u,x.k).length); const x=makeRng(seed()).pick(pool); r=makeRng(seed()).pick(subReqsFor(x.u,x.k)); review=x; }
     if(!r&&!allDone){ const rk2=x=>x.unit+'|'+x.type+'|'+(x.gid||''); const open=g.reqs.filter(x=>(g.streak[rk2(x)]||0)<x.need);
       const rt=g.recentT||[], tbase=x=>String(x.type).replace(MQP,''); let cand=open.filter(x=>!rt.slice(-2).includes(tbase(x))); if(!cand.length) cand=open;
-      g.asked=g.asked||{}; const minA=Math.min(...cand.map(x=>g.asked[rk2(x)]||0)); cand=cand.filter(x=>(g.asked[rk2(x)]||0)===minA);
-      r=makeRng(seed()).pick(cand); review=null; }
+      g.lastN=g.lastN||{}; const fresh=cand.filter(x=>!(g.lastN[rk2(x)]>=g.n-3)); if(fresh.length) cand=fresh;
+      const w=cand.map(x=>Math.max(0.5,x.need-(g.streak[rk2(x)]||0))), tot=w.reduce((a,b)=>a+b,0); let t=makeRng(seed()).float()*tot; r=cand[cand.length-1]; for(let j=0;j<cand.length;j++){ t-=w[j]; if(t<=0){ r=cand[j]; break; } } review=null; }
     if(!r){ $('main').innerHTML=`<div class="narrow"><div class="card"><h1>${CN[c]}: nothing to ask yet</h1><button class="btn" onclick="go('course')">Back</button></div></div>`; return; }
     const sp=freshSpec(g,r); if(!sp){ if(g.focus&&r===g.focus.r) g.focus=null; else if(!review&&r.need){ g.streak[r.unit+'|'+r.type+'|'+(r.gid||'')]=r.need; } g.nullTries=(g.nullTries||0)+1; g.n++; save(); if(g.nullTries>50){ g.nullTries=0; $('main').innerHTML='<div class="narrow"><div class="card"><p>Couldn’t build a question here. Reload the page; nothing was lost.</p></div></div>'; return; } return runView(c); } g.nullTries=0;
     const isFocus=!!(g.focus&&r&&g.focus.r&&r.unit===g.focus.r.unit&&r.type===g.focus.r.type&&(r.gid||'')===(g.focus.r.gid||'')&&(r===g.focus.r||review===g.focus.review));
     g.q={sp,rk:r.unit+'|'+r.type+'|'+(r.gid||''),r:JSON.parse(JSON.stringify(r)),review,seg,answered:false,focus:isFocus};
-    g.seen=(g.seen||[]).concat([qHash(sp)]).slice(-60); g.recentT=(g.recentT||[]).concat([String(r.type).replace(MQP,'')]).slice(-4); g.asked=g.asked||{}; g.asked[g.q.rk]=(g.asked[g.q.rk]||0)+1; save(); }
+    g.seen=(g.seen||[]).concat([qHash(sp)]).slice(-60); g.recentT=(g.recentT||[]).concat([String(r.type).replace(MQP,'')]).slice(-4); g.asked=g.asked||{}; g.asked[g.q.rk]=(g.asked[g.q.rk]||0)+1; g.lastN=g.lastN||{}; g.lastN[g.q.rk]=g.n; save(); }
   if(g.q&&!g.q.focus&&g.q.review&&flat[g.q.seg]&&g.q.review.u===flat[g.q.seg].u&&g.q.review.k===flat[g.q.seg].k){ g.q.review=null; save(); }
   const Q=qFrom(g.q.sp); if(!Q){ g.q=null; g.n++; save(); return runView(c); }
   const seg=g.q.seg, here=flat[Math.min(seg,flat.length-1)], D=CONTENT[here.u], subT=D.lesson[here.k]?D.lesson[here.k].title:'';
@@ -780,7 +780,8 @@ async function runView(c){ VIEW='run'; chrome('',false); const g=runState(c), fl
     else { if(Q.gen&&!["pz","hp","wr"].includes(Q.kind)) logMiss(Q); g.run=0; const x=g.q.review||flat[g.q.seg];
       const rq=g.q.focus&&g.focus?g.focus.r:(g.q.r?g.q.r:(g.q.review?{unit:x.u,type:Q.type,mq:Q.mq?Q.type.slice(MQP.length):undefined,at:x.u+'#'+x.k}:((g.reqs||[]).find(y=>y.unit+'|'+y.type+'|'+(y.gid||'')===g.q.rk)||{unit:x.u,type:Q.type})));
       const nf={r:rq,review:g.q.review,got:0,need:Q.kind==='hp'||Q.kind==='wr'?1:2,unpassOnMiss:!!g.q.review&&!g.practice};
-      if(g.q.focus&&g.focus) g.focus.got=0; else { if(g.focus){ g.focusQ=(g.focusQ||[]).concat([g.focus]); } g.focus=nf; }
+      const fixedItem=!!(g.q.sp&&(g.q.sp.gp||g.q.sp.pf||g.q.sp.hp||g.q.sp.syn||g.q.sp.pz||g.q.sp.wr));
+      if(g.q.focus&&g.focus) g.focus.got=0; else if(!fixedItem){ if(g.focus){ g.focusQ=(g.focusQ||[]).concat([g.focus]); } g.focus=nf; }
       if(!g.practice&&g.q.review&&(unpass||(g.q.focus&&g.focus&&g.focus.unpassOnMiss))){ delete (S.subok||{})['L:'+x.u+'|'+x.k]; delete (S.tok||{})[x.u+'|'+x.k]; if(S.done['L:'+x.u]){ delete S.done['L:'+x.u]; } const fi=flat.findIndex(y=>y.u===x.u&&y.k===x.k); if(fi>=0&&!g.redo.includes(fi)){ if(!g.redo.length&&g.reqs&&!g.stash) g.stash={reqs:g.reqs,streak:g.streak,seg:g.i}; g.redo.unshift(fi); g.reqs=null; g.streak={}; g.reqsSeg=null; } }
       if(!g.q.review&&g.streak[g.q.rk]) g.streak[g.q.rk]=0; }
   };
@@ -820,7 +821,7 @@ const qHash=sp=>{ const Q=qFrom(sp); return Q?String(hashStr(plain(String(Q.prom
 function freshSpec(g,r){ g.seen=g.seen||[]; let best=null; for(let t=0;t<8;t++){ const sp=specFor(r); if(!sp) return best; const h=qHash(sp); if(!g.seen.includes(h)) return sp; if(!best) best=sp; } return best; }
 function runClear(g,flat,seg){ const x=flat[seg]; S.subok=S.subok||{}; S.subok['L:'+x.u+'|'+x.k]=1; S.tok=S.tok||{}; S.tok[x.u+'|'+x.k]=1; g.cleared=(g.cleared||0)+1;
   if(g.redo.length&&g.redo[0]===seg) g.redo.shift(); else g.i=Math.max(g.i,seg+1);
-  g.reqs=null; g.streak={}; g.reqsSeg=null; g.seen=[]; g.recentT=[]; g.asked={};
+  g.reqs=null; g.streak={}; g.reqsSeg=null; g.seen=[]; g.recentT=[]; g.asked={}; g.lastN={};
   if(!g.redo.length&&g.stash){ if(g.stash.seg===g.i){ g.reqs=g.stash.reqs; g.streak=g.stash.streak; g.reqsSeg=g.i; } delete g.stash; } }
 function studySection(c,u,k){ S.ret=c; const key='L:'+u; leaveCheck(key); S.open=key; S.course=c; S.stage[key]='lesson'; S.sec[key]=k; S.ss=S.ss||{}; S.ss[key+'|'+k]='read'; save(); VIEW='task'; render(); window.scrollTo(0,0); }
 function learnPct(c){ const ss=subStats(c); return Math.round(100*ss.k/Math.max(1,ss.n)); }
