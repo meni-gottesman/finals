@@ -9,6 +9,10 @@
    "title": "Linear systems in normal form; converting higher-order equations",
    "blocks": [
     {
+     "type": "p",
+     "text": "Many problems involve several quantities that change together (populations, tanks, currents), or one quantity with higher derivatives. Both can be written in one uniform shape: a vector x(t) whose derivative is a matrix times x, x′ = Ax. Once in that shape, the eigenvalues and eigenvectors of A solve everything."
+    },
+    {
      "type": "def",
      "term": "Normal form",
      "text": "<b>x</b>′(t) = A(t)<b>x</b>(t) + <b>f</b>(t), where <b>x</b> = (x₁, …, xₙ). Homogeneous if <b>f</b> = <b>0</b>. Here we focus on constant A."
@@ -71,12 +75,27 @@
       "A = [0 1 0; 0 −3 1; 1 0 2]."
      ],
      "answer": "u = (x, x′, y), A = [0 1 0; 0 −3 1; 1 0 2]"
+    },
+    {
+     "type": "example",
+     "title": "Leading coefficient ≠ 1",
+     "prompt": "Write 2y‴ − 4y″ + 6y′ + 8y = 0 as x′ = Ax.",
+     "steps": [
+      "Divide by 2 and solve for y‴: y‴ = 2y″ − 3y′ − 4y.",
+      "x₁ = y, x₂ = y′, x₃ = y″: x₁′ = x₂, x₂′ = x₃, x₃′ = −4x₁ − 3x₂ + 2x₃.",
+      "A = [0 1 0; 0 0 1; −4 −3 2]."
+     ],
+     "answer": "A = [0 1 0; 0 0 1; −4 −3 2]."
     }
    ]
   },
   {
    "title": "Theory: solution space, Wronskian, fundamental matrix",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Solutions of x′ = Ax form an n-dimensional vector space, just like for second-order scalar equations. A set of n solutions is a fundamental set when its Wronskian, the determinant of the matrix whose columns are the solutions, is nonzero. That matrix is a fundamental matrix X(t), and every solution is X(t)c."
+    },
     {
      "type": "thm",
      "name": "Existence, uniqueness, dimension",
@@ -105,6 +124,16 @@
      ]
     },
     {
+     "type": "steps",
+     "title": "Verify solutions and the Wronskian",
+     "items": [
+      "x = e^(λt)v solves x′ = Ax ⇔ Av = λv: one matrix–vector product, no differentiation.",
+      "W(t) = det[x₁(t) ⋯ xₙ(t)]. Factor the scalar exponentials out of each column first.",
+      "Abel–Liouville: W(t) = W(0)e^((tr A)t). So W is never 0 or always 0.",
+      "Fundamental matrix X(t) = [x₁ ⋯ xₙ] with W ≠ 0; the IVP solution is X(t)X(0)⁻¹x₀."
+     ]
+    },
+    {
      "type": "example",
      "title": "Verify solutions and compute the Wronskian",
      "prompt": "Show x₁ = e⁴ᵗ(3, 2) and x₂ = e⁻ᵗ(1, −1) form a fundamental set for x′ = [2 3; 2 1]x.",
@@ -126,12 +155,36 @@
       "Check: A(1, 1) = (1, 1) (eigenvalue 1) and A(1, −1) = (3, −3) (eigenvalue 3), matching the columns eᵗ(1, 1), e³ᵗ(1, −1)."
      ],
      "answer": "A = [2 −1; −1 2]"
+    },
+    {
+     "type": "example",
+     "title": "Quick verification plus Liouville check",
+     "prompt": "A = [1 2; 2 1]. Is e²ᵗ(1, 1) a solution of x′ = Ax? Show x₁ = e³ᵗ(1, 1), x₂ = e⁻ᵗ(1, −1) form a fundamental set.",
+     "steps": [
+      "A(1, 1) = (3, 3) = 3(1, 1), so (1, 1) is an eigenvector for λ = 3, not 2: e²ᵗ(1, 1) is NOT a solution, but e³ᵗ(1, 1) is.",
+      "A(1, −1) = (−1, 1) = −1·(1, −1) ⇒ e⁻ᵗ(1, −1) is a solution.",
+      "W = det[e³ᵗ e⁻ᵗ; e³ᵗ −e⁻ᵗ] = −e²ᵗ − e²ᵗ = −2e²ᵗ ≠ 0 ⇒ fundamental set.",
+      "Liouville: tr A = 2, W(0) = −2 ⇒ W = −2e²ᵗ ✓."
+     ],
+     "answer": "e²ᵗ(1, 1) is not a solution; {e³ᵗ(1, 1), e⁻ᵗ(1, −1)} is a fundamental set with W = −2e²ᵗ."
+    },
+    {
+     "type": "warn",
+     "text": "The Wronskian of vector solutions is the determinant of the n×n matrix of the solution vectors themselves. There are no derivative rows here, unlike the scalar Wronskian."
+    },
+    {
+     "type": "tip",
+     "text": "Liouville gives a free check: W(t) must equal W(0)e^((tr A)t). If your Wronskian has a different exponential, a solution is wrong."
     }
    ]
   },
   {
    "title": "The eigenvalue method: distinct real eigenvalues",
    "blocks": [
+    {
+     "type": "p",
+     "text": "If Av = λv, then x(t) = e^(λt)v solves x′ = Ax: the solution moves along the line of v, growing or shrinking at rate λ. With n independent eigenvectors, every solution is a combination of these straight-line solutions, and initial conditions fix the weights."
+    },
     {
      "type": "thm",
      "name": "Eigen-solutions",
@@ -186,6 +239,27 @@
       "Solve c₁v₁ + c₂v₂ + c₃v₃ = (0, 0, 1): third entry c₃ = 1; second c₂ + 1 = 0 ⇒ c₂ = −1; first c₁ − 2 + 1 = 0 ⇒ c₁ = 1."
      ],
      "answer": "x(t) = eᵗ(1, 0, 0) − e²ᵗ(2, 1, 0) + e³ᵗ(1, 1, 1)"
+    },
+    {
+     "type": "example",
+     "title": "IVP without eigenvectors: the projector formula",
+     "prompt": "Solve x′ = [1 2; 2 1]x, x(0) = (3, 1).",
+     "steps": [
+      "tr A = 2, det A = −3 ⇒ λ² − 2λ − 3 = (λ − 3)(λ + 1): λ₁ = 3, λ₂ = −1.",
+      "x(t) = [e^(λ₁t)(A − λ₂I)x₀ − e^(λ₂t)(A − λ₁I)x₀]/(λ₁ − λ₂).",
+      "(A + I)x₀ = [2 2; 2 2](3, 1) = (8, 8); (A − 3I)x₀ = [−2 2; 2 −2](3, 1) = (−4, 4).",
+      "x(t) = [e³ᵗ(8, 8) − e⁻ᵗ(−4, 4)]/4 = e³ᵗ(2, 2) + e⁻ᵗ(1, −1).",
+      "Check: x(0) = (3, 1) ✓, and each piece is an eigen-solution."
+     ],
+     "answer": "x(t) = (2e³ᵗ + e⁻ᵗ, 2e³ᵗ − e⁻ᵗ)."
+    },
+    {
+     "type": "warn",
+     "text": "The weights cᵢ come from solving [v₁ ⋯ vₙ]c = x(0), not from x(0) itself. And every term needs its own exponential: x = c₁e^(λ₁t)v₁ + c₂e^(λ₂t)v₂."
+    },
+    {
+     "type": "tip",
+     "text": "Why the projector formula works: (A − λ₂I) kills the λ₂ part of x₀ and multiplies the λ₁ part by λ₁ − λ₂. Dividing by λ₁ − λ₂ isolates exactly the λ₁ component."
     }
    ]
   },
@@ -195,6 +269,15 @@
     {
      "type": "p",
      "text": "A repeated eigenvalue is harmless when its eigenspace has dimension equal to its multiplicity: you still get n independent eigenvectors, and the same formula works with no t·e^(λt) terms. (Symmetric matrices are always like this.)"
+    },
+    {
+     "type": "steps",
+     "title": "Repeated λ with a full eigenspace (one other eigenvalue μ)",
+     "items": [
+      "Check “full”: rank(A − λI) = n − (multiplicity of λ). If yes, there are enough eigenvectors and no t·e^(λt) terms.",
+      "Split x₀ in one product: w = (A − λI)x₀/(μ − λ) is the μ-component, u = x₀ − w the λ-component.",
+      "x(t) = e^(λt)u + e^(μt)w."
+     ]
     },
     {
      "type": "example",
@@ -207,6 +290,18 @@
       "t = 0: c₁ − c₂ − c₃ = 1, c₁ + c₂ = 2, c₁ + c₃ = 3. Adding all three: 3c₁ = 6 ⇒ c₁ = 2, c₂ = 0, c₃ = 1."
      ],
      "answer": "x(t) = 2eᵗ(1, 1, 1) + e⁴ᵗ(−1, 0, 1)"
+    },
+    {
+     "type": "example",
+     "title": "Split x₀ with one product",
+     "prompt": "A = [2 0 0; 0 2 0; 1 1 3]. Solve x′ = Ax, x(0) = (1, 1, 0).",
+     "steps": [
+      "Triangular: λ = 2 (double), μ = 3. A − 2I = [0 0 0; 0 0 0; 1 1 1] has rank 1 = 3 − 2 ⇒ full eigenspace.",
+      "(A − 2I)x₀ = (0, 0, 1 + 1 + 0) = (0, 0, 2); w = (0, 0, 2)/(3 − 2) = (0, 0, 2).",
+      "u = x₀ − w = (1, 1, −2). Check: (A − 2I)u = (0, 0, 1 + 1 − 2) = 0 ✓ and (A − 3I)w = (0, 0, 0) ✓.",
+      "x(t) = e²ᵗ(1, 1, −2) + e³ᵗ(0, 0, 2)."
+     ],
+     "answer": "x(t) = (e²ᵗ, e²ᵗ, 2e³ᵗ − 2e²ᵗ)."
     },
     {
      "type": "warn",
@@ -269,6 +364,18 @@
      "answer": "x(t) = e²ᵗ(3 + 4t, 1 − 4t)"
     },
     {
+     "type": "example",
+     "title": "Variant: defective 2×2, general solution",
+     "prompt": "Find the general solution of x′ = [1 −1; 1 3]x.",
+     "steps": [
+      "tr 4, det 3 + 1 = 4 ⇒ (λ − 2)²: λ = 2 double. A − 2I = [−1 −1; 1 1] has rank 1 ⇒ only one eigenvector: defective.",
+      "Eigenvector v = (1, −1).",
+      "Solve (A − 2I)u = v: −u₁ − u₂ = 1 ⇒ take u = (−1, 0).",
+      "x₁ = e²ᵗ(1, −1), x₂ = e²ᵗ(t(1, −1) + (−1, 0)) = e²ᵗ(t − 1, −t). (Substituting x₂ into x′ = Ax checks ✓.)"
+     ],
+     "answer": "x = c₁e²ᵗ(1, −1) + c₂e²ᵗ(t − 1, −t)."
+    },
+    {
      "type": "warn",
      "text": "In the defective case, e^(λt)(tv) alone is NOT a solution; you need the +u. And a repeated eigenvalue with a full eigenspace never needs t terms."
     }
@@ -277,6 +384,10 @@
   {
    "title": "Complex eigenvalues: two real solutions",
    "blocks": [
+    {
+     "type": "p",
+     "text": "If A is real with complex eigenvalues α ± iβ, the solutions spiral: e^(αt) sets growth or decay and cos βt, sin βt make them rotate. You can take real and imaginary parts of one complex solution, or use a real formula that avoids complex arithmetic entirely."
+    },
     {
      "type": "thm",
      "name": "Real solutions from a complex pair",
@@ -293,6 +404,15 @@
      "text": "Use ONE eigenvalue of the pair. Taking real parts of the solutions for λ and λ̄ gives the same function twice. Keep the minus sign from i·i = −1."
     },
     {
+     "type": "steps",
+     "title": "Complex eigenvalues: real solution in one product",
+     "items": [
+      "α = tr A/2, β = √(det A − α²).",
+      "x(t) = e^(αt)[cos βt·x₀ + (sin βt/β)(A − αI)x₀].",
+      "Alternatively: eigenvector v = a + ib for α + iβ; x₁ = Re(e^(λt)v), x₂ = Im(e^(λt)v), then fit the constants."
+     ]
+    },
+    {
      "type": "example",
      "title": "Complex eigenvalues IVP",
      "prompt": "Solve x′ = [−1 −2; 1 −3]x, x(0) = (2, 3). Describe the trajectories.",
@@ -304,12 +424,32 @@
       "x = e⁻²ᵗ(2 cos t − 4 sin t, 3 cos t − sin t). α = −2 &lt; 0: spirals into 0. A(1, 0) = (−1, 1) has positive second entry: counterclockwise."
      ],
      "answer": "x(t) = e⁻²ᵗ(2 cos t − 4 sin t, 3 cos t − sin t); stable spiral, counterclockwise"
+    },
+    {
+     "type": "example",
+     "title": "IVP by the real formula",
+     "prompt": "Solve x′ = [1 −2; 1 3]x, x(0) = (1, 0).",
+     "steps": [
+      "tr A = 4, det A = 3 + 2 = 5 ⇒ α = 2, β = √(5 − 4) = 1: eigenvalues 2 ± i.",
+      "(A − 2I)x₀ = [−1 −2; 1 1](1, 0) = (−1, 1).",
+      "x(t) = e²ᵗ[cos t·(1, 0) + sin t·(−1, 1)] = e²ᵗ(cos t − sin t, sin t).",
+      "Check: x(0) = (1, 0) ✓; substituting into x′ = Ax gives 0 ✓. Since α = 2 &gt; 0, trajectories spiral outward."
+     ],
+     "answer": "x(t) = e²ᵗ(cos t − sin t, sin t)."
+    },
+    {
+     "type": "tip",
+     "text": "Direction of rotation: look at A applied to e₁ = (1, 0). Here Ae₁ = (1, 1) has a positive second entry, so at (1, 0) the motion is upward: counterclockwise."
     }
    ]
   },
   {
    "title": "Long-term behaviour and which initial vectors decay",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Long-run behaviour is decided by the eigenvalues: a component along an eigenvector decays if the real part of its eigenvalue is negative and grows if it is positive. So a solution tends to 0 exactly when its initial vector has no component along any growing direction."
+    },
     {
      "type": "table",
      "head": [
@@ -355,6 +495,16 @@
      "text": "In general: the solution decays iff it has no component along eigenvectors whose eigenvalues have real part ≥ 0. As t → ∞ the term with the largest real part dominates. For 2×2: all solutions → 0 ⇔ tr A &lt; 0 and det A &gt; 0."
     },
     {
+     "type": "steps",
+     "title": "Which initial vectors decay?",
+     "items": [
+      "Find the eigenvalues (triangular ⇒ read off the diagonal).",
+      "For each eigenvalue μ with Re μ ≥ 0, find a left eigenvector w: wᵀ(A − μI) = 0.",
+      "x(t) → 0 ⇔ w·x₀ = 0 for every such w.",
+      "If all eigenvalues have negative real part, every solution decays."
+     ]
+    },
+    {
      "type": "example",
      "title": "Saddle: which initial vectors decay?",
      "prompt": "For x′ = [1 4; 2 −1]x, find the general solution and the initial vectors x(0) for which x(t) → 0.",
@@ -378,6 +528,22 @@
       "(e) True."
      ],
      "answer": "(a) T (b) F (c) T (d) F (e) T"
+    },
+    {
+     "type": "example",
+     "title": "Decay condition from a left eigenvector",
+     "prompt": "A = [−1 0 0; 2 1 0; 0 3 −2]. For which x₀ does the solution of x′ = Ax, x(0) = x₀ tend to 0?",
+     "steps": [
+      "Lower triangular: eigenvalues −1, 1, −2. Only μ = 1 grows.",
+      "A − I = [−2 0 0; 2 0 0; 0 3 −3]. wᵀ(A − I) = (−2w₁ + 2w₂, 3w₃, −3w₃) = 0 ⇒ w₃ = 0, w₁ = w₂: w = (1, 1, 0).",
+      "Decay ⇔ w·x₀ = x₀₁ + x₀₂ = 0, a plane (the span of the eigenvectors for −1 and −2).",
+      "Check with x₀ = (1, −1, 5): the solution is (e⁻ᵗ, −e⁻ᵗ, 8e⁻²ᵗ − 3e⁻ᵗ) → 0 ✓."
+     ],
+     "answer": "Exactly the x₀ with x₀₁ + x₀₂ = 0."
+    },
+    {
+     "type": "warn",
+     "text": "The decaying initial vectors are those in the span of the decaying eigenvectors, not those orthogonal to the growing eigenvector. The left eigenvector w is the correct normal vector, not the (right) eigenvector of the growing eigenvalue."
     }
    ]
   },
@@ -446,6 +612,16 @@
      "text": "Read a node's picture from the eigenvectors: trajectories approach 0 tangent to the eigenvector of the eigenvalue closer to 0 (the slower direction) and run parallel to the faster one far away. In a saddle the eigenvector lines are the only straight-line trajectories; the stable line belongs to the negative eigenvalue."
     },
     {
+     "type": "steps",
+     "title": "Classify the origin from τ = tr A and Δ = det A",
+     "items": [
+      "Δ &lt; 0 ⇒ saddle (unstable).",
+      "Δ &gt; 0 and τ² &lt; 4Δ ⇒ spiral (τ &lt; 0 stable, τ &gt; 0 unstable) or center (τ = 0).",
+      "Δ &gt; 0 and τ² ≥ 4Δ ⇒ node (τ &lt; 0 stable, τ &gt; 0 unstable); τ² = 4Δ is a degenerate/proper node.",
+      "Δ = 0 ⇒ a line of equilibria (eigenvalue 0)."
+     ]
+    },
+    {
      "type": "example",
      "title": "Classify portraits",
      "prompt": "Classify the origin for (a) [1 4; 2 −1], (b) [−3 1; 1 −3], (c) [−1 −2; 1 −3], (d) [0 4; −1 0], (e) [3 1; −1 1].",
@@ -468,6 +644,10 @@
       "Direction: A(1, 0) = (a, −2) has negative second component, so at the positive x-axis the motion is downward: clockwise."
      ],
      "answer": "a &lt; 0 stable spiral, a = 0 center, a &gt; 0 unstable spiral; always clockwise"
+    },
+    {
+     "type": "warn",
+     "text": "A center (τ = 0, Δ &gt; 0) is stable but not asymptotically stable: solutions circle forever and do not tend to 0."
     }
    ]
   },
@@ -563,6 +743,26 @@
        "A real cubic has a real root; take a real eigenvector for it."
       ]
      ]
+    },
+    {
+     "type": "example",
+     "title": "Four quick traps",
+     "prompt": "For x′ = Ax with A real 2×2: (a) If both eigenvalues have negative real part, every solution tends to 0. (b) If det A &lt; 0, the origin is a saddle. (c) If tr A = 0 and det A &gt; 0, every solution is periodic. (d) For A = [2 1; 0 2], every solution has the form e²ᵗc.",
+     "steps": [
+      "(a) Each term carries e^(αt) with α &lt; 0 (times at most t). TRUE.",
+      "(b) det A = λ₁λ₂ &lt; 0 ⇒ real eigenvalues of opposite signs. TRUE.",
+      "(c) τ = 0, Δ &gt; 0 ⇒ eigenvalues ±iβ ⇒ center, closed orbits. TRUE.",
+      "(d) λ = 2 is defective (A − 2I has rank 1), so solutions include e²ᵗ(tv + u). FALSE."
+     ],
+     "answer": "(a) T (b) T (c) T (d) F"
+    },
+    {
+     "type": "warn",
+     "text": "A repeated eigenvalue does not force t·e^(λt) terms: that happens only when the eigenspace is too small (defective)."
+    },
+    {
+     "type": "tip",
+     "text": "For any 2×2 statement, compute τ = tr A and Δ = det A first; they decide the type and stability without eigenvectors."
     }
    ]
   }

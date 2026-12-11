@@ -10,6 +10,10 @@
    "blocks": [
     {
      "type": "p",
+     "text": "The determinant is one number attached to a square matrix that tells you whether the matrix is invertible (det ≠ 0) and by how much the matrix stretches areas and volumes. For 2×2 matrices it is ad − bc; for larger ones you break it into smaller determinants by expanding along a row or column, and the smart move is to choose the line with the most zeros."
+    },
+    {
+     "type": "p",
      "text": "For a 2×2 matrix, det [a b; c d] = ad − bc. For larger matrices we define det recursively."
     },
     {
@@ -62,6 +66,16 @@
      "text": "Always expand along the row or column with the most zeros: each zero kills a whole sub-determinant."
     },
     {
+     "type": "steps",
+     "title": "Cofactor expansion along the best line",
+     "items": [
+      "Count zeros in every row and every column; pick the line with the most.",
+      "For each nonzero entry aᵢⱼ in that line: delete its row and column, take the determinant of what is left, and attach the checkerboard sign (−1)ⁱ⁺ʲ.",
+      "det A = Σ aᵢⱼ·(sign)·(minor) over the line.",
+      "Repeat on each smaller minor, again choosing its best line. Finish with ad − bc."
+     ]
+    },
+    {
      "type": "example",
      "title": "Cofactor expansion along the best row/column",
      "prompt": "Compute det B for B = [2 0 0 3; 1 −1 4 2; 0 0 5 0; 3 0 1 1].",
@@ -98,12 +112,20 @@
       "det A = 5·36."
      ],
      "answer": "det A = 180"
+    },
+    {
+     "type": "warn",
+     "text": "The sign belongs to the position, not to the entry: position (2, 3) has sign (−1)⁵ = −, whatever the entry is. Expanding along row 2 or column 2 starts with a minus sign."
     }
    ]
   },
   {
    "title": "Row operations and determinants",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Row reduction is the fast way to compute large determinants, because a triangular matrix has det = product of its diagonal. You only need to remember what each row operation does to det: replacement does nothing, a swap flips the sign, and scaling a row scales det by the same factor."
+    },
     {
      "type": "thm",
      "name": "Effect of row operations",
@@ -181,12 +203,20 @@
       "Replace row 3 by row 3 − 2·(old row 1): replacement, det unchanged. (Subtracting a multiple of the old row 1 is legal even though that row is now scaled: it is a multiple of the current row 2.)"
      ],
      "answer": "−21"
+    },
+    {
+     "type": "tip",
+     "text": "Avoid scaling rows while computing det. Use only replacements and swaps; then det = (−1)^(number of swaps) × (product of the pivots), with nothing to undo at the end."
     }
    ]
   },
   {
    "title": "Determinants, invertibility and products",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Determinants turn matrix algebra into number algebra: det of a product is the product of dets, det of a transpose is the same, det of an inverse is the reciprocal. The one trap is scalar multiples: multiplying an n×n matrix by c multiplies every one of its n rows by c, so det gets multiplied by cⁿ."
+    },
     {
      "type": "thm",
      "name": "Invertibility",
@@ -220,6 +250,16 @@
      ]
     },
     {
+     "type": "steps",
+     "title": "Evaluating det of an expression",
+     "items": [
+      "Break the expression into factors: det(XYZ) = det X·det Y·det Z.",
+      "Replace each factor: det Aᵀ = det A, det A⁻¹ = 1/det A, det Aᵏ = (det A)ᵏ.",
+      "A scalar c in front of an n×n factor contributes cⁿ.",
+      "Multiply the numbers."
+     ]
+    },
+    {
      "type": "example",
      "title": "Using the properties",
      "prompt": "A and B are 3×3 with det A = 4 and det B = −2. Find det(2A), det(A⁻¹B²), det(AᵀB), det(−A), det(B⁻¹AB).",
@@ -248,6 +288,16 @@
      "answer": "det A = 8 or −8; det(2A⁻¹Aᵀ) = 8"
     },
     {
+     "type": "example",
+     "title": "A 4×4 expression",
+     "prompt": "A and B are 4×4 with det A = −2 and det B = 4. Find det(3AᵀB⁻¹) and det(B²A⁻¹).",
+     "steps": [
+      "det(3AᵀB⁻¹) = 3⁴·det Aᵀ·det B⁻¹ = 81·(−2)·(1/4) = −81/2.",
+      "det(B²A⁻¹) = (det B)²·(1/det A) = 16·(−1/2) = −8."
+     ],
+     "answer": "det(3AᵀB⁻¹) = −81/2; det(B²A⁻¹) = −8."
+    },
+    {
      "type": "warn",
      "text": "det(4A) = 4ⁿ det A with n = 3 here, not 4 det A."
     },
@@ -263,6 +313,15 @@
     {
      "type": "p",
      "text": "'For which values of h is A singular (non-invertible / columns dependent / A<b>x</b> = <b>0</b> nontrivial)?' all mean: solve det A = 0."
+    },
+    {
+     "type": "steps",
+     "title": "Find the parameter values with det = 0",
+     "items": [
+      "Expand along a line that contains the parameter together with zeros, so det comes out already factored.",
+      "Keep the parameter symbolic; do not divide by any expression in it.",
+      "Factor the polynomial fully and list every root: each root is a value where A is singular."
+     ]
     },
     {
      "type": "example",
@@ -300,12 +359,31 @@
       "det = (3 − λ)²(1 − λ)."
      ],
      "answer": "λ = 1 or λ = 3 (these are the eigenvalues of A)"
+    },
+    {
+     "type": "example",
+     "title": "Expansion that gives a factored answer",
+     "prompt": "For which h is A = [2 0 0; 1 h 4; 3 1 h] not invertible?",
+     "steps": [
+      "Row 1 has two zeros: det A = 2·det[h 4; 1 h] (sign + at position (1, 1)).",
+      "det[h 4; 1 h] = h² − 4.",
+      "det A = 2(h² − 4) = 2(h − 2)(h + 2) = 0 ⇒ h = 2 or h = −2."
+     ],
+     "answer": "A is singular exactly for h = 2 and h = −2."
+    },
+    {
+     "type": "warn",
+     "text": "Never “cancel” an h from both sides or divide a row by h. If det = h² − 3h, the answers are h = 0 and h = 3; dividing by h loses h = 0."
     }
    ]
   },
   {
    "title": "Area, volume, and linear transformations",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Geometrically, |det A| is the area (in 2-D) or volume (in 3-D) of the box spanned by the columns of A. And a linear map T(x) = Ax multiplies every area or volume by the same factor |det A|. This lets you find areas of images without ever computing the image."
+    },
     {
      "type": "thm",
      "name": "Geometric meaning",
@@ -325,6 +403,15 @@
     {
      "type": "tip",
      "text": "This is why det(AB) = det A · det B: applying B scales areas by |det B|, then A scales them by |det A|; the sign tracks whether orientation is reversed."
+    },
+    {
+     "type": "steps",
+     "title": "Area of a parallelogram and of its image",
+     "items": [
+      "Pick one vertex and take the two edge vectors to its neighbours (differences of vertices).",
+      "Area = |det[edge₁ edge₂]|; volume = |det| of three edge vectors. Triangle: half; tetrahedron: one sixth.",
+      "Image under T(x) = Ax: multiply by |det A|. No need to map the vertices."
+     ]
     },
     {
      "type": "example",
@@ -419,6 +506,18 @@
      "answer": "Area 12; orientation preserved"
     },
     {
+     "type": "example",
+     "title": "Parallelogram and its image",
+     "prompt": "A parallelogram has vertices (2, 1), (5, 2), (1, 4), (4, 5). Find its area and the area of its image under T(x) = Ax, A = [1 2; 3 −1].",
+     "steps": [
+      "From (2, 1), the neighbours are (5, 2) and (1, 4): edges u = (3, 1), v = (−1, 3). Check: (2, 1) + u + v = (4, 5), the fourth vertex ✓.",
+      "Area = |det[3 −1; 1 3]| = |9 + 1| = 10.",
+      "det A = 1·(−1) − 2·3 = −7, so |det A| = 7.",
+      "Image area = 7·10 = 70 (the minus sign only means T flips orientation)."
+     ],
+     "answer": "Area 10; image area 70."
+    },
+    {
      "type": "p",
      "text": "Why |det| scales every region: approximate the region by tiny squares. T maps each square to a parallelogram whose area is |det A| times the square's area (the columns of A, scaled), and summing gives area(T(S)) = |det A|·area(S)."
     }
@@ -427,6 +526,10 @@
   {
    "title": "Choosing the fastest method",
    "blocks": [
+    {
+     "type": "p",
+     "text": "There is no single best way to compute a determinant. Small or zero-rich matrices: cofactor expansion. Large dense ones: row reduce to triangular. The best answer usually combines both: create zeros with a couple of replacements, then expand along the line you just cleared."
+    },
     {
      "type": "steps",
      "title": "Decision procedure for det A",
@@ -469,6 +572,14 @@
       "So (A⁻¹)₁₃ = 6/13."
      ],
      "answer": "det A = 13, (A⁻¹)₁₃ = 6/13"
+    },
+    {
+     "type": "warn",
+     "text": "When mixing methods, keep track of every swap made before expanding: each swap multiplies the final answer by −1."
+    },
+    {
+     "type": "tip",
+     "text": "Before computing anything, look for shortcuts: two equal or proportional rows/columns ⇒ det = 0; a zero row ⇒ det = 0; triangular ⇒ product of the diagonal."
     }
    ]
   },
@@ -554,6 +665,14 @@
        "det(A²) = (det A)²."
       ]
      ]
+    },
+    {
+     "type": "warn",
+     "text": "det(A + B) is not det A + det B, and det(cA) is not c·det A. Both are the most common False statements in this unit."
+    },
+    {
+     "type": "tip",
+     "text": "Test any claimed determinant rule on A = B = I (2×2): det(I + I) = 4 but det I + det I = 2. One line kills many false statements."
     }
    ]
   }

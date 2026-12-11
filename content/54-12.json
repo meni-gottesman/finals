@@ -9,6 +9,10 @@
    "title": "Linear second-order equations and their solution space",
    "blocks": [
     {
+     "type": "p",
+     "text": "A second-order linear ODE relates a function y(t) to its first and second derivatives. When the right side is 0 (homogeneous), the solutions form a 2-dimensional vector space: find two independent solutions y₁, y₂ and every solution is c₁y₁ + c₂y₂. The Wronskian is the determinant that tests independence, and superposition says forcing terms can be handled one at a time and added."
+    },
+    {
      "type": "def",
      "term": "Linear second-order equation",
      "text": "y″ + p(t)y′ + q(t)y = g(t). With constant coefficients: ay″ + by′ + cy = g(t), a ≠ 0. Homogeneous if g = 0. Write L[y] = ay″ + by′ + cy; L is a linear operator: L[c₁y₁ + c₂y₂] = c₁L[y₁] + c₂L[y₂]."
@@ -46,6 +50,16 @@
      ]
     },
     {
+     "type": "steps",
+     "title": "Superposition, Wronskian, damping: the quick rules",
+     "items": [
+      "Superposition: L[y₁] = g₁ and L[y₂] = g₂ ⇒ L[k₁y₁ + k₂y₂] = k₁g₁ + k₂g₂. Rescale and add known particular solutions instead of re-solving.",
+      "Wronskian W = y₁y₂′ − y₁′y₂. For solutions of one equation: W ≠ 0 at one point ⇒ independent (a fundamental set).",
+      "Abel: for y″ + p(t)y′ + q(t)y = 0, W(t) = W(t₀)e^(−∫p dt). For complex roots: W[e^(αt)cos βt, e^(αt)sin βt] = βe^(2αt).",
+      "Damping of my″ + by′ + ky = 0: b² &lt; 4mk under-damped (oscillates), b² = 4mk critical, b² &gt; 4mk over-damped, b = 0 undamped."
+     ]
+    },
+    {
      "type": "example",
      "title": "Wronskian and independence",
      "prompt": "Show e²ᵗ and e⁻ᵗ are independent solutions of y″ − y′ − 2y = 0.",
@@ -70,6 +84,28 @@
      "answer": "W = 3e⁴ᵗ ≠ 0: a fundamental set (for y″ − 4y′ + 13y = 0)"
     },
     {
+     "type": "example",
+     "title": "Superposition: build yₚ from pieces",
+     "prompt": "Let L[y] = y″ + 3y′ + 2y. Compute L[eᵗ] and L[t], and use them to find a particular solution of L[y] = 12eᵗ − 4t − 6.",
+     "steps": [
+      "L[eᵗ] = eᵗ + 3eᵗ + 2eᵗ = 6eᵗ. So L[2eᵗ] = 12eᵗ.",
+      "L[t] = 0 + 3·1 + 2t = 2t + 3. So L[−2t] = −4t − 6.",
+      "Superposition: L[2eᵗ − 2t] = 12eᵗ − 4t − 6."
+     ],
+     "answer": "yₚ = 2eᵗ − 2t."
+    },
+    {
+     "type": "example",
+     "title": "Variant: Wronskian agrees with Abel",
+     "prompt": "Show e²ᵗ and e⁻³ᵗ form a fundamental set for y″ + y′ − 6y = 0, and check the Wronskian against Abel’s formula.",
+     "steps": [
+      "Both solve it: r² + r − 6 = (r − 2)(r + 3) has roots 2, −3.",
+      "W = e²ᵗ·(−3e⁻³ᵗ) − 2e²ᵗ·e⁻³ᵗ = −3e⁻ᵗ − 2e⁻ᵗ = −5e⁻ᵗ ≠ 0 ⇒ independent.",
+      "Abel: p = 1 ⇒ W(t) = W(0)e⁻ᵗ = −5e⁻ᵗ ✓."
+     ],
+     "answer": "W = −5e⁻ᵗ ≠ 0: fundamental set; general solution c₁e²ᵗ + c₂e⁻³ᵗ."
+    },
+    {
      "type": "tip",
      "text": "For y″ + by′ + cy = 0, Abel's formula gives W(t) = W(0)e^(−bt): here b = −4, so W = 3e⁴ᵗ is consistent. A Wronskian of two solutions is never 0 at one point and nonzero at another."
     }
@@ -78,6 +114,10 @@
   {
    "title": "The characteristic equation: distinct real roots",
    "blocks": [
+    {
+     "type": "p",
+     "text": "For constant-coefficient equations ay″ + by′ + cy = 0, the guess y = eʳᵗ turns the ODE into an ordinary quadratic, ar² + br + c = 0. Each root gives one solution. Two different real roots give the two independent solutions directly."
+    },
     {
      "type": "thm",
      "name": "Characteristic (auxiliary) equation",
@@ -116,14 +156,43 @@
      "answer": "y = −eᵗ + e⁻³ᵗ"
     },
     {
+     "type": "example",
+     "title": "Distinct real roots, IVP",
+     "prompt": "Solve y″ − y′ − 6y = 0, y(0) = 1, y′(0) = 8.",
+     "steps": [
+      "r² − r − 6 = (r − 3)(r + 2) ⇒ r = 3, −2.",
+      "y = c₁e³ᵗ + c₂e⁻²ᵗ, y′ = 3c₁e³ᵗ − 2c₂e⁻²ᵗ.",
+      "t = 0: c₁ + c₂ = 1 and 3c₁ − 2c₂ = 8. Adding 2×(first): 5c₁ = 10 ⇒ c₁ = 2, c₂ = −1."
+     ],
+     "answer": "y = 2e³ᵗ − e⁻²ᵗ."
+    },
+    {
+     "type": "example",
+     "title": "Variant: irrational roots",
+     "prompt": "Find the general solution of y″ + 2y′ − 2y = 0.",
+     "steps": [
+      "r² + 2r − 2 = 0 ⇒ r = (−2 ± √(4 + 8))/2 = −1 ± √3.",
+      "Real and distinct (discriminant 12 &gt; 0), so no cos/sin."
+     ],
+     "answer": "y = c₁e^((−1 + √3)t) + c₂e^((−1 − √3)t)."
+    },
+    {
      "type": "warn",
      "text": "A missing y term (c = 0) means r = 0 is a root, giving the constant solution e⁰ᵗ = 1: y″ − 5y′ = 0 has y = c₁ + c₂e⁵ᵗ."
+    },
+    {
+     "type": "tip",
+     "text": "Check roots with Vieta: for r² + br + c, the roots add to −b and multiply to c. For r = 3, −2: sum 1 = −(−1) ✓, product −6 ✓."
     }
    ]
   },
   {
    "title": "Repeated roots",
    "blocks": [
+    {
+     "type": "p",
+     "text": "When the characteristic equation has a double root r, eʳᵗ gives only one solution. The second independent one is teʳᵗ (reduction of order shows why). The general solution is (c₁ + c₂t)eʳᵗ."
+    },
     {
      "type": "thm",
      "name": "Repeated root",
@@ -140,6 +209,15 @@
      "text": "Why an extra t is needed: c₁eʳᵗ + c₂eʳᵗ is really one function (c₁ + c₂)eʳᵗ, so it cannot fit two initial conditions. The double root 'merges' two exponentials, and teʳᵗ is what is left of their difference quotient."
     },
     {
+     "type": "steps",
+     "title": "Repeated root r: constants without a 2×2 system",
+     "items": [
+      "y = (c₁ + c₂t)eʳᵗ, y′ = (rc₁ + c₂ + rc₂t)eʳᵗ.",
+      "c₁ = y(0).",
+      "c₂ = y′(0) − r·c₁."
+     ]
+    },
+    {
      "type": "example",
      "title": "Repeated root IVP",
      "prompt": "Solve y″ + 4y′ + 4y = 0, y(0) = 1, y′(0) = 3.",
@@ -149,12 +227,32 @@
       "y(0) = c₁ = 1; y′(0) = c₂ − 2c₁ = 3 ⇒ c₂ = 5."
      ],
      "answer": "y = (1 + 5t)e⁻²ᵗ"
+    },
+    {
+     "type": "example",
+     "title": "Repeated root by the constant formulas",
+     "prompt": "Solve y″ − 6y′ + 9y = 0, y(0) = 2, y′(0) = 1.",
+     "steps": [
+      "r² − 6r + 9 = (r − 3)² ⇒ r = 3 double.",
+      "c₁ = y(0) = 2.",
+      "c₂ = y′(0) − 3c₁ = 1 − 6 = −5.",
+      "Check: y′(0) = 3·2 + (−5) = 1 ✓."
+     ],
+     "answer": "y = (2 − 5t)e³ᵗ."
+    },
+    {
+     "type": "warn",
+     "text": "y = c₁e³ᵗ + c₂e³ᵗ is wrong: it is just (c₁ + c₂)e³ᵗ, one function, and cannot meet two initial conditions. The second solution needs the factor t."
     }
    ]
   },
   {
    "title": "Complex roots and damping",
    "blocks": [
+    {
+     "type": "p",
+     "text": "If the characteristic roots are complex, α ± iβ, the solutions oscillate: e^(αt)cos βt and e^(αt)sin βt. The real part α controls growth or decay of the amplitude, β is the angular frequency. For a mass–spring system this is underdamped motion."
+    },
     {
      "type": "thm",
      "name": "Complex roots",
@@ -164,6 +262,15 @@
        "type": "p",
        "text": "Euler: e^((α+iβ)t) = e^(αt)(cos βt + i sin βt) is a complex solution. Since a, b, c are real, L[u + iv] = L[u] + iL[v] = 0 forces L[u] = 0 and L[v] = 0: real and imaginary parts are real solutions, and they are independent (W = βe^(2αt) ≠ 0)."
       }
+     ]
+    },
+    {
+     "type": "steps",
+     "title": "Complex roots fast",
+     "items": [
+      "For ay″ + by′ + cy = 0: α = −b/(2a), β = √(c/a − α²).",
+      "y = e^(αt)(c₁cos βt + c₂sin βt).",
+      "c₁ = y(0); then βc₂ = y′(0) − αc₁."
      ]
     },
     {
@@ -249,12 +356,27 @@
       "The t-term dominates: α &gt; 6 ⇒ +∞, α &lt; 6 ⇒ −∞; at α = 6, y = 2e³ᵗ → +∞. No α makes y → 0."
      ],
      "answer": "(a) α = −4: → 0; α &gt; −4: +∞; α &lt; −4: −∞. (b) α ≥ 6: +∞; α &lt; 6: −∞."
+    },
+    {
+     "type": "example",
+     "title": "Complex roots by α and β directly",
+     "prompt": "Solve y″ + 4y′ + 13y = 0, y(0) = 1, y′(0) = 4.",
+     "steps": [
+      "α = −4/2 = −2, β = √(13 − 4) = 3: roots −2 ± 3i.",
+      "y = e⁻²ᵗ(c₁cos 3t + c₂sin 3t).",
+      "c₁ = y(0) = 1. βc₂ = y′(0) − αc₁ = 4 + 2 = 6 ⇒ c₂ = 2."
+     ],
+     "answer": "y = e⁻²ᵗ(cos 3t + 2 sin 3t)."
     }
    ]
   },
   {
    "title": "Finding the equation from its solutions",
    "blocks": [
+    {
+     "type": "p",
+     "text": "The reverse problem: given solutions, find the equation. Each solution reveals a characteristic root, and the characteristic polynomial is the product of (r − root) factors. Its coefficients are the coefficients of the ODE."
+    },
     {
      "type": "steps",
      "title": "Reverse problem",
@@ -285,6 +407,25 @@
       "y = c₁e²ᵗ + c₂e⁻ᵗ: c₁ + c₂ = 0, 2c₁ − c₂ = 3 ⇒ c₁ = 1, c₂ = −1."
      ],
      "answer": "y″ − y′ − 2y = 0; y = e²ᵗ − e⁻ᵗ"
+    },
+    {
+     "type": "example",
+     "title": "From one complex solution, and from a teʳᵗ",
+     "prompt": "(a) y = e⁻ᵗsin 2t solves y″ + by′ + cy = 0. Find b and c. (b) Find a constant-coefficient equation with te³ᵗ among its solutions, of lowest order.",
+     "steps": [
+      "(a) e⁻ᵗsin 2t ⇒ root −1 + 2i, and real coefficients force the conjugate −1 − 2i.",
+      "(a) r² − 2αr + (α² + β²) = r² + 2r + 5 ⇒ b = 2, c = 5. Check: plugging e⁻ᵗsin 2t into y″ + 2y′ + 5y gives 0 ✓.",
+      "(b) te³ᵗ needs r = 3 as a double root: (r − 3)² = r² − 6r + 9."
+     ],
+     "answer": "(a) b = 2, c = 5 (b) y″ − 6y′ + 9y = 0."
+    },
+    {
+     "type": "warn",
+     "text": "One solution e^(αt)sin βt already determines the equation, because its conjugate root comes for free. Do not add a second unrelated root, which would raise the order."
+    },
+    {
+     "type": "tip",
+     "text": "For roots r₁, r₂: r² − (r₁ + r₂)r + r₁r₂. For α ± iβ: r² − 2αr + (α² + β²)."
     }
    ]
   },
@@ -315,6 +456,15 @@
      "text": "Divide by the leading coefficient first: p(t) is the coefficient of y′ AFTER writing the equation as y″ + p y′ + q y = 0 (for t²y″ − 3ty′ + 4y = 0, p = −3/t)."
     },
     {
+     "type": "steps",
+     "title": "Reduction of order",
+     "items": [
+      "Divide by the leading coefficient: y″ + p(t)y′ + q(t)y = 0.",
+      "Abel shortcut: v′ = e^(−∫p dt)/y₁², then integrate to get v; y₂ = v·y₁.",
+      "Cauchy–Euler equations at²y″ + bty′ + cy = 0: try y = tʳ, solve ar(r − 1) + br + c = 0; a double root r gives tʳ and tʳ ln t."
+     ]
+    },
+    {
      "type": "example",
      "title": "Constant coefficients: recover te^(rt)",
      "prompt": "y₁ = e²ᵗ solves y″ − 4y′ + 4y = 0. Find y₂ by reduction of order.",
@@ -335,12 +485,32 @@
       "y₂ = t² ln t. Check: y₂′ = 2t ln t + t, y₂″ = 2 ln t + 3; t²(2 ln t + 3) − 3t(2t ln t + t) + 4t² ln t = 0. ✓"
      ],
      "answer": "y = c₁t² + c₂t² ln t"
+    },
+    {
+     "type": "example",
+     "title": "Cauchy–Euler with a double root, by Abel",
+     "prompt": "y₁ = t solves t²y″ − ty′ + y = 0 (t &gt; 0). Find y₂.",
+     "steps": [
+      "Standard form: y″ − (1/t)y′ + (1/t²)y = 0, so p = −1/t.",
+      "e^(−∫p dt) = e^(ln t) = t. v′ = t/y₁² = t/t² = 1/t ⇒ v = ln t.",
+      "y₂ = v·y₁ = t ln t.",
+      "Check by the Euler equation: r(r − 1) − r + 1 = (r − 1)² ⇒ double root 1 ⇒ t and t ln t ✓."
+     ],
+     "answer": "y₂ = t ln t; y = c₁t + c₂t ln t."
+    },
+    {
+     "type": "tip",
+     "text": "Before doing reduction of order, see if the equation is Cauchy–Euler (powers of t matching the order of the derivative). Then y = tʳ solves it in one line."
     }
    ]
   },
   {
    "title": "Nonhomogeneous equations: undetermined coefficients",
    "blocks": [
+    {
+     "type": "p",
+     "text": "For ay″ + by′ + cy = g(t), every solution is (all homogeneous solutions) + (one particular solution yₚ). When g is built from polynomials, exponentials, sines and cosines, you can guess the shape of yₚ with unknown coefficients and solve for them. The one subtlety is resonance: if the guess already solves the homogeneous equation, multiply it by t (or t²)."
+    },
     {
      "type": "thm",
      "name": "Structure",
@@ -393,6 +563,16 @@
      "text": "Always include BOTH cos and sin, and the FULL polynomial of degree m, even if g has only one of them. Decide s separately for each piece of g."
     },
     {
+     "type": "steps",
+     "title": "Undetermined coefficients with closed forms",
+     "items": [
+      "For forcing tᵐe^(kt)cos ωt or sin ωt: s = multiplicity of k + iω as a root of P(r) = ar² + br + c. Trial = tˢ·(full degree-m polynomials)·e^(kt)(cos ωt and sin ωt).",
+      "Pure exponential Ce^(kt): P(k) ≠ 0 ⇒ yₚ = Ce^(kt)/P(k); simple root ⇒ yₚ = Cte^(kt)/P′(k); double root ⇒ yₚ = Ct²e^(kt)/(2a).",
+      "Resonant e^(αt)(c cos βt + d sin βt) with roots α ± iβ and a = 1: yₚ = te^(αt)(A cos βt + B sin βt), A = −d/(2β), B = c/(2β).",
+      "Otherwise substitute the trial and match coefficients, highest power first."
+     ]
+    },
+    {
      "type": "example",
      "title": "Product forcing, no resonance",
      "prompt": "Find yₚ for y″ + y = eᵗ cos t.",
@@ -440,14 +620,46 @@
      "answer": "y_p = t eᵗ[(At² + Bt + C)cos 2t + (Dt² + Et + F)sin 2t]"
     },
     {
+     "type": "example",
+     "title": "Resonant exponential by the P′(k) formula",
+     "prompt": "Find yₚ for y″ − 3y′ + 2y = 4eᵗ.",
+     "steps": [
+      "P(r) = r² − 3r + 2 = (r − 1)(r − 2): k = 1 is a simple root, so s = 1.",
+      "P′(r) = 2r − 3, P′(1) = −1.",
+      "yₚ = 4teᵗ/P′(1) = −4teᵗ.",
+      "Check: for y = −4teᵗ, y′ = −4eᵗ − 4teᵗ, y″ = −8eᵗ − 4teᵗ; y″ − 3y′ + 2y = (−8 + 12)eᵗ + (−4 + 12 − 8)teᵗ = 4eᵗ ✓."
+     ],
+     "answer": "yₚ = −4teᵗ."
+    },
+    {
+     "type": "example",
+     "title": "Variant: resonant cosine by the closed form",
+     "prompt": "Find yₚ for y″ + 4y = 3cos 2t.",
+     "steps": [
+      "Roots ±2i and forcing frequency 2 ⇒ s = 1 (resonance). α = 0, β = 2, c = 3, d = 0.",
+      "A = −d/(2β) = 0, B = c/(2β) = 3/4.",
+      "yₚ = t(0·cos 2t + (3/4)sin 2t) = (3/4)t sin 2t.",
+      "Check: y″ = (3/4)(4cos 2t − 4t sin 2t), so y″ + 4y = 3cos 2t ✓."
+     ],
+     "answer": "yₚ = (3/4)t sin 2t."
+    },
+    {
      "type": "p",
      "text": "Why the trial family is right: differentiating tᵐe^(αt)cos βt produces only terms tʲe^(αt)cos βt and tʲe^(αt)sin βt with j ≤ m. So L maps the finite-dimensional space spanned by these functions into itself, and undetermined coefficients is just solving a linear system in that space. Resonance means L has a kernel inside the space; multiplying by tˢ moves to a space on which L is one-to-one."
+    },
+    {
+     "type": "tip",
+     "text": "Decide s separately for every group of forcing terms with the same e^(kt) and the same frequency ω. One group can be resonant while another is not."
     }
    ]
   },
   {
    "title": "Superposition and full initial value problems",
    "blocks": [
+    {
+     "type": "p",
+     "text": "A full initial value problem with forcing puts everything together: homogeneous solution, a particular solution for each piece of the forcing, then the initial conditions applied to the complete sum. Order matters: initial conditions come last."
+    },
     {
      "type": "thm",
      "name": "Superposition principle",
@@ -507,6 +719,30 @@
       "sin t: i not a root: F cos t + G sin t."
      ],
      "answer": "At³ + Bt² + Ct + D + Ete⁻ᵗ + F cos t + G sin t"
+    },
+    {
+     "type": "example",
+     "title": "Full IVP with exponential forcing",
+     "prompt": "Solve y″ + y′ − 2y = 6e²ᵗ, y(0) = 0, y′(0) = 0.",
+     "steps": [
+      "P(r) = r² + r − 2 = (r − 1)(r + 2): yₕ = c₁eᵗ + c₂e⁻²ᵗ.",
+      "k = 2 is not a root: yₚ = 6e²ᵗ/P(2) = 6e²ᵗ/4 = (3/2)e²ᵗ.",
+      "y = c₁eᵗ + c₂e⁻²ᵗ + (3/2)e²ᵗ. y(0) = 0: c₁ + c₂ = −3/2. y′(0) = 0: c₁ − 2c₂ + 3 = 0 ⇒ c₁ − 2c₂ = −3.",
+      "Subtract: 3c₂ = 3/2 ⇒ c₂ = 1/2, c₁ = −2.",
+      "Check: y′(0) = −2 − 1 + 3 = 0 ✓."
+     ],
+     "answer": "y = −2eᵗ + (1/2)e⁻²ᵗ + (3/2)e²ᵗ."
+    },
+    {
+     "type": "example",
+     "title": "Variant: choose y′(0) so the solution stays bounded",
+     "prompt": "y″ − y′ − 2y = 4, y(0) = 1. For which y′(0) is y bounded as t → ∞?",
+     "steps": [
+      "yₕ = c₁e²ᵗ + c₂e⁻ᵗ (roots 2, −1); yₚ = 4/P(0) = 4/(−2) = −2.",
+      "Bounded ⇔ the growing coefficient c₁ = 0: y = −2 + c₂e⁻ᵗ.",
+      "y(0) = 1 ⇒ c₂ = 3 ⇒ y = −2 + 3e⁻ᵗ, so y′(0) = −3."
+     ],
+     "answer": "y′(0) = −3 (then y = −2 + 3e⁻ᵗ → −2)."
     },
     {
      "type": "p",
@@ -611,6 +847,14 @@
        "It works for any y″ + p(t)y′ + q(t)y = 0 once y₁ is known."
       ]
      ]
+    },
+    {
+     "type": "warn",
+     "text": "“If y₁ and y₂ solve L[y] = g, so does y₁ + y₂” is false: the sum solves L[y] = 2g. Only differences of solutions of L[y] = g solve the homogeneous equation."
+    },
+    {
+     "type": "tip",
+     "text": "Most True/False items here are settled by the root type (real distinct, repeated, complex) and by the sign of the real parts: all real parts negative ⇔ every solution of the homogeneous equation tends to 0."
     }
    ]
   }

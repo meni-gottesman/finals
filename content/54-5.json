@@ -9,6 +9,10 @@
    "title": "Vector spaces",
    "blocks": [
     {
+     "type": "p",
+     "text": "Linear algebra works for much more than columns of numbers. Polynomials, matrices and functions can also be added and scaled, and all the ideas so far (span, independence, linear maps) carry over unchanged. A vector space is any collection where adding and scaling behave like they do in ℝⁿ. In practice you rarely check all ten axioms: you show your set sits inside a known space and use the three-part subspace test."
+    },
+    {
      "type": "def",
      "term": "Vector space",
      "text": "A nonempty set V of objects (vectors) with an addition and a scalar multiplication satisfying ten axioms: closure under both operations, commutativity and associativity of +, a zero vector <b>0</b>, additive inverses −<b>u</b>, distributive laws c(<b>u</b> + <b>v</b>) = c<b>u</b> + c<b>v</b> and (c + d)<b>u</b> = c<b>u</b> + d<b>u</b>, c(d<b>u</b>) = (cd)<b>u</b>, and 1<b>u</b> = <b>u</b>."
@@ -24,6 +28,17 @@
      ]
     },
     {
+     "type": "example",
+     "title": "Spot a set that is not a vector space",
+     "prompt": "Is the set of polynomials of degree exactly 2 (with the usual + and scalar ·) a vector space?",
+     "steps": [
+      "It does not contain the zero polynomial (degree is not 2), so it already fails.",
+      "It is also not closed under addition: (t² + t) + (−t²) = t, which has degree 1.",
+      "Compare: ℙ₂ = polynomials of degree at most 2 includes 0 and is closed, so it is a vector space."
+     ],
+     "answer": "No. “Degree at most 2” (ℙ₂) is a vector space; “degree exactly 2” is not."
+    },
+    {
      "type": "tip",
      "text": "The point of the abstraction: everything we proved about ℝⁿ using only + and scalar multiplication (spans, independence, linear maps, kernels) works verbatim for polynomials, matrices and functions."
     },
@@ -34,12 +49,20 @@
     {
      "type": "tip",
      "text": "When you check a set of functions or polynomials, translate every condition into a statement about values or coefficients. A condition like p(1) = 0 is linear in p; a condition like p(1) = 1 or p(0)p(1) = 0 is not."
+    },
+    {
+     "type": "warn",
+     "text": "The zero vector of a space is whatever “0” means there: the zero polynomial in ℙₙ, the zero matrix in Mₘₓₙ, the function f(t) = 0 in function spaces. Check that this object is in the set, not the number 0."
     }
    ]
   },
   {
    "title": "Subspaces and the three-part test",
    "blocks": [
+    {
+     "type": "p",
+     "text": "A subspace is a smaller vector space sitting inside a bigger one: a set that contains 0 and that you can never leave by adding or scaling. Lines and planes through the origin are subspaces of ℝ³; lines and planes that miss the origin are not. The quickest yes is to recognize the set as a span or as the solutions of homogeneous linear equations; the quickest no is a missing zero vector or one counterexample."
+    },
     {
      "type": "def",
      "term": "Subspace",
@@ -108,12 +131,20 @@
     {
      "type": "p",
      "text": "Why a span is the fastest proof: once you exhibit H = Span{v₁, …, vₚ}, closure is automatic and you also get a spanning set (often a basis) for free. Example: {(a + 2b, b, a − b)} = Span{(1, 0, 1), (2, 1, −1)}."
+    },
+    {
+     "type": "tip",
+     "text": "Parameter shortcut: a set defined by linear equations is a subspace exactly when every right-hand side is 0. For {x : x₁ − x₂ = k² + k}, that means k² + k = 0, so k = 0 or k = −1."
     }
    ]
   },
   {
    "title": "Null space and column space",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Every matrix carries two key subspaces. Nul A is the set of inputs that A sends to 0 (it lives in ℝⁿ, n = number of columns). Col A is the set of all outputs A can produce, the span of its columns (it lives in ℝᵐ, m = number of rows). Nul A answers uniqueness questions, Col A answers existence questions."
+    },
     {
      "type": "def",
      "term": "Null space",
@@ -206,6 +237,17 @@
      "answer": "h = 4 (for other h the vector is not in Col B)"
     },
     {
+     "type": "example",
+     "title": "Col A membership with a parameter (row combination)",
+     "prompt": "A = [1 0 2; 0 1 −1; 2 1 3]. For which h is w = (1, h, 4) in Col A? Is u = (−2, 1, 1) in Nul A?",
+     "steps": [
+      "Look for a row combination that kills A: row 3 = (2, 1, 3) = 2·(1, 0, 2) + (0, 1, −1), so y = (2, 1, −1) gives yᵀA = 0.",
+      "Ax = w is consistent ⇔ the same combination of the right side is 0: y·w = 2·1 + 1·h − 1·4 = h − 2 = 0 ⇒ h = 2.",
+      "Nul A test is one product: Au = (−2 + 0 + 2, 0 + 1 − 1, −4 + 1 + 3) = (0, 0, 0). So u ∈ Nul A."
+     ],
+     "answer": "w ∈ Col A iff h = 2; u ∈ Nul A."
+    },
+    {
      "type": "tip",
      "text": "Nul A asks 'which inputs die?' (solve); Col A asks 'which outputs are reachable?' (consistency). Every Nul A vector is a dependence relation among the columns of A, which is why dim Nul A counts the redundant columns."
     }
@@ -214,6 +256,10 @@
   {
    "title": "Row space and comparing Nul A with Col A",
    "blocks": [
+    {
+     "type": "p",
+     "text": "The row space Row A is the span of the rows. Row operations shuffle and combine rows without changing their span, so the nonzero rows of any echelon form are a basis for Row A. That is the opposite of Col A, where row operations destroy the column space and you must go back to the original matrix."
+    },
     {
      "type": "def",
      "term": "Row space",
@@ -269,12 +315,47 @@
        "pivot in every row"
       ]
      ]
+    },
+    {
+     "type": "steps",
+     "title": "Bases for all three subspaces from one row reduction",
+     "items": [
+      "Row reduce A to an echelon form (RREF if you need Nul A).",
+      "Row A: the nonzero rows of the echelon form.",
+      "Col A: the pivot columns of the ORIGINAL A.",
+      "Nul A: the parametric vector form of Ax = 0 (one vector per free variable)."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "All three bases, and a membership test",
+     "prompt": "A = [1 2 0 1; 2 4 1 4; 3 6 1 5]. Find bases for Row A, Col A and Nul A. Is (1, 2, 1, 3) in Row A?",
+     "steps": [
+      "R₂ − 2R₁ = (0, 0, 1, 2), R₃ − 3R₁ = (0, 0, 1, 2), then R₃ − R₂ = 0: RREF = [1 2 0 1; 0 0 1 2; 0 0 0 0]. Pivot columns 1, 3.",
+      "Row A: {(1, 2, 0, 1), (0, 0, 1, 2)}.",
+      "Col A: columns 1 and 3 of the original A: {(1, 2, 3), (0, 1, 1)}.",
+      "Nul A: x₁ = −2x₂ − x₄, x₃ = −2x₄ ⇒ basis {(−2, 1, 0, 0), (−1, 0, −2, 1)}.",
+      "(1, 2, 1, 3) = (1, 2, 0, 1) + (0, 0, 1, 2), so it is in Row A. Check: it is orthogonal to both Nul A basis vectors: −2 + 2 = 0 and −1 − 2 + 3 = 0 ✓."
+     ],
+     "answer": "Row A: {(1, 2, 0, 1), (0, 0, 1, 2)}; Col A: {(1, 2, 3), (0, 1, 1)}; Nul A: {(−2, 1, 0, 0), (−1, 0, −2, 1)}; yes, (1, 2, 1, 3) ∈ Row A."
+    },
+    {
+     "type": "warn",
+     "text": "Rows of the echelon form are a basis for Row A, but the columns of the echelon form are NOT a basis for Col A. Mixing these two rules is the most common basis error."
+    },
+    {
+     "type": "tip",
+     "text": "Check: dim Row A = dim Col A = number of pivots, and dim Nul A = number of columns − pivots. Here 2 + 2 = 4 columns ✓."
     }
    ]
   },
   {
    "title": "Linear transformations between vector spaces: kernel and range",
    "blocks": [
+    {
+     "type": "p",
+     "text": "A linear transformation between any two vector spaces works like a matrix: its kernel is everything sent to 0 (a subspace of the domain) and its range is everything it produces (a subspace of the codomain). For maps on polynomials, evaluation conditions such as p(a) = 0 mean “(t − a) is a factor”, which finds kernels fast."
+    },
     {
      "type": "def",
      "term": "Linear transformation",
@@ -341,6 +422,14 @@
       "Check: 2 + 2 = 4 = dim M₂ₓ₂."
      ],
      "answer": "Ker T = Span{[1 0; 0 −1], [0 1; 1 0]}; Range T = ℝ²"
+    },
+    {
+     "type": "warn",
+     "text": "A map with a constant term (p ↦ p + 1), a product (p ↦ p·p′) or an absolute value is not linear: check T(0) = 0 and T(2u) = 2T(u) first."
+    },
+    {
+     "type": "tip",
+     "text": "Rank–nullity checks every kernel/range answer: dim Ker T + dim Range T = dim of the domain. For T: ℙ₂ → ℝ² onto, the kernel must be 3 − 2 = 1-dimensional."
     }
    ]
   },
@@ -396,12 +485,34 @@
       "Different lines in different copies of ℝ²: Nul A and Col A need not be related."
      ],
      "answer": "Nul A = Span{(1, 1)}, Col A = Span{(1, −2)}"
+    },
+    {
+     "type": "tip",
+     "text": "Fast geometric reading: Nul A is perpendicular to every row of A, Col A is spanned by the columns. For a rank-1 2×2 matrix both are lines through 0."
+    },
+    {
+     "type": "warn",
+     "text": "Nul A and Col A usually live in different spaces and must not be confused. For A = [1 −1; −2 2], (1, 1) is in Nul A (A(1, 1) = 0) but not in Col A = Span{(1, −2)}."
     }
    ]
   },
   {
    "title": "True/False on subspaces",
    "blocks": [
+    {
+     "type": "p",
+     "text": "True/False questions on subspaces test two things: whether you know which space Nul A and Col A live in (columns vs rows) and whether you know which set operations keep subspaces (intersections yes, unions no, solution sets of Ax = b with b ≠ 0 never)."
+    },
+    {
+     "type": "steps",
+     "title": "Answering a subspace True/False",
+     "items": [
+      "For an m×n A: Nul A ⊆ ℝⁿ, Col A ⊆ ℝᵐ.",
+      "Does the set contain 0? If not ⇒ not a subspace.",
+      "Intersection of subspaces ⇒ subspace. Union ⇒ usually not (two lines through 0).",
+      "Give a counterexample for every False."
+     ]
+    },
     {
      "type": "example",
      "title": "Six True/False",
@@ -417,8 +528,24 @@
      "answer": "(a) F (b) F (c) T (d) F (e) T (f) F"
     },
     {
+     "type": "example",
+     "title": "Four more True/False",
+     "prompt": "(a) The union of two subspaces of ℝ² is a subspace. (b) The intersection of two subspaces of ℝ³ is a subspace. (c) If A is 4×6, Col A is a subspace of ℝ⁶. (d) The kernel of a linear map T: V → W is a subspace of V.",
+     "steps": [
+      "(a) The x-axis ∪ the y-axis contains (1, 0) and (0, 1) but not (1, 1). FALSE.",
+      "(b) 0 is in both; sums and multiples of vectors in both stay in both. TRUE.",
+      "(c) Col A is spanned by columns with 4 entries: Col A ⊆ ℝ⁴. FALSE.",
+      "(d) T(0) = 0, and T(u) = T(v) = 0 ⇒ T(u + v) = 0, T(cu) = 0. TRUE."
+     ],
+     "answer": "(a) F (b) T (c) F (d) T"
+    },
+    {
      "type": "tip",
      "text": "Remember: Nul A ↔ inputs ↔ ℝⁿ ↔ uniqueness. Col A ↔ outputs ↔ ℝᵐ ↔ existence."
+    },
+    {
+     "type": "warn",
+     "text": "“The set of solutions of Ax = b is a subspace” is false whenever b ≠ 0: the zero vector is not a solution."
     }
    ]
   },
@@ -499,6 +626,26 @@
        "Same definition."
       ]
      ]
+    },
+    {
+     "type": "example",
+     "title": "Four quick traps",
+     "prompt": "(a) Col A is the set of all solutions of Ax = b. (b) If A is 4×3, Nul A is a subspace of ℝ³. (c) The range of x ↦ Ax is Col A. (d) Nul A = {0} exactly when the columns of A are independent.",
+     "steps": [
+      "(a) Col A is the set of all b for which Ax = b HAS a solution; solution sets live in ℝⁿ. FALSE.",
+      "(b) x has 3 entries (one per column). TRUE.",
+      "(c) The outputs Ax are exactly the combinations of the columns. TRUE.",
+      "(d) Only the trivial solution of Ax = 0 ⇔ no free variables ⇔ independent columns. TRUE."
+     ],
+     "answer": "(a) F (b) T (c) T (d) T"
+    },
+    {
+     "type": "warn",
+     "text": "Do not confuse Col A with Col of the RREF: row operations keep Nul A and Row A but change Col A."
+    },
+    {
+     "type": "tip",
+     "text": "For every statement, first write down the ambient space (ℝⁿ for Nul and Row, ℝᵐ for Col). Many traps are pure size mismatches."
     }
    ]
   }

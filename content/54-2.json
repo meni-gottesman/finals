@@ -9,6 +9,10 @@
    "title": "Linear independence",
    "blocks": [
     {
+     "type": "p",
+     "text": "A set of vectors is independent when none of them is redundant: no vector can be built from the others. Then every vector in their span is built in exactly one way. Dependence means there is a “dependence relation” c₁v₁ + ⋯ + cₚvₚ = 0 with some cᵢ ≠ 0, which you can always rearrange to write one vector in terms of the rest. Testing independence is just asking whether Ax = 0 has a free variable, where the vectors are the columns of A."
+    },
+    {
      "type": "def",
      "term": "Linearly independent",
      "text": "{<b>v</b>₁, …, <b>v</b>ₚ} is linearly independent if c₁<b>v</b>₁ + ⋯ + cₚ<b>v</b>ₚ = <b>0</b> forces c₁ = ⋯ = cₚ = 0. Otherwise it is <b>dependent</b>, and a nontrivial solution is a <b>dependence relation</b>."
@@ -37,6 +41,17 @@
        "type": "p",
        "text": "Take a dependence relation and let j be the largest index with cⱼ ≠ 0. Solve for <b>v</b>ⱼ: <b>v</b>ⱼ = −(c₁/cⱼ)<b>v</b>₁ − ⋯ − (cⱼ₋₁/cⱼ)<b>v</b>ⱼ₋₁."
       }
+     ]
+    },
+    {
+     "type": "steps",
+     "title": "Test independence and find a dependence relation",
+     "items": [
+      "Quick kills first: a zero vector, two proportional vectors, or more vectors than entries ⇒ dependent.",
+      "n vectors in ℝⁿ: det[v₁ ⋯ vₙ] ≠ 0 ⇔ independent.",
+      "Otherwise row reduce [v₁ ⋯ vₚ]: independent ⇔ pivot in every column.",
+      "For a relation: each free column of the RREF tells you how that vector is built from the pivot columns (column j of the RREF holds the weights). Or solve v₄ = c₁v₁ + c₂v₂ + c₃v₃ using rows where only one unknown appears.",
+      "Check the relation in a row you did not use."
      ]
     },
     {
@@ -73,12 +88,44 @@
       "The RREF columns 3 and 4 literally contain these weights: column 3 is (2, −1) and column 4 is (1, −2)."
      ],
      "answer": "v₃ = 2v₁ − v₂, v₄ = v₁ − 2v₂; {v₁, v₂} is a basis of the span (a plane in ℝ⁴)."
+    },
+    {
+     "type": "example",
+     "title": "Weights one at a time from rows with zeros",
+     "prompt": "v₁ = (1, 0, 2, 0), v₂ = (0, 1, 0, −1), v₃ = (1, −1, 0, 3), v₄ = (5, −4, 4, 10). Show the set is dependent by writing v₄ = c₁v₁ + c₂v₂ + c₃v₃.",
+     "steps": [
+      "Row 3: only v₁ has a nonzero entry there, so 2c₁ = 4 ⇒ c₁ = 2.",
+      "Row 1: c₁ + c₃ = 5 ⇒ c₃ = 3.",
+      "Row 2: c₂ − c₃ = −4 ⇒ c₂ = −1.",
+      "Check row 4 (unused): −c₂ + 3c₃ = 1 + 9 = 10 ✓.",
+      "So v₄ = 2v₁ − v₂ + 3v₃, i.e. 2v₁ − v₂ + 3v₃ − v₄ = 0 (nontrivial weights)."
+     ],
+     "answer": "Dependent: 2v₁ − v₂ + 3v₃ − v₄ = 0."
+    },
+    {
+     "type": "example",
+     "title": "Variant: three vectors in ℝ³ by determinant",
+     "prompt": "Are (1, 2, 0), (0, 1, 3), (2, 0, 1) linearly independent?",
+     "steps": [
+      "Three vectors in ℝ³: put them as columns and take det.",
+      "det[1 0 2; 2 1 0; 0 3 1] = 1·(1·1 − 0·3) − 0 + 2·(2·3 − 1·0) = 1 + 12 = 13.",
+      "det ≠ 0 ⇒ three pivots ⇒ no free variable ⇒ independent."
+     ],
+     "answer": "Independent (det = 13 ≠ 0)."
+    },
+    {
+     "type": "warn",
+     "text": "Independence is about the columns having a pivot each, not the rows. A 3×5 matrix can have 3 pivots (a pivot in every row) and still have dependent columns: 5 columns, only 3 pivots."
     }
    ]
   },
   {
    "title": "Independence by inspection, and parameter questions",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Many independence questions can be answered by looking: zero vectors, multiples, and too many vectors. When a parameter h appears, the question becomes “for which h does a free variable appear?”, and for a square matrix that is exactly “for which h is the determinant 0?”."
+    },
     {
      "type": "list",
      "items": [
@@ -96,6 +143,16 @@
     {
      "type": "tip",
      "text": "Why 4 vectors in ℝ³ are always dependent: [v₁ v₂ v₃ v₄] is 3×4, so at most 3 pivots and at least one free variable, i.e. a nontrivial solution of A<b>c</b> = <b>0</b>."
+    },
+    {
+     "type": "steps",
+     "title": "Parameter h making a square set dependent",
+     "items": [
+      "Put the vectors as columns of a square matrix.",
+      "Expand det along the row or column that contains h. If h appears once, det = h·C + D where C is h’s cofactor and D is det with h = 0.",
+      "Solve det = 0. If h appears in several places, factor the polynomial completely.",
+      "For the relation, substitute the bad h and solve Ax = 0."
+     ]
     },
     {
      "type": "example",
@@ -123,6 +180,19 @@
      "answer": "h = 1 or h = 2; in both cases v₃ = −2v₁ + 3v₂."
     },
     {
+     "type": "example",
+     "title": "det is linear in a single entry",
+     "prompt": "For which h are v₁ = (2, 1, −1), v₂ = (1, 3, h), v₃ = (0, 1, 1) linearly dependent? Give the relation.",
+     "steps": [
+      "A = [2 1 0; 1 3 1; −1 h 1]; h sits in position (3, 2).",
+      "Cofactor of (3, 2): C = (−1)³⁺²·det[2 0; 1 1] = −2.",
+      "D = det A with h = 0 = 2·(3·1 − 1·0) − 1·(1·1 − 1·(−1)) + 0 = 6 − 2 = 4.",
+      "det A = h·C + D = 4 − 2h = 0 ⇒ h = 2.",
+      "Relation at h = 2: solving Ax = 0 gives x = t(1, −2, 5). Check: (2, 1, −1) − 2(1, 3, 2) + 5(0, 1, 1) = (0, 0, 0) ✓."
+     ],
+     "answer": "Dependent iff h = 2, with v₁ − 2v₂ + 5v₃ = 0."
+    },
+    {
      "type": "warn",
      "text": "Factor the determinant completely. Finding only the obvious root (here h = 1) is the classic way to lose half the credit."
     }
@@ -131,6 +201,10 @@
   {
    "title": "Linear transformations",
    "blocks": [
+    {
+     "type": "p",
+     "text": "A transformation is a rule that turns input vectors into output vectors. It is linear when it respects addition and scaling. Linear maps are exactly the maps given by matrices, and the matrix is easy to find: its columns are the images of the standard basis vectors e₁, …, eₙ."
+    },
     {
      "type": "def",
      "term": "Transformation",
@@ -180,6 +254,16 @@
      "text": "Consequences of linearity used constantly: T(0) = T(0·0) = 0·T(0) = 0; T(−u) = −T(u); and a linear map is determined by its values on any basis. In particular the images of e₁, …, eₙ determine T completely."
     },
     {
+     "type": "steps",
+     "title": "Standard matrix of a linear T: ℝⁿ → ℝᵐ",
+     "items": [
+      "From a formula: column j = T(eⱼ), or read the coefficients of x₁, …, xₙ row by row.",
+      "From values T(eⱼ): write them directly as columns.",
+      "From values on other vectors: write each eⱼ as a combination of the given inputs, then use linearity.",
+      "Linearity check: a constant term, a product of variables, a power, |x| or sin x ⇒ not linear."
+     ]
+    },
+    {
      "type": "example",
      "title": "Linear or not? Standard matrix from a formula",
      "prompt": "(a) Find the standard matrix of T(x₁, x₂, x₃) = (x₁ − 4x₂ + 2x₃, 3x₂ − x₃). (b) Is S(x₁, x₂) = (x₁ + 1, 2x₂) linear? (c) Is U(x₁, x₂) = (x₁x₂, x₁) linear?",
@@ -191,15 +275,34 @@
      "answer": "(a) [1 −4 2; 0 3 −1] (b) not linear (c) not linear"
     },
     {
+     "type": "example",
+     "title": "Using linearity without the matrix, and with it",
+     "prompt": "(a) T: ℝ³ → ℝ² is linear with T(e₁) = (1, 2), T(e₂) = (0, −1), T(e₃) = (3, 1). Find A and T(2, −1, 4). (b) S is linear with S(u) = (1, 3) and S(v) = (−2, 1). Find S(3u − 2v).",
+     "steps": [
+      "(a) A = [T(e₁) T(e₂) T(e₃)] = [1 0 3; 2 −1 1].",
+      "(a) T(2, −1, 4) = 2(1, 2) − 1(0, −1) + 4(3, 1) = (2 + 0 + 12, 4 + 1 + 4) = (14, 9).",
+      "(b) Linearity: S(3u − 2v) = 3S(u) − 2S(v) = (3, 9) − (−4, 2) = (7, 7)."
+     ],
+     "answer": "(a) A = [1 0 3; 2 −1 1], T(2, −1, 4) = (14, 9). (b) (7, 7)."
+    },
+    {
      "type": "def",
      "term": "Domain, codomain, range",
      "text": "For T(x) = Ax with A m×n: the domain is ℝⁿ, the codomain is ℝᵐ, and the range is Col A (all outputs), which may be smaller than the codomain."
+    },
+    {
+     "type": "tip",
+     "text": "Check a standard matrix by testing one input: A times (1, 1, …, 1) must equal T of that vector computed from the formula."
     }
    ]
   },
   {
    "title": "Geometric transformations of ℝ²",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Rotations, reflections, shears, projections and stretches of the plane are all linear. You never need to memorize their matrices: draw where e₁ = (1, 0) and e₂ = (0, 1) land, and those two images are the columns."
+    },
     {
      "type": "table",
      "head": [
@@ -276,6 +379,16 @@
      "text": "Don't memorize the table: draw where <b>e</b>₁ and <b>e</b>₂ go and write those images as the columns."
     },
     {
+     "type": "steps",
+     "title": "Matrix of a geometric map or a composition",
+     "items": [
+      "Push e₁ through each map in the order they are applied; write the final image.",
+      "Do the same for e₂.",
+      "The two final images are the columns of A.",
+      "If you prefer matrices: “first S, then R” has matrix R·S (the first map is on the right)."
+     ]
+    },
+    {
      "type": "example",
      "title": "Standard matrix of a composition",
      "prompt": "T: ℝ² → ℝ² rotates by π/2 counterclockwise, then reflects across the x-axis. Find its standard matrix and identify T.",
@@ -324,12 +437,29 @@
       "Check e₁: F sends it to (0, 1); the shear sends (0, 1) to (3, 1). First column (3, 1). ✓"
      ],
      "answer": "[3 1; 1 0] (not FS = [0 1; 1 3])"
+    },
+    {
+     "type": "example",
+     "title": "Reflect, then rotate",
+     "prompt": "T first reflects ℝ² across the x₁-axis and then rotates by π/2 counterclockwise. Find its standard matrix and describe T geometrically.",
+     "steps": [
+      "Reflection across x₁-axis: (x, y) ↦ (x, −y). Rotation by π/2: (x, y) ↦ (−y, x).",
+      "e₁ = (1, 0) → (1, 0) → (0, 1).",
+      "e₂ = (0, 1) → (0, −1) → (1, 0).",
+      "A = [0 1; 1 0]. Check as a product: R·S = [0 −1; 1 0][1 0; 0 −1] = [0 1; 1 0] ✓.",
+      "This swaps coordinates: it is the reflection across the line x₂ = x₁."
+     ],
+     "answer": "A = [0 1; 1 0], the reflection across x₂ = x₁."
     }
    ]
   },
   {
    "title": "One-to-one and onto",
    "blocks": [
+    {
+     "type": "p",
+     "text": "One-to-one and onto are the transformation versions of uniqueness and existence. Onto: every possible output is actually hit (existence of a solution for every b). One-to-one: no two inputs give the same output (uniqueness). Both are read from the pivots of the standard matrix."
+    },
     {
      "type": "def",
      "term": "Onto ℝᵐ",
@@ -382,6 +512,16 @@
      ]
     },
     {
+     "type": "steps",
+     "title": "Decide one-to-one / onto for T(x) = Ax, A m×n",
+     "items": [
+      "Shape first: n &gt; m (wide) ⇒ not one-to-one. m &gt; n (tall) ⇒ not onto.",
+      "Square: det ≠ 0 ⇒ both; det = 0 ⇒ neither.",
+      "Otherwise count pivots p: one-to-one ⇔ p = n (every column); onto ⇔ p = m (every row).",
+      "From a formula: write the columns first; two proportional columns ⇒ not one-to-one."
+     ]
+    },
+    {
      "type": "example",
      "title": "Decide one-to-one and onto",
      "prompt": "(a) T(x) = Ax with A = [1 −4 8 1; 0 2 −1 3; 0 0 0 5]. (b) T(x₁, x₂) = (3x₁ + x₂, 5x₁ + 7x₂, x₁ + 3x₂).",
@@ -408,12 +548,52 @@
       "Onto ⇔ h ≠ 1."
      ],
      "answer": "(a) one-to-one iff h ≠ 2, never onto (b) onto iff h ≠ 1"
+    },
+    {
+     "type": "example",
+     "title": "Tall matrix from a formula",
+     "prompt": "T(x₁, x₂) = (x₁ − x₂, 2x₁ + x₂, x₁ + 3x₂). Is T one-to-one? Onto ℝ³?",
+     "steps": [
+      "Columns: T(e₁) = (1, 2, 1), T(e₂) = (−1, 1, 3), so A = [1 −1; 2 1; 1 3] (3×2).",
+      "Onto: 3 rows but at most 2 pivots ⇒ not onto (the range is a plane in ℝ³).",
+      "One-to-one: the two columns are not proportional ⇒ independent ⇒ 2 pivots = n ⇒ one-to-one."
+     ],
+     "answer": "One-to-one, not onto."
+    },
+    {
+     "type": "example",
+     "title": "Variant: square but singular",
+     "prompt": "T(x) = Ax with A = [1 2 3; 2 4 1; 3 6 4]. One-to-one? Onto?",
+     "steps": [
+      "Column 2 = 2·column 1, so the columns are dependent ⇒ det A = 0.",
+      "Square with det = 0 ⇒ fewer than 3 pivots (here 2) ⇒ a free variable and a zero row.",
+      "So T is neither one-to-one (e.g. T(2, −1, 0) = 0) nor onto."
+     ],
+     "answer": "Neither one-to-one nor onto."
+    },
+    {
+     "type": "warn",
+     "text": "Do not mix the tests up: one-to-one ↔ pivot in every <b>column</b> (no free variable); onto ↔ pivot in every <b>row</b> (columns span ℝᵐ). A wide matrix can be onto but never one-to-one; a tall one can be one-to-one but never onto."
     }
    ]
   },
   {
    "title": "True/False patterns",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Most True/False questions on independence are settled by four facts, without any row reduction: a set containing 0 is dependent; more vectors than entries is dependent; two vectors are dependent exactly when they are proportional; adding vectors to a dependent set keeps it dependent, removing vectors from an independent set keeps it independent."
+    },
+    {
+     "type": "steps",
+     "title": "Deciding an independence True/False",
+     "items": [
+      "Does the set contain 0, or more vectors than entries? ⇒ dependent.",
+      "Is it about subsets/supersets? Dependent stays dependent when you add; independent stays independent when you remove.",
+      "If the claim says “each vector is a combination of the others”, test it on a set like (1, 0), (2, 0), (0, 1).",
+      "True needs a reason valid for every set; False needs one counterexample."
+     ]
+    },
     {
      "type": "example",
      "title": "Five classic True/False",
@@ -428,8 +608,25 @@
      "answer": "(a) F (b) F (c) T (d) T (e) F"
     },
     {
+     "type": "example",
+     "title": "Five more True/False",
+     "prompt": "(a) If {u, v} is independent and w ∉ Span{u, v}, then {u, v, w} is independent. (b) {u, v, u + v} is always dependent. (c) If {v₁, v₂, v₃} is dependent, then v₃ is a combination of v₁ and v₂. (d) Any 3 vectors in ℝ⁵ are independent. (e) If v₁, …, v₄ ∈ ℝ⁴ and {v₁, v₂, v₃} is dependent, then {v₁, v₂, v₃, v₄} is dependent.",
+     "steps": [
+      "(a) A relation au + bv + cw = 0 with c ≠ 0 would put w in Span{u, v}; so c = 0, then a = b = 0 by independence of u, v. TRUE.",
+      "(b) 1·u + 1·v − 1·(u + v) = 0 is a nontrivial relation. TRUE.",
+      "(c) v₁ = (1, 0), v₂ = (2, 0), v₃ = (0, 1): dependent (v₂ = 2v₁) but v₃ is not a combination of v₁, v₂. FALSE.",
+      "(d) (1, 0, 0, 0, 0) taken three times is dependent. Few vectors only make independence possible. FALSE.",
+      "(e) The same nontrivial relation with weight 0 on v₄ works for the bigger set. TRUE."
+     ],
+     "answer": "(a) T (b) T (c) F (d) F (e) T"
+    },
+    {
      "type": "tip",
      "text": "For any T/F on independence, try the smallest counterexamples first: vectors with zeros, parallel pairs, or the standard basis vectors."
+    },
+    {
+     "type": "warn",
+     "text": "“Dependent” means <b>some</b> vector is a combination of the others, not <b>every</b> vector, and not necessarily the last one."
     }
    ]
   },
@@ -451,6 +648,17 @@
       "(c) Range = Col A = Span{a₁, a₃} = Span{(1, 2, −1), (3, 7, −2)}, a plane through 0 in ℝ³."
      ],
      "answer": "Dependent (a₂ = −2a₁, a₄ = 7a₁ − 2a₃); neither one-to-one nor onto; range is the plane spanned by (1, 2, −1), (3, 7, −2)."
+    },
+    {
+     "type": "example",
+     "title": "A geometric map, all three questions",
+     "prompt": "T: ℝ² → ℝ² is the orthogonal projection onto the line x₂ = x₁. Find its matrix, decide whether its columns are independent, and whether T is one-to-one or onto.",
+     "steps": [
+      "Projecting onto the direction (1, 1)/√2: e₁ ↦ (1/2, 1/2) and e₂ ↦ (1/2, 1/2). So A = [1/2 1/2; 1/2 1/2].",
+      "The two columns are equal: a₁ − a₂ = 0 is a dependence relation.",
+      "Only 1 pivot in a 2×2 matrix: not one-to-one (T(1, −1) = 0, the whole line x₂ = −x₁ collapses to 0) and not onto (the range is just the line x₂ = x₁)."
+     ],
+     "answer": "A = (1/2)[1 1; 1 1]; columns dependent (a₁ = a₂); neither one-to-one nor onto."
     },
     {
      "type": "tip",
@@ -539,6 +747,26 @@
        "The rotation matrix has det cos²θ + sin²θ = 1 ≠ 0."
       ]
      ]
+    },
+    {
+     "type": "example",
+     "title": "Four quick traps",
+     "prompt": "(a) A linear T: ℝ⁴ → ℝ³ can be one-to-one. (b) A set of two vectors, one of which is 0, is dependent. (c) A subset of an independent set is independent. (d) If no vector in {v₁, v₂, v₃} is a multiple of another, the set is independent.",
+     "steps": [
+      "(a) The 3×4 standard matrix has at most 3 pivots &lt; 4 columns ⇒ a free variable. FALSE.",
+      "(b) 1·0 + 0·v = 0 is a nontrivial relation. TRUE.",
+      "(c) A relation among the subset would also be a relation in the big set (other weights 0). TRUE.",
+      "(d) (1, 0, 0), (0, 1, 0), (1, 1, 0): no multiples, but the third is the sum of the first two. FALSE."
+     ],
+     "answer": "(a) F (b) T (c) T (d) F"
+    },
+    {
+     "type": "warn",
+     "text": "A frequent wrong reason: “the columns are independent because no column is a multiple of another”. That test only works for two vectors."
+    },
+    {
+     "type": "tip",
+     "text": "Before answering, translate every statement about T(x) = Ax into a pivot count: one-to-one ⇔ pivots = columns, onto ⇔ pivots = rows, independent columns ⇔ pivots = columns."
     }
    ]
   }

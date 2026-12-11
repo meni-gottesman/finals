@@ -9,6 +9,10 @@
    "title": "The Gram–Schmidt process",
    "blocks": [
     {
+     "type": "p",
+     "text": "Projections and coordinates are easy only with an orthogonal basis. Gram–Schmidt manufactures one from any basis: keep the first vector, and from each later vector remove its shadows on the vectors already chosen. What is left is perpendicular to all of them and spans the same space. The same recipe works for polynomials once you replace the dot product with an integral."
+    },
+    {
      "type": "thm",
      "name": "Gram–Schmidt",
      "text": "Given a basis {<b>x</b>₁, …, <b>x</b>ₚ} of W, define <b>v</b>₁ = <b>x</b>₁, <b>v</b>₂ = <b>x</b>₂ − ((<b>x</b>₂·<b>v</b>₁)/(<b>v</b>₁·<b>v</b>₁))<b>v</b>₁, and in general <b>v</b>ₖ = <b>x</b>ₖ − (projection of <b>x</b>ₖ onto Span{<b>v</b>₁, …, <b>v</b>ₖ₋₁}). Then {<b>v</b>₁, …, <b>v</b>ₚ} is an orthogonal basis of W, and Span{<b>v</b>₁, …, <b>v</b>ₖ} = Span{<b>x</b>₁, …, <b>x</b>ₖ} for every k.",
@@ -26,6 +30,17 @@
     {
      "type": "tip",
      "text": "You may rescale any <b>v</b>ₖ (e.g. clear fractions) before continuing; it changes neither the span nor later projections. Normalize at the end to get an orthonormal basis."
+    },
+    {
+     "type": "steps",
+     "title": "Gram–Schmidt",
+     "items": [
+      "v₁ = x₁.",
+      "v₂ = x₂ − (x₂·v₁/v₁·v₁)v₁. Rescale to clear fractions if you like.",
+      "v₃ = x₃ − (x₃·v₁/v₁·v₁)v₁ − (x₃·v₂/v₂·v₂)v₂ (use the NEW v’s, not the x’s).",
+      "Check every pair vᵢ·vⱼ = 0. Normalize (divide by lengths) only at the end, and only if asked.",
+      "Polynomials on [a, b] with ⟨f, g⟩ = ∫ₐᵇ fg: with midpoint c and half-width h, the answer for 1, t, t² is 1, t − c, (t − c)² − h²/3."
+     ]
     },
     {
      "type": "example",
@@ -58,14 +73,48 @@
      "answer": "{1, t, t² − 1/3} with squared norms 2, 2/3, 8/45"
     },
     {
+     "type": "example",
+     "title": "Gram–Schmidt in ℝ⁴ with rescaling",
+     "prompt": "Orthogonalize x₁ = (1, 1, 1, 1), x₂ = (1, 2, 3, 4), x₃ = (1, 4, 9, 16).",
+     "steps": [
+      "v₁ = (1, 1, 1, 1), v₁·v₁ = 4.",
+      "x₂·v₁ = 10 ⇒ v₂ = x₂ − (10/4)v₁ = (−3/2, −1/2, 1/2, 3/2). Rescale: v₂ = (−3, −1, 1, 3), v₂·v₂ = 20.",
+      "x₃·v₁ = 30 ⇒ coefficient 30/4 = 15/2. x₃·v₂ = −3 − 4 + 9 + 48 = 50 ⇒ coefficient 50/20 = 5/2.",
+      "v₃ = (1, 4, 9, 16) − (15/2)(1, 1, 1, 1) − (5/2)(−3, −1, 1, 3) = (1, −1, −1, 1).",
+      "Check: v₁·v₃ = 0, v₂·v₃ = −3 + 1 − 1 + 3 = 0, v₁·v₂ = 0 ✓."
+     ],
+     "answer": "{(1, 1, 1, 1), (−3, −1, 1, 3), (1, −1, −1, 1)}."
+    },
+    {
+     "type": "example",
+     "title": "Variant: polynomials on [1, 3] by the midpoint rule",
+     "prompt": "Orthogonalize 1, t, t² in ℙ₂ with ⟨f, g⟩ = ∫₁³ f(t)g(t) dt, and give the squared norms.",
+     "steps": [
+      "Midpoint c = 2, half-width h = 1.",
+      "p₀ = 1, p₁ = t − 2 (∫₁³ (t − 2) dt = 0 by symmetry about 2).",
+      "p₂ = (t − 2)² − h²/3 = (t − 2)² − 1/3 = t² − 4t + 11/3.",
+      "Check: ∫₁³ p₂ dt = 2/3 − 2/3 = 0, and ∫₁³ (t − 2)p₂ dt = 0 (odd about t = 2) ✓.",
+      "Squared norms: ∫₁³ 1 dt = 2, ∫₁³ (t − 2)² dt = 2/3, ∫₁³ p₂² dt = 8/45."
+     ],
+     "answer": "{1, t − 2, t² − 4t + 11/3}, squared norms 2, 2/3, 8/45."
+    },
+    {
      "type": "tip",
      "text": "Symmetric intervals plus parity save almost all the integration: odd·even integrands vanish on [−a, a]."
+    },
+    {
+     "type": "warn",
+     "text": "In vₖ subtract projections onto the new orthogonal vectors v₁, …, vₖ₋₁, never onto the original x’s. Projecting onto non-orthogonal vectors does not produce an orthogonal set."
     }
    ]
   },
   {
    "title": "QR factorization",
    "blocks": [
+    {
+     "type": "p",
+     "text": "QR factorization records Gram–Schmidt as a matrix product: A = QR, where Q has orthonormal columns (the normalized Gram–Schmidt vectors) and R is upper triangular with positive diagonal. Because QᵀQ = I, R is simply QᵀA: every entry is one dot product."
+    },
     {
      "type": "thm",
      "name": "QR factorization",
@@ -112,14 +161,34 @@
      "answer": "Q = [(1,1,1,1)/2, (1,0,0,−1)/√2], R = [2 2; 0 2√2]; x̂ = (13/4, −3/4)"
     },
     {
+     "type": "example",
+     "title": "QR with small numbers",
+     "prompt": "Find a QR factorization of A = [2 1; 1 1; 2 0].",
+     "steps": [
+      "a₁ = (2, 1, 2), ‖a₁‖ = 3 ⇒ q₁ = (2, 1, 2)/3.",
+      "a₂·q₁ = (2 + 1 + 0)/3 = 1 ⇒ v₂ = a₂ − 1·q₁ = (1/3, 2/3, −2/3), ‖v₂‖ = 1 ⇒ q₂ = (1, 2, −2)/3.",
+      "R = QᵀA: r₁₁ = ‖a₁‖ = 3, r₁₂ = q₁·a₂ = 1, r₂₂ = ‖v₂‖ = 1, r₂₁ = 0.",
+      "Check column 2: 1·q₁ + 1·q₂ = ((2 + 1)/3, (1 + 2)/3, (2 − 2)/3) = (1, 1, 0) = a₂ ✓."
+     ],
+     "answer": "Q = (1/3)[2 1; 1 2; 2 −2], R = [3 1; 0 1]."
+    },
+    {
      "type": "tip",
      "text": "Why QR helps numerically: AᵀA squares the condition number of A, while Rx̂ = Qᵀb works with A's own conditioning. On exams, QR mostly saves you from inverting AᵀA: R is triangular, so back-substitution suffices."
+    },
+    {
+     "type": "warn",
+     "text": "R must come out upper triangular. If you get a nonzero entry below the diagonal, either Q’s columns are not orthonormal or you computed AQ or QAᵀ instead of QᵀA."
     }
    ]
   },
   {
    "title": "Least-squares problems",
    "blocks": [
+    {
+     "type": "p",
+     "text": "When Ax = b has no solution, the best you can do is make Ax as close to b as possible. The answer x̂ makes Ax̂ the projection of b onto Col A, so the residual b − Ax̂ is perpendicular to every column of A. Writing that perpendicularity as equations gives the normal equations AᵀAx̂ = Aᵀb."
+    },
     {
      "type": "def",
      "term": "Least-squares solution",
@@ -195,14 +264,34 @@
      "answer": "x̂ = (5/2, 1/2), error 2"
     },
     {
+     "type": "example",
+     "title": "Normal equations and the error formula",
+     "prompt": "Find the least-squares solution of Ax = b, A = [1 1; 1 2; 1 3], b = (1, 2, 2), and the least-squares error.",
+     "steps": [
+      "AᵀA = [3 6; 6 14], Aᵀb = (1 + 2 + 2, 1 + 4 + 6) = (5, 11).",
+      "det AᵀA = 42 − 36 = 6 ⇒ x̂ = (1/6)[14 −6; −6 3](5, 11) = (1/6)(70 − 66, −30 + 33) = (2/3, 1/2).",
+      "Error² = ‖b‖² − x̂·Aᵀb = 9 − (10/3 + 11/2) = 9 − 53/6 = 1/6.",
+      "Check: Ax̂ = (7/6, 10/6, 13/6), b − Ax̂ = (−1/6, 2/6, −1/6), whose squared length is 6/36 = 1/6 ✓, and it is orthogonal to both columns ✓."
+     ],
+     "answer": "x̂ = (2/3, 1/2); error 1/√6 ≈ 0.408."
+    },
+    {
      "type": "p",
      "text": "Interpretation: b̂ = Ax̂ is the point of Col A closest to b, the residual b − Ax̂ is orthogonal to every column, and the least-squares error is the distance from b to Col A. If b is already in Col A the error is 0 and the least-squares solutions are the ordinary solutions."
+    },
+    {
+     "type": "warn",
+     "text": "You cannot cancel Aᵀ in AᵀAx̂ = Aᵀb to get Ax̂ = b: Aᵀ is not invertible (not even square) in general, and Ax = b usually has no solution, which is the whole point."
     }
    ]
   },
   {
    "title": "Uniqueness, and curve fitting",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Fitting a line or curve to data is a least-squares problem in disguise: each data point gives one equation “model(xᵢ) = yᵢ”, the unknowns are the coefficients, and the system is almost never consistent. Set up the design matrix, then solve the normal equations; when the design columns are orthogonal, each coefficient is just one ratio."
+    },
     {
      "type": "thm",
      "name": "When is x̂ unique?",
@@ -222,6 +311,16 @@
      "type": "def",
      "term": "Least-squares line",
      "text": "Fit y = β₀ + β₁x to data (x₁, y₁), …, (xₙ, yₙ): design matrix X with rows (1, xᵢ), parameter vector β = (β₀, β₁), observation vector <b>y</b>. Solve XᵀXβ = Xᵀ<b>y</b>. XᵀX = [n Σxᵢ; Σxᵢ Σxᵢ²], Xᵀ<b>y</b> = (Σyᵢ, Σxᵢyᵢ)."
+    },
+    {
+     "type": "steps",
+     "title": "Set up and solve a fit",
+     "items": [
+      "Design matrix X: one row per data point, one column per term of the model (1, x, x², cos x, …).",
+      "Observation vector y = (y₁, …, yₙ).",
+      "If the columns of X are orthogonal: βⱼ = (colⱼ·y)/(colⱼ·colⱼ). Otherwise solve XᵀXβ = Xᵀy.",
+      "Unique fit ⇔ the columns of X are independent."
+     ]
     },
     {
      "type": "example",
@@ -266,12 +365,32 @@
       "For h ≠ 4 the columns are independent ⇒ AᵀA invertible ⇒ unique x̂."
      ],
      "answer": "Unique iff h ≠ 4"
+    },
+    {
+     "type": "example",
+     "title": "Trigonometric fit with orthogonal columns",
+     "prompt": "Fit y = β₀ + β₁cos x + β₂sin x to the data (0, 2), (π/2, 3), (π, 0), (3π/2, 1).",
+     "steps": [
+      "Columns at x = 0, π/2, π, 3π/2: 1 → (1, 1, 1, 1); cos x → (1, 0, −1, 0); sin x → (0, 1, 0, −1). Every pair has dot product 0.",
+      "β₀ = (2 + 3 + 0 + 1)/4 = 3/2.",
+      "β₁ = (2 − 0)/(1 + 1) = 1.",
+      "β₂ = (3 − 1)/(1 + 1) = 1."
+     ],
+     "answer": "y = 3/2 + cos x + sin x."
+    },
+    {
+     "type": "tip",
+     "text": "Always look at the design columns before forming XᵀX: data placed symmetrically around 0 makes the 1 and x columns orthogonal, and equally spaced angles make 1, cos x, sin x orthogonal."
     }
    ]
   },
   {
    "title": "Inner product spaces",
    "blocks": [
+    {
+     "type": "p",
+     "text": "An inner product is any rule for “multiplying” two vectors that behaves like the dot product: symmetric, linear, and positive (⟨v, v⟩ &gt; 0 for v ≠ 0). For functions the standard choice is ⟨f, g⟩ = ∫ f g. With it, lengths, angles, projections and Gram–Schmidt all work for functions exactly as in ℝⁿ."
+    },
     {
      "type": "def",
      "term": "Inner product",
@@ -293,6 +412,16 @@
        "type": "p",
        "text": "If <b>u</b> ≠ <b>0</b>, the projection of <b>v</b> onto <b>u</b> has length |⟨<b>v</b>, <b>u</b>⟩|/‖<b>u</b>‖, which is at most ‖<b>v</b>‖ by Pythagoras."
       }
+     ]
+    },
+    {
+     "type": "steps",
+     "title": "Inner product checks and projections in function spaces",
+     "items": [
+      "Symmetry and linearity are automatic for integrals and for sums of evaluations.",
+      "Positivity is the usual failure: look for a nonzero p with ⟨p, p⟩ = 0 (a polynomial vanishing at all the evaluation points).",
+      "Projection of f onto g: (⟨f, g⟩/⟨g, g⟩)g. Onto Span{1, t} on [a, b]: use the orthogonal pair 1, t − (a + b)/2.",
+      "‖f‖ = √⟨f, f⟩."
      ]
     },
     {
@@ -345,6 +474,33 @@
       "(c) ‖sin t‖² = ∫₀^π sin²t dt = π/2, so ‖sin t‖ = √(π/2)."
      ],
      "answer": "(a) no (b) yes (c) √(π/2)"
+    },
+    {
+     "type": "example",
+     "title": "Best linear approximation in C[0, 2]",
+     "prompt": "With ⟨f, g⟩ = ∫₀² f(t)g(t) dt, find the polynomial of degree ≤ 1 closest to f(t) = t².",
+     "steps": [
+      "Orthogonal basis of ℙ₁ on [0, 2]: 1 and t − 1 (midpoint 1).",
+      "Coefficient of 1: ⟨t², 1⟩/⟨1, 1⟩ = (8/3)/2 = 4/3.",
+      "Coefficient of t − 1: ⟨t², t − 1⟩ = ∫₀² (t³ − t²) dt = 4 − 8/3 = 4/3; ⟨t − 1, t − 1⟩ = ∫₀² (t − 1)² dt = 2/3; ratio 2.",
+      "Best approximation: 4/3 + 2(t − 1) = 2t − 2/3."
+     ],
+     "answer": "2t − 2/3."
+    },
+    {
+     "type": "example",
+     "title": "Variant: positivity fails",
+     "prompt": "Is ⟨p, q⟩ = p(−1)q(−1) + p(1)q(1) an inner product on ℙ₂?",
+     "steps": [
+      "Symmetry and linearity hold (sums of products of values).",
+      "p(t) = t² − 1 is not the zero polynomial, but p(−1) = p(1) = 0, so ⟨p, p⟩ = 0.",
+      "Positivity fails. (Two points can only pin down polynomials of degree ≤ 1; ℙ₂ needs three distinct points.)"
+     ],
+     "answer": "No: ⟨t² − 1, t² − 1⟩ = 0."
+    },
+    {
+     "type": "tip",
+     "text": "On a symmetric interval [−a, a], the integral of an odd function is 0. So 1 ⟂ t, t ⟂ t², and many inner products vanish without computing anything."
     }
    ]
   },
@@ -393,6 +549,26 @@
     {
      "type": "p",
      "text": "Fourier series (the last unit of the course) are exactly this picture in C[−L, L]: the functions 1, cos(nπx/L), sin(nπx/L) are an orthogonal basis, and the Fourier coefficients are the projection coefficients ⟨f, φ⟩/⟨φ, φ⟩."
+    },
+    {
+     "type": "example",
+     "title": "Least squares through QR",
+     "prompt": "A = [2 1; 1 1; 2 0] = QR with Q = (1/3)[2 1; 1 2; 2 −2], R = [3 1; 0 1]. Find the least-squares solution of Ax = (1, 2, 3).",
+     "steps": [
+      "Solve Rx̂ = Qᵀb (no AᵀA needed).",
+      "Qᵀb = ((2 + 2 + 6)/3, (1 + 4 − 6)/3) = (10/3, −1/3).",
+      "Back-substitute: x̂₂ = −1/3; 3x̂₁ + x̂₂ = 10/3 ⇒ 3x̂₁ = 11/3 ⇒ x̂₁ = 11/9.",
+      "Check with the normal equations AᵀA = [9 3; 3 2], Aᵀb = (10, 3): 9·(11/9) + 3·(−1/3) = 10 ✓, 3·(11/9) + 2·(−1/3) = 3 ✓."
+     ],
+     "answer": "x̂ = (11/9, −1/3)."
+    },
+    {
+     "type": "tip",
+     "text": "One picture covers the unit: the closest point in a subspace is the orthogonal projection. Gram–Schmidt and QR make the projection computable, least squares is projection onto Col A, and curve fitting and Fourier series are least squares with special columns."
+    },
+    {
+     "type": "warn",
+     "text": "Rx̂ = Qᵀb needs the reduced QR (Q with orthonormal columns spanning Col A). Writing x̂ = Qᵀb without solving with R, or using Q⁻¹ for a non-square Q, are common mistakes."
     }
    ]
   },
@@ -473,6 +649,14 @@
        "Aᵀ(b − Ax̂) = 0 by the normal equations."
       ]
      ]
+    },
+    {
+     "type": "warn",
+     "text": "A least-squares solution is generally NOT a solution of Ax = b. It is a solution only when b ∈ Col A, and then the error is 0."
+    },
+    {
+     "type": "tip",
+     "text": "Uniqueness of x̂ depends only on A (independent columns), never on b; the projection b̂ = Ax̂ is always unique even when x̂ is not."
     }
    ]
   }

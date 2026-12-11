@@ -9,6 +9,10 @@
    "title": "Matrix operations and their rules",
    "blocks": [
     {
+     "type": "p",
+     "text": "Matrices can be added, scaled and multiplied, and most of the algebra you know from numbers still works. The product AB means “do B first, then A”, which is why order matters: in general AB ≠ BA, you cannot cancel (AB = AC does not give B = C), and transposes and inverses of products reverse the order. Exam questions test exactly these differences."
+    },
+    {
      "type": "def",
      "term": "Sum, scalar multiple",
      "text": "Entrywise, for matrices of the same size. The usual rules hold: A + B = B + A, (A + B) + C = A + (B + C), r(A + B) = rA + rB."
@@ -35,6 +39,16 @@
      "type": "def",
      "term": "Transpose",
      "text": "Aᵀ has rows = columns of A. Rules: (Aᵀ)ᵀ = A, (A + B)ᵀ = Aᵀ + Bᵀ, (rA)ᵀ = rAᵀ, and <b>(AB)ᵀ = BᵀAᵀ</b> (reverse order)."
+    },
+    {
+     "type": "steps",
+     "title": "Simplifying an expression with transposes and inverses",
+     "items": [
+      "Reverse the order: (AB)ᵀ = BᵀAᵀ, (AB)⁻¹ = B⁻¹A⁻¹, (ABC)⁻¹ = C⁻¹B⁻¹A⁻¹.",
+      "Transpose and inverse commute: (Aᵀ)⁻¹ = (A⁻¹)ᵀ.",
+      "Use the matrices you are given (often A⁻¹ and B⁻¹) directly; do not recover A or B first.",
+      "AB = AC ⇔ A(B − C) = 0: cancelling is allowed only if A is invertible."
+     ]
     },
     {
      "type": "example",
@@ -69,12 +83,31 @@
       "(A + B)(A − B) = A² − AB + BA − B² = [−2 4; −2 2], while A² − B² = [0 4; −2 0]."
      ],
      "answer": "(A + B)² = [6 8; 4 6] ≠ [8 8; 4 4]; (A + B)(A − B) = [−2 4; −2 2] ≠ [0 4; −2 0]"
+    },
+    {
+     "type": "example",
+     "title": "Inverse of a transpose of a product, from given inverses",
+     "prompt": "A⁻¹ = [1 1; 0 1] and B⁻¹ = [2 0; 1 1]. Find ((AB)ᵀ)⁻¹.",
+     "steps": [
+      "((AB)ᵀ)⁻¹ = ((AB)⁻¹)ᵀ = (B⁻¹A⁻¹)ᵀ.",
+      "B⁻¹A⁻¹ = [2 0; 1 1][1 1; 0 1] = [2·1 + 0·0, 2·1 + 0·1; 1·1 + 1·0, 1·1 + 1·1] = [2 2; 1 2].",
+      "Transpose: [2 1; 2 2]."
+     ],
+     "answer": "((AB)ᵀ)⁻¹ = [2 1; 2 2]."
+    },
+    {
+     "type": "tip",
+     "text": "Sanity check for order: sizes must match. If A is 2×3 and B is 3×4, then AB is 2×4 and (AB)ᵀ is 4×2, which matches BᵀAᵀ = (4×3)(3×2), while AᵀBᵀ is not even defined."
     }
    ]
   },
   {
    "title": "The inverse of a matrix",
    "blocks": [
+    {
+     "type": "p",
+     "text": "The inverse A⁻¹ undoes A: A⁻¹A = AA⁻¹ = I. Only square matrices with a pivot in every column have one. For 2×2 matrices there is a formula; for bigger ones you row reduce [A | I], and if you only need one entry, a single cofactor is fastest."
+    },
     {
      "type": "def",
      "term": "Invertible",
@@ -111,6 +144,16 @@
        "type": "p",
        "text": "Each row operation is left multiplication by an elementary matrix. If Eₖ⋯E₁A = I then Eₖ⋯E₁ = A⁻¹, and the same operations turn I into Eₖ⋯E₁I = A⁻¹."
       }
+     ]
+    },
+    {
+     "type": "steps",
+     "title": "Choosing the inverse method",
+     "items": [
+      "2×2: swap the diagonal entries, negate the off-diagonal ones, divide by ad − bc.",
+      "One entry of a 3×3 inverse: (A⁻¹)ᵢⱼ = Cⱼᵢ / det A (note the swapped indices).",
+      "Whole 3×3 or larger: row reduce [A | I] to [I | A⁻¹]. A zero row on the left ⇒ not invertible.",
+      "Check: A·A⁻¹ should give I (test one row times one column at least)."
      ]
     },
     {
@@ -201,8 +244,24 @@
      "answer": "A is not invertible (rank 2)."
     },
     {
+     "type": "example",
+     "title": "One entry by a cofactor",
+     "prompt": "Let A = [1 2 0; 0 1 3; 2 0 1]. Find the (2, 3) entry of A⁻¹ without computing all of A⁻¹.",
+     "steps": [
+      "det A along row 1: 1·(1·1 − 3·0) − 2·(0·1 − 3·2) + 0 = 1 + 12 = 13.",
+      "(A⁻¹)₂₃ = C₃₂ / det A: the cofactor of position (3, 2), indices swapped.",
+      "C₃₂ = (−1)³⁺²·det of A without row 3 and column 2 = −det[1 0; 0 3] = −3.",
+      "(A⁻¹)₂₃ = −3/13. (Full inverse for checking: A⁻¹ = (1/13)[1 −2 6; 6 1 −3; −2 4 1], whose (2, 3) entry is −3/13 ✓.)"
+     ],
+     "answer": "(A⁻¹)₂₃ = −3/13."
+    },
+    {
      "type": "warn",
      "text": "If a zero row appears in the left block, stop: A is singular. Do not try to 'divide by zero' to keep going."
+    },
+    {
+     "type": "tip",
+     "text": "The adjugate idea behind the cofactor formula: A⁻¹ = (1/det A)·(matrix of cofactors)ᵀ. The transpose is why the indices swap. For 2×2 this is exactly the swap-and-negate formula."
     }
    ]
   },
@@ -263,14 +322,34 @@
      "answer": "X = (A − I)⁻¹B = [1 −1; −1 3]"
     },
     {
+     "type": "example",
+     "title": "AX = B: one row reduction, no inverse",
+     "prompt": "Solve AX = B for A = [1 2; 3 5], B = [1 0 2; 2 1 −1].",
+     "steps": [
+      "Row reduce [A | B] = [1 2 | 1 0 2; 3 5 | 2 1 −1].",
+      "R₂ − 3R₁: [0 −1 | −1 1 −7]. Multiply by −1: [0 1 | 1 −1 7].",
+      "R₁ − 2R₂: [1 0 | −1 2 −12].",
+      "The right block is X. Check column 1: A(−1, 1) = (−1 + 2, −3 + 5) = (1, 2) ✓."
+     ],
+     "answer": "X = [−1 2 −12; 1 −1 7]."
+    },
+    {
      "type": "warn",
      "text": "Factor on the correct side: AX − X = (A − I)X, but XA − X = X(A − I). Mixing the sides is a common error."
+    },
+    {
+     "type": "tip",
+     "text": "Always check the shape before solving: in AXB = C with A m×m and B n×n, X must be m×n. If your X has the wrong shape, an inverse ended up on the wrong side."
     }
    ]
   },
   {
    "title": "Elementary matrices",
    "blocks": [
+    {
+     "type": "p",
+     "text": "An elementary matrix is the identity with one row operation done to it. Multiplying on the left by it performs that row operation. This turns row reduction into matrix multiplication, which is why every invertible matrix is a product of elementary matrices."
+    },
     {
      "type": "def",
      "term": "Elementary matrix",
@@ -285,6 +364,16 @@
      "type": "thm",
      "name": "Invertible = product of elementaries",
      "text": "A is invertible ⇔ A is row equivalent to I ⇔ A is a product of elementary matrices."
+    },
+    {
+     "type": "steps",
+     "title": "Elementary matrices",
+     "items": [
+      "To get E for an operation: apply the operation to I.",
+      "EA performs the operation on the rows of A (AE acts on columns instead).",
+      "E⁻¹ is the matrix of the undoing operation: subtract ↔ add back, scale by c ↔ scale by 1/c, a swap undoes itself.",
+      "If operations 1, …, k turn A into I, then Eₖ⋯E₁A = I, so A⁻¹ = Eₖ⋯E₁ and A = E₁⁻¹E₂⁻¹⋯Eₖ⁻¹."
+     ]
     },
     {
      "type": "example",
@@ -315,14 +404,35 @@
      "answer": "A⁻¹ = E₃E₂E₁ = [−2 1; 3/2 −1/2], A = [1 0; 3 1][1 0; 0 −2][1 2; 0 1]"
     },
     {
+     "type": "example",
+     "title": "Recover A from the operations that reduce it to I",
+     "prompt": "The operations (1) swap R₁ and R₂, (2) R₂ ← R₂ − 3R₁, (3) R₁ ← R₁ − 2R₂ turn a 2×2 matrix A into I. Find A.",
+     "steps": [
+      "A = E₁⁻¹E₂⁻¹E₃⁻¹: start from I and undo the operations from the last one back to the first.",
+      "Undo (3): R₁ ← R₁ + 2R₂ applied to I gives [1 2; 0 1].",
+      "Undo (2): R₂ ← R₂ + 3R₁ gives [1 2; 3 7].",
+      "Undo (1): swap the rows: [3 7; 1 2].",
+      "Check by redoing the operations on [3 7; 1 2]: swap → [1 2; 3 7]; R₂ − 3R₁ → [1 2; 0 1]; R₁ − 2R₂ → [1 0; 0 1] ✓."
+     ],
+     "answer": "A = [3 7; 1 2]."
+    },
+    {
      "type": "tip",
      "text": "Row operations act on the left (EA); column operations act on the right (AE). This is why the [A | I] algorithm uses row operations only."
+    },
+    {
+     "type": "warn",
+     "text": "The order of undoing is reversed: the last operation is undone first. Also, (E₂E₁)⁻¹ = E₁⁻¹E₂⁻¹, not E₂⁻¹E₁⁻¹."
     }
    ]
   },
   {
    "title": "The Invertible Matrix Theorem",
    "blocks": [
+    {
+     "type": "p",
+     "text": "The Invertible Matrix Theorem says that for a square matrix about a dozen different-looking properties (invertible, n pivots, independent columns, columns span ℝⁿ, Ax = 0 only trivially, one-to-one, onto, det ≠ 0, …) are all the same fact. So one piece of information decides all of them at once."
+    },
     {
      "type": "thm",
      "name": "Invertible Matrix Theorem (square A, n×n)",
@@ -348,6 +458,16 @@
     {
      "type": "warn",
      "text": "The IMT is only for square matrices. A 3×2 A and a 2×3 B can have BA = I₂ while AB is singular."
+    },
+    {
+     "type": "steps",
+     "title": "Using the IMT",
+     "items": [
+      "Check A is square. The IMT says nothing about non-square matrices.",
+      "From the single given fact, decide: invertible or singular?",
+      "Invertible ⇒ every statement in the list is true; singular ⇒ every one is false.",
+      "For a concrete matrix, compute one determinant (or one echelon form) and conclude everything."
+     ]
     },
     {
      "type": "example",
@@ -378,14 +498,54 @@
      "answer": "Singular: det A = 0, Nul A ≠ {0}, Col A ≠ ℝ⁴; Ax = b has either no solution or infinitely many."
     },
     {
+     "type": "example",
+     "title": "Concrete matrix: one determinant decides everything",
+     "prompt": "A = [2 1 0; 1 3 1; 0 1 2]. Is Ax = b solvable for every b? Is x ↦ Ax one-to-one? Are the rows of A independent?",
+     "steps": [
+      "det A = 2·(3·2 − 1·1) − 1·(1·2 − 1·0) + 0 = 10 − 2 = 8 ≠ 0.",
+      "So A is invertible and every IMT statement holds.",
+      "Ax = b has exactly one solution for every b; x ↦ Ax is one-to-one (and onto); Aᵀ is invertible, so the rows of A are independent."
+     ],
+     "answer": "Yes to all three (det A = 8 ≠ 0)."
+    },
+    {
+     "type": "example",
+     "title": "Variant: a fact about Aᵀ",
+     "prompt": "A is 3×3 and the columns of Aᵀ are linearly dependent. Is A invertible? Can Ax = b fail to be solvable?",
+     "steps": [
+      "Columns of Aᵀ = rows of A. Aᵀ has dependent columns ⇒ Aᵀ is singular.",
+      "Aᵀ invertible ⇔ A invertible, so A is singular.",
+      "Then A has fewer than 3 pivots, so some row has no pivot: some b make Ax = b inconsistent."
+     ],
+     "answer": "A is not invertible; Ax = b is inconsistent for some b."
+    },
+    {
      "type": "p",
      "text": "Invertible linear transformations: T(x) = Ax is invertible iff A is; then T⁻¹(x) = A⁻¹x. For square A, one-to-one and onto are equivalent, so 'T is one-to-one' alone already makes T invertible. For non-square A neither direction can give invertibility."
+    },
+    {
+     "type": "tip",
+     "text": "Keep two “anchor” statements in mind: “n pivots” and “det A ≠ 0”. Every other IMT statement is one step away from these."
     }
    ]
   },
   {
    "title": "True/False with counterexamples",
    "blocks": [
+    {
+     "type": "p",
+     "text": "True/False questions on matrix algebra almost always test whether a rule from ordinary numbers survives for matrices. The answer is usually “only if AB = BA” or “only if the matrix is invertible”. A small 2×2 counterexample settles any False."
+    },
+    {
+     "type": "steps",
+     "title": "Deciding a matrix-algebra True/False",
+     "items": [
+      "Expand without commuting: (A + B)² = A² + AB + BA + B²; (A + B)(A − B) = A² − AB + BA − B².",
+      "So the “number” identity holds exactly when AB = BA: compute AB and BA and compare.",
+      "For cancellation or AB = 0 claims, use a singular matrix such as [1 0; 0 0] or [0 1; 0 0].",
+      "For claims that are true, cite a rule (reverse order, IMT, det)."
+     ]
+    },
     {
      "type": "example",
      "title": "Six True/False",
@@ -401,8 +561,23 @@
      "answer": "(a) T (b) F (c) F (d) T (e) T (f) T"
     },
     {
+     "type": "example",
+     "title": "Is (A + B)(A − B) = A² − B²?",
+     "prompt": "A = [1 1; 0 1], B = [1 0; 1 1]. Decide whether (A + B)(A − B) = A² − B².",
+     "steps": [
+      "The identity holds ⇔ AB = BA.",
+      "AB = [1 1; 0 1][1 0; 1 1] = [2 1; 1 1]. BA = [1 0; 1 1][1 1; 0 1] = [1 1; 1 2].",
+      "AB ≠ BA ⇒ the identity fails. Directly: (A + B)(A − B) = [2 1; 1 2][0 1; −1 0] = [−1 2; −2 1], while A² − B² = [1 2; 0 1] − [1 0; 2 1] = [0 2; −2 0]."
+     ],
+     "answer": "False: [−1 2; −2 1] ≠ [0 2; −2 0]."
+    },
+    {
      "type": "tip",
      "text": "Standard counterexample stock: [0 1; 0 0] (nilpotent), [1 0; 0 0] (projection), −I, and two 2×2 matrices with AB = 0 like [1 0; 0 0] and [0 0; 1 0]."
+    },
+    {
+     "type": "warn",
+     "text": "One numerical example that happens to work never proves a matrix identity “True”. It proves only that the identity holds for those matrices (for example, any A with B = I commutes)."
     }
    ]
   },
@@ -444,6 +619,10 @@
     {
      "type": "warn",
      "text": "A⁻¹ is not computed entrywise: the inverse of [a b; c d] is NOT [1/a 1/b; 1/c 1/d]. Only diagonal matrices invert entrywise."
+    },
+    {
+     "type": "tip",
+     "text": "Count the work: solving one system by row reducing [A | b] costs about a third of computing A⁻¹. Compute A⁻¹ only when it is asked for, or when many right-hand sides share the same A."
     }
    ]
   },
@@ -529,6 +708,26 @@
        "Its rows are dependent, so det = 0."
       ]
      ]
+    },
+    {
+     "type": "example",
+     "title": "Four quick traps",
+     "prompt": "For n×n matrices: (a) If A is invertible, so is A². (b) If AB is invertible, then A is invertible. (c) If A² = A, then A = I or A = 0. (d) (A + B)ᵀ = Aᵀ + Bᵀ.",
+     "steps": [
+      "(a) (A²)⁻¹ = (A⁻¹)², since A²(A⁻¹)² = A(AA⁻¹)A⁻¹ = I. TRUE.",
+      "(b) det(AB) = det A·det B ≠ 0 forces det A ≠ 0. TRUE.",
+      "(c) A = [1 0; 0 0] satisfies A² = A but is neither. FALSE.",
+      "(d) Transpose is entrywise, so it respects sums. TRUE."
+     ],
+     "answer": "(a) T (b) T (c) F (d) T"
+    },
+    {
+     "type": "warn",
+     "text": "The most common False in this unit: statements that silently assume commutativity, like (AB)⁻¹ = A⁻¹B⁻¹ or (AB)² = A²B². Reverse order is always the correct version."
+    },
+    {
+     "type": "tip",
+     "text": "Counterexample toolkit: N = [0 1; 0 0] (N² = 0), P = [1 0; 0 0] (P² = P, singular), A = [1 1; 0 1] and B = [1 0; 1 1] (AB ≠ BA), and −I (shows det(−A) can differ from −det A)."
     }
    ]
   }

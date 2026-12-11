@@ -10,6 +10,10 @@
    "blocks": [
     {
      "type": "p",
+     "text": "Any linear map between finite-dimensional spaces, even one acting on polynomials or functions, can be turned into a matrix: pick a basis for the input space and one for the output space, and record what the map does to each input basis vector. The matrix then does the map’s job on coordinate vectors. This is how calculus operations like differentiation become matrix multiplication."
+    },
+    {
+     "type": "p",
      "text": "Let T: V → W be linear, ℬ = {<b>b</b>₁, …, <b>b</b>ₙ} a basis of V and 𝒞 a basis of W. Coordinates turn T into a matrix acting on coordinate vectors."
     },
     {
@@ -116,6 +120,19 @@
      "answer": "[D] = [1 1; −1 1]; ∫eᵗcos t dt = ½eᵗ(cos t + sin t) + C"
     },
     {
+     "type": "example",
+     "title": "Variant: the shift p(t) ↦ p(t + 1) on ℙ₂",
+     "prompt": "T: ℙ₂ → ℙ₂, T(p) = p(t + 1). Find its matrix relative to ℬ = {1, t, t²} and use it to compute T(3 − t + 2t²).",
+     "steps": [
+      "T(1) = 1 ⇒ column (1, 0, 0).",
+      "T(t) = t + 1 = 1 + t ⇒ column (1, 1, 0).",
+      "T(t²) = (t + 1)² = 1 + 2t + t² ⇒ column (1, 2, 1).",
+      "M = [1 1 1; 0 1 2; 0 0 1]. [p]ℬ = (3, −1, 2), so M[p]ℬ = (3 − 1 + 2, −1 + 4, 2) = (4, 3, 2).",
+      "Check directly: 3 − (t + 1) + 2(t + 1)² = 3 − t − 1 + 2t² + 4t + 2 = 4 + 3t + 2t² ✓."
+     ],
+     "answer": "M = [1 1 1; 0 1 2; 0 0 1]; T(3 − t + 2t²) = 4 + 3t + 2t²."
+    },
+    {
      "type": "tip",
      "text": "This is linear algebra replacing integration by parts: on a finite-dimensional space closed under d/dt, differentiation is a matrix, and integration is its inverse."
     }
@@ -124,6 +141,10 @@
   {
    "title": "The ℬ-matrix of x ↦ Ax and diagonalization",
    "blocks": [
+    {
+     "type": "p",
+     "text": "For a map x ↦ Ax from ℝⁿ to itself, choosing a new basis ℬ (the columns of P) gives a new matrix [T]ℬ = P⁻¹AP for the same map. The whole point of diagonalization is that for an eigenvector basis this new matrix is diagonal. Going back the other way, A = P[T]ℬP⁻¹."
+    },
     {
      "type": "p",
      "text": "When T: V → V uses the same basis ℬ on both sides, write [T]<sub>ℬ</sub> (the ℬ-matrix). Column j is [T(<b>b</b>ⱼ)]<sub>ℬ</sub>."
@@ -155,6 +176,16 @@
      "text": "Diagonalization = choosing coordinates in which A acts by independent scalings along each axis. Similar matrices are the same linear map written in different bases, which is why they share eigenvalues, det, trace and rank."
     },
     {
+     "type": "steps",
+     "title": "ℬ-matrix of x ↦ Ax",
+     "items": [
+      "P = [b₁ ⋯ bₙ] (basis vectors as columns).",
+      "[T]ℬ = P⁻¹AP (P⁻¹ on the left). For 2×2 use the inverse formula.",
+      "Or column by column: column j of [T]ℬ = coordinates of Abⱼ in ℬ.",
+      "Back to standard: A = P[T]ℬP⁻¹. Check: [T]ℬ and A have the same trace and determinant."
+     ]
+    },
+    {
      "type": "example",
      "title": "ℬ-matrix for an eigenvector basis",
      "prompt": "A = [7 2; −4 1], ℬ = {(1, −1), (1, −2)}. Find [T]<sub>ℬ</sub> for T(x) = Ax.",
@@ -177,14 +208,34 @@
      "answer": "[T]<sub>ℬ</sub> = [−2 1; 0 −2]"
     },
     {
+     "type": "example",
+     "title": "Recover A from its ℬ-matrix",
+     "prompt": "The ℬ-matrix of x ↦ Ax is [T]ℬ = [2 0; 1 3] for ℬ = {(1, 1), (1, 2)}. Find A.",
+     "steps": [
+      "P = [1 1; 1 2], det P = 1, P⁻¹ = [2 −1; −1 1].",
+      "P[T]ℬ = [1 1; 1 2][2 0; 1 3] = [3 3; 4 6].",
+      "A = (P[T]ℬ)P⁻¹ = [3 3; 4 6][2 −1; −1 1] = [6 − 3, −3 + 3; 8 − 6, −4 + 6] = [3 0; 2 2].",
+      "Check: tr A = 5 = tr[T]ℬ and det A = 6 = det[T]ℬ ✓."
+     ],
+     "answer": "A = [3 0; 2 2]."
+    },
+    {
      "type": "warn",
      "text": "[T]<sub>ℬ</sub> = P⁻¹AP, with P⁻¹ on the LEFT. PAP⁻¹ is the matrix for a different basis."
+    },
+    {
+     "type": "tip",
+     "text": "Similar matrices share trace and determinant. After every P⁻¹AP computation, compare these two numbers: a mismatch means an arithmetic slip or P⁻¹ on the wrong side."
     }
    ]
   },
   {
    "title": "Complex eigenvalues of a real 2×2 matrix",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Some real matrices, like rotations, turn every vector, so they have no real eigenvectors. Their eigenvalues are then complex numbers a ± bi, always in conjugate pairs, and their eigenvectors are complex too. You find them exactly as before, just allowing i."
+    },
     {
      "type": "p",
      "text": "If the characteristic polynomial λ² − (tr A)λ + det A has negative discriminant (tr A)² − 4 det A, the eigenvalues are a complex conjugate pair a ± bi. We still find eigenvectors by solving (A − λI)<b>x</b> = <b>0</b>, now with complex arithmetic."
@@ -231,6 +282,26 @@
       "Then |λ|² = det A = 3 + 2k &gt; 4, so |λ| &gt; 2 &gt; 1: always spirals outward."
      ],
      "answer": "k &gt; 1/2; the orbits always spiral outward"
+    },
+    {
+     "type": "example",
+     "title": "Eigenvalues from trace and determinant, eigenvector from one row",
+     "prompt": "A = [1 −5; 1 −3]. Find the eigenvalues and an eigenvector for λ = −1 − i.",
+     "steps": [
+      "tr A = −2, det A = −3 + 5 = 2. λ = tr/2 ± i√(det − (tr/2)²) = −1 ± i√(2 − 1) = −1 ± i.",
+      "For [a b; c d] an eigenvector is (λ − d, c): (−1 − i + 3, 1) = (2 − i, 1).",
+      "Check: A(2 − i, 1) = (2 − i − 5, 2 − i − 3) = (−3 − i, −1 − i). And (−1 − i)(2 − i) = −2 + i − 2i + i² = −3 − i, (−1 − i)·1 = −1 − i ✓.",
+      "For λ = −1 + i take the conjugate (2 + i, 1)."
+     ],
+     "answer": "λ = −1 ± i; v = (2 − i, 1) for λ = −1 − i."
+    },
+    {
+     "type": "warn",
+     "text": "Use only one row of A − λI for the eigenvector. Row reducing a complex 2×2 by hand invites errors, and the second row is automatically a multiple of the first."
+    },
+    {
+     "type": "tip",
+     "text": "Fast check for complex eigenvalues a ± bi of a real 2×2: tr A = 2a and det A = a² + b² = |λ|²."
     }
    ]
   },
@@ -262,6 +333,16 @@
     {
      "type": "warn",
      "text": "Use λ = a − bi (the eigenvalue with negative imaginary part, in Lay's convention) together with P = [Re v Im v]. Using the eigenvector of a + bi with the same P flips the signs of b in C. Always verify AP = PC."
+    },
+    {
+     "type": "steps",
+     "title": "Writing A = PCP⁻¹",
+     "items": [
+      "Take λ = a − bi (negative imaginary part) and an eigenvector v for it.",
+      "P = [Re v  Im v], C = [a −b; b a].",
+      "r = |λ| = √(a² + b²) = √det A; φ = angle of the point (a, b).",
+      "Check: AP = PC."
+     ]
     },
     {
      "type": "example",
@@ -311,6 +392,23 @@
       "r = √5 &gt; 1 ⇒ spirals outward; angle arctan(1/2) ≈ 26.6° per step (in P-coordinates)."
      ],
      "answer": "a = 2, b = 1, r = √5: spirals out"
+    },
+    {
+     "type": "example",
+     "title": "A = PCP⁻¹ with an obtuse angle",
+     "prompt": "A = [1 −5; 1 −3] (λ = −1 ± i, eigenvector (2 − i, 1) for −1 − i). Write A = PCP⁻¹ and find r and φ.",
+     "steps": [
+      "λ = a − bi = −1 − i ⇒ a = −1, b = 1.",
+      "v = (2 − i, 1) = (2, 1) + i(−1, 0): Re v = (2, 1), Im v = (−1, 0). P = [2 −1; 1 0].",
+      "C = [a −b; b a] = [−1 −1; 1 −1].",
+      "r = √(1 + 1) = √2 = √det A ✓. The point (a, b) = (−1, 1) is in the second quadrant: φ = 3π/4.",
+      "Check: AP = [1 −5; 1 −3][2 −1; 1 0] = [−3 −1; −1 −1] and PC = [2 −1; 1 0][−1 −1; 1 −1] = [−3 −1; −1 −1] ✓."
+     ],
+     "answer": "P = [2 −1; 1 0], C = [−1 −1; 1 −1], r = √2, φ = 3π/4."
+    },
+    {
+     "type": "tip",
+     "text": "arctan(b/a) gives the wrong quadrant when a &lt; 0. Plot the point (a, b) and read the angle from the picture."
     }
    ]
   },
@@ -343,6 +441,16 @@
      ]
     },
     {
+     "type": "steps",
+     "title": "Classify the orbit of Aᵏx",
+     "items": [
+      "Compute tr A and det A. Eigenvalues are complex ⇔ (tr A)² &lt; 4 det A.",
+      "Complex: |λ| = √det A. det A &lt; 1 ⇒ spiral in to 0; det A = 1 ⇒ closed ellipse; det A &gt; 1 ⇒ spiral out.",
+      "Real eigenvalues: no rotation; components with |λ| &lt; 1 die out, those with |λ| &gt; 1 grow.",
+      "‖Aᵏx‖ in P-coordinates scales exactly by rᵏ."
+     ]
+    },
+    {
      "type": "example",
      "title": "Classify the long-run behaviour",
      "prompt": "Describe the trajectories xₖ = Aᵏx₀ for (a) [1 −1; 1 1], (b) [0.8 −0.6; 0.6 0.8], (c) [0.5 −0.5; 0.5 0.5]. Also compute [1 −1; 1 1]⁸.",
@@ -356,8 +464,24 @@
      "answer": "(a) spiral out (b) circle (c) spiral in; [1 −1; 1 1]⁸ = 16I."
     },
     {
+     "type": "example",
+     "title": "Orbit type depending on a parameter",
+     "prompt": "A = [1 −2; 1 h]. For which h are the eigenvalues non-real? For those h, when do the orbits spiral in, stay on a closed curve, or spiral out?",
+     "steps": [
+      "tr A = 1 + h, det A = h + 2.",
+      "Non-real ⇔ (1 + h)² &lt; 4(h + 2) ⇔ h² − 2h − 7 &lt; 0 ⇔ 1 − 2√2 &lt; h &lt; 1 + 2√2 (about −1.83 &lt; h &lt; 3.83).",
+      "Then |λ|² = det A = h + 2. Closed orbit ⇔ h + 2 = 1 ⇔ h = −1 (inside the interval ✓).",
+      "Spiral in ⇔ h + 2 &lt; 1 ⇔ h &lt; −1; spiral out ⇔ h &gt; −1 (both within the interval)."
+     ],
+     "answer": "Complex for 1 − 2√2 &lt; h &lt; 1 + 2√2; spiral in for h &lt; −1, closed for h = −1, spiral out for h &gt; −1."
+    },
+    {
      "type": "tip",
      "text": "For real eigenvalues the analogous rule: components along eigenvectors with |λ| &lt; 1 die out, those with |λ| &gt; 1 blow up, and the largest |λ| dominates in the long run."
+    },
+    {
+     "type": "warn",
+     "text": "|λ| is √det A, not det A, but the comparison with 1 gives the same answer either way. The real trap is forgetting to check that the eigenvalues are complex at all: with real eigenvalues there is no spiral."
     }
    ]
   },
@@ -382,6 +506,14 @@
       "So C⁶ = 64I."
      ],
      "answer": "C⁶ = 64I"
+    },
+    {
+     "type": "tip",
+     "text": "De Moivre makes powers easy: (a + bi)ᵏ = rᵏ(cos kφ + i sin kφ). So Cᵏ is a rotation by kφ scaled by rᵏ, and if kφ is a multiple of 2π, Cᵏ = rᵏI."
+    },
+    {
+     "type": "warn",
+     "text": "A = PCP⁻¹ is a pure rotation–scaling only in the coordinates given by the columns of P. In standard coordinates the orbit of a matrix with |λ| = 1 is in general an ellipse, not a circle."
     }
    ]
   },
@@ -404,6 +536,14 @@
     {
      "type": "tip",
      "text": "Fast check for a 2×2 with eigenvalues a ± bi: trace = 2a and det = a² + b²."
+    },
+    {
+     "type": "warn",
+     "text": "A real 2×2 matrix with complex eigenvalues has no real eigenvector, so it is not diagonalizable over ℝ (it is over ℂ). Statements must say which."
+    },
+    {
+     "type": "tip",
+     "text": "Eigenvalues of real matrices that are not real always come in conjugate pairs. So an odd-size real matrix always has at least one real eigenvalue."
     }
    ]
   },
@@ -479,6 +619,14 @@
        "A real cubic has a real root."
       ]
      ]
+    },
+    {
+     "type": "warn",
+     "text": "In A = PCP⁻¹ the matrix C is a rotation–scaling, not a diagonal matrix, and P’s columns are Re v and Im v, which are not eigenvectors."
+    },
+    {
+     "type": "tip",
+     "text": "For any statement about a real 2×2 with complex eigenvalues, the two numbers tr A = 2a and det A = a² + b² usually decide it."
     }
    ]
   }

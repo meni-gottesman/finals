@@ -9,6 +9,10 @@
    "title": "Symmetric matrices and why they are special",
    "blocks": [
     {
+     "type": "p",
+     "text": "A symmetric matrix (Aᵀ = A) is the best-behaved kind of matrix there is: all its eigenvalues are real, and eigenvectors for different eigenvalues are automatically perpendicular. The proof is one line, and the same line is a useful tool: it lets you find missing eigenvectors, or even A itself, from very little information."
+    },
+    {
      "type": "def",
      "term": "Symmetric matrix",
      "text": "A square matrix with Aᵀ = A (entries mirror across the diagonal)."
@@ -36,18 +40,58 @@
      ]
     },
     {
+     "type": "example",
+     "title": "Rebuild a symmetric 2×2 from one eigenvector",
+     "prompt": "A is symmetric 2×2 with Av = 3v for v = (1, 2), and its other eigenvalue is −1. Find the other eigenvector and A.",
+     "steps": [
+      "The −1 eigenvector must be orthogonal to (1, 2): take w = (−2, 1).",
+      "A = −I + (3 − (−1))·vvᵀ/‖v‖² = −I + (4/5)[1 2; 2 4] = [−1/5 8/5; 8/5 11/5].",
+      "Check: A(1, 2) = (−1/5 + 16/5, 8/5 + 22/5) = (3, 6) ✓; A(−2, 1) = (2/5 + 8/5, −16/5 + 11/5) = (2, −1) = −1·w ✓."
+     ],
+     "answer": "w = (−2, 1); A = (1/5)[−1 8; 8 11]."
+    },
+    {
+     "type": "example",
+     "title": "Variant: Ax for a 3×3 without finding A",
+     "prompt": "A is symmetric 3×3 with eigenvalue 5 (eigenvector v = (1, 2, 2)) and eigenvalue −1 of multiplicity 2. Find Ax for x = (3, 0, 0).",
+     "steps": [
+      "The −1 eigenspace is v⊥, so A = −I + 6·vvᵀ/‖v‖² with ‖v‖² = 9.",
+      "Ax = −x + 6·(v·x/9)·v = −(3, 0, 0) + 6·(3/9)·(1, 2, 2) = (−3, 0, 0) + (2, 4, 4).",
+      "Ax = (−1, 4, 4)."
+     ],
+     "answer": "Ax = (−1, 4, 4)."
+    },
+    {
      "type": "warn",
      "text": "Inside ONE eigenspace (a repeated eigenvalue) a basis found by row reduction need not be orthogonal: you must run Gram–Schmidt there. Non-symmetric matrices like [1 1; 0 2] have non-orthogonal eigenvectors (1, 0), (1, 1)."
     },
     {
      "type": "p",
      "text": "Examples: [3 1; 1 3] and [5 2; 2 2] are symmetric; [1 1; 0 2] is not, and indeed its eigenvectors (1, 0) and (1, 1) are not orthogonal. AᵀA and AAᵀ are always symmetric (since (AᵀA)ᵀ = AᵀAᵀᵀ = AᵀA), which is why they appear in least squares and the SVD."
+    },
+    {
+     "type": "steps",
+     "title": "Using “symmetric ⇒ orthogonal eigenvectors”",
+     "items": [
+      "Why: if Av₁ = λ₁v₁ and Av₂ = λ₂v₂, then λ₁(v₁·v₂) = (Av₁)·v₂ = v₁·(Aᵀv₂) = v₁·(Av₂) = λ₂(v₁·v₂). With λ₁ ≠ λ₂ this forces v₁·v₂ = 0.",
+      "A missing eigenvector (or an unknown entry) comes from v₁·v₂ = 0.",
+      "If A has eigenvalues λ₁ (simple, eigenvector v₁) and λ₂ (all the rest): A = λ₂I + (λ₁ − λ₂)v₁v₁ᵀ/‖v₁‖².",
+      "So Ax = λ₂x + (λ₁ − λ₂)(v₁·x/‖v₁‖²)v₁ without building A."
+     ]
+    },
+    {
+     "type": "tip",
+     "text": "Real eigenvalues, intuitively: a symmetric matrix stretches space along perpendicular axes and never rotates it, so nothing forces a complex (rotating) eigenvalue."
     }
    ]
   },
   {
    "title": "The Spectral Theorem and orthogonal diagonalization",
    "blocks": [
+    {
+     "type": "p",
+     "text": "The Spectral Theorem says symmetric matrices are exactly the ones that can be diagonalized with an orthonormal basis of eigenvectors: A = PDPᵀ with P orthogonal. Then P⁻¹ is just Pᵀ, no inversion needed. The only extra work compared with ordinary diagonalization is making the eigenvectors orthonormal, including inside a repeated eigenspace."
+    },
     {
      "type": "def",
      "term": "Orthogonally diagonalizable",
@@ -134,12 +178,37 @@
       "Normalize: (1, 1, 1)/√3, (−1, 1, 0)/√2, (−1, −1, 2)/√6; D = diag(0, 3, 3)."
      ],
      "answer": "P = [(1,1,1)/√3, (−1,1,0)/√2, (−1,−1,2)/√6], D = diag(0, 3, 3)"
+    },
+    {
+     "type": "example",
+     "title": "Repeated eigenvalue in ℝ³: cross product instead of Gram–Schmidt",
+     "prompt": "Orthogonally diagonalize A = [3 1 1; 1 3 1; 1 1 3].",
+     "steps": [
+      "Equal row sums 5 ⇒ A(1, 1, 1) = 5(1, 1, 1). tr A = 9 ⇒ the other two eigenvalues sum to 4; A − 2I = [1 1 1; 1 1 1; 1 1 1] has rank 1 ⇒ λ = 2 is double.",
+      "λ = 2 eigenspace: x₁ + x₂ + x₃ = 0, the plane with normal n = (1, 1, 1).",
+      "Pick a = (1, −1, 0) in it; the second one is b = n × a = (1·0 − 1·(−1), 1·1 − 1·0, 1·(−1) − 1·1) = (1, 1, −2), automatically in the plane and ⟂ a.",
+      "Normalize: u₁ = (1, 1, 1)/√3, u₂ = (1, −1, 0)/√2, u₃ = (1, 1, −2)/√6.",
+      "P = [u₁ u₂ u₃], D = diag(5, 2, 2), A = PDPᵀ."
+     ],
+     "answer": "P = [(1,1,1)/√3 (1,−1,0)/√2 (1,1,−2)/√6], D = diag(5, 2, 2)."
+    },
+    {
+     "type": "warn",
+     "text": "Normalizing is required: P must have unit columns for P⁻¹ = Pᵀ. Orthogonal but unnormalized columns give PᵀP = diagonal, not I."
+    },
+    {
+     "type": "tip",
+     "text": "Check P before writing A = PDPᵀ: its columns must be pairwise orthogonal unit vectors, and the order of the columns must match the order of the eigenvalues in D."
     }
    ]
   },
   {
    "title": "Spectral decomposition",
    "blocks": [
+    {
+     "type": "p",
+     "text": "The spectral decomposition rewrites A = PDPᵀ as a sum of simple pieces: A = λ₁u₁u₁ᵀ + ⋯ + λₙuₙuₙᵀ. Each uᵢuᵢᵀ is the projection onto one eigenvector direction. So A acts by projecting onto each axis and scaling by the eigenvalue, and powers just raise the eigenvalues."
+    },
     {
      "type": "thm",
      "name": "Spectral decomposition",
@@ -154,6 +223,16 @@
     {
      "type": "tip",
      "text": "A acts by splitting a vector into its components along the orthonormal eigenvectors and scaling each by its eigenvalue. This also gives Aᵏ = Σλⱼᵏuⱼuⱼᵀ and A⁻¹ = Σλⱼ⁻¹uⱼuⱼᵀ."
+    },
+    {
+     "type": "steps",
+     "title": "Spectral decomposition",
+     "items": [
+      "Find unit eigenvectors uᵢ (orthonormal) and eigenvalues λᵢ.",
+      "Each piece is λᵢ·uᵢuᵢᵀ (an n×n rank-1 matrix).",
+      "2×2 shortcut with no eigenvectors: u₁u₁ᵀ = (A − λ₂I)/(λ₁ − λ₂) and u₂u₂ᵀ = I − u₁u₁ᵀ.",
+      "Powers: Aᵏ = Σ λᵢᵏ uᵢuᵢᵀ. Check: the pieces must add back to A."
+     ]
     },
     {
      "type": "example",
@@ -179,14 +258,35 @@
      "answer": "(A³)₁₂ = 86"
     },
     {
+     "type": "example",
+     "title": "Projector shortcut and a power",
+     "prompt": "Write the spectral decomposition of A = [3 4; 4 −3] and use it to find A¹⁰.",
+     "steps": [
+      "tr A = 0, det A = −9 − 16 = −25 ⇒ λ² − 25 = 0 ⇒ λ₁ = 5, λ₂ = −5.",
+      "u₁u₁ᵀ = (A + 5I)/10 = [8 4; 4 2]/10 = [4/5 2/5; 2/5 1/5] (the projection onto (2, 1)/√5).",
+      "u₂u₂ᵀ = I − u₁u₁ᵀ = [1/5 −2/5; −2/5 4/5].",
+      "Check: 5u₁u₁ᵀ − 5u₂u₂ᵀ = [4 − 1, 2 + 2; 2 + 2, 1 − 4] = [3 4; 4 −3] ✓.",
+      "A¹⁰ = 5¹⁰u₁u₁ᵀ + (−5)¹⁰u₂u₂ᵀ = 5¹⁰(u₁u₁ᵀ + u₂u₂ᵀ) = 5¹⁰I."
+     ],
+     "answer": "A = 5[4/5 2/5; 2/5 1/5] − 5[1/5 −2/5; −2/5 4/5]; A¹⁰ = 5¹⁰I."
+    },
+    {
      "type": "tip",
      "text": "u₁u₁ᵀ + u₂u₂ᵀ + ⋯ + uₙuₙᵀ = I (the projections onto an orthonormal basis add up to the identity). So for A = I + 9uuᵀ-type matrices, eigenvalue 1 sits on u⊥ and 10 on u."
+    },
+    {
+     "type": "warn",
+     "text": "The pieces use unit vectors. With an unnormalized eigenvector v, the projection is vvᵀ/(vᵀv), not vvᵀ."
     }
    ]
   },
   {
    "title": "The singular value decomposition",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Every matrix, even a non-square one, has a singular value decomposition A = UΣVᵀ. Geometrically: A takes a set of perpendicular input directions (the vᵢ) to perpendicular output directions (the uᵢ), stretching each by a singular value σᵢ ≥ 0. You get everything from the symmetric matrix AᵀA (or AAᵀ, whichever is smaller)."
+    },
     {
      "type": "p",
      "text": "Non-square or non-symmetric matrices have no orthogonal eigenbasis, but AᵀA is always symmetric. That is the door to the SVD."
@@ -289,6 +389,19 @@
      "answer": "A = [(1,−1)/√2 (1,1)/√2]·diag(√2, √2)·I"
     },
     {
+     "type": "example",
+     "title": "Wide matrix: work with the 2×2 matrix AAᵀ",
+     "prompt": "Find an SVD of A = [1 1 0; 0 1 1].",
+     "steps": [
+      "A is 2×3, so use AAᵀ = [2 1; 1 2] (2×2): tr 4, det 3 ⇒ eigenvalues 3 and 1 ⇒ σ₁ = √3, σ₂ = 1.",
+      "Unit eigenvectors of AAᵀ: u₁ = (1, 1)/√2 (for 3), u₂ = (1, −1)/√2 (for 1).",
+      "Right singular vectors from vᵢ = Aᵀuᵢ/σᵢ: Aᵀ(1, 1)/√2 = (1, 2, 1)/√2, divide by √3 ⇒ v₁ = (1, 2, 1)/√6. Aᵀ(1, −1)/√2 = (1, 0, −1)/√2 ⇒ v₂ = (1, 0, −1)/√2.",
+      "Complete V with a unit vector of Nul A: x₁ + x₂ = 0, x₂ + x₃ = 0 ⇒ v₃ = (1, −1, 1)/√3.",
+      "Σ = [√3 0 0; 0 1 0] (same shape as A). Then A = UΣVᵀ with U = (1/√2)[1 1; 1 −1], V = [v₁ v₂ v₃]. (Checked: UΣVᵀ reproduces A.)"
+     ],
+     "answer": "σ = √3, 1; U = (1/√2)[1 1; 1 −1], V = [(1,2,1)/√6 (1,0,−1)/√2 (1,−1,1)/√3]."
+    },
+    {
      "type": "p",
      "text": "Geometric meaning: A maps the unit circle (sphere) to an ellipse (ellipsoid). The right singular vectors vᵢ are the orthogonal directions that stay orthogonal after applying A; they land on the axes σᵢuᵢ of the ellipse. σ₁ is the longest semi-axis (the maximum stretch) and the smallest nonzero σ the shortest."
     }
@@ -298,6 +411,10 @@
    "title": "What the SVD tells you: rank and the four subspaces",
    "blocks": [
     {
+     "type": "p",
+     "text": "The SVD hands you orthonormal bases for all four fundamental subspaces at once. The number of nonzero singular values is the rank r; the first r columns of U span Col A, the rest span Nul Aᵀ; the first r columns of V span Row A, the rest span Nul A."
+    },
+    {
      "type": "thm",
      "name": "Bases from the SVD",
      "text": "If A = UΣVᵀ has r nonzero singular values: rank A = r; {u₁, …, uᵣ} is an orthonormal basis of Col A; {uᵣ₊₁, …, uₘ} of Nul Aᵀ; {v₁, …, vᵣ} of Row A; {vᵣ₊₁, …, vₙ} of Nul A.",
@@ -306,6 +423,16 @@
        "type": "p",
        "text": "Avᵢ = σᵢuᵢ ≠ 0 for i ≤ r and Avᵢ = 0 for i &gt; r. So vᵣ₊₁, …, vₙ are n − r orthonormal vectors in Nul A, which has dimension n − r. The uᵢ = Avᵢ/σᵢ span Col A. The rest follow from Row A = (Nul A)⊥ and Nul Aᵀ = (Col A)⊥."
       }
+     ]
+    },
+    {
+     "type": "steps",
+     "title": "Reading the subspaces off A = UΣVᵀ",
+     "items": [
+      "r = number of nonzero σᵢ = rank A.",
+      "Col A = Span{u₁, …, uᵣ}; Nul Aᵀ = Span{uᵣ₊₁, …, uₘ}.",
+      "Row A = Span{v₁, …, vᵣ}; Nul A = Span{vᵣ₊₁, …, vₙ}.",
+      "Projections: onto Col A, Σ_{i≤r}(y·uᵢ)uᵢ; onto Nul A, use whichever side has fewer vectors."
      ]
     },
     {
@@ -352,6 +479,26 @@
       "Restricted to Row A = Span{v₁, v₂}, the minimum would be σ₂ = 3√10."
      ],
      "answer": "max 6√10 at v₁; min 0 at v₃"
+    },
+    {
+     "type": "example",
+     "title": "Subspaces and a projection from the SVD",
+     "prompt": "Using the SVD of A = [1 1 0; 0 1 1] above, give rank A, bases of Col A, Row A, Nul A, Nul Aᵀ, and project y = (1, 2, 3) onto Nul A.",
+     "steps": [
+      "Two nonzero singular values ⇒ rank 2.",
+      "Col A = Span{u₁, u₂} = ℝ²; Nul Aᵀ = {0} (U has no extra columns).",
+      "Row A = Span{v₁, v₂}; Nul A = Span{v₃}, v₃ = (1, −1, 1)/√3.",
+      "proj onto Nul A = (y·v₃)v₃ = ((1 − 2 + 3)/3)(1, −1, 1) = (2/3, −2/3, 2/3). Check: A(2/3, −2/3, 2/3) = (0, 0) ✓."
+     ],
+     "answer": "rank 2; Col A = ℝ², Nul Aᵀ = {0}; Row A = Span{v₁, v₂}; Nul A = Span{(1, −1, 1)}; projection (2/3, −2/3, 2/3)."
+    },
+    {
+     "type": "warn",
+     "text": "Col A uses the u’s (output side, ℝᵐ) and Row A / Nul A use the v’s (input side, ℝⁿ). Swapping U and V is the most common SVD reading error."
+    },
+    {
+     "type": "tip",
+     "text": "Size check: Col A and Nul Aᵀ together have m vectors (columns of U); Row A and Nul A together have n vectors (columns of V)."
     }
    ]
   },
@@ -383,6 +530,10 @@
     {
      "type": "tip",
      "text": "Exam workflow: AᵀA → eigenvalues (sort decreasing) → σ = √λ → orthonormal v's → u = Av/σ → complete U with Nul Aᵀ. Check one entry of UΣVᵀ against A."
+    },
+    {
+     "type": "warn",
+     "text": "σ’s must be listed in decreasing order, with Σ the same shape as A (pad with zero rows or columns). And each uᵢ must be computed as Avᵢ/σᵢ so that the signs match."
     }
    ]
   },
@@ -493,6 +644,26 @@
        "(Aw)·v = w·(Av) = λ(w·v) = 0 for w ⟂ v."
       ]
      ]
+    },
+    {
+     "type": "example",
+     "title": "Four quick traps",
+     "prompt": "(a) Eigenvectors of a symmetric matrix for different eigenvalues are orthogonal. (b) Only square matrices have an SVD. (c) The singular values of A are the eigenvalues of AᵀA. (d) The number of nonzero singular values equals rank A.",
+     "steps": [
+      "(a) λ₁(v₁·v₂) = (Av₁)·v₂ = v₁·(Av₂) = λ₂(v₁·v₂) with λ₁ ≠ λ₂. TRUE.",
+      "(b) Every m×n matrix has an SVD. FALSE.",
+      "(c) They are the square roots of those eigenvalues. FALSE.",
+      "(d) rank A = rank Σ = number of nonzero σᵢ. TRUE."
+     ],
+     "answer": "(a) T (b) F (c) F (d) T"
+    },
+    {
+     "type": "warn",
+     "text": "Singular values are not eigenvalues in general: they are square roots of the eigenvalues of AᵀA. They coincide (up to sign) only for symmetric matrices: σᵢ = |λᵢ|."
+    },
+    {
+     "type": "tip",
+     "text": "Facts to remember: σ₁ = max ‖Ax‖ over unit x; rank = number of nonzero σ’s; |det A| = σ₁σ₂⋯σₙ for square A."
     }
    ]
   }

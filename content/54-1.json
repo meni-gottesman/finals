@@ -9,6 +9,10 @@
    "title": "Linear systems and their three possible outcomes",
    "blocks": [
     {
+     "type": "p",
+     "text": "A linear system is a list of equations in which the unknowns appear only to the first power, multiplied by numbers. Solving one means finding every list of values that makes all the equations true at once. The big idea of the whole unit: you never have to actually solve a system to know <b>how many</b> solutions it has. Reduce it to echelon form and the answer (none, exactly one, or infinitely many) can be read off the shape of the matrix."
+    },
+    {
      "type": "def",
      "term": "Linear equation",
      "text": "An equation a₁x₁ + a₂x₂ + ⋯ + aₙxₙ = b with numbers a₁, …, aₙ, b. No products of variables, no powers, no functions of variables."
@@ -55,6 +59,30 @@
      "text": "(1) Replacement: add a multiple of one row to another. (2) Interchange: swap two rows. (3) Scaling: multiply a row by a <b>nonzero</b> constant."
     },
     {
+     "type": "example",
+     "title": "Count solutions from three echelon forms",
+     "prompt": "Each augmented matrix is already in echelon form. How many solutions does each system have? (a) [1 −2 0 3 | 4; 0 0 1 −1 | 2; 0 0 0 0 | 0] in x₁,…,x₄. (b) [2 1 | 3; 0 0 | 5] in x₁, x₂. (c) [1 4 −1 | 2; 0 3 2 | 0; 0 0 −5 | 1] in x₁, x₂, x₃.",
+     "steps": [
+      "(a) The last row is all zeros, including the right side: it says 0 = 0, harmless. No bad row, so consistent.",
+      "(a) Pivots (first nonzero entries) sit in columns 1 and 3. Columns 2 and 4 have no pivot, so x₂ and x₄ are free: 4 − 2 = 2 free variables ⇒ infinitely many solutions.",
+      "(b) Row 2 is [0 0 | 5], i.e. 0x₁ + 0x₂ = 5. Impossible ⇒ no solution.",
+      "(c) No bad row. Pivots 1, 3, −5 sit in columns 1, 2, 3: every unknown has a pivot ⇒ exactly one solution (back-substitute if you need it: x₃ = −1/5, …)."
+     ],
+     "answer": "(a) infinitely many (2 free variables); (b) no solution; (c) exactly one."
+    },
+    {
+     "type": "example",
+     "title": "Edge case: a whole column of zeros",
+     "prompt": "A system in x₁, x₂, x₃ has augmented echelon form [0 3 1 | 2; 0 0 2 | −4]. How many solutions?",
+     "steps": [
+      "No row of the form [0 0 0 | nonzero] ⇒ consistent.",
+      "Pivots: 3 in column 2 and 2 in column 3. Column 1 is entirely zero, so it has no pivot.",
+      "x₁ does not appear in any equation, so it can be anything: it is a free variable.",
+      "Solve the rest: 2x₃ = −4 ⇒ x₃ = −2; 3x₂ + x₃ = 2 ⇒ x₂ = 4/3. So x = (t, 4/3, −2) for any t."
+     ],
+     "answer": "Infinitely many, with 1 free variable (x₁)."
+    },
+    {
      "type": "tip",
      "text": "Each row operation is reversible, and it never changes the solution set: anything that solves the old equations solves the new ones and vice versa. That is why we may row reduce freely and read the answer from the simplest matrix."
     },
@@ -76,12 +104,30 @@
     {
      "type": "p",
      "text": "Geometrically, each linear equation in two unknowns is a line and in three unknowns a plane. A solution is a common point. Two lines meet in one point, are parallel (no point) or coincide (infinitely many), which is the 2×2 picture behind the three-outcome theorem."
+    },
+    {
+     "type": "steps",
+     "title": "Read the number of solutions from an augmented echelon form",
+     "items": [
+      "Look for a row [0 0 ⋯ 0 | c] with c ≠ 0. If there is one, the system says 0 = c: <b>no solution</b>. Stop.",
+      "Otherwise the system is consistent. Count the pivots in the coefficient columns (everything left of the bar).",
+      "Pivots = number of unknowns ⇒ <b>exactly one</b> solution.",
+      "Pivots &lt; number of unknowns ⇒ <b>infinitely many</b>; the number of free variables is (unknowns − pivots)."
+     ]
+    },
+    {
+     "type": "warn",
+     "text": "Do not count rows to decide anything. A 3×3 system can have infinitely many solutions (a zero row) and a 2×3 system can have none. Only the pivots and the bad row [0 ⋯ 0 | c ≠ 0] matter."
     }
    ]
   },
   {
    "title": "Echelon form, RREF, pivots, free variables",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Row reduction is the single algorithm behind almost everything in linear algebra. Its goal is a staircase shape (echelon form) in which each equation has one fewer unknown than the one above, so the system can be read and solved from the bottom up. The positions of the staircase corners (the pivots) are the most important information a matrix carries: they never depend on which row operations you chose."
+    },
     {
      "type": "def",
      "term": "Echelon form (REF)",
@@ -179,6 +225,18 @@
      "answer": "x = (−24, −7, 0, 0, 4) + x₃(2, 2, 1, 0, 0) + x₄(−3, −2, 0, 1, 0)"
     },
     {
+     "type": "example",
+     "title": "Pivot columns only: stop at echelon form",
+     "prompt": "Find the pivot columns of A = [1 2 −1 3 0; 2 4 −2 6 1; −1 −2 2 −1 3] and the free variables of Ax = 0.",
+     "steps": [
+      "Row 1 already starts with 1. Clear below it: R₂ − 2R₁ = [0 0 0 0 1], R₃ + R₁ = [0 0 1 2 3].",
+      "Swap R₂ and R₃ so the leading entries move right as you go down: [1 2 −1 3 0; 0 0 1 2 3; 0 0 0 0 1].",
+      "This is an echelon form. Leading entries are in columns 1, 3, 5 ⇒ those are the pivot columns. No need to go on to RREF.",
+      "Columns 2 and 4 have no pivot ⇒ x₂ and x₄ are free. (Check: RREF is [1 2 0 5 0; 0 0 1 2 0; 0 0 0 0 1], same pivots.)"
+     ],
+     "answer": "Pivot columns 1, 3, 5; free variables x₂, x₄."
+    },
+    {
      "type": "warn",
      "text": "Never use a 0 as a pivot: swap first. And do not scale a row by an expression like (h − 3) in parameter problems unless you separately handle h = 3."
     }
@@ -188,6 +246,10 @@
    "title": "Existence and uniqueness from the echelon form",
    "blocks": [
     {
+     "type": "p",
+     "text": "Two questions decide everything about a system: does a solution <b>exist</b>, and if so is it <b>unique</b>? Existence is decided by the right-hand column (is there a row 0 = nonzero?); uniqueness by the coefficient columns (is there a free variable?). Parameter problems simply ask for which values of h and k each case happens."
+    },
+    {
      "type": "thm",
      "name": "Existence and Uniqueness Theorem",
      "text": "A system is consistent <b>iff</b> the rightmost (augmented) column is <b>not</b> a pivot column, i.e. no echelon row looks like [0 ⋯ 0 | c] with c ≠ 0. If consistent, the solution is <b>unique</b> when there are no free variables and there are <b>infinitely many</b> when there is at least one free variable."
@@ -195,6 +257,16 @@
     {
      "type": "tip",
      "text": "A row [0 ⋯ 0 | c] says 0 = c. Everything else can be solved by back-substitution, with free variables as parameters. Each free variable adds one direction of solutions, so even one free variable gives infinitely many."
+    },
+    {
+     "type": "steps",
+     "title": "Parameter problems (square coefficient matrix)",
+     "items": [
+      "Compute det of the coefficient matrix as a polynomial in h. Every h with det ≠ 0 gives a pivot in every column ⇒ exactly one solution for every k.",
+      "For each bad h (det = 0), find the row combination that kills the coefficient rows (e.g. R₃ = R₁ + R₂).",
+      "Apply the same combination to the right-hand side. If it gives 0 = 0 ⇒ infinitely many solutions; if it gives 0 = nonzero ⇒ none. Solve for k.",
+      "Never divide by an expression like h − 4 during elimination: it may be 0."
+     ]
     },
     {
      "type": "example",
@@ -263,6 +335,18 @@
      "answer": "Unique for h ≠ 1, −2; none for h = 1; infinitely many for h = −2: x = (1, 0, 0) + z(1, 1, 1)."
     },
     {
+     "type": "example",
+     "title": "Parameter problem by determinant and row combination",
+     "prompt": "For which h and k does the system with augmented matrix [1 2 1 | 3; 2 −1 3 | 1; 3 1 h | k] have (a) a unique solution, (b) no solution, (c) infinitely many?",
+     "steps": [
+      "det of the coefficient part, expanding along row 3: 3·(2·3 − 1·(−1)) − 1·(1·3 − 1·2) + h·(1·(−1) − 2·2) = 3·7 − 1 − 5h = 20 − 5h = −5(h − 4).",
+      "h ≠ 4 ⇒ det ≠ 0 ⇒ three pivots ⇒ unique solution for every k.",
+      "h = 4: row 3 of the coefficients is (3, 1, 4) = (1, 2, 1) + (2, −1, 3) = R₁ + R₂. So R₃ − R₁ − R₂ turns row 3 into [0 0 0 | k − 3 − 1] = [0 0 0 | k − 4].",
+      "k ≠ 4 ⇒ 0 = nonzero ⇒ no solution. k = 4 ⇒ zero row, 2 pivots, x₃ free ⇒ infinitely many."
+     ],
+     "answer": "Unique iff h ≠ 4; none iff h = 4, k ≠ 4; infinitely many iff h = 4, k = 4."
+    },
+    {
      "type": "tip",
      "text": "The determinant of the coefficient matrix here is −(h − 1)²(h + 2): it vanishes exactly where uniqueness fails. But det = 0 alone cannot tell 'none' from 'infinitely many'; only the augmented column can."
     }
@@ -271,6 +355,10 @@
   {
    "title": "Vectors, linear combinations, span",
    "blocks": [
+    {
+     "type": "p",
+     "text": "A vector in ℝⁿ is a list of n numbers; you add vectors and multiply them by numbers entry by entry. The span of some vectors is everything you can build from them with these two operations. In ℝ³ the span of one nonzero vector is a line through 0, the span of two non-parallel vectors is a plane through 0. Asking “is b in the span?” is exactly asking “does the system with columns v₁, …, vₖ and right side b have a solution?”."
+    },
     {
      "type": "def",
      "term": "Vector in ℝⁿ",
@@ -295,6 +383,16 @@
        "type": "p",
        "text": "Comparing the vector equation entry by entry gives exactly the rows of the system: row i says x₁(a₁)ᵢ + ⋯ + xₙ(aₙ)ᵢ = bᵢ."
       }
+     ]
+    },
+    {
+     "type": "steps",
+     "title": "Is b in Span{v₁, …, vₖ}?",
+     "items": [
+      "General method: row reduce [v₁ ⋯ vₖ | b]. b is in the span ⇔ no row [0 ⋯ 0 | nonzero].",
+      "Fast method in ℝ³ when the span is a plane: n = v₁ × v₂ is perpendicular to the plane.",
+      "b ∈ Span ⇔ n·b = 0. With a parameter, solve n·b = 0 for it.",
+      "If there is a third vector v₃ with n·v₃ ≠ 0, the vectors span all of ℝ³ and every b is in the span."
      ]
     },
     {
@@ -324,12 +422,47 @@
       "For b = (h, 1, 3): 5h − 3 − 3 = 0 ⇒ h = 6/5."
      ],
      "answer": "h = 6/5; Span = {5b₁ − 3b₂ − b₃ = 0}"
+    },
+    {
+     "type": "example",
+     "title": "Span membership with a parameter (cross product)",
+     "prompt": "Let v₁ = (1, 2, −1), v₂ = (3, 1, 2). For which h is b = (5, h, 0) in Span{v₁, v₂}? Write b as a combination for that h.",
+     "steps": [
+      "n = v₁ × v₂ = (2·2 − (−1)·1, (−1)·3 − 1·2, 1·1 − 2·3) = (5, −5, −5). Divide by 5: n = (1, −1, −1).",
+      "Check: n·v₁ = 1 − 2 + 1 = 0 and n·v₂ = 3 − 1 − 2 = 0. ✓",
+      "n·b = 5 − h − 0 = 0 ⇒ h = 5.",
+      "Find the weights: c₁ + 3c₂ = 5, 2c₁ + c₂ = 5, −c₁ + 2c₂ = 0. Row 3 gives c₁ = 2c₂; then 5c₂ = 5 ⇒ c₂ = 1, c₁ = 2. Check row 2: 4 + 1 = 5 ✓."
+     ],
+     "answer": "h = 5, and b = 2v₁ + v₂."
+    },
+    {
+     "type": "example",
+     "title": "Variant: a third vector off the plane",
+     "prompt": "With v₁, v₂ as above, add v₃ = (0, 1, 1). Is every b ∈ ℝ³ in Span{v₁, v₂, v₃}?",
+     "steps": [
+      "The plane Span{v₁, v₂} has normal n = (1, −1, −1).",
+      "n·v₃ = 0 − 1 − 1 = −2 ≠ 0, so v₃ is not in that plane.",
+      "Three vectors not lying in one plane through 0 span ℝ³ (equivalently det[v₁ v₂ v₃] ≠ 0, three pivots)."
+     ],
+     "answer": "Yes: the three vectors span ℝ³, so every b is in the span."
+    },
+    {
+     "type": "warn",
+     "text": "Span{v₁, v₂} always contains 0, v₁, v₂ and every multiple of them. A common slip is testing b against only one vector (is b a multiple of v₁?) and answering “no”. You need all combinations c₁v₁ + c₂v₂."
+    },
+    {
+     "type": "tip",
+     "text": "Check your normal vector before using it: n·v₁ and n·v₂ must both be 0. One sign slip in a cross product sends every later answer wrong."
     }
    ]
   },
   {
    "title": "The matrix equation Ax = b and spanning ℝᵐ",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Writing Ax means “take a linear combination of the columns of A with the entries of x as weights”. So the question “is Ax = b solvable?” is the same as “is b in the span of the columns?”. The key theorem tells you when the answer is yes for <b>every</b> b: exactly when the coefficient matrix has a pivot in every row."
+    },
     {
      "type": "def",
      "term": "Matrix–vector product",
@@ -360,6 +493,16 @@
     {
      "type": "warn",
      "text": "The test is a pivot in every row of the <b>coefficient</b> matrix A, not of [A | <b>b</b>]. And n vectors in ℝᵐ with n &lt; m can never span ℝᵐ (at most n pivots for m rows)."
+    },
+    {
+     "type": "steps",
+     "title": "Do the columns of an m×n matrix A span ℝᵐ?",
+     "items": [
+      "If n &lt; m (fewer columns than rows): No, immediately (at most n pivots).",
+      "If A is square: columns span ⇔ det A ≠ 0.",
+      "Otherwise row reduce A (not [A | b]) and check for a pivot in every row.",
+      "If they do not span, the b that work satisfy the equation(s) from the zero rows: carry a general b = (b₁, …, bₘ) through the same row operations."
+     ]
     },
     {
      "type": "example",
@@ -394,12 +537,42 @@
       "Only 2 pivots for 3 rows ⇒ some b makes Ax = b inconsistent."
      ],
      "answer": "No: rank 2, the columns span only a plane."
+    },
+    {
+     "type": "example",
+     "title": "Square matrix with a parameter",
+     "prompt": "For which k do the columns of A = [1 −1 2; 2 1 1; 4 −1 k] span ℝ³? For the bad k, which b make Ax = b consistent?",
+     "steps": [
+      "det A = 1·(1·k − 1·(−1)) − (−1)·(2k − 4) + 2·(−2 − 4) = (k + 1) + (2k − 4) − 12 = 3k − 15 = 3(k − 5).",
+      "k ≠ 5 ⇒ det ≠ 0 ⇒ pivot in every row ⇒ the columns span ℝ³.",
+      "k = 5: row 3 = (4, −1, 5) = 2·(1, −1, 2) + (2, 1, 1) = 2R₁ + R₂. So R₃ − 2R₁ − R₂ gives a zero coefficient row with right side b₃ − 2b₁ − b₂.",
+      "Consistent ⇔ b₃ − 2b₁ − b₂ = 0, a plane in ℝ³."
+     ],
+     "answer": "Span ℝ³ iff k ≠ 5; for k = 5, Ax = b is consistent iff 2b₁ + b₂ − b₃ = 0."
+    },
+    {
+     "type": "example",
+     "title": "Variant: tall matrix, no computation",
+     "prompt": "Can the columns of a 4×3 matrix span ℝ⁴?",
+     "steps": [
+      "A pivot in every row needs 4 pivots.",
+      "There is at most one pivot per column, so at most 3 pivots."
+     ],
+     "answer": "No, never: at most 3 pivots &lt; 4 rows."
+    },
+    {
+     "type": "tip",
+     "text": "Pivots in every <b>row</b> ⇔ existence for every b (columns span). Pivots in every <b>column</b> ⇔ uniqueness (no free variables). Saying which one a question needs is half the work."
     }
    ]
   },
   {
    "title": "Solution sets: homogeneous systems and parametric vector form",
    "blocks": [
+    {
+     "type": "p",
+     "text": "When a system has infinitely many solutions you cannot list them, but you can describe them perfectly: one particular solution plus every solution of the homogeneous system Ax = 0. Parametric vector form writes this as x = p + s·u + t·v + ⋯, a point plus a span, which is a line, plane, … that has been shifted away from 0."
+    },
     {
      "type": "def",
      "term": "Homogeneous system",
@@ -464,6 +637,30 @@
      "answer": "x = (5, 0, 0, 0) + s(2, 1, 0, 0) + t(−3, 0, 1, 0) + u(1, 0, 0, 1): a 3-dimensional 'hyperplane' in ℝ⁴ not through 0"
     },
     {
+     "type": "example",
+     "title": "Read p and the u’s straight off the RREF",
+     "prompt": "The RREF of [A | b] is [1 0 3 0 −2 | 5; 0 1 −1 0 4 | −1; 0 0 0 1 2 | 3] (unknowns x₁,…,x₅). Write the solution set in parametric vector form.",
+     "steps": [
+      "Pivot columns 1, 2, 4 ⇒ basic x₁, x₂, x₄; free x₃, x₅.",
+      "p: put the last column into the pivot slots and 0 into the free slots: p = (5, −1, 0, 3, 0).",
+      "u₃ (for x₃): 1 in slot 3, and the NEGATED column-3 entries (3, −1, 0) in the pivot slots 1, 2, 4: u₃ = (−3, 1, 1, 0, 0).",
+      "u₅ (for x₅): 1 in slot 5, negated column-5 entries (−2, 4, 2) in slots 1, 2, 4: u₅ = (2, −4, 0, −2, 1).",
+      "Check with the RREF rows: row 1·p = 5 ✓; row 1·u₃ = −3 + 3 = 0 ✓; row 2·u₅ = −4 + 4 = 0 ✓; row 3·u₅ = −2 + 2 = 0 ✓."
+     ],
+     "answer": "x = (5, −1, 0, 3, 0) + x₃(−3, 1, 1, 0, 0) + x₅(2, −4, 0, −2, 1)."
+    },
+    {
+     "type": "example",
+     "title": "Edge case: the first variable is free",
+     "prompt": "Solve x₂ − 2x₃ = 4 as a system in x₁, x₂, x₃ (one equation, three unknowns) in parametric vector form.",
+     "steps": [
+      "Augmented matrix [0 1 −2 | 4]: the only pivot is in column 2. So x₂ is basic and x₁, x₃ are free.",
+      "x₂ = 4 + 2x₃, x₁ = x₁, x₃ = x₃.",
+      "x = (x₁, 4 + 2x₃, x₃) = (0, 4, 0) + x₁(1, 0, 0) + x₃(0, 2, 1)."
+     ],
+     "answer": "x = (0, 4, 0) + s(1, 0, 0) + t(0, 2, 1): a plane in ℝ³ not through 0."
+    },
+    {
      "type": "tip",
      "text": "Count check: number of free parameters = n − (number of pivots). One nonzero equation in ℝⁿ always leaves n − 1 free variables."
     }
@@ -475,6 +672,16 @@
     {
      "type": "p",
      "text": "A true statement needs a reason that works for every matrix; a false one needs one concrete counterexample. The tools are: the existence/uniqueness theorem, the pivot-in-every-row theorem, pivot counting (≤ min(m, n) pivots), and the structure theorem <b>p</b> + Nul."
+    },
+    {
+     "type": "steps",
+     "title": "Deciding an existence/uniqueness True/False",
+     "items": [
+      "Translate into an m×n matrix with p pivots.",
+      "Existence for every b ⇔ p = m (pivot in every row). Uniqueness ⇔ p = n (pivot in every column). Nontrivial solution of Ax = 0 ⇔ p &lt; n.",
+      "If the claim says “always”, try a tiny counterexample (2×2, [1 1; 1 1], b = (0, 1)) before answering True.",
+      "For False, give one concrete counterexample; for True, give the pivot reason."
+     ]
     },
     {
      "type": "example",
@@ -489,8 +696,24 @@
      "answer": "(a) T (b) F (c) F (true only if consistent) (d) F"
     },
     {
+     "type": "example",
+     "title": "Four more True/False, with reasons",
+     "prompt": "(a) If A is 4×4 and Ax = 0 has only the trivial solution, then Ax = b is consistent for every b. (b) If the augmented matrix [A | b] has a pivot in every row, the system is consistent. (c) If A is 3×4 with 3 pivots, Ax = b has infinitely many solutions for every b. (d) If Ax = b has two different solutions, Ax = 0 has infinitely many.",
+     "steps": [
+      "(a) Only the trivial solution ⇒ no free variable ⇒ 4 pivots in a 4×4 ⇒ pivot in every row ⇒ consistent for all b. TRUE.",
+      "(b) [0 0 | 1] has a pivot in its only row, but the pivot is in the augmented column: 0 = 1. FALSE.",
+      "(c) 3 pivots in 3 rows ⇒ consistent for every b; 4 columns − 3 pivots = 1 free variable ⇒ infinitely many. TRUE.",
+      "(d) If Ax₁ = Ax₂ = b with x₁ ≠ x₂, then A(x₁ − x₂) = 0 with x₁ − x₂ ≠ 0, and every multiple t(x₁ − x₂) is also a solution. TRUE."
+     ],
+     "answer": "(a) T (b) F (c) T (d) T"
+    },
+    {
      "type": "warn",
      "text": "'Consistent' and 'unique' are separate questions: consistency is about the augmented column (or rows of A), uniqueness is about free variables (columns of A)."
+    },
+    {
+     "type": "tip",
+     "text": "A system can never have exactly two solutions: two solutions give a nonzero homogeneous solution, and the whole line through them is then solutions. That is why the only options are 0, 1, or ∞."
     }
    ]
   },
@@ -585,6 +808,25 @@
        "[1 0; 0 1] and [1 0; 0 2] are both invertible, so both reduce to I."
       ]
      ]
+    },
+    {
+     "type": "example",
+     "title": "Row equivalence True/False",
+     "prompt": "True or false: (a) [1 2; 3 4] and [1 0; 0 1] are row equivalent. (b) [1 2; 2 4] and [1 0; 0 1] are row equivalent.",
+     "steps": [
+      "Two matrices are row equivalent ⇔ they have the same RREF.",
+      "(a) det[1 2; 3 4] = 4 − 6 = −2 ≠ 0, so its RREF is I. Same RREF ⇒ TRUE.",
+      "(b) Row 2 = 2·row 1, so the RREF is [1 2; 0 0] (rank 1) ≠ I. FALSE."
+     ],
+     "answer": "(a) True (b) False"
+    },
+    {
+     "type": "warn",
+     "text": "“A pivot in every row” must be checked on the coefficient matrix A. If the pivot of some row of [A | b] lies in the augmented column, that row is a contradiction, not a success."
+    },
+    {
+     "type": "tip",
+     "text": "Use the pivot count p for every statement: compare it with m (rows, existence) or n (columns, uniqueness). If the statement mentions neither, look for a 2×2 counterexample."
     }
    ]
   }

@@ -9,6 +9,10 @@
    "title": "Dot product, length, distance, angle",
    "blocks": [
     {
+     "type": "p",
+     "text": "The dot product multiplies two vectors entry by entry and adds, giving one number. From it you get everything geometric: lengths (‖u‖ = √(u·u)), distances (‖u − v‖), angles (cos θ = u·v/(‖u‖‖v‖)) and the key notion of the chapter, perpendicularity: u·v = 0."
+    },
+    {
      "type": "def",
      "term": "Inner (dot) product",
      "text": "<b>u</b>·<b>v</b> = <b>u</b>ᵀ<b>v</b> = u₁v₁ + ⋯ + uₙvₙ. Properties: <b>u</b>·<b>v</b> = <b>v</b>·<b>u</b>; (<b>u</b> + <b>v</b>)·<b>w</b> = <b>u</b>·<b>w</b> + <b>v</b>·<b>w</b>; (c<b>u</b>)·<b>v</b> = c(<b>u</b>·<b>v</b>); <b>u</b>·<b>u</b> ≥ 0 with equality only for <b>u</b> = <b>0</b>."
@@ -39,6 +43,16 @@
      ]
     },
     {
+     "type": "steps",
+     "title": "Dot product computations",
+     "items": [
+      "u·v = u₁v₁ + ⋯ + uₙvₙ.",
+      "‖u‖ = √(u·u); unit vector in the direction of u: u/‖u‖.",
+      "dist(u, v) = ‖u − v‖.",
+      "cos θ = u·v/(‖u‖‖v‖). Sign of u·v: positive ⇒ acute, 0 ⇒ right angle, negative ⇒ obtuse."
+     ]
+    },
+    {
      "type": "example",
      "title": "Dot product, lengths, distance, unit vector, angle",
      "prompt": "u = (3, −1, 2), v = (1, 4, −2). Find u·v, ‖u‖, ‖v‖, dist(u, v), the unit vector in the direction of u, and the angle between u and v.",
@@ -63,6 +77,19 @@
      "answer": "k = 1"
     },
     {
+     "type": "example",
+     "title": "All the basic quantities with exact norms",
+     "prompt": "u = (1, 2, 2), v = (2, −6, 3). Find u·v, ‖u‖, ‖v‖, dist(u, v), the unit vector along u, and cos θ.",
+     "steps": [
+      "u·v = 2 − 12 + 6 = −4.",
+      "‖u‖ = √(1 + 4 + 4) = 3; ‖v‖ = √(4 + 36 + 9) = 7.",
+      "u − v = (−1, 8, −1), so dist = √(1 + 64 + 1) = √66.",
+      "Unit vector: u/3 = (1/3, 2/3, 2/3).",
+      "cos θ = −4/(3·7) = −4/21 &lt; 0 ⇒ the angle is obtuse."
+     ],
+     "answer": "u·v = −4, ‖u‖ = 3, ‖v‖ = 7, dist = √66, unit (1/3, 2/3, 2/3), cos θ = −4/21."
+    },
+    {
      "type": "thm",
      "name": "Cauchy–Schwarz in ℝⁿ",
      "text": "|u·v| ≤ ‖u‖‖v‖, with equality iff u, v are parallel. This is what makes cos θ = u·v/(‖u‖‖v‖) a number in [−1, 1].",
@@ -72,12 +99,24 @@
        "text": "If u = 0 it is trivial. Otherwise project v onto u: v = ŷ + z with ŷ = (v·u/u·u)u and z ⟂ u. Pythagoras: ‖v‖² = ‖ŷ‖² + ‖z‖² ≥ ‖ŷ‖² = (u·v)²/‖u‖²."
       }
      ]
+    },
+    {
+     "type": "warn",
+     "text": "‖u + v‖ is not ‖u‖ + ‖v‖, and ‖cu‖ = |c|·‖u‖ (absolute value). ‖u + v‖² = ‖u‖² + ‖v‖² holds only when u ⟂ v."
+    },
+    {
+     "type": "tip",
+     "text": "Keep answers exact by spotting Pythagorean lengths: (1, 2, 2) has length 3, (2, 3, 6) has length 7, (2, −6, 3) has length 7. Leave √ in the answer otherwise."
     }
    ]
   },
   {
    "title": "Orthogonal complements and the fundamental subspaces",
    "blocks": [
+    {
+     "type": "p",
+     "text": "The orthogonal complement W⊥ of a subspace W is everything perpendicular to all of W. For a plane through 0 in ℝ³ it is the normal line; for a line it is the perpendicular plane. Since “perpendicular to every spanning vector” is a set of homogeneous equations, W⊥ is always a null space, which is how you compute it."
+    },
     {
      "type": "def",
      "term": "Orthogonal complement",
@@ -157,12 +196,36 @@
       "(W⊥)⊥ = W again (for subspaces of ℝⁿ, taking the complement twice returns the subspace)."
      ],
      "answer": "W⊥ = Span{(1, −2, 3)}; (W⊥)⊥ = W"
+    },
+    {
+     "type": "example",
+     "title": "Complement of a plane in ℝ³ by a cross product",
+     "prompt": "W = Span{(1, 2, 0), (0, 1, −1)} ⊆ ℝ³. Find W⊥. Is (−4, 2, 2) in W⊥?",
+     "steps": [
+      "dim W = 2 (not parallel), so dim W⊥ = 3 − 2 = 1: a line.",
+      "n = (1, 2, 0) × (0, 1, −1) = (2·(−1) − 0·1, 0·0 − 1·(−1), 1·1 − 2·0) = (−2, 1, 1).",
+      "Check: n·(1, 2, 0) = −2 + 2 = 0 and n·(0, 1, −1) = 1 − 1 = 0 ✓.",
+      "(−4, 2, 2) = 2n, so it is in W⊥ (equivalently it is orthogonal to both spanning vectors)."
+     ],
+     "answer": "W⊥ = Span{(−2, 1, 1)}; yes, (−4, 2, 2) ∈ W⊥."
+    },
+    {
+     "type": "warn",
+     "text": "To compute W⊥ put the spanning vectors of W as the ROWS of a matrix and find its null space. Putting them as columns and taking the null space gives the dependence relations among them instead."
+    },
+    {
+     "type": "tip",
+     "text": "Dimension check: dim W + dim W⊥ = n. For A m×n: Row A and Nul A split ℝⁿ, Col A and Nul Aᵀ split ℝᵐ."
     }
    ]
   },
   {
    "title": "Orthogonal sets and orthogonal bases",
    "blocks": [
+    {
+     "type": "p",
+     "text": "A set of vectors is orthogonal if every pair is perpendicular. Such sets (without 0) are automatically independent, and coordinates in an orthogonal basis need no row reduction: each weight is one dot product divided by one squared length."
+    },
     {
      "type": "def",
      "term": "Orthogonal / orthonormal set",
@@ -191,6 +254,16 @@
      ]
     },
     {
+     "type": "steps",
+     "title": "Orthogonal basis and coordinates",
+     "items": [
+      "Check every pair: p vectors ⇒ p(p − 1)/2 dot products, all 0.",
+      "Orthonormal: also every ‖uᵢ‖ = 1 (divide each by its length to normalize).",
+      "Coordinates of y: cᵢ = (y·uᵢ)/(uᵢ·uᵢ).",
+      "Check: rebuild y from the weights."
+     ]
+    },
+    {
      "type": "example",
      "title": "Check orthogonality; coordinates by dot products",
      "prompt": "u₁ = (3, 1, 1), u₂ = (−1, 2, 1), u₃ = (−1/2, −2, 7/2). Show {u₁, u₂, u₃} is an orthogonal basis of ℝ³ and write y = (6, 1, −8) in it.",
@@ -216,12 +289,33 @@
       "Check: (4/3)(1, 1, 1) + (2/3)(1, −2, 1) + (1, 0, −1) = (3, 0, 1). ✓"
      ],
      "answer": "h = −1; y = (4/3)u₁ + (2/3)u₂ + u₃"
+    },
+    {
+     "type": "example",
+     "title": "Coordinates in an orthogonal basis of ℝ³",
+     "prompt": "u₁ = (2, −1, 2), u₂ = (1, 2, 0), u₃ = (4, −2, −5). Show this is an orthogonal basis, write y = (3, 1, 7) in it, and normalize the basis.",
+     "steps": [
+      "u₁·u₂ = 2 − 2 + 0 = 0; u₁·u₃ = 8 + 2 − 10 = 0; u₂·u₃ = 4 − 4 + 0 = 0 ⇒ orthogonal, nonzero ⇒ basis of ℝ³.",
+      "u₁·u₁ = 9, u₂·u₂ = 5, u₃·u₃ = 16 + 4 + 25 = 45.",
+      "c₁ = y·u₁/9 = (6 − 1 + 14)/9 = 19/9; c₂ = y·u₂/5 = (3 + 2)/5 = 1; c₃ = y·u₃/45 = (12 − 2 − 35)/45 = −5/9.",
+      "Check: (19/9)(2, −1, 2) + (1, 2, 0) − (5/9)(4, −2, −5) = (38/9 + 1 − 20/9, −19/9 + 2 + 10/9, 38/9 + 25/9) = (3, 1, 7) ✓.",
+      "Orthonormal basis: u₁/3, u₂/√5, u₃/(3√5)."
+     ],
+     "answer": "y = (19/9)u₁ + u₂ − (5/9)u₃."
+    },
+    {
+     "type": "tip",
+     "text": "The weight formula comes from dotting y = c₁u₁ + ⋯ + cₚuₚ with uᵢ: every other term dies by orthogonality, leaving y·uᵢ = cᵢ(uᵢ·uᵢ)."
     }
    ]
   },
   {
    "title": "Orthogonal projection onto a line",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Projecting y onto a line means dropping a perpendicular from y to the line: you get the closest point on the line, ŷ, and an error z = y − ŷ that is perpendicular to the line. The length of z is the distance from y to the line."
+    },
     {
      "type": "thm",
      "name": "Projection onto a line",
@@ -231,6 +325,16 @@
        "type": "p",
        "text": "We want ŷ = α<b>u</b> with (<b>y</b> − α<b>u</b>)·<b>u</b> = 0, i.e. <b>y</b>·<b>u</b> − α<b>u</b>·<b>u</b> = 0, so α = (<b>y</b>·<b>u</b>)/(<b>u</b>·<b>u</b>)."
       }
+     ]
+    },
+    {
+     "type": "steps",
+     "title": "Projection onto the line Span{u}",
+     "items": [
+      "Compute y·u and u·u.",
+      "ŷ = (y·u/u·u)·u.",
+      "z = y − ŷ; check z·u = 0.",
+      "Distance from y to the line = ‖z‖."
      ]
     },
     {
@@ -246,18 +350,38 @@
      "answer": "ŷ = (8, 4), z = (−1, 2), distance √5"
     },
     {
+     "type": "example",
+     "title": "Projection onto a line in ℝ³",
+     "prompt": "Project y = (2, 3, −1) onto the line through u = (1, 1, 1). Find the distance from y to the line.",
+     "steps": [
+      "y·u = 2 + 3 − 1 = 4, u·u = 3.",
+      "ŷ = (4/3)(1, 1, 1) = (4/3, 4/3, 4/3).",
+      "z = y − ŷ = (2/3, 5/3, −7/3). Check: z·u = (2 + 5 − 7)/3 = 0 ✓.",
+      "Distance = ‖z‖ = √(4 + 25 + 49)/3 = √78/3."
+     ],
+     "answer": "ŷ = (4/3, 4/3, 4/3), distance √78/3."
+    },
+    {
      "type": "p",
      "text": "The projection matrix onto Span{<b>u</b>} is P = <b>uu</b>ᵀ/(<b>u</b>ᵀ<b>u</b>). It satisfies P² = P and Pᵀ = P, has rank 1, and its eigenvalues are 1 (on the line) and 0 (on the orthogonal complement). Reflection across the line is 2P − I."
     },
     {
      "type": "warn",
      "text": "Divide by <b>u</b>·<b>u</b> = ‖<b>u</b>‖², not by ‖<b>u</b>‖."
+    },
+    {
+     "type": "tip",
+     "text": "Scaling u does not change the projection: (y·cu)/(cu·cu)·cu = (y·u/u·u)u. So clear fractions in u before projecting."
     }
    ]
   },
   {
    "title": "Orthogonal projection onto a subspace and best approximation",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Projecting onto a plane (or any subspace W) works the same way: the closest point ŷ in W is the sum of the projections onto the vectors of an orthogonal basis of W, and the leftover z = y − ŷ is perpendicular to W. Distance from y to W is ‖z‖. The one condition that must not be skipped is that the basis is orthogonal."
+    },
     {
      "type": "thm",
      "name": "Orthogonal Decomposition Theorem",
@@ -287,6 +411,16 @@
     {
      "type": "tip",
      "text": "Why y − ŷ must be orthogonal to all of W: if the error had a component along some direction in W, sliding ŷ in that direction would shorten the error. The closest point is the one where the error has nothing left in W."
+    },
+    {
+     "type": "steps",
+     "title": "Projection onto W and distance to W",
+     "items": [
+      "Check that the given basis of W is orthogonal (dot products). If not, do one Gram–Schmidt step first.",
+      "ŷ = Σ (y·uᵢ/uᵢ·uᵢ)uᵢ, then z = y − ŷ, distance = ‖z‖.",
+      "Shortcut: if W⊥ is smaller, project onto W⊥ instead: z = proj onto W⊥, ŷ = y − z. A plane in ℝ³ ⇒ project onto its normal n: distance = |y·n|/‖n‖.",
+      "Check z·(each basis vector of W) = 0."
+     ]
     },
     {
      "type": "example",
@@ -319,6 +453,31 @@
       "Distance = ‖z‖ = √12 = 2√3."
      ],
      "answer": "ŷ = (−1, 0, 1), distance 2√3"
+    },
+    {
+     "type": "example",
+     "title": "Non-orthogonal basis: orthogonalize first",
+     "prompt": "W = Span{x₁, x₂} with x₁ = (1, 1, 0), x₂ = (1, 0, 1). Find the closest point of W to y = (3, 1, −2) and the distance.",
+     "steps": [
+      "x₁·x₂ = 1 ≠ 0, so the basis is not orthogonal. Gram–Schmidt: v₂ = x₂ − (x₂·x₁/x₁·x₁)x₁ = (1, 0, 1) − (1/2)(1, 1, 0) = (1/2, −1/2, 1); scale to v₂ = (1, −1, 2).",
+      "y·x₁ = 4, x₁·x₁ = 2 ⇒ 2(1, 1, 0) = (2, 2, 0). y·v₂ = 3 − 1 − 4 = −2, v₂·v₂ = 6 ⇒ −(1/3)(1, −1, 2).",
+      "ŷ = (2, 2, 0) + (−1/3, 1/3, −2/3) = (5/3, 7/3, −2/3).",
+      "z = y − ŷ = (4/3, −4/3, −4/3); distance = (4/3)√3 = 4/√3.",
+      "Check with the normal n = x₁ × x₂ = (1, −1, −1): |y·n|/‖n‖ = |3 − 1 + 2|/√3 = 4/√3 ✓."
+     ],
+     "answer": "ŷ = (5/3, 7/3, −2/3), distance 4/√3 = 4√3/3."
+    },
+    {
+     "type": "example",
+     "title": "Variant: a hyperplane in ℝ⁴ via its normal",
+     "prompt": "W = {x ∈ ℝ⁴ : x₁ + x₂ + x₃ + x₄ = 0}, y = (1, 2, 3, 4). Find proj_W y and the distance from y to W.",
+     "steps": [
+      "W = Nul[1 1 1 1], so W⊥ = Span{n} with n = (1, 1, 1, 1): one dimension instead of three.",
+      "z = proj_n y = (y·n/n·n)n = (10/4)(1, 1, 1, 1) = (5/2, 5/2, 5/2, 5/2).",
+      "ŷ = y − z = (−3/2, −1/2, 1/2, 3/2). Check: entries sum to 0 ✓.",
+      "Distance = ‖z‖ = (5/2)·2 = 5."
+     ],
+     "answer": "proj_W y = (−3/2, −1/2, 1/2, 3/2), distance 5."
     },
     {
      "type": "tip",
@@ -369,14 +528,34 @@
      ]
     },
     {
+     "type": "example",
+     "title": "Decomposition y = ŷ + z for a plane in ℝ³",
+     "prompt": "W is the plane 2x₁ − x₂ + 2x₃ = 0 and y = (2, 0, 1). Write y = ŷ + z with ŷ ∈ W, z ∈ W⊥, and find the distance from y to W.",
+     "steps": [
+      "W⊥ is the normal line Span{n}, n = (2, −1, 2), n·n = 9.",
+      "z = (y·n/n·n)n = (6/9)(2, −1, 2) = (4/3, −2/3, 4/3).",
+      "ŷ = y − z = (2/3, 2/3, −1/3). Check: ŷ·n = 4/3 − 2/3 − 2/3 = 0, so ŷ ∈ W ✓.",
+      "Distance = ‖z‖ = |y·n|/‖n‖ = 6/3 = 2."
+     ],
+     "answer": "ŷ = (2/3, 2/3, −1/3), z = (4/3, −2/3, 4/3), distance 2."
+    },
+    {
      "type": "warn",
      "text": "The projection depends only on W, not on the basis used, but the FORMULA Σ(y·uᵢ/uᵢ·uᵢ)uᵢ is valid only for orthogonal bases."
+    },
+    {
+     "type": "tip",
+     "text": "Always check the decomposition: ŷ must lie in W, z must be orthogonal to W, and ‖y‖² = ‖ŷ‖² + ‖z‖². In the last example: 30 = 5 + 25 ✓."
     }
    ]
   },
   {
    "title": "Matrices with orthonormal columns",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Matrices whose columns are orthonormal behave like rigid motions: they preserve lengths, angles and dot products, and their transpose undoes them on their column space. Square ones are called orthogonal matrices and satisfy U⁻¹ = Uᵀ."
+    },
     {
      "type": "thm",
      "name": "UᵀU = I",
@@ -397,6 +576,16 @@
      "type": "def",
      "term": "Orthogonal matrix",
      "text": "A SQUARE matrix with orthonormal columns. Then U⁻¹ = Uᵀ, its rows are orthonormal too, and det U = ±1."
+    },
+    {
+     "type": "steps",
+     "title": "Working with orthonormal columns",
+     "items": [
+      "Test: UᵀU = I (entries are the dot products of the columns).",
+      "Use ‖Ux‖ = ‖x‖ and (Ux)·(Uy) = x·y instead of computing Ux.",
+      "Projection onto Col U: UUᵀy. UUᵀ = I only if U is square.",
+      "Orthogonal matrix (square): U⁻¹ = Uᵀ, rows also orthonormal, det U = ±1."
+     ]
     },
     {
      "type": "example",
@@ -438,6 +627,10 @@
       "Check: y − ŷ = (−2, 2, 1)/9 is orthogonal to u₁ (−4 + 2 + 2 = 0) and u₂ (−2 + 4 − 2 = 0). ✓"
      ],
      "answer": "UUᵀ = (1/9)[5 4 2; 4 5 −2; 2 −2 8]; ŷ = (11/9, 7/9, 8/9)"
+    },
+    {
+     "type": "tip",
+     "text": "Columns that are orthogonal but not unit length give UᵀU = diagonal (the squared lengths), not I. Divide each column by its length first."
     }
    ]
   },
@@ -528,6 +721,26 @@
        "Projection is linear: proj<sub>W</sub>(2v) = 2 proj<sub>W</sub>(v)."
       ]
      ]
+    },
+    {
+     "type": "example",
+     "title": "Four quick traps",
+     "prompt": "(a) If ‖u + v‖² = ‖u‖² + ‖v‖², then u ⟂ v. (b) proj_W y depends on which orthogonal basis of W is used. (c) A square matrix with orthonormal columns satisfies UUᵀ = I. (d) Every orthogonal set is linearly independent.",
+     "steps": [
+      "(a) ‖u + v‖² = ‖u‖² + 2u·v + ‖v‖², so the equation forces u·v = 0. TRUE.",
+      "(b) ŷ is the unique closest point of W to y; every orthogonal basis gives the same ŷ. FALSE.",
+      "(c) Square and UᵀU = I ⇒ Uᵀ = U⁻¹ ⇒ UUᵀ = I. TRUE.",
+      "(d) {0, e₁} is orthogonal but dependent; the statement needs nonzero vectors. FALSE."
+     ],
+     "answer": "(a) T (b) F (c) T (d) F"
+    },
+    {
+     "type": "warn",
+     "text": "“Orthogonal matrix” requires both square shape and orthonormal (not just orthogonal) columns. A 3×2 matrix with orthonormal columns is not an orthogonal matrix, and UUᵀ ≠ I for it."
+    },
+    {
+     "type": "tip",
+     "text": "For projection statements, remember the two extreme cases: if y ∈ W then proj_W y = y; if y ∈ W⊥ then proj_W y = 0."
     }
    ]
   }

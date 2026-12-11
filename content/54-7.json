@@ -9,6 +9,10 @@
    "title": "Eigenvectors and eigenvalues",
    "blocks": [
     {
+     "type": "p",
+     "text": "Most vectors change direction when you multiply them by A. Eigenvectors are the special nonzero vectors that do not: A only stretches them, Av = λv, and the stretch factor λ is the eigenvalue. Knowing these directions makes A easy to understand and to raise to powers. Checking whether a given vector is an eigenvector is just one multiplication."
+    },
+    {
      "type": "def",
      "term": "Eigenvector / eigenvalue",
      "text": "A <b>nonzero</b> vector <b>x</b> with A<b>x</b> = λ<b>x</b> for some scalar λ. λ is then an eigenvalue of A (λ = 0 is allowed; <b>x</b> = <b>0</b> is not)."
@@ -32,6 +36,15 @@
      "type": "def",
      "term": "Eigenspace",
      "text": "For an eigenvalue λ, the eigenspace is Nul(A − λI): all eigenvectors for λ together with <b>0</b>. It is a subspace."
+    },
+    {
+     "type": "steps",
+     "title": "Verify an eigenvector or an eigenvalue",
+     "items": [
+      "Is v an eigenvector? Compute Av. It must be a multiple of v (and v ≠ 0); then λ = (Av)ᵢ/vᵢ for any nonzero entry vᵢ.",
+      "Is λ an eigenvalue? Check that A − λI is singular: det(A − λI) = 0, or a free variable when you row reduce A − λI.",
+      "For a matrix with a sparse row or column, expand det(A − λI) along it: the characteristic polynomial comes out factored."
+     ]
     },
     {
      "type": "example",
@@ -79,14 +92,44 @@
      "answer": "h = √2 (λ = 2 + √2) or h = −√2 (λ = 2 − √2)"
     },
     {
+     "type": "example",
+     "title": "One product per candidate",
+     "prompt": "A = [4 −1 −1; 2 1 −2; 2 −1 1]. Which of v = (1, 2, 1), w = (1, 0, 1), u = (1, 1, 0) are eigenvectors? Give the eigenvalues.",
+     "steps": [
+      "Av = (4 − 2 − 1, 2 + 2 − 2, 2 − 2 + 1) = (1, 2, 1) = 1·v ⇒ eigenvector, λ = 1.",
+      "Aw = (4 + 0 − 1, 2 + 0 − 2, 2 + 0 + 1) = (3, 0, 3) = 3·w ⇒ eigenvector, λ = 3.",
+      "Au = (4 − 1, 2 + 1, 2 − 1) = (3, 3, 1). The first two entries would need λ = 3, the last needs 3·0 = 1: impossible ⇒ not an eigenvector."
+     ],
+     "answer": "v (λ = 1) and w (λ = 3) are eigenvectors; u is not."
+    },
+    {
+     "type": "example",
+     "title": "Variant: is 5 an eigenvalue? (sparse row)",
+     "prompt": "Is 5 an eigenvalue of B = [2 0 0; 1 3 4; 5 0 1]? What are the eigenvalues?",
+     "steps": [
+      "Expand det(B − λI) along row 1, which has two zeros: (2 − λ)·det[3 − λ 4; 0 1 − λ].",
+      "The 2×2 block is triangular: (3 − λ)(1 − λ). So det(B − λI) = (2 − λ)(3 − λ)(1 − λ).",
+      "Eigenvalues 1, 2, 3; λ = 5 is not a root, so B − 5I is invertible."
+     ],
+     "answer": "No; the eigenvalues are 1, 2, 3."
+    },
+    {
      "type": "p",
      "text": "Geometric examples help: a rotation of ℝ² by 90° has no real eigenvectors (every vector turns); a reflection across a line has eigenvalue 1 on the line and −1 on the perpendicular line; a projection onto a line has eigenvalues 1 (the line) and 0 (the perpendicular line, its kernel)."
+    },
+    {
+     "type": "warn",
+     "text": "The zero vector is never an eigenvector (A0 = λ0 for every λ, which says nothing). But the eigenvalue λ = 0 is allowed: it means A is singular."
     }
    ]
   },
   {
    "title": "The characteristic equation",
    "blocks": [
+    {
+     "type": "p",
+     "text": "To find eigenvalues you need the numbers λ that make A − λI singular, i.e. the roots of the characteristic polynomial det(A − λI). For 2×2 and 3×3 matrices there are shortcut formulas using the trace (sum of the diagonal), the principal minors, and the determinant."
+    },
     {
      "type": "def",
      "term": "Characteristic polynomial",
@@ -105,6 +148,16 @@
      "type": "thm",
      "name": "Trace and determinant",
      "text": "Counting complex roots with multiplicity, the product of the eigenvalues is det A and their sum is tr A (sum of diagonal entries). In particular 0 is an eigenvalue ⇔ det A = 0 ⇔ A is singular."
+    },
+    {
+     "type": "steps",
+     "title": "Characteristic polynomial fast",
+     "items": [
+      "2×2: λ² − (tr A)λ + det A.",
+      "3×3: λ³ − (tr A)λ² + (sum of the three principal 2×2 minors)λ − det A. (This is det(λI − A); det(A − λI) is its negative.)",
+      "Triangular: product of (aᵢᵢ − λ). Sparse row or column: expand along it.",
+      "Check: the sum of the eigenvalues is tr A and their product is det A."
+     ]
     },
     {
      "type": "example",
@@ -154,6 +207,19 @@
      "answer": "λ = 5 and λ = −1 (double)"
     },
     {
+     "type": "example",
+     "title": "3×3 characteristic polynomial from trace, minors and det",
+     "prompt": "Find the characteristic polynomial and eigenvalues of A = [4 −1 −1; 2 1 −2; 2 −1 1].",
+     "steps": [
+      "tr A = 4 + 1 + 1 = 6.",
+      "Principal minors: rows/cols {1,2}: 4·1 − (−1)·2 = 6; {1,3}: 4·1 − (−1)·2 = 6; {2,3}: 1·1 − (−2)(−1) = −1. Sum = 11.",
+      "det A along row 1: 4·(1·1 − (−2)(−1)) − (−1)·(2·1 − (−2)·2) + (−1)·(2·(−1) − 1·2) = 4·(−1) + 6 + 4 = 6.",
+      "det(λI − A) = λ³ − 6λ² + 11λ − 6 = (λ − 1)(λ − 2)(λ − 3).",
+      "Check: 1 + 2 + 3 = 6 = tr A and 1·2·3 = 6 = det A ✓."
+     ],
+     "answer": "λ³ − 6λ² + 11λ − 6; eigenvalues 1, 2, 3."
+    },
+    {
      "type": "tip",
      "text": "Look for shortcuts before expanding: equal row sums give an eigenvector (1, …, 1); a rank-deficient A − cI gives the eigenvalue c with multiplicity at least n − rank; trace and det check the result."
     }
@@ -162,6 +228,10 @@
   {
    "title": "Eigenspaces and multiplicities",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Each eigenvalue λ comes with an eigenspace, Nul(A − λI): all its eigenvectors plus 0. Two numbers measure each eigenvalue: the algebraic multiplicity (how many times λ is a root of the characteristic polynomial) and the geometric multiplicity (the dimension of the eigenspace). The geometric one can be smaller, and that is exactly what breaks diagonalization."
+    },
     {
      "type": "steps",
      "title": "Eigenspace basis",
@@ -198,12 +268,36 @@
       "Diagonalizable ⇔ geometric = algebraic for λ = 2 ⇔ a = 0."
      ],
      "answer": "Diagonalizable iff a = 0"
+    },
+    {
+     "type": "example",
+     "title": "Geometric multiplicity from a rank",
+     "prompt": "A = [3 1 0 0; 0 3 0 0; 0 0 3 0; 0 0 0 5]. Find the algebraic and geometric multiplicity of λ = 3 and a basis of its eigenspace.",
+     "steps": [
+      "A is triangular: eigenvalues 3, 3, 3, 5. Algebraic multiplicity of 3 is 3.",
+      "A − 3I = [0 1 0 0; 0 0 0 0; 0 0 0 0; 0 0 0 2]: two nonzero independent rows ⇒ rank 2.",
+      "Geometric multiplicity = 4 − 2 = 2.",
+      "Equations: x₂ = 0, 2x₄ = 0; x₁, x₃ free ⇒ basis {e₁, e₃} = {(1, 0, 0, 0), (0, 0, 1, 0)}."
+     ],
+     "answer": "Algebraic 3, geometric 2; eigenspace basis {(1, 0, 0, 0), (0, 0, 1, 0)}."
+    },
+    {
+     "type": "warn",
+     "text": "An eigenspace never has dimension 0: if λ is an eigenvalue, A − λI is singular, so its null space contains a nonzero vector. If you get only the zero solution, your λ or your arithmetic is wrong."
+    },
+    {
+     "type": "tip",
+     "text": "Geometric multiplicity = n − rank(A − λI). You never need the full eigenspace to count it: just the rank."
     }
    ]
   },
   {
    "title": "Diagonalization",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Diagonalizing A means finding a basis of eigenvectors. In that basis A simply multiplies each coordinate by its eigenvalue, which is what A = PDP⁻¹ says: P holds the eigenvectors as columns and D the matching eigenvalues. It works exactly when the eigenspace dimensions add up to n."
+    },
     {
      "type": "def",
      "term": "Similar matrices",
@@ -293,12 +387,41 @@
       "P = [1 −1 −1; 1 1 0; 1 0 1], D = diag(5, −1, −1)."
      ],
      "answer": "A = PDP⁻¹ with P = [1 −1 −1; 1 1 0; 1 0 1], D = diag(5, −1, −1)"
+    },
+    {
+     "type": "example",
+     "title": "Diagonalize a 2×2",
+     "prompt": "Diagonalize A = [4 1; 2 3].",
+     "steps": [
+      "λ² − 7λ + 10 = (λ − 5)(λ − 2): eigenvalues 5 and 2 (distinct ⇒ diagonalizable).",
+      "λ = 5: A − 5I = [−1 1; 2 −2] ⇒ x₁ = x₂ ⇒ v₁ = (1, 1).",
+      "λ = 2: A − 2I = [2 1; 2 1] ⇒ 2x₁ + x₂ = 0 ⇒ v₂ = (1, −2).",
+      "P = [1 1; 1 −2], D = diag(5, 2). Check: A(1, −2) = (4 − 2, 2 − 6) = (2, −4) = 2(1, −2) ✓.",
+      "P⁻¹ = (1/(−3))[−2 −1; −1 1] = (1/3)[2 1; 1 −1]."
+     ],
+     "answer": "A = PDP⁻¹ with P = [1 1; 1 −2], D = diag(5, 2)."
+    },
+    {
+     "type": "example",
+     "title": "Variant: repeated eigenvalue that is still fine",
+     "prompt": "Is A = [2 0 1; 0 2 0; 0 0 3] diagonalizable? If so, give P and D.",
+     "steps": [
+      "Triangular: eigenvalues 2, 2, 3.",
+      "λ = 2 (algebraic 2): A − 2I = [0 0 1; 0 0 0; 0 0 1] has rank 1 ⇒ geometric multiplicity 3 − 1 = 2 = algebraic ✓. Basis: x₃ = 0 ⇒ e₁, e₂.",
+      "λ = 3: A − 3I = [−1 0 1; 0 −1 0; 0 0 0] ⇒ x₁ = x₃, x₂ = 0 ⇒ (1, 0, 1).",
+      "Three independent eigenvectors ⇒ diagonalizable: P = [1 0 1; 0 1 0; 0 0 1], D = diag(2, 2, 3)."
+     ],
+     "answer": "Yes: P = [1 0 1; 0 1 0; 0 0 1], D = diag(2, 2, 3)."
     }
    ]
   },
   {
    "title": "Powers via diagonalization",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Powers of a matrix are hard to compute directly, but powers of a diagonal matrix are trivial. Diagonalization moves the problem into the eigenvector basis, where Aᵏ just raises each eigenvalue to the k-th power. Long-run behaviour is then controlled by the largest eigenvalue."
+    },
     {
      "type": "thm",
      "name": "Powers",
@@ -313,6 +436,16 @@
     {
      "type": "tip",
      "text": "To compute Aᵏ<b>x</b> for one vector, skip P⁻¹: write <b>x</b> = c₁<b>v</b>₁ + ⋯ + cₙ<b>v</b>ₙ in eigenvectors; then Aᵏ<b>x</b> = c₁λ₁ᵏ<b>v</b>₁ + ⋯ + cₙλₙᵏ<b>v</b>ₙ. As k → ∞ the term with the largest |λ| dominates."
+    },
+    {
+     "type": "steps",
+     "title": "Computing Aᵏ or Aᵏx",
+     "items": [
+      "Diagonalize: A = PDP⁻¹, then Aᵏ = PDᵏP⁻¹ with Dᵏ = diag(λ₁ᵏ, …, λₙᵏ).",
+      "For one vector x: write x = c₁v₁ + ⋯ + cₙvₙ in eigenvectors; then Aᵏx = c₁λ₁ᵏv₁ + ⋯ + cₙλₙᵏvₙ (no P⁻¹ needed).",
+      "Limit of a 2×2 with eigenvalues 1 and μ, |μ| &lt; 1: lim Aᵏ = (A − μI)/(1 − μ).",
+      "Check with k = 1: the formula must give A (or Ax)."
+     ]
     },
     {
      "type": "example",
@@ -339,6 +472,32 @@
       "lim Aᵏ(1, 0) = (3/5, 2/5): the steady state, the eigenvector for λ = 1 scaled to sum 1."
      ],
      "answer": "lim Aᵏ = [3/5 3/5; 2/5 2/5]; lim Aᵏx₀ = (3/5, 2/5)"
+    },
+    {
+     "type": "example",
+     "title": "Aᵏx using eigenvector coordinates",
+     "prompt": "A = [4 1; 2 3] (eigenvectors (1, 1) for 5 and (1, −2) for 2). Find Aᵏx for x = (3, 0).",
+     "steps": [
+      "Write x = c₁(1, 1) + c₂(1, −2): c₁ + c₂ = 3, c₁ − 2c₂ = 0 ⇒ c₂ = 1, c₁ = 2.",
+      "Aᵏx = 2·5ᵏ(1, 1) + 1·2ᵏ(1, −2) = (2·5ᵏ + 2ᵏ, 2·5ᵏ − 2·2ᵏ).",
+      "Check k = 1: Ax = (12, 6) and the formula gives (10 + 2, 10 − 4) = (12, 6) ✓."
+     ],
+     "answer": "Aᵏx = (2·5ᵏ + 2ᵏ, 2·5ᵏ − 2ᵏ⁺¹)."
+    },
+    {
+     "type": "example",
+     "title": "Variant: long-run limit without eigenvectors",
+     "prompt": "A = [0.6 0.2; 0.4 0.8]. Find lim Aᵏ as k → ∞.",
+     "steps": [
+      "tr A = 1.4, det A = 0.48 − 0.08 = 0.4 ⇒ λ² − 1.4λ + 0.4 = (λ − 1)(λ − 0.4): eigenvalues 1 and μ = 0.4.",
+      "lim Aᵏ = (A − 0.4I)/(1 − 0.4) = [0.2 0.2; 0.4 0.4]/0.6 = [1/3 1/3; 2/3 2/3].",
+      "Why: (A − μI) kills the μ-eigenvector and multiplies the 1-eigenvector by 1 − μ, so dividing gives the projection onto the 1-eigenspace, which is what Aᵏ tends to."
+     ],
+     "answer": "lim Aᵏ = [1/3 1/3; 2/3 2/3]."
+    },
+    {
+     "type": "warn",
+     "text": "Aᵏ = PDᵏP⁻¹, not PᵏDᵏP⁻ᵏ and not Pᵏ·D·P⁻¹. Only the diagonal matrix gets the power."
     }
    ]
   },
@@ -387,14 +546,33 @@
      ]
     },
     {
+     "type": "example",
+     "title": "A 2×2 that cannot be diagonalized",
+     "prompt": "Show A = [3 1; −1 1] is not diagonalizable.",
+     "steps": [
+      "tr A = 4, det A = 3 + 1 = 4 ⇒ λ² − 4λ + 4 = (λ − 2)²: λ = 2 with algebraic multiplicity 2.",
+      "A − 2I = [1 1; −1 −1] has rank 1 ⇒ geometric multiplicity 2 − 1 = 1.",
+      "Only one independent eigenvector, (−1, 1), in ℝ² ⇒ no eigenvector basis ⇒ not diagonalizable."
+     ],
+     "answer": "Not diagonalizable: λ = 2 has a 1-dimensional eigenspace."
+    },
+    {
      "type": "warn",
      "text": "A matrix can be invertible and not diagonalizable ([1 1; 0 1]) or diagonalizable and not invertible (diag(0, 1)). Don't mix the two questions."
+    },
+    {
+     "type": "tip",
+     "text": "Shortcut for 2×2: a repeated eigenvalue λ gives a diagonalizable matrix only if A = λI. Any other 2×2 with a repeated eigenvalue fails."
     }
    ]
   },
   {
    "title": "Similarity invariants and True/False",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Similar matrices (B = P⁻¹AP) describe the same linear map in different bases, so they share every number that does not depend on the basis: characteristic polynomial, eigenvalues with multiplicities, trace, determinant, rank. Eigenvectors are not shared: they change with the basis."
+    },
     {
      "type": "table",
      "head": [
@@ -414,6 +592,16 @@
        "dimension of each eigenspace",
        "entries, symmetry"
       ]
+     ]
+    },
+    {
+     "type": "steps",
+     "title": "Similar or not?",
+     "items": [
+      "Compare trace and determinant (and rank). Any difference ⇒ not similar.",
+      "Same characteristic polynomial with distinct eigenvalues ⇒ both are similar to the same diagonal D ⇒ similar.",
+      "Repeated eigenvalue: also compare geometric multiplicities (rank of A − λI).",
+      "Only cI is similar to cI."
      ]
     },
     {
@@ -459,6 +647,10 @@
     {
      "type": "p",
      "text": "Any matrix similar to A shares all of these numbers, because similar matrices have the same characteristic polynomial. So to show two matrices are NOT similar, find one invariant that differs (trace, det, rank, an eigenspace dimension); to show they ARE similar, the safest route is to show both are diagonalizable with the same eigenvalues."
+    },
+    {
+     "type": "warn",
+     "text": "Equal eigenvalues do not prove similarity: [1 1; 0 1] and I both have eigenvalues 1, 1, but only I is similar to I."
     }
    ]
   },
@@ -554,6 +746,26 @@
        "[1 1; 0 2]: (1, 0) is an eigenvector of A but not of Aᵀ."
       ]
      ]
+    },
+    {
+     "type": "example",
+     "title": "Four quick traps",
+     "prompt": "(a) If A is diagonalizable, so is A². (b) If 0 is an eigenvalue of A, A is not invertible. (c) A and Aᵀ have the same eigenvalues. (d) A and Aᵀ have the same eigenvectors.",
+     "steps": [
+      "(a) A = PDP⁻¹ ⇒ A² = PD²P⁻¹ with D² diagonal. TRUE.",
+      "(b) Av = 0v for some v ≠ 0 ⇒ Nul A ≠ {0}. TRUE.",
+      "(c) det(Aᵀ − λI) = det((A − λI)ᵀ) = det(A − λI). TRUE.",
+      "(d) A = [1 1; 0 2] has eigenvector (1, 0) for λ = 1, but Aᵀ = [1 0; 1 2] sends (1, 0) to (1, 1). FALSE."
+     ],
+     "answer": "(a) T (b) T (c) T (d) F"
+    },
+    {
+     "type": "warn",
+     "text": "Diagonalizable and invertible are independent properties. Do not argue one from the other."
+    },
+    {
+     "type": "tip",
+     "text": "For every statement, first ask: is it about eigenvalues (shared by similar matrices) or about eigenvectors (not shared)? That splits most of the table."
     }
    ]
   }

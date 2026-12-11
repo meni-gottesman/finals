@@ -9,6 +9,10 @@
    "title": "Bases and the Spanning Set Theorem",
    "blocks": [
     {
+     "type": "p",
+     "text": "A basis of a space is a set of building blocks with no waste: enough vectors to build everything (spanning) and none that can be built from the others (independent). Every space you meet has many bases, but they all have the same number of vectors, the dimension. Once you know the dimension, checking a candidate basis becomes a single test."
+    },
+    {
      "type": "def",
      "term": "Linear independence in V",
      "text": "Same as in ℝⁿ: c₁<b>v</b>₁ + ⋯ + cₚ<b>v</b>ₚ = <b>0</b> only for all cᵢ = 0. For functions or polynomials, '= 0' means the zero function (equal for every t)."
@@ -27,6 +31,16 @@
        "type": "p",
        "text": "Any combination using <b>v</b>ₖ can be rewritten by substituting <b>v</b>ₖ = (combination of the others). Keep removing redundant vectors until the set is independent."
       }
+     ]
+    },
+    {
+     "type": "steps",
+     "title": "Is a given set a basis of V?",
+     "items": [
+      "Count: a basis of an n-dimensional space has exactly n vectors. Wrong count ⇒ not a basis.",
+      "Right count ⇒ by the Basis Theorem, independence alone (or spanning alone) is enough.",
+      "n vectors in ℝⁿ: basis ⇔ det ≠ 0. Polynomials or matrices: write their coefficient vectors first.",
+      "To shrink a spanning set to a basis: keep the pivot columns (Spanning Set Theorem)."
      ]
     },
     {
@@ -69,14 +83,35 @@
      "answer": "Basis of H: {(−1,0,1,0), (2,1,0,1)}, dim 2; extended basis {h₁, h₂, e₁, e₂}"
     },
     {
+     "type": "example",
+     "title": "Polynomial basis with a parameter",
+     "prompt": "For which h is {1 + t + 2t², 2 + ht + t², 1 − t + t²} a basis of ℙ₂?",
+     "steps": [
+      "dim ℙ₂ = 3 and we have 3 polynomials, so basis ⇔ independent ⇔ det of the coefficient vectors ≠ 0.",
+      "Coefficient vectors (constant, t, t²) as columns: M = [1 2 1; 1 h −1; 2 1 1].",
+      "Expand along column 2 using h’s cofactor: C₂₂ = +det[1 1; 2 1] = −1; with h = 0 the determinant is 1·(0 + 1) − 2·(1 + 2) + 1·(1 − 0) = −4.",
+      "det M = h·(−1) + (−4) = −h − 4, zero only at h = −4.",
+      "Check h = −4: (1 + t + 2t²) + (2 − 4t + t²) = 3 − 3t + 3t² = 3(1 − t + t²), a dependence relation ✓."
+     ],
+     "answer": "A basis for every h ≠ −4."
+    },
+    {
      "type": "tip",
      "text": "Two views of a basis: as small as possible while spanning (remove redundant vectors with the Spanning Set Theorem), and as large as possible while independent (any independent set can be extended by adding vectors not already in its span)."
+    },
+    {
+     "type": "warn",
+     "text": "A spanning set is not automatically a basis, and an independent set is not automatically a basis. Only when the number of vectors equals the dimension does one property give the other."
     }
    ]
   },
   {
    "title": "Coordinates and isomorphism",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Once a basis is fixed, every vector has a unique “address”: the list of weights that builds it from the basis. These coordinates turn any space (polynomials, matrices) into ordinary ℝⁿ, so every question can be answered with the row-reduction tools you already know."
+    },
     {
      "type": "thm",
      "name": "Unique Representation Theorem",
@@ -91,6 +126,16 @@
     {
      "type": "p",
      "text": "In ℝⁿ with P<sub>ℬ</sub> = [<b>b</b>₁ ⋯ <b>b</b>ₙ] (the change-of-coordinates matrix from ℬ to standard): <b>x</b> = P<sub>ℬ</sub>[<b>x</b>]<sub>ℬ</sub> and [<b>x</b>]<sub>ℬ</sub> = P<sub>ℬ</sub>⁻¹<b>x</b>."
+    },
+    {
+     "type": "steps",
+     "title": "Finding [x]ℬ",
+     "items": [
+      "Set up x = c₁b₁ + ⋯ + cₙbₙ (polynomials: match the coefficients of 1, t, t², …).",
+      "Solve first the equations that involve only one cᵢ, then substitute: sparse bases need no elimination.",
+      "Otherwise row reduce [b₁ ⋯ bₙ | x].",
+      "Check: rebuild x from the weights."
+     ]
     },
     {
      "type": "example",
@@ -141,14 +186,37 @@
      "answer": "Yes, it is a basis"
     },
     {
+     "type": "example",
+     "title": "Sparse basis: one weight per row",
+     "prompt": "ℬ = {(1, 0, 2), (−1, 1, 0), (0, 0, 1)}, x = (3, −2, 5). Find [x]ℬ.",
+     "steps": [
+      "Equations: c₁ − c₂ = 3 (row 1), c₂ = −2 (row 2), 2c₁ + c₃ = 5 (row 3).",
+      "Row 2: c₂ = −2. Row 1: c₁ = 3 + c₂ = 1. Row 3: c₃ = 5 − 2c₁ = 3.",
+      "Check: 1·(1, 0, 2) − 2·(−1, 1, 0) + 3·(0, 0, 1) = (3, −2, 5) ✓."
+     ],
+     "answer": "[x]ℬ = (1, −2, 3)."
+    },
+    {
      "type": "p",
      "text": "Why coordinates are trustworthy: the coordinate map is linear, one-to-one and onto (an isomorphism). Linear maps send relations to relations, and one-to-one maps cannot create new ones, so a set is independent in V exactly when its coordinate vectors are independent in ℝⁿ, and it spans V exactly when they span ℝⁿ."
+    },
+    {
+     "type": "warn",
+     "text": "The order of the basis matters: [x]ℬ lists the weights in the order of b₁, b₂, …. And x = Pℬ[x]ℬ, so [x]ℬ = Pℬ⁻¹x, not Pℬx."
+    },
+    {
+     "type": "tip",
+     "text": "Always rebuild x from your coordinates: c₁b₁ + ⋯ + cₙbₙ must equal x. It takes seconds and catches every sign error."
     }
    ]
   },
   {
    "title": "Dimension",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Dimension counts the vectors in any basis: the number of independent directions in a space. For a matrix, the pivots tell everything: rank = number of pivots = dim Col A = dim Row A, and the free variables give dim Nul A. The Rank Theorem ties these together: rank + nullity = number of columns."
+    },
     {
      "type": "thm",
      "name": "All bases have the same size",
@@ -189,6 +257,16 @@
      "text": "Rank is at most min(m, n). Combined with the rank theorem this answers almost every dimension question: e.g. a 6×9 matrix has rank ≤ 6, so dim Nul A ≥ 3."
     },
     {
+     "type": "steps",
+     "title": "Dimension questions from the rank r",
+     "items": [
+      "Find r = number of pivots (from an echelon form or from the given facts).",
+      "dim Col A = dim Row A = r; dim Nul A = n − r (n = columns); dim Nul Aᵀ = m − r (m = rows).",
+      "Existence for every b ⇔ r = m. Uniqueness / independent columns ⇔ r = n.",
+      "r ≤ min(m, n) always."
+     ]
+    },
+    {
      "type": "example",
      "title": "Rank theorem consequences",
      "prompt": "A is 5×7 with rank 5. Find dim Nul A, dim Col A, dim Row A, dim Nul Aᵀ. Is Ax = b always consistent?",
@@ -224,14 +302,34 @@
      "answer": "(a) No (b) Yes (c) rank 4, dim Col Aᵀ = 4, not invertible"
     },
     {
+     "type": "example",
+     "title": "Everything from one given dimension",
+     "prompt": "A is 6×4 and dim Nul Aᵀ = 3. Find rank A, dim Nul A, dim Row A. Are the columns of A independent? Is Ax = b consistent for every b?",
+     "steps": [
+      "Aᵀ is 4×6, so rank–nullity for Aᵀ: rank Aᵀ + dim Nul Aᵀ = 6 ⇒ rank Aᵀ = 3. And rank A = rank Aᵀ = 3.",
+      "dim Nul A = 4 − 3 = 1; dim Row A = dim Col A = 3.",
+      "Columns independent ⇔ rank = 4 columns; 3 &lt; 4 ⇒ dependent.",
+      "Consistent for every b ⇔ rank = 6 rows; 3 &lt; 6 ⇒ no."
+     ],
+     "answer": "rank 3, dim Nul A = 1, dim Row A = 3; columns dependent; Ax = b not always consistent."
+    },
+    {
      "type": "tip",
      "text": "Two numbers decide almost everything: rank r and the shape m×n. Then dim Col A = dim Row A = r, dim Nul A = n − r, dim Nul Aᵀ = m − r. Onto ⇔ r = m; one-to-one ⇔ r = n."
+    },
+    {
+     "type": "warn",
+     "text": "The Rank Theorem uses n = the number of columns, never the number of rows. For dim Nul Aᵀ use the number of rows of A."
     }
    ]
   },
   {
    "title": "Change of basis",
    "blocks": [
+    {
+     "type": "p",
+     "text": "The same vector has different coordinates in different bases. A change-of-coordinates matrix P𝒞←ℬ converts one list into the other: [x]𝒞 = P𝒞←ℬ[x]ℬ. Its columns are the old basis vectors written in the new basis."
+    },
     {
      "type": "def",
      "term": "Change-of-coordinates matrix",
@@ -251,6 +349,16 @@
     {
      "type": "tip",
      "text": "Read the subscript right to left: P<sub>𝒞←ℬ</sub> eats ℬ-coordinates and outputs 𝒞-coordinates. Its columns are the OLD basis (ℬ) written in the NEW basis (𝒞). The easy one is P<sub>ℰ←ℬ</sub> = B (basis vectors in standard coordinates)."
+    },
+    {
+     "type": "steps",
+     "title": "Computing P𝒞←ℬ",
+     "items": [
+      "If each bⱼ is given as a combination of the cᵢ: those weights are column j of P𝒞←ℬ, no computation.",
+      "In ℝⁿ: row reduce [C | B] (new basis on the left) to [I | P𝒞←ℬ], i.e. P𝒞←ℬ = C⁻¹B.",
+      "Convert: [x]𝒞 = P𝒞←ℬ[x]ℬ. The reverse direction is the inverse: Pℬ←𝒞 = (P𝒞←ℬ)⁻¹.",
+      "Check one column: the weights in column j must rebuild bⱼ from c₁, c₂, …."
+     ]
     },
     {
      "type": "example",
@@ -283,6 +391,30 @@
      "answer": "[p]<sub>𝒞</sub> = (6, −5, 2)"
     },
     {
+     "type": "example",
+     "title": "Change of basis in ℝ² with the 2×2 inverse",
+     "prompt": "ℬ = {(1, 2), (1, 3)}, 𝒞 = {(1, 1), (2, 1)}. Find P𝒞←ℬ and [x]𝒞 for [x]ℬ = (2, −1).",
+     "steps": [
+      "C = [1 2; 1 1], det C = 1 − 2 = −1, C⁻¹ = (1/(−1))[1 −2; −1 1] = [−1 2; 1 −1].",
+      "P𝒞←ℬ = C⁻¹B = [−1 2; 1 −1][1 1; 2 3] = [−1 + 4, −1 + 6; 1 − 2, 1 − 3] = [3 5; −1 −2].",
+      "Check column 1: 3(1, 1) − 1(2, 1) = (1, 2) = b₁ ✓.",
+      "[x]𝒞 = [3 5; −1 −2](2, −1) = (6 − 5, −2 + 2) = (1, 0).",
+      "Check: x = 2b₁ − b₂ = (2, 4) − (1, 3) = (1, 1) = 1·c₁ + 0·c₂ ✓."
+     ],
+     "answer": "P𝒞←ℬ = [3 5; −1 −2], [x]𝒞 = (1, 0)."
+    },
+    {
+     "type": "example",
+     "title": "Variant: basis vectors given in terms of the other basis",
+     "prompt": "b₁ = 2c₁ + c₂ and b₂ = −c₁ + 3c₂. Find P𝒞←ℬ, Pℬ←𝒞, and [x]𝒞 for [x]ℬ = (1, 2).",
+     "steps": [
+      "Columns of P𝒞←ℬ are [b₁]𝒞 = (2, 1) and [b₂]𝒞 = (−1, 3): P𝒞←ℬ = [2 −1; 1 3].",
+      "[x]𝒞 = [2 −1; 1 3](1, 2) = (2 − 2, 1 + 6) = (0, 7).",
+      "Pℬ←𝒞 = (P𝒞←ℬ)⁻¹ = (1/7)[3 1; −1 2] (det = 6 + 1 = 7)."
+     ],
+     "answer": "P𝒞←ℬ = [2 −1; 1 3], Pℬ←𝒞 = (1/7)[3 1; −1 2], [x]𝒞 = (0, 7)."
+    },
+    {
      "type": "p",
      "text": "This is Taylor's formula around t = −1 in disguise: writing p in powers of (1 + t) is exactly changing to the basis 𝒞."
     }
@@ -291,6 +423,20 @@
   {
    "title": "True/False on bases, dimension and rank",
    "blocks": [
+    {
+     "type": "p",
+     "text": "True/False questions on bases and dimension are counting questions. Know the dimensions of the standard spaces, the facts “more than n vectors ⇒ dependent, fewer than n ⇒ cannot span”, and the Rank Theorem, and almost every statement is decided in one line."
+    },
+    {
+     "type": "steps",
+     "title": "Answering a dimension True/False",
+     "items": [
+      "Recall: dim ℝⁿ = n, dim ℙₙ = n + 1, dim Mₘₓₙ = mn.",
+      "In an n-dimensional space: more than n vectors ⇒ dependent; fewer than n ⇒ do not span; exactly n ⇒ independent ⇔ spanning.",
+      "For matrices: rank ≤ min(m, n), rank + dim Nul = n.",
+      "ℝᵏ is never a subspace of ℝⁿ for k &lt; n (different sizes of vectors)."
+     ]
+    },
     {
      "type": "example",
      "title": "Lay 4.5-style True/False",
@@ -307,8 +453,25 @@
      "answer": "(a) T (b) F (c) F (d) T (e) T (f) T (g) F"
     },
     {
+     "type": "example",
+     "title": "Five more True/False",
+     "prompt": "(a) If dim V = 3, any 4 vectors in V are dependent. (b) If 3 vectors span ℝ³, they form a basis of ℝ³. (c) ℝ² is a subspace of ℝ³. (d) A 4×5 matrix can have rank 5. (e) dim ℙ₃ = 3.",
+     "steps": [
+      "(a) More vectors than the dimension ⇒ dependent. TRUE.",
+      "(b) Exactly 3 = dim ℝ³ vectors that span ⇒ basis (Basis Theorem). TRUE.",
+      "(c) Vectors of ℝ² have 2 entries, so they are not in ℝ³ at all. (The plane x₃ = 0 looks like ℝ² but is a different set.) FALSE.",
+      "(d) rank ≤ min(4, 5) = 4. FALSE.",
+      "(e) {1, t, t², t³} is a basis: dim ℙ₃ = 4. FALSE."
+     ],
+     "answer": "(a) T (b) T (c) F (d) F (e) F"
+    },
+    {
      "type": "tip",
      "text": "Dimension counting rules: independent sets have ≤ dim V vectors; spanning sets have ≥ dim V; a basis has exactly dim V; with exactly dim V vectors, independent ⇔ spanning."
+    },
+    {
+     "type": "warn",
+     "text": "dim ℙₙ = n + 1, not n: the constant 1 is one of the basis vectors."
     }
    ]
   },
@@ -384,6 +547,10 @@
       "Geometrically, ℬ is the standard grid rotated by 45° and stretched by √2; (4, 1) are the coordinates of the same point read on that grid."
      ],
      "answer": "[x]<sub>ℬ</sub> = (4, 1)"
+    },
+    {
+     "type": "tip",
+     "text": "Quick dimension formula: dimension = (number of free parameters in the general element) = (dimension of the big space) − (number of independent linear conditions)."
     }
    ]
   },
@@ -469,6 +636,26 @@
        "Pivot in every row."
       ]
      ]
+    },
+    {
+     "type": "example",
+     "title": "Four quick traps",
+     "prompt": "(a) If dim V = n and n vectors span V, they form a basis. (b) rank A = rank Aᵀ. (c) A 3×3 matrix of rank 2 has dim Nul A = 2. (d) The pivot columns of RREF(A) form a basis of Col A.",
+     "steps": [
+      "(a) Basis Theorem: n spanning vectors in an n-dimensional space are a basis. TRUE.",
+      "(b) dim Col A = dim Row A = number of pivots. TRUE.",
+      "(c) dim Nul A = 3 − 2 = 1. FALSE.",
+      "(d) Row operations change the column space; use the pivot columns of A itself. FALSE."
+     ],
+     "answer": "(a) T (b) T (c) F (d) F"
+    },
+    {
+     "type": "warn",
+     "text": "“A basis is a spanning set that is as large as possible” is false: a basis is a spanning set that is as small as possible, or an independent set that is as large as possible."
+    },
+    {
+     "type": "tip",
+     "text": "If a statement mentions both a count of vectors and the dimension, compare the two numbers first. That comparison decides most items in this table."
     }
    ]
   }
