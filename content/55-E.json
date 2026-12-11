@@ -367,6 +367,22 @@
      "answer": "b = 30. Always do the check. Some givens have no answer at all: gcd 4 and lcm 30 is impossible, because the gcd must divide the lcm."
     },
     {
+     "type": "example",
+     "title": "count triples with a given lcm, prime by prime",
+     "prompt": "How many ordered triples (a, b, c) of positive integers have lcm(a, b, c) = 40?",
+     "steps": [
+      "40 = 2³·5. Each of a, b, c is a divisor 2ⁱ5ʲ, and the lcm takes the max exponent prime by prime, so the two primes are independent. — multiply the counts per prime",
+      "Prime 2: exponents (i₁, i₂, i₃) in {0, …, 3} with max exactly 3: all choices 4³ = 64 minus those with max ≤ 2, 3³ = 27, giving 37.",
+      "Prime 5: exponents in {0, 1} with max exactly 1: 2³ − 1³ = 7.",
+      "Total 37 · 7."
+     ],
+     "answer": "259"
+    },
+    {
+     "type": "tip",
+     "text": "“max exactly e” counts: (e + 1)ᵏ − eᵏ for k numbers. For gcd use “min exactly 0”, the same trick from the bottom."
+    },
+    {
      "type": "warn",
      "text": "<b>Wrong:</b> gcd takes the bigger exponents. <b>Right:</b> gcd takes the smaller (min), lcm takes the bigger (max). (the gcd has to fit inside both numbers; the lcm has to contain both)"
     },
@@ -551,6 +567,42 @@
       "Check: 1008 − 990 = 18 ✓"
      ],
      "answer": "18 = 4·252 − 5·198"
+    },
+    {
+     "type": "example",
+     "title": "count solutions of ax + by = c in nonnegative integers",
+     "prompt": "How many pairs of nonnegative integers (x, y) satisfy 6x + 15y = 393?",
+     "steps": [
+      "gcd(6, 15) = 3 and 3 | 393, so solutions exist. Divide by 3: 2x + 5y = 131. — if gcd ∤ c, the answer is 0",
+      "Parity: 2x is even and 131 is odd, so 5y must be odd, so y is odd. — the general solution steps y by 2 (= 6/gcd) and x by 5",
+      "y ≥ 0 and x ≥ 0 means 5y ≤ 131, y ≤ 26. Odd y: 1, 3, …, 25, which is 13 values, each giving x = (131 − 5y)/2 ≥ 0.",
+      "Check the ends: y = 1, x = 63; y = 25, x = 3."
+     ],
+     "answer": "13"
+    },
+    {
+     "type": "example",
+     "title": "positive solutions via an inverse",
+     "prompt": "How many pairs of positive integers satisfy 23x + 13y = 400? List them.",
+     "steps": [
+      "Reduce mod 13 to pin down x: 23 ≡ 10 and 400 = 13·30 + 10, so 10x ≡ 10, so x ≡ 1 (mod 13) (10 is invertible mod 13). — reduce mod the other coefficient",
+      "x ≥ 1 and 23x &lt; 400 give x ≤ 17. So x = 1 or x = 14.",
+      "x = 1: y = (400 − 23)/13 = 377/13 = 29. x = 14: y = (400 − 322)/13 = 78/13 = 6.",
+      "Bézout check of the method: 23·4 − 13·7 = 1, so solutions exist for every right-hand side."
+     ],
+     "answer": "2 pairs: (1, 29) and (14, 6)"
+    },
+    {
+     "type": "example",
+     "title": "normalize Bézout coefficients",
+     "prompt": "Find s, t with 462s + 165t = gcd(462, 165), then give the solution with 0 ≤ s &lt; 165/gcd.",
+     "steps": [
+      "Euclid: 462 = 2·165 + 132; 165 = 1·132 + 33; 132 = 4·33 + 0. gcd = 33.",
+      "Back-substitute: 33 = 165 − 132 = 165 − (462 − 2·165) = 3·165 − 1·462. So s = −1, t = 3.",
+      "All solutions: s = −1 + 5k, t = 3 − 14k (steps 165/33 = 5 and 462/33 = 14). — add b/d to s, subtract a/d from t",
+      "k = 1: s = 4, t = −11. Check: 462·4 − 165·11 = 1848 − 1815 = 33. ✓"
+     ],
+     "answer": "s = 4, t = −11"
     }
    ]
   },
@@ -750,6 +802,22 @@
      "answer": "x = 3, 10, 17, 24, 31, 38. Check: 18·3 = 54 = 42 + 12 ✓ and 18·38 = 684 = 16·42 + 12 ✓."
     },
     {
+     "type": "example",
+     "title": "which have inverses, and how many solutions?",
+     "prompt": "(a) Mod 36, which of 5, 9, 14, 21, 25, 33 have inverses? (b) Solve 9x ≡ 6 (mod 21).",
+     "steps": [
+      "(a) a has an inverse mod 36 ⇔ gcd(a, 36) = 1. gcds: 5→1, 9→9, 14→2, 21→3, 25→1, 33→3. So only 5 and 25. — no need to find the inverses",
+      "(b) d = gcd(9, 21) = 3 and 3 | 6, so there are exactly 3 solutions mod 21.",
+      "Divide by 3: 3x ≡ 2 (mod 7). 3⁻¹ ≡ 5 (mod 7) since 15 ≡ 1. x ≡ 10 ≡ 3 (mod 7).",
+      "Lift to mod 21: x = 3, 10, 17. Check 9·10 = 90 = 4·21 + 6. ✓"
+     ],
+     "answer": "(a) 5 and 25; (b) x ≡ 3, 10, 17 (mod 21)"
+    },
+    {
+     "type": "tip",
+     "text": "Number of solutions of ax ≡ b (mod m) in {0, …, m − 1}: 0 if gcd(a, m) ∤ b, otherwise exactly gcd(a, m), spaced m/gcd apart. Check one solution by multiplying back."
+    },
+    {
      "type": "warn",
      "text": "<b>Wrong:</b> dividing 6x ≡ 4 (mod 8) by 2 to get 3x ≡ 2 (mod 8). <b>Right:</b> 3x ≡ 2 (mod 4), so x = 2 or 6 mod 8. (You must divide the modulus too. The wrong version only finds x = 6 and loses x = 2.)"
     },
@@ -840,6 +908,17 @@
       "Now p divides both a and b, contradicting lowest terms."
      ],
      "answer": "p | a; √p is irrational"
+    },
+    {
+     "type": "example",
+     "title": "possible values of a gcd of two linear expressions",
+     "prompt": "As n ranges over the integers, which values can gcd(3n + 1, n + 5) take? Which is the smallest positive n giving the largest value?",
+     "steps": [
+      "Let d = gcd(3n + 1, n + 5). d divides every combination, in particular 3(n + 5) − (3n + 1) = 14. So d ∈ {1, 2, 7, 14}. — eliminate n",
+      "Each is attained: n = 0 gives gcd(1, 5) = 1; n = 1 gives gcd(4, 6) = 2; n = 2 gives gcd(7, 7) = 7.",
+      "14 needs 14 | n + 5 and 14 | 3n + 1. n ≡ 9 (mod 14) gives n + 5 ≡ 0 and 3n + 1 = 28 ≡ 0. Smallest positive: n = 9 (gcd(28, 14) = 14)."
+     ],
+     "answer": "Values {1, 2, 7, 14}; 14 first at n = 9."
     },
     {
      "type": "warn",

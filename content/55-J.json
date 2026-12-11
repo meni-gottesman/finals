@@ -162,6 +162,22 @@
       "Add: 21 − 105 + 21."
      ],
      "answer": "−63"
+    },
+    {
+     "type": "example",
+     "title": "coefficient when one factor has x and 1/x",
+     "prompt": "Find the coefficient of x³ in (x + 1/x)³(1 + x)⁵.",
+     "steps": [
+      "Expand the awkward factor fully: (x + 1/x)³ = Σⱼ C(3, j)x³⁻²ʲ = x³ + 3x + 3x⁻¹ + x⁻³. — only 4 terms",
+      "Each term xᵉ needs x³⁻ᵉ from (1 + x)⁵, whose coefficient is C(5, 3 − e).",
+      "e = 3: 1·C(5, 0) = 1. e = 1: 3·C(5, 2) = 30. e = −1: 3·C(5, 4) = 15. e = −3: would need x⁶ from (1 + x)⁵, impossible.",
+      "Total 1 + 30 + 15 = 46."
+     ],
+     "answer": "46"
+    },
+    {
+     "type": "tip",
+     "text": "Check any coefficient answer with x = 1: the sum of all coefficients of (a + b)ⁿ is (a + b)ⁿ evaluated at 1. And the exponents of the two parts in each term must add to n."
     }
    ]
   },
@@ -323,6 +339,18 @@
       "Check n = 3, m = 3: k = 0 gives 1·1·8 = 8, k = 1 gives 3·2·2 = 12; total 20 = C(6, 3)."
      ],
      "answer": "Both sides count m-person selections from n couples."
+    },
+    {
+     "type": "example",
+     "title": "evaluate Σ k(k − 1)C(n, k) by counting",
+     "prompt": "Evaluate Σₖ₌₀⁷ k(k − 1)·C(7, k).",
+     "steps": [
+      "Count: from 7 people choose a team of any size k, then a captain and a different vice-captain from the team: Σ C(7, k)·k(k − 1). — left side",
+      "Other order: choose the captain (7), the vice-captain (6), then any subset of the other 5 to complete the team: 7·6·2⁵. — right side",
+      "So Σ k(k − 1)C(n, k) = n(n − 1)2ⁿ⁻². Here 42·32 = 1344.",
+      "Algebra check: differentiate (1 + x)ⁿ twice and put x = 1: n(n − 1)2ⁿ⁻². ✓"
+     ],
+     "answer": "1344"
     }
    ]
   },
@@ -434,6 +462,22 @@
      "answer": "460"
     },
     {
+     "type": "example",
+     "title": "stars and bars with an even variable and an upper bound",
+     "prompt": "(a) In how many ways can 10 identical coins go to 4 children with every child getting at least one? (b) How many integer solutions has x₁ + x₂ + x₃ = 10 with x₁ ≥ 2, x₂ ≥ 0 even, 0 ≤ x₃ ≤ 3?",
+     "steps": [
+      "(a) Give each child 1 first; 6 coins remain for 4 children freely: C(6 + 3, 3) = C(9, 3) = 84. — 6 stars, 3 bars",
+      "Same as the shortcut for “each box at least one”: C(n − 1, k − 1) = C(9, 3) = 84. ✓",
+      "(b) Sum over the small variable x₂ = 2m and count (x₁, x₃) with x₁ ≥ 2, 0 ≤ x₃ ≤ 3 and x₁ + x₃ = 10 − 2m: x₃ can be anything from 0 to min(3, 8 − 2m).",
+      "m = 0: 4; m = 1: 4; m = 2: 4; m = 3: x₃ ≤ 2, 3; m = 4: x₃ = 0, 1. Total 16."
+     ],
+     "answer": "(a) 84; (b) 16"
+    },
+    {
+     "type": "warn",
+     "text": "Lower bounds are handled by pre-giving (substitute yᵢ = xᵢ − aᵢ). Upper bounds and parity are not: either sum over the restricted variable as above, or use inclusion–exclusion on the upper bounds."
+    },
+    {
      "type": "warn",
      "text": "<b>Wrong:</b> 9 identical pencils to 4 students is C(12, 4) or C(13, 4). <b>Right:</b> 4 students means 3 bars, so C(9 + 3, 3) = C(12, 3) = 220. (The bottom number is either the bars, n − 1, or the stars, r. Never n.)"
     },
@@ -454,6 +498,10 @@
   {
    "title": "Permutations with repeated letters",
    "blocks": [
+    {
+     "type": "p",
+     "text": "When some objects are identical, swapping them produces the same arrangement, so the n! orderings overcount. Divide by the factorial of each repeat count. Extra conditions reuse the arrangement tools: “together” means glue the block, “no two together” means arrange the others first and drop the repeated letters into the gaps."
+    },
     {
      "type": "thm",
      "name": "Arrangements with repeated objects",
@@ -513,6 +561,23 @@
       "Same answer step by step: C(9, 3) for student A, then C(6, 3) for B, then C(3, 3) for C: 84·20·1 = 1680."
      ],
      "answer": "1680"
+    },
+    {
+     "type": "example",
+     "title": "glue, gaps and sub-words",
+     "prompt": "(a) How many arrangements of COMMITTEE have the two M’s together? (b) How many arrangements of BANANA have no two A’s adjacent? (c) How many strings of length 3 can be formed from the letters of BANANA (each letter used at most as often as it appears)?",
+     "steps": [
+      "(a) COMMITTEE: C, O, M², I, T², E² (9 letters, 9!/(2!2!2!) = 45360 in all). Glue MM into one block: 8 units with T² and E²: 8!/(2!·2!) = 10080.",
+      "(b) Arrange the non-A letters B, N, N: 3!/2! = 3 ways. They create 4 gaps (_ B _ N _ N _). Put the 3 A’s in 3 different gaps: C(4, 3) = 4. Total 3·4 = 12. — gap method",
+      "(c) Available: A ×3, N ×2, B ×1. Split by letter pattern. All different (B, A, N): 3! = 6.",
+      "Two equal + one different: the pair is AA or NN (2 choices), the other letter is one of the remaining 2, and its position is one of 3: 2·2·3 = 12. Three equal: only AAA, 1.",
+      "6 + 12 + 1 = 19."
+     ],
+     "answer": "(a) 10080; (b) 12; (c) 19"
+    },
+    {
+     "type": "tip",
+     "text": "For “no two X adjacent”: arrange everything else first, count the gaps (one more than the number of letters placed), then choose gaps for the X’s. If there are more X’s than gaps, the answer is 0."
     },
     {
      "type": "warn",
@@ -599,6 +664,22 @@
       "Avoiding (2, 1): 56 − 30 = 26 (checked by listing all 56 paths)."
      ],
      "answer": "56 paths; 30 through (2, 1); 26 avoid it"
+    },
+    {
+     "type": "example",
+     "title": "avoid a step, avoid two points",
+     "prompt": "Lattice paths with steps R, U. (a) From (0, 0) to (5, 3), how many avoid the step from (1, 1) to (2, 1)? (b) From (0, 0) to (6, 4), how many avoid both (2, 1) and (4, 3)?",
+     "steps": [
+      "(a) Paths using that step = (paths to (1, 1)) × (paths from (2, 1) to (5, 3)) = C(2, 1)·C(5, 2) = 2·10 = 20. Total C(8, 3) = 56. Answer 56 − 20 = 36.",
+      "(b) Total C(10, 4) = 210. Through (2, 1): C(3, 1)·C(7, 3) = 3·35 = 105. Through (4, 3): C(7, 3)·C(3, 1) = 105.",
+      "Through both (in order (2, 1) then (4, 3)): 3·C(4, 2)·3 = 3·6·3 = 54.",
+      "Inclusion–exclusion: 210 − 105 − 105 + 54 = 54."
+     ],
+     "answer": "(a) 36; (b) 54"
+    },
+    {
+     "type": "tip",
+     "text": "Check lattice answers with a small DP grid: write 1s along the bottom row and left column, each other point is the sum of the point to its left and below, and forbidden points get 0."
     }
    ]
   }

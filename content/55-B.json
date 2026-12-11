@@ -346,6 +346,36 @@
      "answer": "So x is rational. □"
     },
     {
+     "type": "example",
+     "title": "contraposition with an “odd” conclusion",
+     "prompt": "Thm. For every integer n, if 5n + 3 is even, then n is odd.",
+     "steps": [
+      "By contraposition, we prove: if n is not odd, then 5n + 3 is not even. — negate both parts and swap them",
+      "Assume n is not odd, so n is even: n = 2k for some integer k. — unpack the new hypothesis with the definition",
+      "5n + 3 = 10k + 3 = 2(5k + 1) + 1. — algebra to reach the form 2(integer) + 1",
+      "5k + 1 is an integer, so 5n + 3 is odd, i.e. not even. — definition of odd",
+      "This proves the contrapositive, hence the original claim. □"
+     ],
+     "answer": "Proved: n even ⇒ 5n + 3 odd, which is the contrapositive."
+    },
+    {
+     "type": "example",
+     "title": "contraposition with “or” in the conclusion (De Morgan)",
+     "prompt": "Thm. For real numbers x and y, if x + y ≥ 10, then x ≥ 5 or y ≥ 5.",
+     "steps": [
+      "Conclusion q = “x ≥ 5 or y ≥ 5”. Its negation by De Morgan: ¬q = “x &lt; 5 and y &lt; 5”. — “or” flips to “and”",
+      "By contraposition, we prove: if x &lt; 5 and y &lt; 5, then x + y &lt; 10. — ¬q → ¬p",
+      "Adding the two strict inequalities: x + y &lt; 5 + 5 = 10. — both hypotheses used at once",
+      "So x + y &lt; 10, i.e. not (x + y ≥ 10). This is ¬p, which proves the claim. □",
+      "Check with numbers: x = 3, y = 7 has x + y = 10 and indeed y ≥ 5. — a quick sanity test, not part of the proof"
+     ],
+     "answer": "Proved via “x &lt; 5 ∧ y &lt; 5 ⇒ x + y &lt; 10”."
+    },
+    {
+     "type": "tip",
+     "text": "Signal that contraposition is the right tool: the conclusion is a <b>negative</b> or an <b>or</b> statement (“n is odd”, “x ≥ 5 or y ≥ 5”, “x is irrational”). Its negation is a positive, usable fact (“n = 2k”, “x &lt; 5 and y &lt; 5”, “x = a/b”)."
+    },
+    {
      "type": "warn",
      "text": "<b>Wrong:</b> contrapositive of “if p then q” is “if ¬p then ¬q.” <b>Right:</b> it is “if ¬q then ¬p.” (“If ¬p then ¬q” is the inverse, and it is <i>not</i> equivalent. Flip <i>and</i> negate.)"
     }
@@ -354,6 +384,10 @@
   {
    "title": "Proof by contradiction: √2 and the primes",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Proof by contradiction is the tool for statements that say something is <b>impossible</b> or <b>does not exist</b>: “√2 is not a fraction”, “there is no largest prime”, “this equation has no integer solution”. You cannot check infinitely many fractions or primes one at a time, so instead you pretend the bad thing exists and show that its existence breaks arithmetic (an even number equals an odd one, a prime divides 1, …). Since true premises can never lead to a false statement, the pretend assumption must be false."
+    },
     {
      "type": "def",
      "term": "Proof by contradiction",
@@ -534,6 +568,35 @@
      "answer": "Contradiction! x is both rational and irrational. □"
     },
     {
+     "type": "example",
+     "title": "no integer solutions by contradiction",
+     "prompt": "Thm. There are no integers x, y with 6x + 9y = 100.",
+     "steps": [
+      "Assume for a contradiction that integers x, y satisfy 6x + 9y = 100. — assume the opposite of “no solutions”",
+      "6x + 9y = 3(2x + 3y), and 2x + 3y is an integer, so 3 | 6x + 9y. — factor out the common divisor",
+      "So 3 | 100. But 100 = 3·33 + 1 leaves remainder 1. — 3 does not divide 100",
+      "Contradiction! (3 both divides and does not divide 100.) So no such integers exist. □"
+     ],
+     "answer": "No integer solutions (the left side is always a multiple of 3, 100 is not)."
+    },
+    {
+     "type": "example",
+     "title": "√3 is irrational: the lemma changes",
+     "prompt": "Thm. √3 is irrational.",
+     "steps": [
+      "Lemma first: if 3 | n² then 3 | n. By contraposition: if 3 ∤ n then n ≡ 1 or 2 (mod 3), so n² ≡ 1 or 4 ≡ 1 (mod 3), so 3 ∤ n². — the parity fact from the √2 proof is replaced by a mod-3 fact",
+      "Assume for a contradiction that √3 = p/q with integers p, q, q ≠ 0, in lowest terms (so 3 does not divide both). — lowest terms is essential",
+      "Square: p² = 3q², so 3 | p², so 3 | p by the lemma. Write p = 3k. — unpack",
+      "Then 9k² = 3q², so q² = 3k², so 3 | q², so 3 | q. — same lemma again",
+      "Both p and q are divisible by 3, contradicting lowest terms. Contradiction! □"
+     ],
+     "answer": "√3 is irrational."
+    },
+    {
+     "type": "warn",
+     "text": "For √3 (or √5, √6, …) do <b>not</b> copy “p² even ⇒ p even”. You need “3 | p² ⇒ 3 | p”, proved by cases mod 3 (or by Euclid’s lemma). The same template fails for √4 = 2, because “4 | p² ⇒ 4 | p” is false (p = 2): always check that the lemma you use is actually true."
+    },
+    {
      "type": "warn",
      "text": "<b>Wrong:</b> for a contradiction proof of p → q, assuming “p → ¬q” or “¬p.” <b>Right:</b> assume <b>p and ¬q</b>. (¬(p → q) ≡ p ∧ ¬q. You keep the hypothesis and deny the conclusion.)"
     },
@@ -679,6 +742,57 @@
      "answer": "In every case |xy| = |x| |y|. □"
     },
     {
+     "type": "example",
+     "title": "cases mod 4, then a counterexample",
+     "prompt": "(a) Prove: if n is odd, then n² ≡ 1 (mod 8). (b) Disprove: if n is odd, then n² ≡ 1 (mod 16).",
+     "steps": [
+      "(a) Every odd n is 4k + 1 or 4k + 3 for some integer k. — finer cases than “2k + 1” make the algebra work",
+      "Case n = 4k + 1: n² = 16k² + 8k + 1 = 8(2k² + k) + 1. — remainder 1 mod 8",
+      "Case n = 4k + 3: n² = 16k² + 24k + 9 = 8(2k² + 3k + 1) + 1. — remainder 1 mod 8",
+      "Both cases give n² ≡ 1 (mod 8). □",
+      "(b) Try n = 3: n² = 9, and 9 ≢ 1 (mod 16). One counterexample kills a “for all”. — no proof by cases can save a false claim"
+     ],
+     "answer": "(a) true, by the 2 cases 4k + 1 and 4k + 3; (b) false, n = 3 gives 9."
+    },
+    {
+     "type": "example",
+     "title": "cases on which is bigger",
+     "prompt": "Prove: for all real x, y, max(x, y) + min(x, y) = x + y.",
+     "steps": [
+      "Split on the order: x ≥ y or x &lt; y. These cover every pair. — the definitions of max and min depend on the order",
+      "Case x ≥ y: max = x, min = y, so the sum is x + y.",
+      "Case x &lt; y: max = y, min = x, so the sum is y + x = x + y.",
+      "Equal in both cases. □"
+     ],
+     "answer": "True for all x, y (two cases)."
+    },
+    {
+     "type": "example",
+     "title": "which remainders can a cube leave? (cases on residues)",
+     "prompt": "As n ranges over all integers, which remainders can n³ leave on division by 9?",
+     "steps": [
+      "n³ mod 9 depends only on n mod 9, so test the 9 cases n ≡ 0, 1, …, 8. — (n + 9k)³ ≡ n³ (mod 9) because every other term of the expansion has a factor 9",
+      "Use negatives to halve the work: 8 ≡ −1, 7 ≡ −2, 6 ≡ −3, 5 ≡ −4, and (−a)³ = −a³.",
+      "0³ = 0; 1³ = 1; 2³ = 8; 3³ = 27 ≡ 0; 4³ = 64 = 63 + 1 ≡ 1.",
+      "Negatives: (−1)³ ≡ −1 ≡ 8, (−2)³ ≡ −8 ≡ 1, (−3)³ ≡ 0, (−4)³ ≡ −1 ≡ 8.",
+      "Collect: only 0, 1, 8 appear. — so, e.g., n³ + 4 is never divisible by 9, since that would need n³ ≡ 5"
+     ],
+     "answer": "{0, 1, 8}"
+    },
+    {
+     "type": "example",
+     "title": "largest k dividing a polynomial for every n",
+     "prompt": "Find the largest integer k with k | n⁵ − n for every integer n.",
+     "steps": [
+      "Upper bound: k must divide the value at n = 2, which is 32 − 2 = 30. So k ≤ 30. — any single value bounds k",
+      "Factor: n⁵ − n = n(n − 1)(n + 1)(n² + 1).",
+      "2 divides it: n(n − 1) is a product of consecutive integers. 3 divides it: n − 1, n, n + 1 are three consecutive integers.",
+      "5 divides it, by cases n mod 5: n ≡ 0, 1, 4 make n, n − 1 or n + 1 divisible by 5; n ≡ 2 or 3 give n² + 1 ≡ 5 or 10 ≡ 0. — cases on residues",
+      "2, 3, 5 are distinct primes all dividing n⁵ − n, so 30 | n⁵ − n for every n, and 30 is the largest possible k."
+     ],
+     "answer": "k = 30"
+    },
+    {
      "type": "warn",
      "text": "<b>Wrong:</b> cases “x > 0” and “x &lt; 0.” <b>Right:</b> “x ≥ 0” and “x &lt; 0.” (x = 0 fell through the cracks. Cases must cover everything.)"
     }
@@ -731,6 +845,23 @@
       "Both directions are done, so the iff holds. (Spot check: n = 3 gives 15, odd; n = 4 gives 24, even.)"
      ],
      "answer": "Proved: (⇒) direct, (⇐) by contraposition"
+    },
+    {
+     "type": "example",
+     "title": "three equivalent statements by a cycle",
+     "prompt": "For an integer n, prove these are equivalent: (i) n is even, (ii) n + 7 is odd, (iii) n² is even.",
+     "steps": [
+      "Plan: prove (i) → (ii) → (iii) → (i). A cycle of 3 implications gives every direction. — 3 proofs instead of 6",
+      "(i) → (ii): n = 2k, so n + 7 = 2(k + 3) + 1, odd.",
+      "(ii) → (iii): n + 7 = 2m + 1, so n = 2(m − 3), even, so n² = 2·(2(m − 3)²), even.",
+      "(iii) → (i): contrapositive. If n is odd, n = 2k + 1, then n² = 2(2k² + 2k) + 1 is odd.",
+      "The cycle is closed, so all three are equivalent. □"
+     ],
+     "answer": "Proved by the cycle (i) ⇒ (ii) ⇒ (iii) ⇒ (i)."
+    },
+    {
+     "type": "tip",
+     "text": "For “the following are equivalent” with k statements, prove a cycle p₁ → p₂ → ⋯ → pₖ → p₁. Every pᵢ → pⱼ then follows by going round the cycle. Choose the order so each arrow is easy."
     },
     {
      "type": "warn",
@@ -803,6 +934,31 @@
       "Look for a value that makes the expression factor: n = 41 gives 41² − 41 + 41 = 41², which is not prime."
      ],
      "answer": "(a) x = √2, y = −√2; (b) n = 41 gives 41²"
+    },
+    {
+     "type": "example",
+     "title": "smallest witness, found and verified",
+     "prompt": "Constructive existence: find the smallest positive integer n with n! > 5ⁿ.",
+     "steps": [
+      "Compare the ratios: going from n − 1 to n multiplies n! by n and 5ⁿ by 5, so once n > 5 the left side gains every step. — tells you roughly where to look",
+      "n = 11: 11! = 39,916,800 and 5¹¹ = 48,828,125. Not yet (39.9 million &lt; 48.8 million).",
+      "n = 12: 12! = 479,001,600 and 5¹² = 244,140,625. Yes, 12! > 5¹².",
+      "For n ≤ 11 it fails: for n ≤ 5, n! ≤ 5ⁿ term by term, and from 6 to 11 the ratio n!/5ⁿ is still below 1 at n = 11 and it was increasing, so it was below 1 earlier too.",
+      "The witness n = 12 proves ∃n (n! > 5ⁿ); minimality needs the check that n = 11 (and below) fails."
+     ],
+     "answer": "n = 12"
+    },
+    {
+     "type": "example",
+     "title": "unique or not?",
+     "prompt": "(a) Is there a unique integer x with 0 ≤ x &lt; 13 and 5x ≡ 3 (mod 13)? (b) Is there a unique integer x with 10 ≤ x ≤ 30 and 4x ≡ 6 (mod 10)?",
+     "steps": [
+      "(a) Existence: x = 11 works, since 5·11 = 55 = 4·13 + 3. — find one",
+      "Uniqueness: if 5x ≡ 5y (mod 13), then 13 | 5(x − y); 13 is prime and 13 ∤ 5, so 13 | x − y. Both lie in 0..12, so x = y. — suppose two solutions, show they are equal",
+      "(b) 4x ≡ 6 (mod 10) ⇔ 10 | 4x − 6 ⇔ 5 | 2x − 3 ⇔ x ≡ 4 (mod 5). — divide everything by gcd(4, 10) = 2",
+      "In 10..30 that gives x = 14, 19, 24, 29: four solutions, so “unique” is false."
+     ],
+     "answer": "(a) yes, x = 11 only; (b) no, x = 14, 19, 24, 29."
     },
     {
      "type": "p",
@@ -960,6 +1116,37 @@
       "Rearranging gives a + b ≥ 2√(ab), i.e. (a + b)/2 ≥ √(ab). Every step now goes from known to new."
      ],
      "answer": "It assumes what it wants; the claim is true, proved forward from (√a − √b)² ≥ 0"
+    },
+    {
+     "type": "example",
+     "title": "a square-root rule used outside its domain",
+     "prompt": "“1 = √1 = √((−1)(−1)) = √(−1)·√(−1) = i·i = −1.” Find the flaw.",
+     "steps": [
+      "Check each “=” separately. √1 = √((−1)(−1)) is fine since (−1)(−1) = 1. — the first invalid step is the answer",
+      "√(ab) = √a·√b is a theorem only for a, b ≥ 0. Here a = b = −1. — a rule used outside its hypotheses",
+      "So the third “=” is the flaw; everything after it is correct arithmetic on a wrong value."
+     ],
+     "answer": "The step √((−1)(−1)) = √(−1)·√(−1) uses √(ab) = √a√b with negative a, b."
+    },
+    {
+     "type": "example",
+     "title": "a divisibility “proof” that forgets prime powers",
+     "prompt": "“Claim: if 12 | x² then 12 | x. Proof: every prime p dividing 12 divides x², so p | x by Euclid’s lemma. So 2 | x and 3 | x, so 12 | x.” Find the flaw and the smallest positive counterexample.",
+     "steps": [
+      "Lines 1–2 are fine: 2 | x and 3 | x really do follow (Euclid’s lemma).",
+      "The flaw is the last step: 2 | x and 3 | x give only 6 | x. 12 = 2²·3 needs 2² | x, and Euclid’s lemma says nothing about squares of primes.",
+      "Counterexample: x = 6. x² = 36 = 3·12, so 12 | x², but 12 ∤ 6. Checking x = 1, …, 5: none has 12 | x². — smallest",
+      "The claim is true exactly for squarefree moduli (like 6, 30, 42): then “every prime factor divides x” does give the modulus."
+     ],
+     "answer": "Last step: 2 | x and 3 | x give 6 | x, not 12 | x. Counterexample x = 6."
+    },
+    {
+     "type": "warn",
+     "text": "Name the <b>first</b> line that does not follow, and say which rule it misuses (“divides by a − b, which is 0”). Pointing at the false conclusion (“2 = 1 is false”) earns nothing; every line after the flaw may be perfectly valid."
+    },
+    {
+     "type": "tip",
+     "text": "Fast check: plug in a concrete value that the “proof” claims to handle (a = b = 1, n = 2, …) and evaluate each line. The first line that becomes false is the flaw."
     }
    ]
   },

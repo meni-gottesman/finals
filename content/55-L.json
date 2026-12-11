@@ -81,12 +81,42 @@
       "Check: 1 + 6 + 3 = 10."
      ],
      "answer": "p(X=0) = 1/10, p(X=1) = 3/5, p(X=2) = 3/10"
+    },
+    {
+     "type": "steps",
+     "title": "Find the distribution of X",
+     "items": [
+      "List the sample space with equally likely outcomes (ordered dice, ordered draws).",
+      "List every value X can take.",
+      "For each value r, count the outcomes with X = r; p(X = r) = count / |S|.",
+      "Check that the probabilities add to 1."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "distribution of the maximum of two dice",
+     "prompt": "Two fair dice; X = the larger number. Find the distribution of X.",
+     "steps": [
+      "p(X ≤ v) = (v/6)² since both dice must be ≤ v. — counting “≤” is easier than “=”",
+      "p(X = v) = p(X ≤ v) − p(X ≤ v − 1) = (v² − (v − 1)²)/36 = (2v − 1)/36.",
+      "v = 1..6: 1/36, 3/36 = 1/12, 5/36, 7/36, 9/36 = 1/4, 11/36.",
+      "Check: 1 + 3 + 5 + 7 + 9 + 11 = 36. ✓"
+     ],
+     "answer": "p(X = v) = (2v − 1)/36"
+    },
+    {
+     "type": "warn",
+     "text": "Do not list unordered outcomes like {3, 5} as equally likely with {4, 4}: (3, 5) and (5, 3) are two outcomes, (4, 4) only one."
     }
    ]
   },
   {
    "title": "Expected value",
    "blocks": [
+    {
+     "type": "p",
+     "text": "The expected value is the long-run average of X: weight each value by how likely it is. It is the “fair price” of a game. Compute it from the distribution (Σ r·p(X = r)); when X is a count of many things, the next section’s linearity is usually much faster."
+    },
     {
      "type": "def",
      "term": "expected value",
@@ -114,6 +144,21 @@
      "answer": "(a) 1 (b) 7/2 (c) 6/5 (d) $0.40"
     },
     {
+     "type": "example",
+     "title": "net gain of a game",
+     "prompt": "It costs 2 dollars to play. A fair die is rolled; you receive 1 dollar for 1–4, 3 dollars for 5 and 6 dollars for 6. X = net gain. Find E(X).",
+     "steps": [
+      "Net gains: −1 (for 1–4, probability 4/6), +1 (for 5, 1/6), +4 (for 6, 1/6). — subtract the cost from each payout",
+      "E(X) = (−1)(4/6) + (1)(1/6) + (4)(1/6) = (−4 + 1 + 4)/6.",
+      "Check another way: E(payout) = (4·1 + 3 + 6)/6 = 13/6, minus 2 = 1/6. ✓"
+     ],
+     "answer": "1/6 dollar per game"
+    },
+    {
+     "type": "tip",
+     "text": "E(X) need not be a value X can take (a die has E = 3.5), and it must lie between the smallest and largest values of X."
+    },
+    {
      "type": "warn",
      "text": "Don’t just average the possible values. A coin with p(H) = 0.9 flipped twice has E(heads) = 1.8, not (0 + 1 + 2)/3 = 1."
     }
@@ -122,6 +167,10 @@
   {
    "title": "Linearity of expectation and indicators",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Linearity says the expectation of a sum is the sum of expectations, always, even when the pieces are dependent. Combined with indicators (1 if something happens, 0 if not), it turns “expected number of …” questions into: count the possible places where the thing can happen, and add their probabilities."
+    },
     {
      "type": "thm",
      "name": "Linearity of expectation",
@@ -198,6 +247,22 @@
      "answer": "Hₙ; 25/12; ≈ 5.19"
     },
     {
+     "type": "example",
+     "title": "adjacent equal letters; records among 4",
+     "prompt": "(a) A string of length 6 has each letter uniform from {a, b, c}, independently. Expected number of i (1 ≤ i ≤ 5) with letter i = letter i + 1? (b) A random permutation of 4 distinct scores: expected number of records (positions whose value beats everything before)?",
+     "steps": [
+      "(a) Indicator Iᵢ for each of the 5 adjacent pairs. p(letter i = letter i + 1) = 1/3 (whatever letter i is, letter i + 1 matches with probability 1/3).",
+      "E(X) = 5·(1/3) = 5/3. — the indicators are dependent, linearity does not care",
+      "(b) Position i is a record iff the largest of the first i values is in position i: probability 1/i.",
+      "E = 1 + 1/2 + 1/3 + 1/4 = 25/12."
+     ],
+     "answer": "(a) 5/3; (b) 25/12"
+    },
+    {
+     "type": "warn",
+     "text": "Linearity needs no independence, but E(XY) = E(X)E(Y) and V(X + Y) = V(X) + V(Y) do. Do not mix the rules up."
+    },
+    {
      "type": "tip",
      "text": "Doubling after each loss (the martingale) cannot beat a bet with negative expected value: every single bet at roulette has expected value 0.48 − 0.52 = −0.04 dollars per dollar, so by linearity the sum loses on average. The rare long losing streak (10 losses in a row costs 1023 dollars) pays for all the small wins."
     }
@@ -206,6 +271,10 @@
   {
    "title": "Independent random variables and E(XY)",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Random variables are independent when every pair of their values behaves like independent events. The payoff: for independent X and Y, E(XY) = E(X)E(Y). To show dependence, a single pair of values (r₁, r₂) with p(X = r₁, Y = r₂) ≠ p(X = r₁)p(Y = r₂) is enough."
+    },
     {
      "type": "def",
      "term": "independent random variables",
@@ -264,12 +333,52 @@
       "p(X = 7) = 6/6⁸ (all rolls equal, 6 choices of value), so p(X = 7)p(Y = 8) = 6/6¹⁶ = 1/6¹⁵ ≠ 1/6⁸."
      ],
      "answer": "E(X) = 7/6; X and Y are dependent (the events X = 7, Y = 8 fail the product rule)"
+    },
+    {
+     "type": "steps",
+     "title": "Independence and E(XY)",
+     "items": [
+      "Dependence test: find one pair of values where the joint probability differs from the product (an impossible combination, p = 0, is the quickest).",
+      "E(XY) in general: Σ over outcomes of X(s)Y(s)p(s); group outcomes by the value of XY.",
+      "Only if X, Y are independent may you use E(XY) = E(X)E(Y)."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "E(XY) for dependent variables",
+     "prompt": "Two fair dice. X = the larger number, Y = the number of sixes. Find E(XY) and compare with E(X)E(Y).",
+     "steps": [
+      "XY = 0 unless there is a six. Exactly one six: 10 outcomes, max 6, XY = 6. Two sixes: 1 outcome, XY = 12.",
+      "E(XY) = (10·6 + 12)/36 = 72/36 = 2.",
+      "E(Y) = 2·(1/6) = 1/3 and E(X) = Σ v(2v − 1)/36 = 161/36, so E(X)E(Y) = 161/108 ≈ 1.49 ≠ 2.",
+      "So X and Y are dependent (sixes push the max up)."
+     ],
+     "answer": "E(XY) = 2; E(X)E(Y) = 161/108"
+    },
+    {
+     "type": "example",
+     "title": "dependent indicators",
+     "prompt": "Two fair dice. X = 1 if the first die is odd (else 0), Y = 1 if the sum is ≥ 7. Independent?",
+     "steps": [
+      "p(X = 1) = 1/2. p(Y = 1) = 21/36 = 7/12.",
+      "p(X = 1, Y = 1): first die 1 needs 6 (1 outcome), 3 needs 4–6 (3), 5 needs 2–6 (5): 9/36 = 1/4.",
+      "p(X = 1)p(Y = 1) = 7/24 ≠ 1/4 = 6/24. Dependent."
+     ],
+     "answer": "Not independent"
+    },
+    {
+     "type": "tip",
+     "text": "Intuition check: if knowing X changes what you expect of Y (an odd first die makes a big sum less likely), they are dependent. Independence is typical only when X and Y depend on different, independent parts of the experiment."
     }
    ]
   },
   {
    "title": "Variance and standard deviation",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Variance measures spread: the average squared distance from the mean. Two random variables can share a mean (a sure 5 dollars versus a coin flip for 0 or 10 dollars) yet have very different risk. In practice always compute it with the shortcut V(X) = E(X²) − E(X)²."
+    },
     {
      "type": "def",
      "term": "variance and standard deviation",
@@ -309,6 +418,32 @@
      "answer": "1/2; 35/12; 9/25"
     },
     {
+     "type": "steps",
+     "title": "Variance from a distribution",
+     "items": [
+      "E(X) = Σ r·p(X = r).",
+      "E(X²) = Σ r²·p(X = r) (square the values, keep the probabilities).",
+      "V(X) = E(X²) − E(X)². It must be ≥ 0; σ = √V.",
+      "For counts, write X = ΣIᵢ: E(X²) = ΣE(Iᵢ) + 2Σᵢ&lt;ⱼ p(Iᵢ = Iⱼ = 1)."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "variance from a table, and of a count with dependent indicators",
+     "prompt": "(a) p(X = −1) = 1/4, p(X = 0) = 1/4, p(X = 2) = 1/2. Find V(X). (b) A random permutation π of {1, 2, 3, 4}; X = number of i ∈ {1, 2} with π(i) = i. Find V(X).",
+     "steps": [
+      "(a) E(X) = −1/4 + 0 + 1 = 3/4. E(X²) = 1/4 + 0 + 4/2 = 9/4. V = 9/4 − 9/16 = 27/16.",
+      "(b) X = I₁ + I₂ with p(Iᵢ = 1) = 1/4, so E(X) = 1/2.",
+      "X² = I₁ + I₂ + 2I₁I₂ (since Iᵢ² = Iᵢ). p(I₁I₂ = 1) = p(π(1) = 1 and π(2) = 2) = 2!/4! = 1/12.",
+      "E(X²) = 1/2 + 2/12 = 2/3. V = 2/3 − 1/4 = 5/12."
+     ],
+     "answer": "(a) 27/16; (b) 5/12"
+    },
+    {
+     "type": "tip",
+     "text": "Units check: σ has the units of X, V has squared units. V(aX + b) = a²V(X): shifting changes nothing, scaling by a multiplies the variance by a²."
+    },
+    {
      "type": "warn",
      "text": "E(X²) is not E(X)². For a die, 91/6 ≈ 15.17 vs 49/4 = 12.25; their difference is the variance."
     }
@@ -317,6 +452,10 @@
   {
    "title": "Variance of sums: Bienaymé and the binomial",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Bienaymé’s formula is the variance version of linearity, but it needs independence: for independent pieces, variances add. That gives the binomial variance npq instantly (n independent trials, each with variance pq), and handles any sum of independent counts."
+    },
     {
      "type": "thm",
      "name": "Bienaymé’s formula",
@@ -356,6 +495,31 @@
       "Binomial: E = 100 · 0.3 = 30, V = 100 · 0.3 · 0.7 = 21, σ = √21 ≈ 4.58."
      ],
      "answer": "35/6; E = 30, V = 21, σ ≈ 4.58"
+    },
+    {
+     "type": "steps",
+     "title": "Variance of a sum",
+     "items": [
+      "Write X as a sum of simple pieces (trial indicators, dice).",
+      "Independent pieces: V(X) = ΣV(pieces); an indicator with success probability p has V = p(1 − p).",
+      "A piece that appears twice (overlapping sums) must be combined first: H + H = 2H has variance 4V(H), not 2V(H).",
+      "Binomial: E = np, V = np(1 − p). Given E and V: 1 − p = V/E, then n = E/p."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "mixed trials, overlap, and inverting the binomial",
+     "prompt": "(a) X = successes in 4 trials with p = 1/2 plus 3 further independent trials with p = 1/3. V(X)? (b) Fair coin tossed 6 times; X = heads in tosses 1–3, Y = heads in tosses 2–6. V(X + Y)? (c) X is binomial with E(X) = 12 and V(X) = 3. Find n and p.",
+     "steps": [
+      "(a) Bienaymé: 4·(1/2)(1/2) + 3·(1/3)(2/3) = 1 + 2/3 = 5/3.",
+      "(b) X + Y = H₁ + 2H₂ + 2H₃ + H₄ + H₅ + H₆ (tosses 2, 3 count twice). Independent pieces: V = (1 + 4 + 4 + 1 + 1 + 1)·(1/4) = 12/4 = 3.",
+      "(c) V/E = 1 − p = 3/12 = 1/4, so p = 3/4 and n = 12/(3/4) = 16."
+     ],
+     "answer": "(a) 5/3; (b) 3; (c) n = 16, p = 3/4"
+    },
+    {
+     "type": "tip",
+     "text": "Quick check for a binomial: V = E(1 − p), so V &lt; E whenever p > 0. If a problem gives V > E, it is not binomial."
     },
     {
      "type": "warn",
@@ -441,6 +605,18 @@
       "r = √n, so V/r² = (n/4)/n = 1/4."
      ],
      "answer": "1/4 for every n"
+    },
+    {
+     "type": "example",
+     "title": "a lower bound from Chebyshev",
+     "prompt": "X = sum of two fair dice (E = 7, V = 35/6). Give Chebyshev’s lower bound for p(|X − 7| &lt; 3) and compare with the exact value.",
+     "steps": [
+      "Chebyshev: p(|X − 7| ≥ 3) ≤ V/3² = (35/6)/9 = 35/54.",
+      "Complement: p(|X − 7| &lt; 3) ≥ 1 − 35/54 = 19/54 ≈ 0.35.",
+      "Exact: |X − 7| &lt; 3 means sum 5–9: 4 + 5 + 6 + 5 + 4 = 24 outcomes, 24/36 = 2/3 ≈ 0.67.",
+      "The bound is valid but loose, as Chebyshev bounds usually are."
+     ],
+     "answer": "≥ 19/54 (exact 2/3)"
     },
     {
      "type": "warn",

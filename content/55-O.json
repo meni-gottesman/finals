@@ -9,6 +9,10 @@
    "title": "Relations and the four properties",
    "blocks": [
     {
+     "type": "p",
+     "text": "A relation is just a set of ordered pairs saying which elements are “related” (a &lt; b, a | b, same remainder). Four properties classify relations: reflexive (everything relates to itself), symmetric (relations go both ways), antisymmetric (never both ways between different elements), transitive (chains shortcut). Equivalence relations and partial orders are built from these, so deciding them quickly from a formula, a list or a 0/1 matrix is the core skill."
+    },
+    {
      "type": "formula",
      "text": "a binary relation R from A to B is a subset R ⊆ A × B"
     },
@@ -288,6 +292,22 @@
       "So R is a partial order."
      ],
      "answer": "Reflexive, antisymmetric, transitive; not symmetric"
+    },
+    {
+     "type": "example",
+     "title": "properties from a 0/1 matrix",
+     "prompt": "R on {1, 2, 3} has matrix rows (1, 1, 0), (0, 1, 0), (1, 1, 1) (row a, column b is 1 iff aRb). Which properties hold?",
+     "steps": [
+      "Reflexive: the diagonal is all 1s. ✓",
+      "Symmetric: the matrix must equal its transpose. Entry (1, 2) = 1 but (2, 1) = 0. ✗",
+      "Antisymmetric: off the diagonal, never both (a, b) and (b, a). Off-diagonal pairs: (1, 2), (3, 1), (3, 2); none of their reverses is present. ✓",
+      "Transitive: check each chain a → b → c. 3 → 1 → 2 needs (3, 2): present. 1 → 2 → 2 and loops are trivially fine. No chain fails. ✓"
+     ],
+     "answer": "Reflexive, antisymmetric, transitive (a partial order); not symmetric"
+    },
+    {
+     "type": "tip",
+     "text": "Matrix reading: reflexive = all 1s on the diagonal; irreflexive = all 0s; symmetric = mirror image across the diagonal; antisymmetric = no mirrored pair of 1s off the diagonal; transitive = M² has no 1 where M has 0 (Boolean product)."
     }
    ]
   },
@@ -347,6 +367,33 @@
      "answer": "512; 64; 64; 216; 8"
     },
     {
+     "type": "steps",
+     "title": "Count relations with properties",
+     "items": [
+      "Split the n² pairs into the n diagonal pairs and the C(n, 2) unordered off-diagonal pairs {a, b}.",
+      "Diagonal pair (a, a): reflexive forces in, irreflexive forces out, otherwise 2 choices.",
+      "Off-diagonal {a, b}: free = 4 choices (neither, one, other, both); symmetric = 2 (neither or both); antisymmetric = 3 (anything but both); asymmetric = antisymmetric + irreflexive.",
+      "Multiply. Functions are a separate count: each a picks exactly one b, nⁿ."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "counting on a 5-element set",
+     "prompt": "|A| = 5. How many relations on A are (a) reflexive and antisymmetric, (b) symmetric, (c) functions A → A, (d) irreflexive and symmetric?",
+     "steps": [
+      "n = 5: 5 diagonal pairs, C(5, 2) = 10 off-diagonal pairs.",
+      "(a) Diagonal forced in (1 way); each off-diagonal pair 3 ways: 3¹⁰ = 59049.",
+      "(b) Diagonal 2⁵, off-diagonal 2¹⁰: 2¹⁵ = 32768.",
+      "(c) Each of the 5 elements picks one image: 5⁵ = 3125.",
+      "(d) Diagonal forced out, off-diagonal 2 ways: 2¹⁰ = 1024. (These are exactly the simple graphs on 5 labeled vertices.)"
+     ],
+     "answer": "(a) 59049; (b) 32768; (c) 3125; (d) 1024"
+    },
+    {
+     "type": "tip",
+     "text": "Sanity check with n = 1: there are 2 relations; 1 is reflexive, both are symmetric, both antisymmetric. Your formulas should give those numbers."
+    },
+    {
      "type": "warn",
      "text": "A relation can be both symmetric and antisymmetric (any subset of the diagonal), so do not subtract them as if they were complements. “Not symmetric” is not “antisymmetric”."
     }
@@ -355,6 +402,10 @@
   {
    "title": "Composition, powers and matrices",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Composition chains relations: (a, c) ∈ S ∘ R when you can go a → b by R and then b → c by S. Powers Rⁿ are “paths of length n”. In matrix form, composition is the Boolean matrix product, so these questions are path-following or matrix multiplication."
+    },
     {
      "type": "formula",
      "text": "S ∘ R = {(a, c) : there is b with aRb and bSc}"
@@ -456,6 +507,22 @@
       "Not transitive: M² has a positive entry at (1,4) where M has 0, so R² ⊄ R (1→2→4 but not 1→4)."
      ],
      "answer": "2 paths; 2 paths; not transitive"
+    },
+    {
+     "type": "example",
+     "title": "R ∘ R by following arrows",
+     "prompt": "R = {(1, 2), (2, 2), (2, 3), (3, 3), (4, 1)} on {1, 2, 3, 4}. Find R² and |R²|.",
+     "steps": [
+      "R² = {(a, c) : a → b → c for some b}. Go through each arrow a → b and continue from b.",
+      "1 → 2, then 2 → 2 or 2 → 3: (1, 2), (1, 3). 2 → 2 → 2, 2 → 2 → 3, 2 → 3 → 3: (2, 2), (2, 3).",
+      "3 → 3 → 3: (3, 3). 4 → 1 → 2: (4, 2).",
+      "R² = {(1, 2), (1, 3), (2, 2), (2, 3), (3, 3), (4, 2)}."
+     ],
+     "answer": "|R²| = 6"
+    },
+    {
+     "type": "tip",
+     "text": "Rosen’s convention S ∘ R means “R first, then S”, matching (f ∘ g)(x) = f(g(x)). For R ∘ R the order does not matter."
     },
     {
      "type": "thm",
@@ -675,12 +742,27 @@
       "Equivalence closure: close reflexively, then symmetrically, then transitively. Ignoring directions, everything is connected through 4."
      ],
      "answer": "t(R) has 13 pairs; the equivalence closure is all 25 pairs (one class)"
+    },
+    {
+     "type": "example",
+     "title": "smallest equivalence relation containing R",
+     "prompt": "R = {(1, 4), (4, 6), (2, 5)} on {1, …, 7}. How many classes and how many ordered pairs does the smallest equivalence relation containing R have?",
+     "steps": [
+      "Take reflexive, symmetric and transitive closures: the classes are the connected components of R viewed as an undirected graph. — equivalence closure = components",
+      "Components: {1, 4, 6}, {2, 5}, {3}, {7}. So 4 classes.",
+      "Pairs: a class of size k gives k² ordered pairs: 9 + 4 + 1 + 1 = 15."
+     ],
+     "answer": "4 classes, 15 pairs"
     }
    ]
   },
   {
    "title": "Equivalence relations, classes and partitions",
    "blocks": [
+    {
+     "type": "p",
+     "text": "An equivalence relation is a notion of “the same in some respect” (same remainder, same length, same number of 1s): reflexive, symmetric and transitive. It cuts the set into disjoint classes, and conversely every partition gives an equivalence relation. To list classes, compute the invariant that defines “same” and group by it."
+    },
     {
      "type": "formula",
      "text": "equivalence relation = reflexive + symmetric + transitive"
@@ -885,6 +967,17 @@
       "110110 starts with 1 and has four 1s; the other 5 positions must hold three 1s: C(5, 3) = 10."
      ],
      "answer": "12 classes; the class of 110110 has 10 strings"
+    },
+    {
+     "type": "example",
+     "title": "class size by an invariant",
+     "prompt": "On {1, …, 20}, a ∼ b ⇔ a and b have the same number of 1s in binary. Find [6].",
+     "steps": [
+      "6 = 110₂ has two 1s, so [6] = numbers in 1..20 with exactly two 1s in binary: 2ⁱ + 2ʲ with i > j.",
+      "List by the larger bit: 3, 5, 6, 9, 10, 12, 17, 18, 20 (24 > 20 stops it).",
+      "|[6]| = 9."
+     ],
+     "answer": "[6] = {3, 5, 6, 9, 10, 12, 17, 18, 20}, 9 elements"
     }
    ]
   },
@@ -966,12 +1059,42 @@
       "Partitions of the 3 objects {12, 3, 4}: B₃ = 5."
      ],
      "answer": "5"
+    },
+    {
+     "type": "steps",
+     "title": "Count equivalence relations (partitions)",
+     "items": [
+      "Equivalence relations on an n-set ↔ partitions: total is the Bell number Bₙ (1, 2, 5, 15, 52, 203 for n = 1..6).",
+      "Exactly k classes: Stirling S(n, k), from S(n, k) = kS(n − 1, k) + S(n − 1, k − 1).",
+      "Specific shapes: choose blocks with binomials, and divide by k! for each group of k equal-size blocks.",
+      "Forced relations a ∼ b: glue a and b into one element and count on n − 1 elements."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "three classes; two classes without singletons",
+     "prompt": "(a) How many equivalence relations on a 6-element set have exactly 3 classes? (b) On {1, …, 5}, exactly 2 classes, none a singleton?",
+     "steps": [
+      "(a) Shapes of 6 into 3 nonempty blocks: 4+1+1: C(6, 4) = 15. 3+2+1: C(6, 3)·C(3, 2) = 60. 2+2+2: 6!/(2!2!2!·3!) = 15.",
+      "S(6, 3) = 15 + 60 + 15 = 90.",
+      "(b) Shapes of 5 into 2 blocks with no singleton: only 3 + 2. Choose the 3-block: C(5, 3) = 10.",
+      "Check: all 2-class partitions 2⁴ − 1 = 15, minus 5 with a singleton = 10. ✓"
+     ],
+     "answer": "(a) 90; (b) 10"
+    },
+    {
+     "type": "tip",
+     "text": "Check small Stirling numbers: S(n, 2) = 2ⁿ⁻¹ − 1, S(n, n − 1) = C(n, 2), S(n, 1) = S(n, n) = 1."
     }
    ]
   },
   {
    "title": "Partial orders, total orders, lexicographic order",
    "blocks": [
+    {
+     "type": "p",
+     "text": "A partial order is a way of saying “comes before” where some pairs may be incomparable: divisibility, ⊆, prerequisites. It is reflexive, antisymmetric and transitive. To prove one, check the three properties directly; to disprove, give one pair or triple that breaks a property."
+    },
     {
      "type": "formula",
      "text": "partial order = reflexive + <b>antisymmetric</b> + transitive"
@@ -1067,6 +1190,16 @@
       "Not total: (1, 2) and (2, 1) are incomparable."
      ],
      "answer": "A partial order (the product order), not total"
+    },
+    {
+     "type": "steps",
+     "title": "Prove or disprove a partial order",
+     "items": [
+      "Reflexive: show aRa for every a (one line).",
+      "Antisymmetric: assume aRb and bRa, deduce a = b. Disprove with a ≠ b related both ways (e.g. 2 | −2 and −2 | 2 on ℤ).",
+      "Transitive: assume aRb and bRc, deduce aRc. Disprove with one chain.",
+      "Total order? Check every pair is comparable; one incomparable pair (like 2 and 3 under |) says no."
+     ]
     }
    ]
   },
@@ -1256,6 +1389,18 @@
       "Divisors of 30: for divisors a, b of 30, lcm(a, b) and gcd(a, b) also divide 30, and they are the lub and glb. A lattice."
      ],
      "answer": "No ({2, 3} has no upper bound); yes (lub = lcm, glb = gcd)"
+    },
+    {
+     "type": "example",
+     "title": "Hasse edges, lub/glb and a non-lattice",
+     "prompt": "(a) How many edges does the Hasse diagram of the divisors of 36 have? (b) In the divisors of 60, find glb and lub of 4 and 6. (c) Is ({2, 3, 12, 18}, |) a lattice?",
+     "steps": [
+      "(a) Edges are covers d → dp (p prime, dp | 36). 36 = 2²3²: multiplying by 2 is possible from divisors with exponent of 2 below 2 (2·3 = 6 of them), similarly for 3 (6). Total 12.",
+      "(b) In a divisor lattice, glb = gcd(4, 6) = 2 and lub = lcm(4, 6) = 12, both divisors of 60.",
+      "(c) 2 and 3 have no common lower bound in the set (nothing divides both), so glb(2, 3) does not exist. Not a lattice.",
+      "Also 12 and 18 have no common upper bound in the set."
+     ],
+     "answer": "(a) 12; (b) 2 and 12; (c) no"
     }
    ]
   },
@@ -1301,6 +1446,18 @@
       "Orders of the middle: 2346, 2364, 2436, 3246, 3264."
      ],
      "answer": "5 (for example 1, 3, 2, 6, 4, 12)"
+    },
+    {
+     "type": "example",
+     "title": "count topological sorts by cases",
+     "prompt": "How many topological sorts does ({2, 3, 4, 9, 12}, |) have?",
+     "steps": [
+      "Relations: 2 | 4, 2 | 12, 3 | 9, 3 | 12, 4 | 12. So 12 must come after 2, 3, 4; 9 only after 3.",
+      "Case 12 last: order 2, 3, 4, 9 with 2 before 4 and 3 before 9: 4!/(2·2) = 6. — each constraint halves the orders",
+      "Case 9 last (then 12 is fourth): order 2, 3, 4 with 2 before 4: 3!/2 = 3.",
+      "Total 6 + 3 = 9."
+     ],
+     "answer": "9"
     },
     {
      "type": "warn",

@@ -36,6 +36,16 @@
      "text": "Treat dice and coins as distinguishable (first die, second die). The 36 ordered outcomes of two dice are equally likely; the 21 unordered ones are not."
     },
     {
+     "type": "steps",
+     "title": "Equally likely probability",
+     "items": [
+      "Write the sample space with distinguishable objects (die 1, die 2; ordered draws or unordered hands, but the same choice in numerator and denominator).",
+      "Count |S|: product rule (ordered) or C(n, k) (unordered hands).",
+      "Count |E| with the same convention, splitting into cases or using complements.",
+      "p(E) = |E|/|S|; reduce the fraction and sanity-check it lies in [0, 1]."
+     ]
+    },
+    {
      "type": "example",
      "title": "Equally likely: two dice and a divisibility count",
      "prompt": "(a) Two fair dice: p(sum = 7)? (b) A random integer from 1 to 1000: p(divisible by 5)?",
@@ -84,12 +94,29 @@
       "Algebra check: Σ<sub>k even</sub> C(n, k) = Σ<sub>k odd</sub> C(n, k) because (1 − 1)ⁿ = 0 for n ≥ 1."
      ],
      "answer": "1/2 (for every n ≥ 1; for n = 0 it is 1)"
+    },
+    {
+     "type": "example",
+     "title": "dice sum by stars and bars; same rank from a small deck",
+     "prompt": "(a) Three fair dice are rolled. p(sum = 9)? (b) A deck has 10 ranks in each of 4 suits (40 cards). Deal 3 cards. p(all the same rank)?",
+     "steps": [
+      "(a) |S| = 6³ = 216 ordered outcomes. Count solutions of d₁ + d₂ + d₃ = 9 with 1 ≤ dᵢ ≤ 6.",
+      "Ignoring the upper bound: C(9 − 1, 2) = C(8, 2) = 28. A die ≥ 7 forces the other two to be 1 and 1: 3 such solutions. So 28 − 3 = 25.",
+      "p = 25/216.",
+      "(b) Unordered hands: |S| = C(40, 3) = 9880. Good hands: choose the rank (10), then 3 of its 4 suits, C(4, 3) = 4: 40 hands.",
+      "p = 40/9880 = 1/247."
+     ],
+     "answer": "(a) 25/216; (b) 1/247"
     }
    ]
   },
   {
    "title": "Complements, unions and the union bound",
    "blocks": [
+    {
+     "type": "p",
+     "text": "These rules let you avoid counting the hard event directly. The complement turns “at least one” into “none”. The union rule adds probabilities of events and subtracts the overlaps that were counted twice; for three events, add back the triple overlap. The union bound is the cheap inequality you get by not subtracting anything."
+    },
     {
      "type": "thm",
      "name": "Complement rule",
@@ -149,12 +176,54 @@
       "Weather: 0.4 + 0.3 − 0.1 = 0.6."
      ],
      "answer": "3/5; 0.6"
+    },
+    {
+     "type": "steps",
+     "title": "“At least one of several events”",
+     "items": [
+      "If the events are “at least one success” type, try the complement “none” first.",
+      "Otherwise list the events A, B, C and compute every single, pairwise and triple intersection.",
+      "p(A ∪ B ∪ C) = ΣP(single) − ΣP(pairs) + P(triple).",
+      "Check: the answer must be at least the largest single probability and at most their sum."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "three-event union with two dice",
+     "prompt": "Two fair dice. p(at least one of: A = doubles, B = first die is 1, C = sum ≥ 10)?",
+     "steps": [
+      "|A| = 6, |B| = 6, |C| = 6 (sums 10, 11, 12: 3 + 2 + 1).",
+      "A ∩ B = {(1, 1)}: 1. A ∩ C = {(5, 5), (6, 6)}: 2. B ∩ C: first die 1 gives sum ≤ 7, so 0. A ∩ B ∩ C = ∅.",
+      "|A ∪ B ∪ C| = 18 − 1 − 2 − 0 + 0 = 15.",
+      "p = 15/36 = 5/12."
+     ],
+     "answer": "5/12"
+    },
+    {
+     "type": "example",
+     "title": "exactly two faces appear",
+     "prompt": "A fair 4-sided die is rolled 3 times. p(exactly 2 different faces appear)?",
+     "steps": [
+      "Choose the 2 faces: C(4, 2) = 6.",
+      "Sequences of length 3 using both of them: 2³ − 2 = 6 (all sequences minus the two constant ones). — complement inside the count",
+      "6·6 = 36 out of 4³ = 64.",
+      "p = 36/64 = 9/16."
+     ],
+     "answer": "9/16"
+    },
+    {
+     "type": "warn",
+     "text": "p(A ∪ B) = p(A) + p(B) only for disjoint events. Adding without subtracting the overlap can even give a “probability” above 1."
     }
    ]
   },
   {
    "title": "Conditional probability and total probability",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Conditioning means: you are told F happened, so F becomes the new sample space. p(E | F) is the fraction of F where E also happens. Total probability does the reverse: split the world into cases F₁, …, Fₙ, find the probability of E in each case, and average with the case weights."
+    },
     {
      "type": "def",
      "term": "conditional probability",
@@ -243,12 +312,46 @@
       "p(E | F) = p(E ∩ F)/p(F) = (1/6)/(3/6)."
      ],
      "answer": "1/3"
+    },
+    {
+     "type": "steps",
+     "title": "Conditional probability",
+     "items": [
+      "Write E and F as sets of outcomes.",
+      "Equally likely outcomes: p(E | F) = |E ∩ F| / |F|. Count inside F only.",
+      "Otherwise p(E | F) = p(E ∩ F)/p(F), or build a tree and multiply along branches.",
+      "For “given the order of some elements” in random permutations, only the relative order of the named elements matters; all their orders are equally likely."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "condition on “the dice differ”; condition on an order",
+     "prompt": "(a) Two fair dice. p(maximum is 4 | the dice differ)? (b) A random permutation of {1, 2, 3, 4}: given that 1 comes before 2, what is p(3 comes before 1)?",
+     "steps": [
+      "(a) F = dice differ: 36 − 6 = 30 outcomes. E ∩ F: max 4 with different values: (4, 1), (4, 2), (4, 3) and reversed, 6 outcomes.",
+      "p = 6/30 = 1/5.",
+      "(b) Only the relative order of 1, 2, 3 matters: 3! = 6 equally likely orders. Those with 1 before 2: 312, 132, 123 (3 orders).",
+      "Of these, 3 is before 1 only in 312. p = 1/3."
+     ],
+     "answer": "(a) 1/5; (b) 1/3"
+    },
+    {
+     "type": "warn",
+     "text": "p(E | F) ≠ p(F | E) and ≠ p(E ∩ F). In (a) above, p(max 4 and differ) = 6/36, but the conditional probability divides by 30, not 36."
+    },
+    {
+     "type": "tip",
+     "text": "Check: if E ⊇ F then p(E | F) = 1; if E ∩ F = ∅ it is 0. And the conditional probabilities of E and Ē given F must add to 1."
     }
    ]
   },
   {
    "title": "Independence: pairwise vs mutual",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Independence means learning one event tells you nothing about the other: p(E ∩ F) = p(E)p(F). It is a numerical fact you check, not something you assume because events “feel unrelated”. For three or more events, pairwise independence (every pair) is weaker than mutual independence (every subfamily, including all three together)."
+    },
     {
      "type": "def",
      "term": "independent events",
@@ -300,12 +403,41 @@
       "But E₁ ∩ E₂ forces E₃, so p(E₁ ∩ E₂ ∩ E₃) = 1/100² ≠ 1/100³."
      ],
      "answer": "Pairwise independent, not mutually independent"
+    },
+    {
+     "type": "steps",
+     "title": "Check independence",
+     "items": [
+      "Compute p(E), p(F) and p(E ∩ F) by counting.",
+      "Independent ⇔ p(E ∩ F) = p(E)p(F).",
+      "For E₁, E₂, E₃: check the 3 pairs, then also p(E₁ ∩ E₂ ∩ E₃) = p(E₁)p(E₂)p(E₃). All four must hold for mutual independence."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "pairwise yes, mutual no",
+     "prompt": "Flip 3 fair coins. E₁ = first flip H, E₂ = even number of heads, E₃ = second and third flips equal. Pairwise independent? Mutually?",
+     "steps": [
+      "Each has probability 1/2 (4 of 8 outcomes each).",
+      "E₁ ∩ E₂ = {HHT, HTH}: 2/8 = 1/4 ✓. E₁ ∩ E₃ = {HHH, HTT}: 1/4 ✓. E₂ ∩ E₃ = {TTT, THH}: 1/4 ✓. So pairwise independent.",
+      "E₁ ∩ E₂ ∩ E₃: first H and an even number of heads means exactly one of flips 2, 3 is H, so they differ: impossible. Probability 0 ≠ 1/8.",
+      "Not mutually independent."
+     ],
+     "answer": "Pairwise independent, not mutually independent"
+    },
+    {
+     "type": "tip",
+     "text": "Disjoint events with positive probability are never independent: knowing one happened tells you the other did not."
     }
    ]
   },
   {
    "title": "Bernoulli trials and binomial probabilities",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Bernoulli trials are repeated independent yes/no experiments with the same success probability p (coin flips, free throws, defective items). The binomial formula counts which trials succeed (C(n, k)) and multiplies the probability of one such pattern (pᵏ(1 − p)ⁿ⁻ᵏ). Waiting for the first success gives the geometric probability (1 − p)ᵏ⁻¹p."
+    },
     {
      "type": "def",
      "term": "Bernoulli trials",
@@ -347,6 +479,32 @@
       "Total 0.73728."
      ],
      "answer": "0.73728"
+    },
+    {
+     "type": "steps",
+     "title": "Bernoulli trial questions",
+     "items": [
+      "Identify n, p and what counts as a success.",
+      "Exactly k: C(n, k)pᵏ(1 − p)ⁿ⁻ᵏ. At least k: sum, or 1 minus the small cases.",
+      "First success on trial k: (1 − p)ᵏ⁻¹p.",
+      "Conditional (“given at least one success”): divide p(both conditions) by p(at least one) = 1 − (1 − p)ⁿ."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "first success, and a conditional binomial",
+     "prompt": "(a) Trials succeed with probability 1/5. p(first success on trial 4)? (b) 3 trials with p = 3/4. Given at least one success, p(at least two)?",
+     "steps": [
+      "(a) Three failures then a success: (4/5)³·(1/5) = 64/625.",
+      "(b) p(at least one) = 1 − (1/4)³ = 63/64.",
+      "p(at least two) = C(3, 2)(3/4)²(1/4) + (3/4)³ = 27/64 + 27/64 = 54/64 = 27/32. (“At least two” is inside “at least one”, so the intersection is just “at least two”.)",
+      "Conditional: (27/32)/(63/64) = 54/63 = 6/7."
+     ],
+     "answer": "(a) 64/625; (b) 6/7"
+    },
+    {
+     "type": "tip",
+     "text": "Sanity check: the binomial probabilities for k = 0, …, n add to 1, and the most likely k is near np."
     },
     {
      "type": "warn",
@@ -412,6 +570,28 @@
      "answer": "A: 10/29, B: 9/29, C: 10/29"
     },
     {
+     "type": "example",
+     "title": "Bayes after a negative test",
+     "prompt": "5% of people have a condition. The test is positive for 80% of those who have it and for 10% of those who do not. Someone tests negative. p(they have it)?",
+     "steps": [
+      "Table: sick: 0.05 × p(neg | sick) = 0.05 × 0.20 = 0.010. Healthy: 0.95 × 0.90 = 0.855.",
+      "p(negative) = 0.010 + 0.855 = 0.865.",
+      "p(sick | negative) = 0.010/0.865 = 10/865 = 2/173 ≈ 1.2%."
+     ],
+     "answer": "2/173"
+    },
+    {
+     "type": "example",
+     "title": "Bayes with draws without replacement",
+     "prompt": "Urn 1 has 3 red, 2 blue; urn 2 has 2 red, 2 blue. A fair coin picks an urn, then two balls are drawn without replacement. Both are red. p(urn 1)?",
+     "steps": [
+      "p(both red | urn 1) = (3/5)(2/4) = 3/10. p(both red | urn 2) = (2/4)(1/3) = 1/6.",
+      "Products with the priors: (1/2)(3/10) = 3/20 and (1/2)(1/6) = 1/12.",
+      "p(urn 1 | both red) = (3/20)/(3/20 + 1/12) = (9/60)/(14/60) = 9/14."
+     ],
+     "answer": "9/14"
+    },
+    {
      "type": "warn",
      "text": "p(A | B) and p(B | A) are usually very different. “The test catches 90% of cases” is p(positive | sick), not p(sick | positive)."
     }
@@ -420,6 +600,10 @@
   {
    "title": "Birthday problems and the probabilistic method",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Two ideas share this section. Birthday problems ask for the chance that random choices collide; the complement “all different” is a simple product. The probabilistic method proves that an object with some property <b>exists</b>: pick an object at random and show the property has positive probability, or that the expected value of some count is at least a number (then some object reaches it)."
+    },
     {
      "type": "example",
      "title": "The birthday problem",
@@ -453,6 +637,27 @@
       "So p(no club is one colour) ≥ 6/16 > 0, and some colouring works. The union bound needs no independence between clubs."
      ],
      "answer": "A good colouring exists, since p(failure) ≤ 10/16 &lt; 1"
+    },
+    {
+     "type": "steps",
+     "title": "Birthday and probabilistic-method problems",
+     "items": [
+      "Collision: p(some two equal) = 1 − d(d − 1)⋯(d − n + 1)/dⁿ for n picks from d values.",
+      "Existence: define a random object; show p(bad) &lt; 1 (often by the union bound), so a good object exists.",
+      "Or compute E(X) for a count X; some outcome has X ≥ E(X) (and some has X ≤ E(X))."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "a small birthday problem and an expectation argument",
+     "prompt": "(a) 5 people each pick one of 10 days uniformly. p(some two share a day)? (b) Show every graph with m edges has a 2-colouring of its vertices in which at least m/2 edges join different colours.",
+     "steps": [
+      "(a) All different: (10·9·8·7·6)/10⁵ = 30240/100000 = 189/625. So p(collision) = 1 − 189/625 = 436/625 ≈ 0.70.",
+      "(b) Colour each vertex red/blue independently with probability 1/2. An edge gets two different colours with probability 1/2.",
+      "Let X = number of such edges. By linearity, E(X) = m/2.",
+      "A random variable is not always below its mean, so some colouring has X ≥ m/2. □"
+     ],
+     "answer": "(a) 436/625; (b) by E(X) = m/2"
     },
     {
      "type": "warn",

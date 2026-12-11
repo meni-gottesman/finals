@@ -25,6 +25,16 @@
      "text": "<b>Why:</b> |A| + |B| counts every element of A ∩ B <b>twice</b>, once in each set. Subtracting |A ∩ B| once fixes it."
     },
     {
+     "type": "steps",
+     "title": "Inclusion–exclusion for 2 or 3 sets",
+     "items": [
+      "Name the sets by the property (A = divisible by 2, …).",
+      "Find every single size, every pairwise intersection, and the triple intersection.",
+      "|A ∪ B ∪ C| = |A| + |B| + |C| − |A∩B| − |A∩C| − |B∩C| + |A∩B∩C|.",
+      "“None” = total − |A ∪ B ∪ C|. If the union is given and an intersection is unknown, solve the same equation for it."
+     ]
+    },
+    {
      "type": "example",
      "title": "Two sets: divisibility",
      "prompt": "How many integers from 1 to 100 are divisible by 2 or 5?",
@@ -129,12 +139,27 @@
       "Sanity check with the Venn regions: Spanish only = 45 − 15 − 12 + 5 = 23, French only = 18, German only = 13, all nonnegative."
      ],
      "answer": "19 students"
+    },
+    {
+     "type": "example",
+     "title": "solve for the unknown triple",
+     "prompt": "|A| = 40, |B| = 35, |C| = 30, |A ∩ B| = 12, |A ∩ C| = 10, |B ∩ C| = 8, and |A ∪ B ∪ C| = 80. Find |A ∩ B ∩ C|.",
+     "steps": [
+      "Inclusion–exclusion: 80 = 40 + 35 + 30 − 12 − 10 − 8 + x.",
+      "40 + 35 + 30 = 105 and 12 + 10 + 8 = 30, so 80 = 75 + x.",
+      "x = 5."
+     ],
+     "answer": "5"
     }
    ]
   },
   {
    "title": "The general formula and why the signs alternate",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Why the general formula works: an element that lies in exactly t of the sets is counted t times by the singles, C(t, 2) times by the pairs, C(t, 3) times by the triples, and so on. The alternating sum t − C(t, 2) + C(t, 3) − ⋯ equals 1 for every t ≥ 1, so every element of the union is counted exactly once. The same bookkeeping gives formulas for “exactly one” and “at least two”."
+    },
     {
      "type": "formula",
      "text": "|A<sub>1</sub> ∪ ⋯ ∪ A<sub>n</sub>| = Σ|A<sub>i</sub>| − Σ<sub>i&lt;j</sub>|A<sub>i</sub>∩A<sub>j</sub>| + Σ<sub>i&lt;j&lt;k</sub>|A<sub>i</sub>∩A<sub>j</sub>∩A<sub>k</sub>| − ⋯ + (−1)<sup>n+1</sup>|A<sub>1</sub>∩⋯∩A<sub>n</sub>|"
@@ -181,6 +206,31 @@
     {
      "type": "tip",
      "text": "Fun fact: a rotationally symmetric Venn diagram of n sets can exist only when n is prime, because rotation groups the C(n, r) regions in exactly r sets into orbits of size n, and n must divide C(n, r) for all 0 &lt; r &lt; n."
+    },
+    {
+     "type": "steps",
+     "title": "Exactly k / at least k of three properties",
+     "items": [
+      "Compute S₁ = sum of single sizes, S₂ = sum of pairwise intersections, S₃ = triple intersection.",
+      "At least one: S₁ − S₂ + S₃. Exactly one: S₁ − 2S₂ + 3S₃.",
+      "Exactly two: S₂ − 3S₃. At least two: S₂ − 2S₃. Exactly three: S₃."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "exactly one, at least two",
+     "prompt": "Among 1, …, 100, how many are divisible by exactly one of 2, 3, 5? By at least two of them?",
+     "steps": [
+      "Singles: ⌊100/2⌋ + ⌊100/3⌋ + ⌊100/5⌋ = 50 + 33 + 20, S₁ = 103.",
+      "Pairs (divide by the lcm): 6 → 16, 10 → 10, 15 → 6, S₂ = 32. Triple: 30 → 3, S₃ = 3.",
+      "Exactly one: 103 − 2·32 + 3·3 = 48. — an element in 2 sets is counted 2 − 2·1 = 0 times, in 3 sets 3 − 2·3 + 3 = 0 times",
+      "At least two: 32 − 2·3 = 26. Check: 48 + 26 = 74 = 103 − 32 + 3, the size of the union. ✓"
+     ],
+     "answer": "Exactly one: 48; at least two: 26"
+    },
+    {
+     "type": "warn",
+     "text": "“Exactly one” is not S₁ − S₂ + S₃ (that is “at least one”). Use the coefficients 1, −2, 3, and verify that exactly-one + exactly-two + exactly-three equals the union."
     }
    ]
   },
@@ -292,6 +342,17 @@
      "text": "Breaking “x<sub>i</sub> ≤ c” means x<sub>i</sub> ≥ c + 1. Substitute x<sub>i</sub>′ = x<sub>i</sub> − (c + 1) ≥ 0, which lowers the total n by c + 1."
     },
     {
+     "type": "steps",
+     "title": "Bounded solutions of x₁ + ⋯ + xₖ = n",
+     "items": [
+      "Shift lower bounds to 0 (yᵢ = xᵢ − aᵢ) and lower n accordingly.",
+      "No upper bounds: C(n + k − 1, k − 1).",
+      "Let Aᵢ = solutions violating the upper bound of yᵢ (yᵢ ≥ bᵢ + 1). |Aᵢ| is stars and bars after subtracting bᵢ + 1.",
+      "Inclusion–exclusion over the violations; drop terms where the reduced total is negative.",
+      "Dice: k dice summing to s is y₁ + ⋯ + yₖ = s − k with 0 ≤ yᵢ ≤ 5."
+     ]
+    },
+    {
      "type": "example",
      "title": "Upper bounds on three variables",
      "prompt": "Count nonnegative integer solutions of x₁ + x₂ + x₃ = 12 with x₁ ≤ 4, x₂ ≤ 5, x₃ ≤ 6.",
@@ -362,6 +423,18 @@
       "286 − 3·56 + 3·1 = 121."
      ],
      "answer": "121"
+    },
+    {
+     "type": "example",
+     "title": "four dice summing to 10",
+     "prompt": "In how many ordered ways can 4 dice show a total of 10?",
+     "steps": [
+      "yᵢ = dᵢ − 1 ∈ {0, …, 5} with y₁ + ⋯ + y₄ = 6.",
+      "Without upper bounds: C(9, 3) = 84.",
+      "A violation yᵢ ≥ 6 uses up all 6: exactly 1 solution per i, 4 in total. Two violations would need 12 > 6.",
+      "84 − 4 = 80."
+     ],
+     "answer": "80"
     }
    ]
   },
@@ -432,6 +505,23 @@
      "answer": "1, for every n"
     },
     {
+     "type": "example",
+     "title": "partial derangement; no equal neighbours",
+     "prompt": "(a) How many permutations of {1, …, 6} fix neither 1 nor 2 (others may be fixed)? (b) How many arrangements of AABBCC have no two equal letters adjacent?",
+     "steps": [
+      "(a) Bad: Aᵢ = “i is fixed”, i = 1, 2. |Aᵢ| = 5! = 120, |A₁ ∩ A₂| = 4! = 24.",
+      "720 − 2·120 + 24 = 504.",
+      "(b) Total 6!/(2!2!2!) = 90. A_X = “the two X’s adjacent”: glue them, 5!/(2!2!) = 30 each.",
+      "Two pairs glued: 4!/2! = 12 (3 such pairs of letters). All three glued: 3! = 6.",
+      "90 − 3·30 + 3·12 − 6 = 90 − 90 + 36 − 6 = 30."
+     ],
+     "answer": "(a) 504; (b) 30"
+    },
+    {
+     "type": "warn",
+     "text": "Dₙ counts permutations with <b>no</b> fixed points at all. If only some elements must move, use inclusion–exclusion over just those elements, as in (a); it is not Dₙ."
+    },
+    {
      "type": "tip",
      "text": "Compare: the probability of no fixed point needs inclusion–exclusion (≈ 1/e), but the expected number of fixed points needs only linearity (exactly 1)."
     }
@@ -440,6 +530,10 @@
   {
    "title": "Onto functions",
    "blocks": [
+    {
+     "type": "p",
+     "text": "An onto function hits every element of the codomain: think of distributing labeled jobs to workers so nobody is idle. Count all functions, then subtract those that miss some worker, with inclusion–exclusion over the set of missed workers."
+    },
     {
      "type": "formula",
      "text": "#onto functions from an m-set to an n-set = Σ<sub>r=0</sub><sup>n</sup> (−1)<sup>r</sup> C(n, r)(n − r)<sup>m</sup>"
@@ -495,6 +589,21 @@
      "answer": "1560"
     },
     {
+     "type": "example",
+     "title": "onto with an extra condition",
+     "prompt": "5 different jobs go to 3 workers so that every worker gets a job and jobs 1 and 2 go to different workers. How many assignments?",
+     "steps": [
+      "All onto assignments: 3⁵ − 3·2⁵ + 3·1⁵ = 243 − 96 + 3 = 150.",
+      "Those with jobs 1 and 2 at the same worker: treat {1, 2} as one job, leaving 4 jobs onto 3 workers: 3⁴ − 3·2⁴ + 3 = 81 − 48 + 3 = 36.",
+      "150 − 36 = 114."
+     ],
+     "answer": "114"
+    },
+    {
+     "type": "tip",
+     "text": "Sanity checks: onto functions from m to n is 0 when m &lt; n and n! when m = n. For n = 2 it is always 2ᵐ − 2."
+    },
+    {
      "type": "warn",
      "text": "Onto functions count assignments of <b>distinct</b> objects to <b>distinct</b> boxes with no box empty. If the boxes are identical, divide by n! (Stirling numbers); if the objects are identical, use stars and bars instead."
     }
@@ -542,6 +651,29 @@
       "1001(1 − 1/7)(1 − 1/11)(1 − 1/13) = 6·10·12."
      ],
      "answer": "720"
+    },
+    {
+     "type": "steps",
+     "title": "φ(n) and inverting it",
+     "items": [
+      "φ(n) = n·Π(1 − 1/p) over the distinct primes p | n; for n = Πpᵏ, φ = Πpᵏ⁻¹(p − 1).",
+      "“How many in 1..N are coprime to m”: inclusion–exclusion over the primes of m, with ⌊N/d⌋.",
+      "Solving φ(n) = k: only primes with (p − 1) | k can divide n. Try each combination of those primes and powers."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "coprime counts and φ(n) = 12",
+     "prompt": "(a) How many integers in 1..200 are coprime to 21? (b) Find all n with φ(n) = 12.",
+     "steps": [
+      "(a) 21 = 3·7. Divisible by 3: 66, by 7: 28, by 21: 9. Coprime: 200 − 66 − 28 + 9 = 115.",
+      "(b) p − 1 must divide 12: p ∈ {2, 3, 5, 7, 13}.",
+      "Using 13 (φ(13) = 12): n = 13 or 26 (φ(2) = 1).",
+      "Using 7 (φ = 6): the rest must have φ = 2, i.e. 3, 4 or 6: n = 21, 28, 42 (14 = 7·2 has φ = 6 only).",
+      "Using neither 7 nor 13: 12 has a factor 3, which can only come from 3² (φ(9) = 6); the rest must have φ = 2 and be coprime to 3: only 4. So n = 36 (5 would contribute φ = 4, too big).",
+      "n ∈ {13, 21, 26, 28, 36, 42}."
+     ],
+     "answer": "(a) 115; (b) 13, 21, 26, 28, 36, 42"
     },
     {
      "type": "warn",

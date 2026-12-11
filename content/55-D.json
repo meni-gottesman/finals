@@ -75,12 +75,45 @@
       "The last step is needed: 2 | x and 3 | x give 6 | x only because 2 and 3 share no factor (4 | 12 and 6 | 12, but 24 ∤ 12)."
      ],
      "answer": "Proved: 2 and 3 both divide (n − 1)n(n + 1), hence 6 does"
+    },
+    {
+     "type": "example",
+     "title": "which combinations are guaranteed?",
+     "prompt": "Suppose 5 | x and 5 | y. Which are always divisible by 5: (a) 3x − 2y, (b) x + y + 5, (c) x² − 7y, (d) 2x + y + 1?",
+     "steps": [
+      "Rule: if 5 | x and 5 | y then 5 | (any integer combination of x and y, including x², xy, …). — a | b ∧ a | c ⇒ a | mb + nc",
+      "(a) 3x − 2y: an integer combination. Yes.",
+      "(b) x + y + 5: x + y is a multiple of 5 and so is 5. Yes.",
+      "(c) x² − 7y = x·x − 7y: combination with coefficients x and −7. Yes.",
+      "(d) 2x + y + 1 ≡ 1 (mod 5). Never divisible. No. — the leftover constant decides"
+     ],
+     "answer": "(a), (b), (c)"
+    },
+    {
+     "type": "example",
+     "title": "count n with a divisibility condition by residues",
+     "prompt": "How many integers n with 1 ≤ n ≤ 200 satisfy 6 | n² + 2n − 3?",
+     "steps": [
+      "n² + 2n − 3 mod 6 depends only on n mod 6, so test r = 0, …, 5. — one period is enough",
+      "r = 0: −3 ≡ 3; r = 1: 0 ✓; r = 2: 5; r = 3: 12 ≡ 0 ✓; r = 4: 21 ≡ 3; r = 5: 32 ≡ 2.",
+      "So n ≡ 1 or 3 (mod 6). n ≡ 1: 1, 7, …, 199, that is (199 − 1)/6 + 1 = 34 numbers. n ≡ 3: 3, 9, …, 195, that is 33 numbers. — count each residue class separately at the end of the range",
+      "Total 34 + 33."
+     ],
+     "answer": "67"
+    },
+    {
+     "type": "tip",
+     "text": "Check for a factorization first: n² + 2n − 3 = (n − 1)(n + 3), and the two factors differ by 4, so they are both even or both odd. That explains why only odd n can work."
     }
    ]
   },
   {
    "title": "The division algorithm, div and mod",
    "blocks": [
+    {
+     "type": "p",
+     "text": "The division algorithm is long division with a remainder, made precise: any integer a can be written as a = dq + r with a remainder r that is always between 0 and d − 1. For positive a this is primary-school division. The only exam trap is negative a: the quotient must round <b>down</b> (toward −∞) so that the remainder stays nonnegative."
+    },
     {
      "type": "thm",
      "name": "The division algorithm",
@@ -127,6 +160,18 @@
      "answer": "(a) q = −8, r = 1; (b) q = −120, r = 14"
     },
     {
+     "type": "example",
+     "title": "edge cases and “select all congruent”",
+     "prompt": "(a) Find −78 div 13 and −78 mod 13. (b) Which of −35, 9, 17, −21, 30 are congruent to −9 modulo 13?",
+     "steps": [
+      "(a) −78/13 = −6 exactly, so q = −6 and r = 0. — a multiple of d has remainder 0; do not round to −7",
+      "(b) First find the remainder: −9 = 13·(−1) + 4, so −9 mod 13 = 4. — reduce the target once",
+      "A number is congruent to −9 iff it leaves remainder 4: subtract 4 and test divisibility by 13.",
+      "−35 − 4 = −39 = 13·(−3) ✓; 9 − 4 = 5 ✗; 17 − 4 = 13 ✓; −21 − 4 = −25 ✗; 30 − 4 = 26 ✓."
+     ],
+     "answer": "(a) q = −6, r = 0; (b) −35, 17, 30"
+    },
+    {
      "type": "warn",
      "text": "<b>Wrong:</b> −17 mod 5 = 2 (dropping the minus sign and finding 17 mod 5). <b>Right:</b> −17 = 5·(−4) + 3, so −17 mod 5 = 3. (walking 17 steps backwards on a 5-hour clock does not land where walking forwards does)"
     }
@@ -135,6 +180,10 @@
   {
    "title": "Congruences and modular arithmetic",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Modular arithmetic is clock arithmetic: mod m, you only remember the remainder after dividing by m. The power of congruences is that you may reduce <b>before</b> you compute: replace each number by its remainder (or a small negative), add and multiply, and the answer is still right. Last-digit questions are just “mod 10” questions, last two digits are “mod 100”."
+    },
     {
      "type": "def",
      "term": "a is congruent to b modulo m",
@@ -252,6 +301,44 @@
      "answer": "Proved: a − b = d(jk), so a ≡ b (mod d)"
     },
     {
+     "type": "example",
+     "title": "last two digits: find the cycle mod 100",
+     "prompt": "Find the last two digits of 13²⁰⁴⁵.",
+     "steps": [
+      "Last two digits = value mod 100. Build powers by squaring: 13² = 169 ≡ 69, 13⁴ ≡ 69² = 4761 ≡ 61, 13⁵ ≡ 61·13 = 793 ≡ 93.",
+      "13¹⁰ ≡ 93² = 8649 ≡ 49, 13²⁰ ≡ 49² = 2401 ≡ 1 (mod 100). — a power that is 1 lets you cut the exponent",
+      "2045 = 20·102 + 5, so 13²⁰⁴⁵ = (13²⁰)¹⁰²·13⁵ ≡ 1·93."
+     ],
+     "answer": "93"
+    },
+    {
+     "type": "example",
+     "title": "a power tower",
+     "prompt": "Find the last two digits of 7^(3⁵).",
+     "steps": [
+      "First find a cycle for 7 mod 100: 7² = 49, 7⁴ = 49² = 2401 ≡ 1 (mod 100). So the exponent only matters mod 4.",
+      "Exponent: 3⁵ = 243 = 4·60 + 3, so 243 ≡ 3 (mod 4). — reduce the exponent mod the cycle length, never mod 100",
+      "7^(3⁵) ≡ 7³ = 343 ≡ 43 (mod 100)."
+     ],
+     "answer": "43"
+    },
+    {
+     "type": "example",
+     "title": "for how many k does kᵏ end in 7?",
+     "prompt": "For how many k with 1 ≤ k ≤ 100 does kᵏ end in the digit 7?",
+     "steps": [
+      "The last digit of kᵏ depends on the last digit of k and on k mod 4 (last-digit cycles have length dividing 4).",
+      "Only bases ending in 3 or 7 can give 7. Powers of 3 end 3, 9, 7, 1, so 3ᵏ ends in 7 iff k ≡ 3 (mod 4). Powers of 7 end 7, 9, 3, 1, so 7ᵏ ends in 7 iff k ≡ 1 (mod 4).",
+      "k ends in 3 and k ≡ 3 (mod 4): k = 3, 23, 43, 63, 83 (5 values). — k ≡ 3 (mod 20)",
+      "k ends in 7 and k ≡ 1 (mod 4): k = 17, 37, 57, 77, 97 (5 values). — k ≡ 17 (mod 20)"
+     ],
+     "answer": "10"
+    },
+    {
+     "type": "tip",
+     "text": "Check a congruence answer by a second route: e.g. 13²⁰⁴⁵ mod 4 must equal 93 mod 4 = 1, and indeed 13 ≡ 1 (mod 4). Cheap partial checks catch most slips."
+    },
+    {
      "type": "warn",
      "text": "<b>Wrong:</b> “17 ≡ 12 (mod 5) is false, because 17 mod 5 = 2, not 12.” <b>Right:</b> It is true: 17 − 12 = 5 is a multiple of 5. (in a ≡ b, neither side has to be the remainder; you compare the remainders of both sides)"
     },
@@ -360,6 +447,30 @@
      "answer": "(7EA)₁₆ = (11111101010)₂ = (3752)₈"
     },
     {
+     "type": "example",
+     "title": "hex ↔ binary ↔ octal by grouping bits",
+     "prompt": "Convert (3A7)₁₆ to binary and to octal, without going through decimal.",
+     "steps": [
+      "Each hex digit is exactly 4 bits: 3 = 0011, A = 1010, 7 = 0111. — 16 = 2⁴",
+      "Concatenate: 0011 1010 0111 → (1110100111)₂ after dropping leading zeros.",
+      "For octal regroup into 3 bits from the right: 1 | 110 | 100 | 111 → 1, 6, 4, 7. — 8 = 2³",
+      "So (3A7)₁₆ = (1647)₈. Check in decimal: 3·256 + 10·16 + 7 = 935 and 1·512 + 6·64 + 4·8 + 7 = 935. ✓"
+     ],
+     "answer": "(1110100111)₂ = (1647)₈"
+    },
+    {
+     "type": "example",
+     "title": "trailing zeros of n! in another base",
+     "prompt": "How many zeros does 20! end with when written in base 12?",
+     "steps": [
+      "Trailing zeros in base 12 = the largest t with 12ᵗ | 20!. Factor the base: 12 = 2²·3.",
+      "Exponent of 2 in 20!: ⌊20/2⌋ + ⌊20/4⌋ + ⌊20/8⌋ + ⌊20/16⌋ = 10 + 5 + 2 + 1 = 18. — Legendre’s formula",
+      "Exponent of 3: ⌊20/3⌋ + ⌊20/9⌋ = 6 + 2 = 8.",
+      "12ᵗ needs 2²ᵗ and 3ᵗ: t ≤ 18/2 = 9 and t ≤ 8. So t = 8."
+     ],
+     "answer": "8"
+    },
+    {
      "type": "warn",
      "text": "<b>Wrong:</b> reading the remainders top-down: 6 → 0, 1, 1, so 6 = (011)₂. <b>Right:</b> read bottom-up: 6 = (110)₂ = 4 + 2. (the first remainder you find is the ones digit, so it goes on the far right)"
     },
@@ -460,6 +571,21 @@
       "Shortcut noticed: once a power is 1 (here 11¹⁶ ≡ 1), all later squares are 1."
      ],
      "answer": "11³⁷ mod 17 = 10"
+    },
+    {
+     "type": "example",
+     "title": "a power sum mod 10",
+     "prompt": "Find (1¹³ + 2¹³ + ⋯ + 50¹³) mod 10.",
+     "steps": [
+      "Fact: k⁵ ≡ k (mod 10) for every k (true mod 2 and mod 5 by Fermat). So k¹³ = k⁵·k⁵·k³ ≡ k·k·k³ = k⁵ ≡ k (mod 10).",
+      "So the sum ≡ 1 + 2 + ⋯ + 50 = 50·51/2 = 1275 (mod 10).",
+      "1275 ≡ 5 (mod 10)."
+     ],
+     "answer": "5"
+    },
+    {
+     "type": "tip",
+     "text": "Exponent shortcut to remember: mod 10, k⁵ ≡ k, so last digits repeat with period 4 in the exponent. Mod a prime p, kᵖ ≡ k. Use these before reaching for repeated squaring."
     }
    ]
   }

@@ -382,6 +382,31 @@
      "answer": "false in <b>3</b> rows (TTF, FTF, FFF). Notice rows 3 and 4: the left side is F, so the → is automatically T no matter what r is."
     },
     {
+     "type": "example",
+     "title": "count true rows by forcing the false ones (4 variables)",
+     "prompt": "In how many of the 16 rows (p, q, r, s) is (p ∨ q) ∧ (r → s) true?",
+     "steps": [
+      "An “and” is false when either part is false, so count the false rows; they are easier to force. — fewer cases",
+      "p ∨ q false ⇔ p = q = F: then r, s are free, 4 rows.",
+      "r → s false ⇔ r = T, s = F: then p, q are free, 4 rows.",
+      "Both at once: p = q = F, r = T, s = F: 1 row, counted twice. False rows: 4 + 4 − 1 = 7. — inclusion–exclusion on rows",
+      "True rows: 16 − 7 = 9."
+     ],
+     "answer": "9"
+    },
+    {
+     "type": "example",
+     "title": "how many formulas fit between two others?",
+     "prompt": "There are 2⁸ = 256 truth tables in p, q, r. Let H = p ∧ q and F = p ∨ r. For how many truth tables φ are both H → φ and φ → F tautologies?",
+     "steps": [
+      "H → φ is a tautology ⇔ φ is true in every row where H is true. φ → F is a tautology ⇔ φ is false in every row where F is false. — read each condition row by row",
+      "H true: p = q = T (r free): 2 rows, φ forced T. In both, F is true, so there is no conflict.",
+      "F false: p = F and r = F (q free): 2 rows, φ forced F.",
+      "The other 8 − 2 − 2 = 4 rows are free: 2⁴ = 16 choices."
+     ],
+     "answer": "16"
+    },
+    {
      "type": "table",
      "head": [
       "p",
@@ -993,6 +1018,18 @@
       "Over a finite domain you can always just expand: ∀ is a long ∧, ∃ is a long ∨."
      ],
      "answer": "F, T, T, T, F"
+    },
+    {
+     "type": "example",
+     "title": "a three-variable statement, solved for x",
+     "prompt": "Domain D = {−2, −1, 0, 1, 2} for all variables. List every x ∈ D for which ∀z ∃y (x·y ≥ z) is true.",
+     "steps": [
+      "Fix x. The statement says: for every z there is a y with x·y ≥ z. The hardest z is the largest, z = 2. — a ∀ is only as strong as its worst case",
+      "x = 0: x·y = 0 for every y, and 0 ≥ 2 fails. False.",
+      "x ≠ 0: pick y = 2 if x > 0, y = −2 if x &lt; 0. Then x·y = 2|x| ≥ 2 ≥ z for every z in D. True.",
+      "So the statement is true for x = −2, −1, 1, 2."
+     ],
+     "answer": "{−2, −1, 1, 2}"
     }
    ]
   },
@@ -1446,6 +1483,18 @@
       "(c) With n = snows, c = school closes: from n → c and ¬n, concluding ¬c is denying the hypothesis. Row n = F, c = T (a power outage) breaks it. Invalid."
      ],
      "answer": "(a) fallacy (affirming the conclusion); (b) valid (modus tollens); (c) fallacy (denying the hypothesis)"
+    },
+    {
+     "type": "example",
+     "title": "find the line that does not follow",
+     "prompt": "Premises: (1) p → q, (2) ¬q ∨ r, (3) s → r, (4) p. A student writes: (5) q from 1, 4; (6) r from 2, 5; (7) s from 3, 6. Which line is invalid?",
+     "steps": [
+      "(5): p → q and p give q. Modus ponens. ✓",
+      "(6): ¬q ∨ r and q give r. Disjunctive syllogism (resolution with ¬q). ✓",
+      "(7): from s → r and r it concludes s. That is affirming the conclusion (the converse error): s → r with r true allows s false. ✗",
+      "Concrete check: p = q = r = T, s = F makes all four premises true but s false."
+     ],
+     "answer": "Line 7 (affirming the conclusion)."
     },
     {
      "type": "warn",

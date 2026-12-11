@@ -9,6 +9,10 @@
    "title": "Graph vocabulary",
    "blocks": [
     {
+     "type": "p",
+     "text": "A graph is a set of dots (vertices) with lines (edges) between some pairs: friendships, roads, job–worker compatibilities. A <i>simple</i> graph has no loops and at most one edge per pair. Almost every graph question starts by reading the definitions exactly: degree, neighbourhood N(v) and N(A), adjacency."
+    },
+    {
      "type": "def",
      "term": "simple graph",
      "text": "<b>State it exactly:</b> a <b>simple graph</b> G = (V, E) consists of a set V of vertices and a set E of edges, where each edge is an <b>unordered pair {u, v} of distinct vertices</b>, representing an edge between u and v. (No loops, no multiple edges, no directions.)"
@@ -112,12 +116,40 @@
       "Up to isomorphism (ignoring labels) there are only 11; for 3 vertices there are 4 (0, 1, 2 or 3 edges)."
      ],
      "answer": "64 labeled; 11 up to isomorphism"
+    },
+    {
+     "type": "steps",
+     "title": "Read a graph given as an edge list",
+     "items": [
+      "Draw it, or write each vertex’s neighbour list N(v).",
+      "deg(v) = |N(v)| (a loop would count twice, but simple graphs have none).",
+      "For a set A: N(A) = all vertices adjacent to at least one vertex of A (the union of the N(v), v ∈ A)."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "neighbourhood of a set",
+     "prompt": "Vertices 1–8, edges 12, 15, 23, 26, 37, 48, 56, 67. Let A = {2, 7}. Find N(A).",
+     "steps": [
+      "N(2) = {1, 3, 6}. N(7) = {3, 6}.",
+      "N(A) = N(2) ∪ N(7) = {1, 3, 6}.",
+      "Note 2 and 7 are not adjacent, so neither is in N(A); in general N(A) may contain vertices of A."
+     ],
+     "answer": "{1, 3, 6}"
+    },
+    {
+     "type": "tip",
+     "text": "N(A) is a union, so |N(A)| ≤ Σ deg(v) over v ∈ A, with equality only when the neighbour lists are disjoint. Hall’s condition compares |N(A)| with |A|."
     }
    ]
   },
   {
    "title": "Degrees and the handshaking theorem",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Every edge has two ends, so adding up all degrees counts every edge twice: Σ deg(v) = 2|E|. This one fact gives edge counts from degrees, forces an even number of odd-degree vertices, and rules out many “impossible” degree sequences. For the rest, the Havel–Hakimi test decides whether a sequence is graphic."
+    },
     {
      "type": "formula",
      "text": "deg(v) = number of edges incident with v, a loop counting <b>twice</b>"
@@ -254,12 +286,33 @@
       "n = 5 is impossible: degree 1 on 5 vertices would need 5/2 edges."
      ],
      "answer": "n ≡ 1 (mod 8); C₉ for n = 9"
+    },
+    {
+     "type": "example",
+     "title": "a missing degree and a degree sequence with a parameter",
+     "prompt": "(a) A simple graph has 9 vertices and 18 edges; eight degrees are 4, 3, 3, 2, 5, 5, 4, 3. Find the last degree. (b) For which x ∈ {0, …, 5} is (5, x, 4, 4, 3, 2) a degree sequence of a simple graph?",
+     "steps": [
+      "(a) Σ deg = 2·18 = 36. The eight known degrees sum to 29, so the last is 7 (≤ 8 = n − 1, allowed).",
+      "(b) Parity: 18 + x must be even, so x ∈ {0, 2, 4}. The degree-5 vertex is adjacent to all 5 others, so x ≥ 1: x = 0 fails.",
+      "x = 2: Havel–Hakimi on (5, 4, 4, 3, 2, 2): remove 5, subtract 1 from the next five: (3, 3, 2, 1, 1). Remove 3: (2, 1, 0, 1) → sorted (2, 1, 1, 0). Remove 2: (0, 0, 0). Graphic.",
+      "x = 4: (5, 4, 4, 4, 3, 2) → (3, 3, 3, 2, 1) → (2, 2, 1, 1) → (1, 0, 1) → (1, 1, 0) → (0, 0). Graphic.",
+      "So x = 2 or 4."
+     ],
+     "answer": "(a) 7; (b) x ∈ {2, 4}"
+    },
+    {
+     "type": "tip",
+     "text": "Fast impossibility checks before Havel–Hakimi: odd sum; a degree ≥ n; two vertices of degree n − 1 together with a vertex of degree 0; more vertices of degree n − 1 than the smallest degree allows."
     }
    ]
   },
   {
    "title": "Special graphs: Kₙ, Cₙ, Wₙ, Qₙ, Kₘ,ₙ",
    "blocks": [
+    {
+     "type": "p",
+     "text": "A handful of named graphs appear everywhere, and exams ask for their vertex and edge counts, degrees and whether they are bipartite. Learn them by their construction: Kₙ (all pairs), Cₙ (a cycle), Wₙ (a cycle plus a hub), Qₙ (bit strings differing in one bit), Kₘ,ₙ (every left–right pair)."
+    },
     {
      "type": "table",
      "head": [
@@ -326,12 +379,39 @@
       "K₃,₄: the 3 vertices on one side have degree 4, the 4 on the other have degree 3: 4, 4, 4, 3, 3, 3, 3 (sum 24 = 2 · 12)."
      ],
      "answer": "21, 12, 80, 24; K₃,₄ has degrees 4, 4, 4, 3, 3, 3, 3"
+    },
+    {
+     "type": "steps",
+     "title": "Edge counts and bipartiteness of special graphs",
+     "items": [
+      "Kₙ: C(n, 2) edges. Cₙ: n. Wₙ: 2n (n rim + n spokes, n + 1 vertices). Qₙ: n·2ⁿ⁻¹ (2ⁿ vertices of degree n). Kₘ,ₙ: mn.",
+      "Complement of G on n vertices: C(n, 2) − |E(G)|.",
+      "Bipartite: Cₙ iff n even; Qₙ always (split by parity of the number of 1s); Kₘ,ₙ always; Kₙ iff n ≤ 2; Wₙ never (the hub with two adjacent rim vertices is a triangle)."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "complement of a cube, and which are bipartite",
+     "prompt": "(a) How many edges does the complement of Q₄ have? (b) Which of K₂, K₃,₅, C₇, W₄, Q₃ are bipartite?",
+     "steps": [
+      "(a) Q₄ has 2⁴ = 16 vertices and 4·2³ = 32 edges. K₁₆ has C(16, 2) = 120. Complement: 120 − 32 = 88.",
+      "(b) K₂: yes (one edge). K₃,₅: yes by definition. C₇: no, odd cycle. W₄: no, it contains triangles. Q₃: yes, even vs odd number of 1s."
+     ],
+     "answer": "(a) 88; (b) K₂, K₃,₅, Q₃"
+    },
+    {
+     "type": "tip",
+     "text": "Degree check: Σ deg = 2|E|. For Wₙ: n rim vertices of degree 3 and a hub of degree n give 3n + n = 4n = 2·2n. ✓"
     }
    ]
   },
   {
    "title": "Bipartite graphs",
    "blocks": [
+    {
+     "type": "p",
+     "text": "A graph is bipartite when its vertices split into two sides with every edge crossing between them (jobs/workers, students/courses). Equivalently it can be 2-coloured, and equivalently it has no odd cycle. To test, colour greedily from any vertex: neighbours get the opposite colour; a clash means an odd cycle."
+    },
     {
      "type": "formula",
      "text": "G is <b>bipartite</b> if V = V<sub>1</sub> ∪ V<sub>2</sub> (disjoint) with every edge joining V<sub>1</sub> to V<sub>2</sub>"
@@ -396,6 +476,21 @@
       "Adding 26 joins two blue vertices; 1–2–6–1 is then a triangle (odd cycle), so the new graph is not bipartite."
      ],
      "answer": "Bipartite with sides {1, 3, 5} and {2, 4, 6, 7}; adding 26 creates the triangle 1–2–6, so not bipartite"
+    },
+    {
+     "type": "example",
+     "title": "find the parts of a connected bipartite graph",
+     "prompt": "Vertices 1–7, edges 12, 13, 14, 45, 46, 67. Bipartite? Size of the larger part?",
+     "steps": [
+      "Colour 1 red. Its neighbours 2, 3, 4 blue. 4’s neighbours 5, 6 red. 6’s neighbour 7 blue.",
+      "Check every edge joins red to blue: 12, 13, 14, 45, 46, 67 ✓. Bipartite.",
+      "Red = {1, 5, 6}, blue = {2, 3, 4, 7}. For a connected graph this split is unique, so the larger part has 4 vertices."
+     ],
+     "answer": "Bipartite; larger part 4"
+    },
+    {
+     "type": "tip",
+     "text": "A tree (or any graph with no cycles) is always bipartite. If you find an odd cycle, write it down: it is the proof that the graph is not bipartite."
     }
    ]
   },
@@ -486,6 +581,17 @@
      "answer": "a–1, b–2, c–3, d–4"
     },
     {
+     "type": "example",
+     "title": "Hall deficiency gives the maximum matching",
+     "prompt": "V₁ = {a, b, c, d}, V₂ = {1, 2, 3}; N(a) = {1}, N(b) = {1}, N(c) = {1, 2}, N(d) = {2, 3}. Find max over A ⊆ V₁ of |A| − |N(A)|, and a maximum matching.",
+     "steps": [
+      "A = {a, b}: N(A) = {1}, deficiency 1. A = {a, b, c}: N(A) = {1, 2}, deficiency 1. A = V₁: N = {1, 2, 3}, deficiency 1. No subset does better (a, b share their only neighbour; adding c or d adds a new neighbour each).",
+      "So the maximum deficiency is 1 and a maximum matching has |V₁| − 1 = 3 edges (deficiency version of Hall).",
+      "One: a–1, c–2, d–3."
+     ],
+     "answer": "Deficiency 1; maximum matching size 3 (a–1, c–2, d–3)"
+    },
+    {
      "type": "warn",
      "text": "To show a complete matching does NOT exist you need one violating set A. To show it DOES exist, give the matching. “I checked a few sets A” proves neither."
     }
@@ -494,6 +600,10 @@
   {
    "title": "Kőnig’s theorem, vertex covers and Latin squares",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Kőnig-type results connect matchings with other structures. If every vertex of a bipartite graph has the same degree k ≥ 1, Hall’s condition holds automatically, so a complete (perfect) matching exists; removing it and repeating fills Latin squares row by row. In any bipartite graph, the maximum matching size equals the minimum vertex cover size, so exhibiting a matching and a cover of the same size proves both are optimal."
+    },
     {
      "type": "thm",
      "name": "Kőnig’s theorem (regular bipartite graphs)",
@@ -581,6 +691,31 @@
      "answer": "Maximum matching 4, minimum vertex cover 4"
     },
     {
+     "type": "steps",
+     "title": "Certify a maximum matching",
+     "items": [
+      "Find a large matching greedily, then try to improve it with alternating paths (unmatched – matched – … – unmatched).",
+      "Find a vertex cover: a set of vertices touching every edge.",
+      "If the matching and the cover have the same size, both are optimal (Kőnig).",
+      "For regular bipartite graphs, a perfect matching exists; just exhibit one."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "matching and cover of equal size",
+     "prompt": "V₁ = {1, 2, 3, 4}, V₂ = {a, b, c, d}, edges 1a, 1b, 2a, 3a, 3c, 3d, 4a. Maximum matching and minimum cover?",
+     "steps": [
+      "Vertices 2 and 4 both have a as their only neighbour, so at most one of them can be matched. Greedy: 1–b, 2–a, 3–c, size 3.",
+      "Cover: {a, 1, 3}. Check every edge: 1a, 1b (1), 2a (a), 3a, 3c, 3d (3), 4a (a). ✓ Size 3.",
+      "Matching size 3 = cover size 3, so both are optimal. A complete matching from V₁ is impossible: A = {2, 4} has N(A) = {a}."
+     ],
+     "answer": "Maximum matching 3, minimum vertex cover 3"
+    },
+    {
+     "type": "tip",
+     "text": "Every edge of a matching needs its own cover vertex, so matching size ≤ cover size always; Kőnig says equality holds for bipartite graphs. In a triangle (not bipartite) the max matching is 1 but every cover needs 2."
+    },
+    {
      "type": "warn",
      "text": "Two different “Kőnig’s theorems” appear in textbooks: the regular-graph matching theorem above and max matching = min vertex cover. Say which one you use, and remember both need the graph to be bipartite (in a triangle, max matching 1 but min cover 2)."
     }
@@ -589,6 +724,10 @@
   {
    "title": "Subgraphs, unions, complements",
    "blocks": [
+    {
+     "type": "p",
+     "text": "New graphs are made from old ones: a subgraph keeps some vertices and edges, a union combines two graphs, and the complement keeps the vertices but swaps edges with non-edges. Counting edges of these is bookkeeping with C(n, 2)."
+    },
     {
      "type": "list",
      "items": [
@@ -609,6 +748,30 @@
       "|E(C₆)| + |E(complement)| = C(6, 2) = 15, so the complement has 15 − 6 = 9 edges."
      ],
      "answer": "C₅; 5 edges; 9 edges"
+    },
+    {
+     "type": "steps",
+     "title": "Edge counts of derived graphs",
+     "items": [
+      "Complement: |E(Ḡ)| = C(n, 2) − |E(G)|, and deg_Ḡ(v) = n − 1 − deg_G(v).",
+      "Deleting a vertex v removes deg(v) edges. Deleting an edge keeps all vertices.",
+      "Union G₁ ∪ G₂: |E₁| + |E₂| − |E₁ ∩ E₂|."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "complements of a cycle",
+     "prompt": "How many edges does the complement of C₈ have? What are its degrees? Is the complement of C₅ isomorphic to C₅?",
+     "steps": [
+      "C₈ has 8 edges; K₈ has 28. Complement: 28 − 8 = 20 edges.",
+      "Each vertex has degree 2 in C₈, so 7 − 2 = 5 in the complement (8·5/2 = 20 ✓).",
+      "Complement of C₅: C(5, 2) − 5 = 5 edges, all degrees 2, and it is connected (1–3–5–2–4–1), so it is a 5-cycle: yes, C₅ is self-complementary."
+     ],
+     "answer": "20 edges, 5-regular; yes"
+    },
+    {
+     "type": "tip",
+     "text": "A self-complementary graph on n vertices has exactly C(n, 2)/2 edges, so n ≡ 0 or 1 (mod 4)."
     },
     {
      "type": "warn",
@@ -742,12 +905,41 @@
       "1, 4, 5 are pairwise adjacent: a triangle, so it is not bipartite."
      ],
      "answer": "Edges 12, 14, 15, 23, 34, 45; degrees 3, 2, 2, 3, 2; not bipartite (triangle 1–4–5)"
+    },
+    {
+     "type": "steps",
+     "title": "Read an adjacency matrix",
+     "items": [
+      "Simple graph: symmetric 0/1 matrix with 0s on the diagonal; row sum = degree; total of all entries = 2|E|.",
+      "(A²)ᵢⱼ = number of common neighbours of i and j (walks of length 2); (A²)ᵢᵢ = deg(i).",
+      "trace(A³) = 6 × (number of triangles): each triangle gives 3 starting vertices × 2 directions.",
+      "Incidence matrix: rows = vertices, columns = edges; each column has exactly two 1s."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "common neighbours and triangles from matrix powers",
+     "prompt": "G on vertices 1–5 with edges 12, 13, 23, 24, 34, 35, 45. Find (A²)₁₄ and the number of triangles.",
+     "steps": [
+      "(A²)₁₄ = common neighbours of 1 and 4: N(1) = {2, 3}, N(4) = {2, 3, 5}, so 2.",
+      "Diagonal of A³ (closed walks of length 3): 2, 4, 6, 4, 2, so trace(A³) = 18.",
+      "Triangles = 18/6 = 3: {1, 2, 3}, {2, 3, 4}, {3, 4, 5}. ✓"
+     ],
+     "answer": "(A²)₁₄ = 2; 3 triangles"
+    },
+    {
+     "type": "tip",
+     "text": "Check: (A²)ᵢᵢ must equal deg(i). If the diagonal of your A² is not the degree list, the multiplication went wrong."
     }
    ]
   },
   {
    "title": "Isomorphism and invariants",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Two graphs are isomorphic when they are the same graph with the vertices renamed. To prove it, give the renaming (a bijection that maps edges exactly to edges). To disprove it, find an invariant that differs: number of vertices or edges, degree sequence, number of triangles, bipartite or not, connected or not, the degrees of a vertex’s neighbours."
+    },
     {
      "type": "formula",
      "text": "G<sub>1</sub> ≅ G<sub>2</sub> if there is a bijection f : V<sub>1</sub> → V<sub>2</sub> with"
@@ -859,6 +1051,17 @@
      "answer": "Neither pair is isomorphic"
     },
     {
+     "type": "example",
+     "title": "counting automorphisms",
+     "prompt": "How many automorphisms (isomorphisms from the graph to itself) do (a) C₄, (b) the path 1–2–3–4, (c) the star K₁,₃ have?",
+     "steps": [
+      "(a) C₄: vertex 1 can go to any of 4 vertices, then its two neighbours can be mapped in 2 ways, and the rest is forced: 4·2 = 8 (the symmetries of a square).",
+      "(b) The path: endpoints (degree 1) must go to endpoints. Either fix everything or reverse: 2.",
+      "(c) K₁,₃: the centre is the only degree-3 vertex, so it is fixed; the 3 leaves can be permuted freely: 3! = 6."
+     ],
+     "answer": "(a) 8; (b) 2; (c) 6"
+    },
+    {
      "type": "warn",
      "text": "“I tried a few bijections and none worked” is <b>not</b> a proof of non-isomorphism (there are n! bijections). Name an invariant that differs."
     }
@@ -867,6 +1070,10 @@
   {
    "title": "Connectivity, components, cut vertices and edges",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Connectivity asks whether you can get from any vertex to any other. A graph splits into connected components. A cut vertex (or cut edge) is one whose removal increases the number of components: a single point of failure. In digraphs, “strongly connected” requires directed paths both ways, “weakly” only ignores directions."
+    },
     {
      "type": "formula",
      "text": "path of length n from u to v: a sequence of n edges e<sub>1</sub>, …, e<sub>n</sub> leading u = x<sub>0</sub> – x<sub>1</sub> – ⋯ – x<sub>n</sub> = v"
@@ -954,12 +1161,26 @@
       "Vertices 8 and 9 have no edges; each is a component by itself."
      ],
      "answer": "5 components"
+    },
+    {
+     "type": "steps",
+     "title": "Components, cut vertices and cut edges",
+     "items": [
+      "Components: start at an unvisited vertex, collect everything reachable, repeat. Isolated vertices are components too.",
+      "Cut vertex test: remove v and its edges; is the rest still connected? Vertices whose neighbours lie in different “lobes” are the candidates.",
+      "Cut edge (bridge): an edge lying on no cycle.",
+      "Directed: strong components are maximal sets where everyone reaches everyone; find cycles and merge them."
+     ]
     }
    ]
   },
   {
    "title": "Counting paths with powers of A",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Powers of the adjacency matrix count walks: the (i, j) entry of Aʳ is the number of walks of length r from i to j (vertices and edges may repeat). This turns “how many ways to get from i to j in r steps” into matrix multiplication, for graphs and digraphs alike."
+    },
     {
      "type": "formula",
      "text": "(A<sup>r</sup>)<sub>ij</sub> = number of paths of length r from v<sub>i</sub> to v<sub>j</sub>"
@@ -1082,6 +1303,31 @@
       "Check the diagonal: u lies on 3 triangles, each traversed 2 ways: 6."
      ],
      "answer": "2; 7; 6"
+    },
+    {
+     "type": "steps",
+     "title": "Count walks of length r",
+     "items": [
+      "Write A (for a digraph, row i has a 1 in column j iff i → j).",
+      "Compute only what you need: row i of A, then row i of A², … (a row times A each time).",
+      "Read the j-th entry. For small r you can also list walks by hand as a check."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "walks in a digraph",
+     "prompt": "Digraph on {1, 2, 3} with edges 1→2, 2→3, 3→1, 2→1, 3→2. How many walks of length 3 go from 3 to 1?",
+     "steps": [
+      "Rows of A: 1: (0, 1, 0); 2: (1, 0, 1); 3: (1, 1, 0).",
+      "Row 3 of A² = row 3 of A times A = row1 + row2 = (1, 1, 1).",
+      "Row 3 of A³ = (1, 1, 1)·A = row1 + row2 + row3 = (2, 2, 1). Entry 1: 2.",
+      "Check by listing: 3→1→2→1 and 3→2→3→1. ✓"
+     ],
+     "answer": "2"
+    },
+    {
+     "type": "tip",
+     "text": "Row-vector trick: you never need the whole matrix power. Start with the unit row of the start vertex and multiply by A r times."
     }
    ]
   },
@@ -1167,6 +1413,16 @@
       "(c) K₂,₃ is bipartite with parts of sizes 2 and 3. A circuit alternates between the parts, so it would need equal sizes. No."
      ],
      "answer": "(a) yes, 1-2-3-5-4-1; (b) no; (c) no"
+    },
+    {
+     "type": "steps",
+     "title": "Euler and Hamilton",
+     "items": [
+      "Euler circuit (every edge once, back to start): connected (ignoring isolated vertices) and every degree even.",
+      "Euler path, not circuit: exactly two odd-degree vertices; start at one, end at the other.",
+      "Hamilton circuit (every vertex once): no simple test. Use necessary conditions (no vertex of degree 1; in a bipartite graph the parts must be equal) or Dirac’s sufficient condition (every degree ≥ n/2).",
+      "To show a Hamilton circuit exists, exhibit it."
+     ]
     }
    ]
   }

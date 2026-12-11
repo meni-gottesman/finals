@@ -47,6 +47,27 @@
       "Since the recurrence plus two initial values determines the sequence, this is the solution."
      ],
      "answer": "aₙ = n·2ⁿ satisfies both the recurrence and the initial conditions"
+    },
+    {
+     "type": "steps",
+     "title": "Check or guess a closed form",
+     "items": [
+      "Compute the first 4–6 terms directly from the recurrence (a table).",
+      "Plug n = 0, 1 into the proposed formula: it must match every initial condition.",
+      "Plug the formula into the recurrence (or compare a few more terms). A formula that matches the initial conditions and satisfies the recurrence is the solution."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "Fibonacci convention and a closed form that fails",
+     "prompt": "(a) With f₀ = f₁ = 1, find f₁₀. (b) Is aₙ = 2·3ⁿ − 4ⁿ the solution of aₙ = 7aₙ₋₁ − 12aₙ₋₂ with a₀ = 1, a₁ = 3?",
+     "steps": [
+      "(a) 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89 for n = 0, …, 10. So f₁₀ = 89. — with the other convention (f₀ = 0) the 10th term is 55; read the convention",
+      "(b) Roots of r² − 7r + 12: 3 and 4, so the form α3ⁿ + β4ⁿ satisfies the recurrence.",
+      "Initial conditions: n = 0 gives 2 − 1 = 1 ✓; n = 1 gives 6 − 4 = 2 ≠ 3 ✗.",
+      "So it is not the solution. The actual one: α + β = 1 and 3α + 4β = 3 give β = 0, α = 1, so aₙ = 3ⁿ."
+     ],
+     "answer": "(a) 89; (b) no, it fails a₁ (the solution is 3ⁿ)"
     }
    ]
   },
@@ -121,6 +142,29 @@
       "Iterate: Rₙ = 1 + (1 + 2 + ⋯ + n) = 1 + n(n + 1)/2 = (n² + n + 2)/2. For n = 10: 56."
      ],
      "answer": "Rₙ = Rₙ₋₁ + n, R₀ = 1; Rₙ = (n² + n + 2)/2"
+    },
+    {
+     "type": "steps",
+     "title": "Set up a recurrence from a counting problem",
+     "items": [
+      "Define aₙ in words (“number of length-n strings with …”).",
+      "Split the objects of size n by their last (or first) piece: last letter, last step, last tile.",
+      "Each case leaves a smaller object of the same kind, counted by aₙ₋₁, aₙ₋₂, … (or by “all strings minus good ones”).",
+      "Add the cases; find enough initial values by hand; check a₂ or a₃ by listing."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "strings with an even number of 0s; stairs with 1 or 3 steps",
+     "prompt": "(a) aₙ = number of strings of length n over {0, 1, 2, 3} with an even number of 0s. Find a recurrence and a₄. (b) sₙ = number of ways to climb n stairs taking 1 or 3 at a time. Find s₈.",
+     "steps": [
+      "(a) Split by the last symbol. Last symbol 1, 2 or 3: the first n − 1 symbols must have an even number of 0s: 3aₙ₋₁.",
+      "Last symbol 0: the first n − 1 must have an odd number of 0s: 4ⁿ⁻¹ − aₙ₋₁. So aₙ = 2aₙ₋₁ + 4ⁿ⁻¹, a₁ = 3.",
+      "a₂ = 6 + 4 = 10, a₃ = 20 + 16 = 36, a₄ = 72 + 64 = 136. Check: (4ⁿ + 2ⁿ)/2 gives (256 + 16)/2 = 136. ✓",
+      "(b) Last move is 1 or 3: sₙ = sₙ₋₁ + sₙ₋₃, with s₀ = s₁ = s₂ = 1.",
+      "s₃ = 2, s₄ = 3, s₅ = 4, s₆ = 6, s₇ = 9, s₈ = 13."
+     ],
+     "answer": "(a) aₙ = 2aₙ₋₁ + 4ⁿ⁻¹, a₄ = 136; (b) 13"
     },
     {
      "type": "warn",
@@ -200,12 +244,29 @@
     {
      "type": "warn",
      "text": "For a<sub>n</sub> = 5a<sub>n−1</sub> − 6a<sub>n−2</sub> the equation is r² − 5r + 6 = 0. Both signs flip when you move the terms over."
+    },
+    {
+     "type": "example",
+     "title": "classify and write the characteristic equation",
+     "prompt": "For each, decide if it is linear homogeneous with constant coefficients, and if so write its characteristic equation: (a) aₙ = 6aₙ₋₁ − 9aₙ₋₂, (b) aₙ = aₙ₋₁ + n, (c) aₙ = aₙ₋₁aₙ₋₂, (d) aₙ = 2aₙ₋₁ − aₙ₋₃, (e) aₙ = n·aₙ₋₁.",
+     "steps": [
+      "(a) Yes, degree 2: r² − 6r + 9 = 0, i.e. (r − 3)² = 0, a double root.",
+      "(b) No: the term n does not involve the sequence (nonhomogeneous).",
+      "(c) No: a product of terms is not linear.",
+      "(d) Yes, degree 3 (it reaches back 3 terms, aₙ₋₂ has coefficient 0): r³ − 2r² + 1 = 0.",
+      "(e) No: the coefficient n is not constant."
+     ],
+     "answer": "(a) r² − 6r + 9 = 0; (d) r³ − 2r² + 1 = 0; (b), (c), (e) are not of this type"
     }
    ]
   },
   {
    "title": "Two distinct roots",
    "blocks": [
+    {
+     "type": "p",
+     "text": "When the characteristic equation has two different roots r₁ and r₂, both r₁ⁿ and r₂ⁿ solve the recurrence, and so does every combination α₁r₁ⁿ + α₂r₂ⁿ. The two initial conditions give two linear equations for α₁ and α₂. That is the whole method: roots, general form, solve a 2 × 2 system, check."
+    },
     {
      "type": "formula",
      "text": "roots r<sub>1</sub> ≠ r<sub>2</sub> ⟹ a<sub>n</sub> = α<sub>1</sub>r<sub>1</sub><sup>n</sup> + α<sub>2</sub>r<sub>2</sub><sup>n</sup>"
@@ -283,6 +344,22 @@
       "Irrational roots are fine; the recipe is identical."
      ],
      "answer": "fₙ = (1/√5)((1 + √5)/2)ⁿ − (1/√5)((1 − √5)/2)ⁿ"
+    },
+    {
+     "type": "example",
+     "title": "two negative roots",
+     "prompt": "Solve aₙ = −5aₙ₋₁ − 6aₙ₋₂ with a₀ = 1, a₁ = 0.",
+     "steps": [
+      "r² + 5r + 6 = (r + 2)(r + 3) = 0: r = −2, −3. — move everything to one side: r² = −5r − 6",
+      "aₙ = α(−2)ⁿ + β(−3)ⁿ. n = 0: α + β = 1. n = 1: −2α − 3β = 0.",
+      "From the second, α = −3β/2; then −3β/2 + β = 1, β = −2, α = 3.",
+      "Check a₂: recurrence −5·0 − 6·1 = −6; formula 3·4 − 2·9 = −6. ✓"
+     ],
+     "answer": "aₙ = 3(−2)ⁿ − 2(−3)ⁿ"
+    },
+    {
+     "type": "tip",
+     "text": "Always check a₂ from both the recurrence and your formula. It catches sign errors in the characteristic equation, which are the most common mistake."
     },
     {
      "type": "warn",
@@ -365,6 +442,27 @@
      "answer": "2 + 2n"
     },
     {
+     "type": "steps",
+     "title": "Repeated root",
+     "items": [
+      "Characteristic equation (r − r₀)² = 0.",
+      "General form aₙ = (α + βn)r₀ⁿ. Never α r₀ⁿ + β r₀ⁿ: that is only one free constant.",
+      "n = 0 gives α = a₀. n = 1 gives (α + β)r₀ = a₁, so β = a₁/r₀ − α.",
+      "Check a₂."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "double negative root",
+     "prompt": "Solve aₙ = −6aₙ₋₁ − 9aₙ₋₂ with a₀ = 2, a₁ = 3.",
+     "steps": [
+      "r² + 6r + 9 = (r + 3)² = 0: double root r = −3.",
+      "aₙ = (α + βn)(−3)ⁿ. n = 0: α = 2. n = 1: (2 + β)(−3) = 3, so 2 + β = −1, β = −3.",
+      "Check a₂: recurrence −6·3 − 9·2 = −36; formula (2 − 6)·9 = −36. ✓"
+     ],
+     "answer": "aₙ = (2 − 3n)(−3)ⁿ"
+    },
+    {
      "type": "warn",
      "text": "Writing α<sub>1</sub>r<sub>0</sub><sup>n</sup> + α<sub>2</sub>r<sub>0</sub><sup>n</sup> for a repeated root. The equations will be inconsistent. You need the extra <b>n</b>."
     }
@@ -414,6 +512,37 @@
       "Check a₃ = 3 · 13 − 4 · 2 = 31 and (1 + 3) · 8 − 1 = 31. ✓"
      ],
      "answer": "aₙ = (1 + n)2ⁿ + (−1)ⁿ"
+    },
+    {
+     "type": "steps",
+     "title": "Degree 3",
+     "items": [
+      "Write r³ − c₁r² − c₂r − c₃ = 0.",
+      "Find a root by trying divisors of the constant term (±1, ±2, …); r = 1 works iff the coefficients sum to 0.",
+      "Divide out (r − root) (synthetic division) and solve the remaining quadratic.",
+      "Write the general form (a factor n for each extra copy of a repeated root) and solve the 3 × 3 system from a₀, a₁, a₂ by subtracting equations."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "degree 3 from scratch",
+     "prompt": "Solve aₙ = 6aₙ₋₁ − 11aₙ₋₂ + 6aₙ₋₃ with a₀ = 2, a₁ = 5, a₂ = 15.",
+     "steps": [
+      "r³ − 6r² + 11r − 6 = 0. Coefficients sum to 1 − 6 + 11 − 6 = 0, so r = 1 is a root.",
+      "Divide: r³ − 6r² + 11r − 6 = (r − 1)(r² − 5r + 6) = (r − 1)(r − 2)(r − 3).",
+      "aₙ = α + β2ⁿ + γ3ⁿ: α + β + γ = 2; α + 2β + 3γ = 5; α + 4β + 9γ = 15.",
+      "Subtract consecutive equations: β + 2γ = 3 and 2β + 6γ = 10, i.e. β + 3γ = 5. So γ = 2, β = −1, α = 1.",
+      "Check a₃: recurrence 6·15 − 11·5 + 6·2 = 47; formula 1 − 8 + 54 = 47. ✓"
+     ],
+     "answer": "aₙ = 1 − 2ⁿ + 2·3ⁿ"
+    },
+    {
+     "type": "warn",
+     "text": "A degree-3 recurrence needs three constants and three initial conditions. If a root is repeated, its second copy is n·rⁿ (and a triple root also gives n²rⁿ); forgetting the n makes the 3 × 3 system unsolvable."
+    },
+    {
+     "type": "tip",
+     "text": "Fast root check: r = 1 is a root iff 1 − c₁ − c₂ − c₃ = 0; r = −1 similarly with alternating signs. Try these before anything else."
     }
    ]
   },
@@ -535,6 +664,19 @@
       "Check a₂ = 1 + 0 + 4 = 5 and 20/3 + 1/3 − 2 = 5. ✓"
      ],
      "answer": "aₙ = (5/3)2ⁿ + (1/3)(−1)ⁿ − 2"
+    },
+    {
+     "type": "example",
+     "title": "resonance: find the particular solution",
+     "prompt": "(a) Find a particular solution of aₙ = 2aₙ₋₁ + 3aₙ₋₂ + 8·3ⁿ. (b) Solve aₙ = 3aₙ₋₁ + 4·3ⁿ with a₀ = 2 and give a₄.",
+     "steps": [
+      "(a) Roots of r² − 2r − 3: 3 and −1. The forcing base 3 is a root (once), so try A·n·3ⁿ. — resonance: multiply by n",
+      "Plug in and divide by 3ⁿ⁻²: 9An = 6A(n − 1) + 3A(n − 2) + 72 = 9An − 12A + 72. So 12A = 72, A = 6: particular 6n·3ⁿ.",
+      "(b) Root of r − 3 is 3, again resonant: try An·3ⁿ. An·3ⁿ = 3A(n − 1)3ⁿ⁻¹ + 4·3ⁿ gives An = A(n − 1) + 4, A = 4.",
+      "General: aₙ = c·3ⁿ + 4n·3ⁿ; a₀ = 2 gives c = 2. So aₙ = (2 + 4n)3ⁿ.",
+      "a₄ = 18·81 = 1458. Check by iterating: 2, 18, 90, 378, 1458. ✓"
+     ],
+     "answer": "(a) 6n·3ⁿ; (b) aₙ = (2 + 4n)3ⁿ, a₄ = 1458"
     },
     {
      "type": "warn",

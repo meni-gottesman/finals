@@ -139,6 +139,28 @@
      "answer": "aₙ = 2ⁿ + (−1)ⁿ"
     },
     {
+     "type": "example",
+     "title": "a halving recursion and a recursion with an n term",
+     "prompt": "(a) f(1) = 1 and f(n) = 2f(⌊n/2⌋) + n for n ≥ 2. Find f(25). (b) g(0) = 3, g(1) = 1, g(n) = g(n − 1) + 2g(n − 2) − n for n ≥ 2. Find g(6).",
+     "steps": [
+      "(a) Work top-down to see which values are needed: 25 → 12 → 6 → 3 → 1. — only about log₂ n values, not all 25",
+      "Then bottom-up: f(3) = 2·1 + 3 = 5; f(6) = 2·5 + 6 = 16; f(12) = 2·16 + 12 = 44; f(25) = 2·44 + 25 = 113.",
+      "(b) Bottom-up in a table: g(2) = 1 + 6 − 2 = 5; g(3) = 5 + 2 − 3 = 4; g(4) = 4 + 10 − 4 = 10; g(5) = 10 + 8 − 5 = 13; g(6) = 13 + 20 − 6 = 27."
+     ],
+     "answer": "(a) 113; (b) 27"
+    },
+    {
+     "type": "example",
+     "title": "Hanoi with adjacent pegs only",
+     "prompt": "Pegs stand in a row; every move must be between adjacent pegs. Moving n disks from the left peg to the right peg takes H(n) moves, H(1) = 2, H(n) = 3H(n − 1) + 2. Find H(4) and a closed form.",
+     "steps": [
+      "Why the recurrence: the largest disk must go left → middle → right (2 moves), and before, between and after those moves the other n − 1 disks travel end to end three times. — 3H(n − 1) + 2",
+      "H(2) = 3·2 + 2 = 8, H(3) = 3·8 + 2 = 26, H(4) = 3·26 + 2 = 80.",
+      "Guess 3ⁿ − 1 (2, 8, 26, 80 ✓). Check the recurrence: 3(3ⁿ⁻¹ − 1) + 2 = 3ⁿ − 1. ✓"
+     ],
+     "answer": "H(4) = 80, H(n) = 3ⁿ − 1"
+    },
+    {
      "type": "warn",
      "text": "<b>Wrong:</b> one base case for a rule like aₙ = aₙ₋₁ + 2aₙ₋₂. <b>Right:</b> one base case for each starting value, here a₀ and a₁. (The step for a₁ would need a₋₁, which doesn't exist.)"
     },
@@ -221,6 +243,22 @@
      "answer": "a ≤ 2b for every (a, b) ∈ S (basis and all three rules checked)"
     },
     {
+     "type": "example",
+     "title": "membership in a recursively defined set of numbers",
+     "prompt": "S ⊆ ℤ⁺: 2 ∈ S; if x ∈ S then x + 6 ∈ S and 3x ∈ S. Which of 20, 24, 9, 28, 34, 42 are in S? Describe S.",
+     "steps": [
+      "Invariant (structural induction): every element is even and ≢ 4 (mod 6). Basis 2 ≡ 2. x + 6 keeps the residue mod 6. If x is even, 3x ≡ 0 (mod 6). — check every rule",
+      "So 9 (odd), 28 ≡ 4 and 34 ≡ 4 are not in S.",
+      "Conversely, numbers ≡ 2 (mod 6) are 2 + 6 + ⋯ + 6, and numbers ≡ 0 (mod 6) are 3·2 = 6 plus 6s. So 20 = 2 + 3·6, 24 = 6 + 3·6, 42 = 6 + 6·6 are in S.",
+      "S = {n > 0 : n ≡ 0 or 2 (mod 6)}."
+     ],
+     "answer": "In S: 20, 24, 42. Not in S: 9, 28, 34."
+    },
+    {
+     "type": "tip",
+     "text": "Membership questions have two halves. To show x ∈ S, give a build sequence from the basis. To show x ∉ S, find an invariant that the basis has, every rule preserves, and x lacks."
+    },
+    {
      "type": "warn",
      "text": "<b>Wrong:</b> in structural induction, checking the basis and only one of the rules. <b>Right:</b> check every rule. (An element built with the unchecked rule might break the property.)"
     }
@@ -229,6 +267,10 @@
   {
    "title": "Strings: recursive definitions and proofs",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Strings are the model example of a recursive structure: every string is either empty or a shorter string with one more letter attached. So functions on strings (length, reversal, a “score”) are defined by saying what happens for λ and what one extra letter does, and properties are proved by structural induction following the same two cases."
+    },
     {
      "type": "def",
      "term": "Σ* (strings over an alphabet Σ)",
@@ -305,12 +347,41 @@
       "Why it is complete: a palindrome of length ≥ 2 has equal first and last symbols, and stripping them leaves a shorter palindrome."
      ],
      "answer": "λ, 0, 1 ∈ Pal; w ∈ Pal ⇒ 0w0, 1w1 ∈ Pal"
+    },
+    {
+     "type": "example",
+     "title": "evaluate a recursively defined string function",
+     "prompt": "On strings over {a, b}: f(λ) = 1, f(wa) = f(w) + 2, f(wb) = 3·f(w). Compute f(abba).",
+     "steps": [
+      "The definitions peel off the last letter, so build the string left to right: λ, a, ab, abb, abba.",
+      "f(a) = f(λ) + 2 = 3. f(ab) = 3·3 = 9. f(abb) = 3·9 = 27. f(abba) = 27 + 2 = 29."
+     ],
+     "answer": "29"
+    },
+    {
+     "type": "example",
+     "title": "count strings of a given length in a recursive set",
+     "prompt": "S ⊆ {0, 1}*: λ ∈ S; if w ∈ S then 0w1 ∈ S and 1w ∈ S. How many strings of length 6 are in S?",
+     "steps": [
+      "Let cₙ be the number of length-n strings in S. A string from rule 1w starts with 1; one from 0w1 starts with 0, so no string is built two ways. — this is what makes the count a simple sum",
+      "1w has length n when w has length n − 1; 0w1 when w has length n − 2. So cₙ = cₙ₋₁ + cₙ₋₂.",
+      "c₀ = 1 (λ), c₁ = 1 (“1”), c₂ = 2, c₃ = 3, c₄ = 5, c₅ = 8, c₆ = 13."
+     ],
+     "answer": "13"
+    },
+    {
+     "type": "tip",
+     "text": "Before counting with a recurrence, check that each string has only one derivation (e.g. different rules give different first letters). If two rules can produce the same string, the sum overcounts."
     }
    ]
   },
   {
    "title": "Full binary trees",
    "blocks": [
+    {
+     "type": "p",
+     "text": "A full binary tree is either a single vertex, or a root with exactly two full binary subtrees. Every quantity (number of vertices, leaves, height) is defined by recursion on this shape, and every fact (leaves = internal + 1, n ≤ 2ʰ⁺¹ − 1) is proved by structural induction: check the single vertex, then assume the fact for T₁ and T₂ and prove it for the tree they form."
+    },
     {
      "type": "def",
      "term": "full binary tree",
@@ -392,6 +463,26 @@
       "(c) Yes: l = i + 1 = 8 leaves and n = 2·7 + 1 = 15 vertices (the perfect tree of height 3 is one example)."
      ],
      "answer": "(a) no; (b) no (at most 8 leaves); (c) yes: 8 leaves, 15 vertices"
+    },
+    {
+     "type": "example",
+     "title": "a tree function that depends only on the counts",
+     "prompt": "For full binary trees let g(•) = 3 and g(T) = 2·g(T₁)·g(T₂). Show g(T) = 2^{i(T)}·3^{l(T)} (i = internal vertices, l = leaves), and find g for every tree with 7 vertices.",
+     "steps": [
+      "Basis: single vertex, i = 0, l = 1: 2⁰·3¹ = 3. ✓",
+      "Step: i(T) = 1 + i(T₁) + i(T₂) and l(T) = l(T₁) + l(T₂). So 2·g(T₁)g(T₂) = 2·2^{i₁}3^{l₁}·2^{i₂}3^{l₂} = 2^{1 + i₁ + i₂}·3^{l₁ + l₂}. ✓",
+      "7 vertices: n = 2i + 1 gives i = 3 and l = 4. So g = 2³·3⁴ = 8·81 = 648.",
+      "Spot check: the balanced tree has subtrees of 3 vertices, each with g = 2·3·3 = 18, so g = 2·18·18 = 648. ✓"
+     ],
+     "answer": "648 for every 7-vertex tree"
+    },
+    {
+     "type": "warn",
+     "text": "In tree proofs, the step must use the recursive formulas for <b>both</b> subtrees, and the IH applies to T₁ and T₂ separately. Do not induct on “adding one leaf”: that is not how full binary trees are built (adding one leaf breaks fullness)."
+    },
+    {
+     "type": "tip",
+     "text": "Quick facts to check answers: n = 2i + 1, l = i + 1, so n is odd and l = (n + 1)/2. A full binary tree of height h has at most 2ʰ leaves and at most 2ʰ⁺¹ − 1 vertices, and at least 2h + 1 vertices."
     }
    ]
   },
@@ -484,12 +575,27 @@
       "Proof: A(n) + 1 = (A(n − 1) + 1) + (A(n − 2) + 1), the Fibonacci recursion, with A(0) + 1 = A(1) + 1 = 1. So A(n) + 1 = fₙ."
      ],
      "answer": "A(n) = fₙ − 1 (A(6) = 12): the naive recursion is exponentially slow"
+    },
+    {
+     "type": "example",
+     "title": "counting calls of recursive procedures",
+     "prompt": "(a) power(a, n): if n = 0 return 1; if n even return power(a, n/2)²; else return a·power(a, n − 1). How many calls (including the first) does power(a, 100) make? (b) f(n): if n ≤ 1 return 1; else return f(⌊n/2⌋) + f(⌊n/2⌋). How many calls does f(20) make?",
+     "steps": [
+      "(a) Follow the single chain: 100 → 50 → 25 → 24 → 12 → 6 → 3 → 2 → 1 → 0. That is 10 calls. — one call per arrow plus the first",
+      "(b) Two calls per level: C(n) = 1 + 2C(⌊n/2⌋), C(0) = C(1) = 1.",
+      "C(2) = 3, C(5) = 1 + 2C(2) = 7, C(10) = 1 + 2·7 = 15, C(20) = 1 + 2·15 = 31."
+     ],
+     "answer": "(a) 10; (b) 31"
     }
    ]
   },
   {
    "title": "Proving recursive algorithms correct",
    "blocks": [
+    {
+     "type": "p",
+     "text": "A recursive algorithm is correct if every call returns the right answer. Since each call relies on smaller calls, the natural proof is (strong) induction on the input size: the base case checks the code’s base case, and the inductive step assumes the smaller calls are correct and follows one run of the code. Exams also ask you to trace an algorithm to a value."
+    },
     {
      "type": "steps",
      "title": "Describe a recursive algorithm",
@@ -548,6 +654,21 @@
       "Both cases give aᵏ⁺¹, so P(k + 1) holds. By strong induction, pow is correct. □ Bonus: it uses about 2·log₂ n multiplications instead of the n − 1 of the plain loop."
      ],
      "answer": "pow(a, n) = aⁿ for all n ≥ 0 (strong induction on n); pow(3, 6) = 729"
+    },
+    {
+     "type": "example",
+     "title": "trace, then choose the induction hypothesis",
+     "prompt": "mystery(n): if n = 0 return 1; if n even return 2·mystery(n/2) + 1; else return mystery(n − 1) − 3. Find mystery(40). Which IH does a correctness proof for input n need?",
+     "steps": [
+      "Chain of calls: 40 → 20 → 10 → 5 → 4 → 2 → 1 → 0. — trace down first",
+      "Back up: m(0) = 1, m(1) = 1 − 3 = −2, m(2) = 2(−2) + 1 = −3, m(4) = −5, m(5) = −5 − 3 = −8, m(10) = −15, m(20) = −29, m(40) = −57.",
+      "The call on n uses n/2 or n − 1, which are not always n − 1. So the IH must be strong: “correct on all inputs k with 0 ≤ k &lt; n”. — the weakest hypothesis that covers every recursive call"
+     ],
+     "answer": "mystery(40) = −57; strong induction on all smaller inputs"
+    },
+    {
+     "type": "tip",
+     "text": "Before proving correctness, run the algorithm on n = 0, 1, 2, 3 and compare with the claimed formula. If those match, the proof just mirrors the code line by line, one case per branch."
     },
     {
      "type": "warn",

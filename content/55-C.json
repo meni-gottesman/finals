@@ -300,6 +300,35 @@
      "answer": "4 pairs; (x, 1) ∉ A × B; |B × A × A| = 8; |𝒫(A × B)| = 16"
     },
     {
+     "type": "example",
+     "title": "count pairs of subsets element by element",
+     "prompt": "|S| = 5. Count the ordered pairs (X, Y) of subsets of S with (a) X ⊆ Y, (b) X ∩ Y = ∅. (c) For U = {1, …, 6}, count ordered pairs (A, B) of subsets with |A ∩ B| = 1 and |A ∪ B| = 4.",
+     "steps": [
+      "(a) Decide each element on its own. X ⊆ Y allows 3 states per element: in neither, in Y only, in both (X only is forbidden). — the per-element state trick",
+      "The 5 choices are independent, so 3⁵ = 243 pairs.",
+      "(b) X ∩ Y = ∅ allows: neither, X only, Y only. Again 3 states, so 3⁵ = 243.",
+      "(c) Choose the 4 elements of A ∪ B: C(6, 4) = 15. Choose which one is shared: 4 ways. Each of the other 3 is in A only or B only: 2³ = 8. — the 2 elements outside the union are forced to “neither”",
+      "15 · 4 · 8 = 480."
+     ],
+     "answer": "(a) 243, (b) 243, (c) 480"
+    },
+    {
+     "type": "example",
+     "title": "product minus its mirror",
+     "prompt": "A = {1, 2, 4, 8}, B = {2, 3, 4}. Find |A × B| and |(A × B) − (B × A)|.",
+     "steps": [
+      "|A × B| = 4 · 3 = 12.",
+      "A pair (a, b) ∈ A × B is also in B × A exactly when a ∈ B and b ∈ A, i.e. both coordinates lie in A ∩ B = {2, 4}. — test membership coordinate by coordinate",
+      "Those pairs: (2, 2), (2, 4), (4, 2), (4, 4): |A ∩ B|² = 4 of them.",
+      "|(A × B) − (B × A)| = 12 − 4 = 8."
+     ],
+     "answer": "12 and 8"
+    },
+    {
+     "type": "tip",
+     "text": "Formulas to have ready: |𝒫(S)| = 2ⁿ, |A × B| = |A||B|, #(X ⊆ Y ⊆ S) = 3ⁿ, |(A × B) − (B × A)| = |A||B| − |A ∩ B|². For any “pairs of subsets” question, ask what states each single element may be in, then multiply."
+    },
+    {
      "type": "warn",
      "text": "<b>Wrong:</b> 2 ∈ {{1, 2}} because 2 appears in it. <b>Right:</b> 2 ∉ {{1, 2}}. The only element is the bag {1, 2}; 2 is inside that inner bag."
     },
@@ -662,6 +691,17 @@
       "For images the same chain breaks: “y = f(a) for some a ∈ S₁” does not say which a, so image statements usually give only one inclusion."
      ],
      "answer": "Equal: each step of the chain is reversible, so both inclusions hold."
+    },
+    {
+     "type": "example",
+     "title": "simplify before you count",
+     "prompt": "U = {1, …, 10}, A = {1, 2, 3, 4, 5}, B = {4, 5, 6}, C = {2, 4, 6, 8, 10}. Find |(A ∩ C) ∪ Bᶜ|.",
+     "steps": [
+      "A ∩ C = {2, 4}. Bᶜ = U − B = {1, 2, 3, 7, 8, 9, 10}, 7 elements.",
+      "Union: Bᶜ plus whatever of A ∩ C lies in B. Only 4 does (2 is already in Bᶜ). — |X ∪ Y| = |Y| + |X ∩ Yᶜ|",
+      "|(A ∩ C) ∪ Bᶜ| = 7 + 1 = 8, the set {1, 2, 3, 4, 7, 8, 9, 10}."
+     ],
+     "answer": "8"
     }
    ]
   },
@@ -769,6 +809,18 @@
      "answer": "{−2, 4, 6} and the even integers; ℝ; ℤ"
     },
     {
+     "type": "example",
+     "title": "classify from a table, using sizes first",
+     "prompt": "(a) f : {1, …, 5} → {1, …, 5} has values f(1), …, f(5) = 2, 4, 1, 4, 5. (b) g : {1, …, 4} → {1, …, 6}. (c) h : {1, …, 6} → {1, 2, 3}. Which can be injective, surjective, bijective?",
+     "steps": [
+      "(a) The value 4 appears twice (f(2) = f(4)), so f is not injective. The value 3 never appears, so f is not onto. Neither.",
+      "(b) 4 inputs cannot cover 6 outputs, so g can never be onto (whatever its values). It may or may not be injective. — |domain| &lt; |codomain| ⇒ not onto",
+      "(c) 6 inputs into 3 outputs must repeat (pigeonhole), so h is never injective. — |domain| > |codomain| ⇒ not injective",
+      "Between two finite sets of the same size, injective ⇔ surjective ⇔ bijective, so for (a) one failure already implied the other."
+     ],
+     "answer": "(a) neither; (b) never onto; (c) never injective"
+    },
+    {
      "type": "thm",
      "name": "Images of unions and intersections",
      "text": "For f : A → B and S₁, S₂ ⊆ A: f(S₁ ∪ S₂) = f(S₁) ∪ f(S₂) and f(S₁ ∩ S₂) ⊆ f(S₁) ∩ f(S₂).",
@@ -817,6 +869,10 @@
   {
    "title": "Bijections, inverses and composition",
    "blocks": [
+    {
+     "type": "p",
+     "text": "A bijection is a perfect pairing: every input has its own output and every output is used exactly once. Exactly the bijections can be undone, so they are the functions with inverses. Composition chains two functions (“do g, then f”). Exams test three skills: proving onto (solve f(a) = b and check a is in the domain), finding f⁻¹ (solve y = f(x) for x), and composing in the right order."
+    },
     {
      "type": "def",
      "term": "onto",
@@ -951,6 +1007,47 @@
      "answer": "(x − 3)² + 1 and x² − 2; image {1, 2, 5}; range [1, ∞); neither injective nor onto."
     },
     {
+     "type": "example",
+     "title": "inverse and composition on ℤ₁₁",
+     "prompt": "On ℤ₁₁ = {0, …, 10} let f(x) = (4x + 3) mod 11 and g(x) = (7x + 5) mod 11. Compute (f⁻¹ ∘ g)(2).",
+     "steps": [
+      "Right to left: first g(2) = 14 + 5 = 19 ≡ 8 (mod 11).",
+      "Now f⁻¹(8) is the z with 4z + 3 ≡ 8, i.e. 4z ≡ 5 (mod 11). — no formula for f⁻¹ needed, just solve f(z) = 8",
+      "Add 11 to 5 until divisible by 4: 5, 16 → z = 16/4 = 4.",
+      "Check: f(4) = 19 ≡ 8. ✓"
+     ],
+     "answer": "4"
+    },
+    {
+     "type": "example",
+     "title": "count functions with f ∘ f ∘ f = id",
+     "prompt": "How many functions f : {1, …, 6} → {1, …, 6} satisfy f ∘ f ∘ f = id?",
+     "steps": [
+      "Such an f is a bijection (it has inverse f ∘ f), so it is a permutation, and every cycle has length dividing 3: fixed points and 3-cycles only. — a 2-cycle would give f³ = f ≠ id on it",
+      "0 three-cycles: only the identity, 1 way.",
+      "1 three-cycle: choose its 3 elements, C(6, 3) = 20, and there are 2 cyclic orders: 40.",
+      "2 three-cycles: 6!/(2!·3²) = 720/18 = 40. — split into 2 unlabeled triples (6!/(3!3!2!) = 10) times 2 orders each (2² = 4)",
+      "Total 1 + 40 + 40 = 81."
+     ],
+     "answer": "81"
+    },
+    {
+     "type": "example",
+     "title": "image of a composition on ℤ₁₅",
+     "prompt": "On ℤ₁₅ let f(x) = (7x + 2) mod 15 and g(x) = x² mod 15. How many elements does the image (g ∘ f)(ℤ₁₅) have?",
+     "steps": [
+      "gcd(7, 15) = 1, so f is a bijection of ℤ₁₅: f(ℤ₁₅) = ℤ₁₅. — the affine map just reshuffles",
+      "So (g ∘ f)(ℤ₁₅) = g(ℤ₁₅) = the set of squares mod 15.",
+      "Squares of 0..7 (8..14 are negatives of 7..1 and give the same squares): 0, 1, 4, 9, 16 ≡ 1, 25 ≡ 10, 36 ≡ 6, 49 ≡ 4.",
+      "Distinct values: {0, 1, 4, 6, 9, 10}."
+     ],
+     "answer": "6"
+    },
+    {
+     "type": "tip",
+     "text": "Sanity check for any inverse: apply f to your answer and you must get back the input. For composition, say out loud “f ∘ g: g first”."
+    },
+    {
      "type": "warn",
      "text": "<b>Wrong:</b> “f(x) = 4x − 1 on ℤ is onto: take a = (b + 1)/4.” <b>Right:</b> check a is in the domain. For b = 0, a = 1/4 isn't an integer, so f is not onto ℤ."
     },
@@ -967,6 +1064,10 @@
   {
    "title": "Floor and ceiling",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Floor and ceiling round a real number to an integer: floor always rounds <b>down</b> (toward −∞), ceiling always <b>up</b>. They appear whenever you count things in whole units: how many multiples of 7 are ≤ 1000 (⌊1000/7⌋), how many bytes hold 100 bits (⌈100/8⌉). The key skill is to replace “⌊x⌋ = n” by the inequality n ≤ x &lt; n + 1, and to sum floors in blocks where they are constant."
+    },
     {
      "type": "def",
      "term": "Floor",
@@ -1067,6 +1168,53 @@
       "(d) ⌊x/2⌋ = 3 ⟺ 3 ≤ x/2 &lt; 4 ⟺ 6 ≤ x &lt; 8, so x = 6 or 7."
      ],
      "answer": "(a) x = y = 1.5; (b) 142; (c) 13; (d) x ∈ {6, 7}"
+    },
+    {
+     "type": "steps",
+     "title": "Sum or count with ⌊√k⌋ or ⌊log₂ k⌋ (block method)",
+     "items": [
+      "Group k by the value j of the floor: ⌊√k⌋ = j exactly for j² ≤ k ≤ j² + 2j, a block of 2j + 1 numbers. ⌊log₂ k⌋ = j exactly for 2ʲ ≤ k ≤ 2ʲ⁺¹ − 1, a block of 2ʲ numbers.",
+      "Each full block contributes (value) × (block length).",
+      "Handle the last, partial block separately: count only the k ≤ N.",
+      "“⌊√n⌋ divides n”: in block j the multiples of j are j², j² + j, j² + 2j, exactly 3 per full block."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "Σ ⌊√k⌋ in blocks",
+     "prompt": "Compute Σₖ₌₁⁴⁰ ⌊√k⌋.",
+     "steps": [
+      "Blocks: value 1 for k = 1..3 (3 terms), 2 for 4..8 (5), 3 for 9..15 (7), 4 for 16..24 (9), 5 for 25..35 (11). — 2j + 1 terms each",
+      "Last block: value 6 for k = 36..40, only 5 terms (it would run to 48).",
+      "Sum: 1·3 + 2·5 + 3·7 + 4·9 + 5·11 + 6·5 = 3 + 10 + 21 + 36 + 55 + 30."
+     ],
+     "answer": "155"
+    },
+    {
+     "type": "example",
+     "title": "count n with ⌊√n⌋ | n",
+     "prompt": "How many n with 1 ≤ n ≤ 60 have ⌊√n⌋ dividing n?",
+     "steps": [
+      "Full blocks j = 1, …, 6 (up to 6² + 12 = 48): 3 each (j², j² + j, j² + 2j), so 18. — e.g. block 6: 36, 42, 48",
+      "Partial block j = 7 covers 49..60. Multiples of 7 there: 49, 56 (63 is too big). 2 more.",
+      "Total 18 + 2."
+     ],
+     "answer": "20"
+    },
+    {
+     "type": "example",
+     "title": "a log₂ variant",
+     "prompt": "Compute Σₖ₌₁¹⁰⁰ ⌊log₂ k⌋.",
+     "steps": [
+      "Value j for 2ʲ ≤ k &lt; 2ʲ⁺¹: j = 0 (1 term), 1 (2 terms), 2 (4), 3 (8), 4 (16), 5 (32). — blocks double in length",
+      "Value 6 for k = 64..100: 37 terms (the block would run to 127).",
+      "Sum: 0 + 2 + 8 + 24 + 64 + 160 + 6·37 = 258 + 222."
+     ],
+     "answer": "480"
+    },
+    {
+     "type": "tip",
+     "text": "True/false identity questions: test x = y = ½ and a negative non-integer like x = −1.5 before trying to prove anything. Integers can always be pulled out of a floor; nothing else can."
     },
     {
      "type": "warn",
@@ -1218,6 +1366,18 @@
      "answer": "f is a bijection, so |ℤ| = |ℕ|"
     },
     {
+     "type": "example",
+     "title": "position in the list of positive rationals",
+     "prompt": "Positive rationals are listed by increasing p + q, and by increasing p within a diagonal, skipping fractions not in lowest terms: 1/1, 1/2, 2/1, 1/3, 3/1, 1/4, 2/3, … Find the positions of 4/3 and 3/5. Also find g⁻¹(73) for g(z) = 2z (z ≥ 0), −2z − 1 (z &lt; 0).",
+     "steps": [
+      "Diagonal p + q = s holds φ(s) reduced fractions (p must be coprime to s). φ(2), …, φ(6) = 1, 2, 2, 4, 2, running total 11. — one φ value per earlier diagonal",
+      "4/3 lies on s = 7. Coprime p &lt; 7: 1, 2, 3, 4, … so p = 4 is the 4th. Position 11 + 4 = 15.",
+      "3/5 lies on s = 8. Earlier total 11 + φ(7) = 17. Coprime p &lt; 8: 1, 3, 5, 7, so p = 3 is the 2nd. Position 19.",
+      "g⁻¹(73): 73 is odd, so it came from z &lt; 0 with −2z − 1 = 73, z = −37. — even outputs come from z ≥ 0 (z = m/2)"
+     ],
+     "answer": "15, 19, and −37"
+    },
+    {
      "type": "warn",
      "text": "<b>Wrong:</b> “ℕ ⊊ ℤ, so |ℕ| &lt; |ℤ|.” <b>Right:</b> |ℕ| = |ℤ|. An infinite set can be the same size as a proper subset; size is about bijections, not about containment."
     },
@@ -1238,6 +1398,10 @@
   {
    "title": "Uncountability and the diagonal argument",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Not all infinities are equal. A set is countable when its elements can be put in one infinite list; uncountable sets are too big for any list. The diagonal argument proves this: given any proposed list, build a new element that differs from the i-th entry in the i-th place, so it cannot be anywhere on the list. Quick test: if every element can be described by a <b>finite</b> string over a finite alphabet, the set is countable; if each element is an <b>infinite</b> sequence of free choices, it is uncountable."
+    },
     {
      "type": "thm",
      "name": "Cantor’s diagonal argument",
@@ -1312,6 +1476,31 @@
       "Bonus: match each subset X ⊆ ℕ with the sequence that has a 1 at position n exactly when n ∈ X. That's a bijection 𝒫(ℕ) → S, so 𝒫(ℕ) is uncountable too, just as Cantor's theorem |ℕ| &lt; |𝒫(ℕ)| says."
      ],
      "answer": "The flipped diagonal y is missing from every list, so S is uncountable"
+    },
+    {
+     "type": "example",
+     "title": "the diagonal with Rosen’s 4/5 rule",
+     "prompt": "A supposed list of (0, 1) begins r₁ = 0.3141592…, r₂ = 0.2718281…, r₃ = 0.1414213…, r₄ = 0.5772156…, r₅ = 0.6931471…, r₆ = 0.4444444…, r₇ = 0.1234567… Rule: digit i of the new number is 4 if digit i of rᵢ is not 4, and 5 if it is 4. Give the first 7 digits.",
+     "steps": [
+      "Read the diagonal: digit 1 of r₁ = 3, digit 2 of r₂ = 7, digit 3 of r₃ = 1, digit 4 of r₄ = 2, digit 5 of r₅ = 4, digit 6 of r₆ = 4, digit 7 of r₇ = 7. — the i-th digit of the i-th number",
+      "Apply the rule: 3→4, 7→4, 1→4, 2→4, 4→5, 4→5, 7→4.",
+      "New number 0.4444554…, which differs from each rᵢ in digit i. Using only 4s and 5s avoids the 0.4999… = 0.5000… double-expansion problem."
+     ],
+     "answer": "0.4444554…"
+    },
+    {
+     "type": "example",
+     "title": "countable or uncountable?",
+     "prompt": "Classify: (a) all finite subsets of ℕ, (b) all infinite bit strings, (c) ℚ × ℤ, (d) all functions ℕ → {0, 1}, (e) the algebraic numbers, (f) the irrationals in (0, 1).",
+     "steps": [
+      "(a) Countable: each finite subset is a finite list of numbers, a finite string. — finite description",
+      "(b) Uncountable: the diagonal argument (flip bit i of string i).",
+      "(c) Countable: a product of two countable sets.",
+      "(d) Uncountable: such a function is the same thing as an infinite bit string f(0)f(1)f(2)…",
+      "(e) Countable: countably many integer polynomials, each with finitely many roots.",
+      "(f) Uncountable: if they were countable, (0, 1) = rationals ∪ irrationals would be a union of two countable sets, hence countable. Contradiction."
+     ],
+     "answer": "Countable: (a), (c), (e). Uncountable: (b), (d), (f)."
     },
     {
      "type": "warn",

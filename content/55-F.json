@@ -137,6 +137,18 @@
      "answer": "x ≡ 109 (mod 120). Check: 2·109 = 218 ≡ 3 (mod 5) ✓, 109 = 13·8 + 5 ✓, 109 = 36·3 + 1 ✓."
     },
     {
+     "type": "example",
+     "title": "moduli that are not coprime",
+     "prompt": "Solve (a) x ≡ 3 (mod 6), x ≡ 7 (mod 10); (b) x ≡ 1 (mod 4), x ≡ 2 (mod 6).",
+     "steps": [
+      "(a) gcd(6, 10) = 2. A solution can exist only if the two right sides agree mod 2: 3 ≡ 7 ≡ 1 (mod 2). ✓ — the consistency test",
+      "Then the solution is unique mod lcm(6, 10) = 30. Walk the larger modulus: 7, 17, 27, … and test mod 6: 7 ≡ 1, 17 ≡ 5, 27 ≡ 3 ✓.",
+      "So x ≡ 27 (mod 30). Check: 27 = 4·6 + 3 and 27 = 2·10 + 7.",
+      "(b) gcd(4, 6) = 2, but 1 is odd and 2 is even: x would have to be odd and even at once. No solution. — inconsistent mod the gcd"
+     ],
+     "answer": "(a) x ≡ 27 (mod 30); (b) no solution"
+    },
+    {
      "type": "warn",
      "text": "<b>Wrong:</b> taking yᵢ = Mᵢ mod mᵢ, e.g. y₂ = 2 in the first example (where M₂ = 30 ≡ 2 mod 7). <b>Right:</b> yᵢ is the <i>inverse</i> of that number, so y₂ = 4. (yᵢ is the thing that turns Mᵢ into 1 mod mᵢ.)"
     },
@@ -270,6 +282,18 @@
      "answer": "5²⁰²⁶ ≡ 12 (mod 13). Check: 168·12 = 2016 and 2016 + 10 = 2026 ✓."
     },
     {
+     "type": "example",
+     "title": "Fermat on each prime, then CRT",
+     "prompt": "Compute 2¹⁰⁰⁰ mod 77 (77 = 7·11).",
+     "steps": [
+      "Mod 7: 2³ = 8 ≡ 1, and 1000 = 3·333 + 1, so 2¹⁰⁰⁰ ≡ 2. — any power that is 1 works; Fermat guarantees 2⁶ ≡ 1",
+      "Mod 11: Fermat gives 2¹⁰ ≡ 1, and 1000 = 10·100, so 2¹⁰⁰⁰ ≡ 1.",
+      "Combine x ≡ 2 (mod 7), x ≡ 1 (mod 11): numbers ≡ 1 mod 11 are 1, 12, 23, …; 23 = 3·7 + 2 ✓. — CRT by walking the larger modulus",
+      "So 2¹⁰⁰⁰ ≡ 23 (mod 77)."
+     ],
+     "answer": "23"
+    },
+    {
      "type": "warn",
      "text": "<b>Wrong:</b> reducing the exponent mod p: for 3¹⁰⁰ mod 7, using 100 mod 7 = 2 to get 3² ≡ 2. <b>Right:</b> 100 mod <b>6</b> = 4, so 3⁴ = 81 ≡ 4. (The cycle length is p − 1, because that is the exponent Fermat makes equal to 1.)"
     },
@@ -290,6 +314,10 @@
   {
    "title": "Fermat test, pseudoprimes and Carmichael numbers",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Fermat’s little theorem gives a cheap way to <b>prove a number is composite without factoring it</b>: if bⁿ⁻¹ ≢ 1 (mod n) for some base b, n cannot be prime. Such a b is a <i>witness</i>. The converse fails: some composites pass for some bases (<i>pseudoprimes</i>, and the bases are <i>liars</i>), and Carmichael numbers pass for every base coprime to n. So the test can prove “composite” but only suggests “probably prime”."
+    },
     {
      "type": "thm",
      "name": "Fermat test",
@@ -368,6 +396,26 @@
       "So base 3 proves 341 is composite. Carmichael numbers like 561 pass every coprime base, so no number of Fermat tests can certify primality."
      ],
      "answer": "341 is a base-2 pseudoprime; 3³⁴⁰ ≡ 56 (mod 341) shows it is composite"
+    },
+    {
+     "type": "example",
+     "title": "witness, liar and the number of liars for n = 91",
+     "prompt": "n = 91 = 7·13. (a) Is 2 a Fermat witness? (b) Is 91 a pseudoprime to base 3? (c) How many b in 1..90 have b⁹⁰ ≡ 1 (mod 91)?",
+     "steps": [
+      "(a) Work mod 7 and mod 13. Mod 7: 2³ ≡ 1 and 90 = 3·30, so 2⁹⁰ ≡ 1. Mod 13: 2¹² ≡ 1 and 90 = 12·7 + 6, so 2⁹⁰ ≡ 2⁶ = 64 ≡ 12. Since 2⁹⁰ ≢ 1 (mod 13), 2⁹⁰ ≢ 1 (mod 91). Witness: 91 is composite.",
+      "(b) Mod 7: 3⁶ ≡ 1 and 6 | 90, so 3⁹⁰ ≡ 1. Mod 13: 3³ = 27 ≡ 1 and 3 | 90, so 3⁹⁰ ≡ 1. Hence 3⁹⁰ ≡ 1 (mod 91): 91 passes base 3, so it is a pseudoprime to base 3 (3 is a liar).",
+      "(c) b⁹⁰ ≡ 1 (mod 91) ⇔ b⁹⁰ ≡ 1 mod 7 and mod 13. Mod a prime p there are exactly gcd(90, p − 1) such residues. — the solutions of x^k ≡ 1 mod p form a group of size gcd(k, p − 1)",
+      "gcd(90, 6) = 6 and gcd(90, 12) = 6, so 6·6 = 36 bases by CRT."
+     ],
+     "answer": "(a) yes; (b) yes; (c) 36"
+    },
+    {
+     "type": "tip",
+     "text": "Fermat-test arithmetic for a composite n = pq: never work mod n directly. Reduce bⁿ⁻¹ mod p and mod q separately using Fermat on each prime; bⁿ⁻¹ ≡ 1 (mod n) iff it is ≡ 1 mod both."
+    },
+    {
+     "type": "warn",
+     "text": "“n passed the Fermat test for base b” does not mean n is prime. 341 and 91 pass for some bases, and Carmichael numbers such as 561 = 3·11·17 pass for every base coprime to n (561’s smallest witness is 3, which divides it)."
     }
    ]
   },
@@ -514,6 +562,19 @@
       "7¹³ ≡ 16·4·7 = 448 ≡ 40 (mod 51) — <i>448 − 8·51 = 40</i>"
      ],
      "answer": "m = 40. Check by re-encrypting: 40 ≡ −11, (−11)² = 121 ≡ 19, 19² = 361 ≡ 4, so 40⁵ ≡ 4·40 = 160 ≡ 7 = c ✓. This is exactly why real RSA uses primes hundreds of digits long."
+    },
+    {
+     "type": "example",
+     "title": "decrypt when φ(n) is given, with CRT",
+     "prompt": "Public key (n, e) = (143, 7), and you learn φ(n) = 120. Encrypt M = 9, then decrypt the result.",
+     "steps": [
+      "Factor from φ: p + q = n − φ(n) + 1 = 24 and pq = 143, so p, q are the roots of x² − 24x + 143 = 0: 11 and 13. — φ(n) = (p − 1)(q − 1) = n − (p + q) + 1",
+      "d = 7⁻¹ mod 120 = 103, since 7·103 = 721 = 6·120 + 1.",
+      "Encrypt: 9² = 81, 9⁴ ≡ 81² = 6561 ≡ 126, 9⁷ = 9⁴·9²·9 ≡ 126·81·9; 126·81 = 10206 ≡ 53, 53·9 = 477 ≡ 48 (mod 143). C = 48.",
+      "Decrypt 48¹⁰³ with CRT: mod 11, 48 ≡ 4 and 103 ≡ 3 (mod 10), so 4³ = 64 ≡ 9. Mod 13, 48 ≡ 9 and 103 ≡ 7 (mod 12), so 9⁷ ≡ 9 (9² ≡ 3, 9⁴ ≡ 9, 9·3·9 = 243 ≡ 9).",
+      "M ≡ 9 mod 11 and mod 13, so M = 9. ✓"
+     ],
+     "answer": "C = 48, decrypts to M = 9 (d = 103)"
     },
     {
      "type": "warn",

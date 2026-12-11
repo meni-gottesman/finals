@@ -91,6 +91,10 @@
    "title": "Division rule: correcting for overcounting",
    "blocks": [
     {
+     "type": "p",
+     "text": "The division rule fixes deliberate overcounting. Often the easiest way to count is to pretend everything is labeled or ordered, then notice that each real outcome was counted the same number d of times; divide by d. Classic uses: unordered selections (divide by r!), pairings, and round tables, where the n rotations of a seating are the same seating."
+    },
+    {
      "type": "thm",
      "name": "Division rule",
      "text": "If a procedure can be done in n ways and <b>exactly d of those ways give each outcome</b>, then there are <b>n/d</b> outcomes."
@@ -132,6 +136,22 @@
      "answer": "15"
     },
     {
+     "type": "example",
+     "title": "round table with a block",
+     "prompt": "7 people, including A, B and C, sit at a round table; seatings that differ by a rotation are the same. In how many seatings do A, B, C sit in three consecutive seats (any order)?",
+     "steps": [
+      "Round table rule: n people have n!/n = (n − 1)! seatings, since each seating was counted once per rotation. — division rule with d = n",
+      "Glue A, B, C into one block. Now there are 5 units around the table: (5 − 1)! = 24 seatings.",
+      "Inside the block, A, B, C can be ordered in 3! = 6 ways.",
+      "24 · 6 = 144."
+     ],
+     "answer": "144"
+    },
+    {
+     "type": "tip",
+     "text": "Check the division rule by asking “is every outcome counted exactly d times?” If some outcomes are counted fewer times (e.g. pairs {x, x} when repeats are allowed), you cannot just divide; split those cases off first."
+    },
+    {
      "type": "warn",
      "text": "<b>Wrong:</b> unordered pairs from {1, …, 9} with repeats allowed = 9·9/2. <b>Right:</b> 36 pairs with x ≠ y plus 9 pairs like {3, 3}, so 45. (Pairs {x, x} are made only 1 way, not 2. The division rule needs the same d for every outcome. A fraction like 81/2 is the warning sign.)"
     }
@@ -140,6 +160,10 @@
   {
    "title": "Subtraction rule and complement counting",
    "blocks": [
+    {
+     "type": "p",
+     "text": "When the thing you want is awkward to count directly (“at least one”, “not all”, “contains”), count its opposite and subtract from the total. When you want “A or B”, add the two counts and subtract the overlap you counted twice. These two moves, complement and subtraction, solve most “at least” problems in one line."
+    },
     {
      "type": "thm",
      "name": "Subtraction rule (inclusion–exclusion for two sets)",
@@ -210,6 +234,33 @@
       "Check: 26⁶ − 21·26⁴·21 = 26⁴(676 − 441) = 26⁴·235 — <i>complement: the opposite is “starts with a consonant and ends with a consonant” (21 consonants)</i>"
      ],
      "answer": "26⁴·235 = 107,389,360"
+    },
+    {
+     "type": "example",
+     "title": "complement and two exclusions",
+     "prompt": "(a) How many bit strings of length 10 contain at least 2 ones? (b) How many permutations of 1, …, 6 have 1 not first and 6 not last?",
+     "steps": [
+      "(a) Opposite: 0 ones (1 string) or exactly 1 one (10 strings). 2¹⁰ − 1 − 10 = 1024 − 11 = 1013. — “at least 2” = total minus “0 or 1”",
+      "(b) Bad: A = “1 first” (5! = 120), B = “6 last” (120). Both: 4! = 24.",
+      "|A ∪ B| = 120 + 120 − 24 = 216, so good = 720 − 216 = 504."
+     ],
+     "answer": "(a) 1013; (b) 504"
+    },
+    {
+     "type": "example",
+     "title": "strings that contain several given letters",
+     "prompt": "How many strings of length 4 over {a, b, c, d} contain each of a, b and c at least once?",
+     "steps": [
+      "Complement: a string fails if it misses a, misses b, or misses c. Let Aₓ = strings with no x.",
+      "|Aₓ| = 3⁴ = 81 each (3 sets), |Aₓ ∩ A_y| = 2⁴ = 16 (3 pairs), |A_a ∩ A_b ∩ A_c| = 1⁴ = 1 (only d’s).",
+      "Bad = 3·81 − 3·16 + 1 = 243 − 48 + 1 = 196. Good = 4⁴ − 196 = 256 − 196.",
+      "Check by direct count: the letters must be a, b, c plus one extra. Extra = d: 4! = 24 strings. Extra repeats one of a, b, c: 3·4!/2! = 36. Total 60. ✓"
+     ],
+     "answer": "60"
+    },
+    {
+     "type": "tip",
+     "text": "Signal words: “at least one”, “contains”, “not all the same” → complement. Always sanity-check with a tiny case you can list (length 2, n = 3)."
     },
     {
      "type": "warn",
@@ -421,6 +472,18 @@
       "A brute-force check over all 2¹⁰ = 1024 colourings of K₅ finds 12 with no one-coloured triangle (all pentagon colourings), and over all 2¹⁵ colourings of K₆ finds none."
      ],
      "answer": "Always 3 mutual acquaintances or strangers among 6; the pentagon party of 5 has neither, so R(3, 3) = 6"
+    },
+    {
+     "type": "example",
+     "title": "unequal colours and clever residue boxes",
+     "prompt": "(a) A drawer has 3 red, 2 blue, 6 black and 6 white socks. How many must you draw to guarantee 4 of one colour? (b) What is the smallest k such that any k distinct numbers from {1, …, 15} contain two whose sum is divisible by 4?",
+     "steps": [
+      "(a) Worst case: take as many as possible without 4 of a colour: all 3 red, both blue, 3 black, 3 white = 11. The next sock must make 4 black or 4 white. Answer 12. — the small colours cannot reach 4 at all",
+      "(b) Boxes = residues mod 4. Classes: r0 = {4, 8, 12} (3), r1 = {1, 5, 9, 13} (4), r2 = {2, 6, 10, 14} (4), r3 = {3, 7, 11, 15} (4).",
+      "A sum is ≡ 0 iff both are r0, both r2, or one r1 and one r3. So a “safe” set takes at most 1 from r0, at most 1 from r2, and only one of r1, r3: at most 1 + 1 + 4 = 6.",
+      "A safe set of 6 exists ({4, 2, 1, 5, 9, 13}), so 6 numbers are not enough; any 7 force a pair. k = 7."
+     ],
+     "answer": "(a) 12; (b) 7"
     }
    ]
   },
@@ -610,6 +673,33 @@
       "Check by cases: 2 seniors C(6,2)C(6,2) = 225, 3 seniors C(6,3)·6 = 120, 4 seniors C(6,4) = 15; 225 + 120 + 15 = 360 ✓."
      ],
      "answer": "360"
+    },
+    {
+     "type": "example",
+     "title": "left of but not next to; glue plus a forbidden spot",
+     "prompt": "(a) 7 people including A and B line up. In how many orders is A somewhere left of B but not directly next to B? (b) 8 people: A and B adjacent and C not at either end?",
+     "steps": [
+      "(a) By symmetry A is left of B in half of all orders: 7!/2 = 2520.",
+      "A directly left of B: glue “AB” (fixed order), 6 units: 6! = 720. Subtract: 2520 − 720 = 1800.",
+      "(b) Glue A, B (2 internal orders): 7 units in 7 spots. C may not take spot 1 or 7: 5 choices. The other 6 units: 6! = 720.",
+      "2 · 5 · 720 = 7200."
+     ],
+     "answer": "(a) 1800; (b) 7200"
+    },
+    {
+     "type": "example",
+     "title": "at least one of each, via complement",
+     "prompt": "A committee of 4 is chosen from 5 women and 4 men. How many have at least one woman and at least one man?",
+     "steps": [
+      "All committees: C(9, 4) = 126.",
+      "Bad: all women C(5, 4) = 5, all men C(4, 4) = 1. These cannot overlap.",
+      "126 − 5 − 1 = 120. Check by cases: 1W3M 5·4 = 20, 2W2M 10·6 = 60, 3W1M 10·4 = 40, total 120. ✓"
+     ],
+     "answer": "120"
+    },
+    {
+     "type": "tip",
+     "text": "Fast check for “restricted arrangements”: the cases must add up to the total. For 7 people: A directly left of B (720) + A left of B but not adjacent (1800) + B left of A (2520) = 5040 = 7!. If they do not add up, one count is wrong."
     },
     {
      "type": "warn",

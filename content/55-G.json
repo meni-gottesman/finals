@@ -77,6 +77,17 @@
      "text": "Each closed form can be proved by induction (the standard sum-formula proofs); here you use them as tools to evaluate sums."
     },
     {
+     "type": "steps",
+     "title": "Evaluate a sum fast",
+     "items": [
+      "Split: Σ(a·f(k) + b·g(k)) = aΣf(k) + bΣg(k). Constants: Σₖ₌₁ⁿ c = cn.",
+      "Use the standard sums: Σk = n(n + 1)/2, Σk² = n(n + 1)(2n + 1)/6, Σk³ = (n(n + 1)/2)², Σⱼ₌₀ⁿ rʲ = (rⁿ⁺¹ − 1)/(r − 1).",
+      "Wrong starting index? Σₖ₌ₘⁿ = Σₖ₌₁ⁿ − Σₖ₌₁ᵐ⁻¹. Shifted variable? Substitute j = k − c and move the limits.",
+      "Fractions like 1/(k(k + 1)): split into 1/k − 1/(k + 1) and telescope.",
+      "Check with n = 1 or by adding the first two terms by hand."
+     ]
+    },
+    {
      "type": "example",
      "title": "Change the lower limit",
      "prompt": "Compute Σ<sub>k=4</sub><sup>20</sup> k².",
@@ -244,12 +255,29 @@
       "That is P(k + 1), so by induction the formula holds for all n ≥ 1. □"
      ],
      "answer": "1² + ⋯ + n² = n(n + 1)(2n + 1)/6 for all n ≥ 1"
+    },
+    {
+     "type": "example",
+     "title": "find the constants in a closed form",
+     "prompt": "Find A, B with Σᵢ₌₁ⁿ (5i² + 3i) = n(n + 1)(An + B)/6, then write the extra term needed in the inductive step for Σᵢ₌₁ⁿ (3i² − i + 2).",
+     "steps": [
+      "Split: 5Σi² + 3Σi = 5n(n + 1)(2n + 1)/6 + 3n(n + 1)/2. — standard sums",
+      "Common denominator 6: n(n + 1)[5(2n + 1) + 9]/6 = n(n + 1)(10n + 14)/6. So A = 10, B = 14.",
+      "Check n = 1: left 5 + 3 = 8; right 1·2·24/6 = 8. ✓",
+      "Inductive step for the second sum: F(k + 1) = F(k) + (term with i = k + 1) = F(k) + 3(k + 1)² − (k + 1) + 2. — the new term is the general term at k + 1, not at k",
+      "Expand: 3k² + 6k + 3 − k − 1 + 2 = 3k² + 5k + 4."
+     ],
+     "answer": "A = 10, B = 14; the added term is 3k² + 5k + 4."
     }
    ]
   },
   {
    "title": "Divisibility, inequalities and choosing the base case",
    "blocks": [
+    {
+     "type": "p",
+     "text": "The same domino idea proves divisibility and inequalities, not just sum formulas. The craft is in the step: rewrite the (k + 1) expression so the k expression appears inside it, then use the hypothesis on that piece. For inequalities, the claim is often false for small n, so the base case is wherever it <b>starts being true forever</b>, and you must find that point."
+    },
     {
      "type": "thm",
      "name": "A divisibility model proof",
@@ -372,6 +400,49 @@
       "Fix: prove the step for every k ≥ 0 (then the two chains 0, 2, 4, … and 1, 3, 5, … cover all n)."
      ],
      "answer": "Only n = 0 and the odd n ≥ 1; the even n ≥ 2 are not proved."
+    },
+    {
+     "type": "example",
+     "title": "divisibility step: find the leftover multiple",
+     "prompt": "Prove 5 | 2·3ⁿ + 3·8ⁿ for all n ≥ 0, and find M in 2·3ᵏ⁺¹ + 3·8ᵏ⁺¹ = 3(2·3ᵏ + 3·8ᵏ) + M·8ᵏ.",
+     "steps": [
+      "Base n = 0: 2 + 3 = 5. ✓",
+      "Step: 2·3ᵏ⁺¹ + 3·8ᵏ⁺¹ = 3·(2·3ᵏ) + 8·(3·8ᵏ) = 3(2·3ᵏ + 3·8ᵏ) + (8 − 3)·3·8ᵏ. — pull out the factor 3 from the first term, then fix the second",
+      "So M = 15. The first part is a multiple of 5 by the IH, and 15·8ᵏ is a multiple of 5. Hence 5 divides the sum. □"
+     ],
+     "answer": "M = 15"
+    },
+    {
+     "type": "example",
+     "title": "where does an inequality start being true?",
+     "prompt": "Find the smallest n₀ such that 2ⁿ > n³ + 10 for every n ≥ n₀, and prove it.",
+     "steps": [
+      "Table: n = 9: 512 vs 739 ✗. n = 10: 1024 vs 1010 ✓. (Smaller n also fail; e.g. n = 1: 2 vs 11.) So n₀ = 10. — the base case is the first n after the last failure",
+      "Step (k ≥ 10): 2ᵏ⁺¹ = 2·2ᵏ > 2k³ + 20 by the IH.",
+      "Need 2k³ + 20 ≥ (k + 1)³ + 10 = k³ + 3k² + 3k + 11, i.e. k³ ≥ 3k² + 3k − 9. For k ≥ 10, k³ ≥ 10k² ≥ 3k² + 7k² > 3k² + 3k. ✓",
+      "So 2ᵏ⁺¹ > (k + 1)³ + 10. □"
+     ],
+     "answer": "n₀ = 10"
+    },
+    {
+     "type": "example",
+     "title": "largest m dividing an expression for every n",
+     "prompt": "Find the largest m with m | 3²ⁿ⁺¹ + 2ⁿ⁺² for all n ≥ 0, and prove it.",
+     "steps": [
+      "m must divide f(0) = 3 + 4 = 7, so m ≤ 7. — values bound m",
+      "Prove 7 | f(n) by induction. Base: f(0) = 7. ✓",
+      "Step: 3²ᵏ⁺³ + 2ᵏ⁺³ = 9·3²ᵏ⁺¹ + 2·2ᵏ⁺² = 2(3²ᵏ⁺¹ + 2ᵏ⁺²) + 7·3²ᵏ⁺¹. Both parts are multiples of 7.",
+      "So m = 7."
+     ],
+     "answer": "7"
+    },
+    {
+     "type": "warn",
+     "text": "In a divisibility step, write the k + 1 expression as (multiple)·(k expression) + (something visibly divisible). If the leftover is not a multiple of d, you split it wrong, or the claim is false."
+    },
+    {
+     "type": "tip",
+     "text": "Before proving an inequality, tabulate both sides for n = 1 … 12. The table tells you the base case, and the ratio of consecutive terms (2 on the left, about (1 + 1/k)³ on the right) tells you why the step works."
     }
    ]
   },
@@ -538,12 +609,45 @@
       "So P(n + 1) holds; since m was arbitrary, the inequality holds for all m, n ≥ 0. Check: m = 3, n = 4 gives f₇ = 21 ≥ 3·5 = 15."
      ],
      "answer": "Proved by strong induction on n with m fixed (two base cases n = 0, 1)."
+    },
+    {
+     "type": "example",
+     "title": "largest impossible postage, and the base cases",
+     "prompt": "(a) With 5¢ and 8¢ stamps, which is the largest amount that cannot be made? (b) How many base cases does the strong-induction proof “add a 5¢ stamp” need? (c) With 6¢, 10¢, 15¢ stamps, the largest impossible amount?",
+     "steps": [
+      "(a) For two coprime values a, b the largest impossible amount is ab − a − b = 40 − 13 = 27. Check: 27 − 8k for k = 0..3 gives 27, 19, 11, 3, none divisible by 5. — Sylvester’s formula",
+      "And 28 = 4·5 + 8, 29 = 5 + 3·8, 30 = 6·5, 31 = 3·5 + 2·8, 32 = 4·8.",
+      "(b) The step P(k − 4) ⇒ P(k + 1) adds a 5¢ stamp, so it reaches back 5. Base cases: 28, 29, 30, 31, 32 (five of them), and the step runs for k ≥ 32.",
+      "(c) No formula for three values; list makeable amounts. 6, 10, 12, 15, 16, 18, 20, 21, 22, 24, 25, 26, 27, 28, 30, 31, … 29 is impossible: 6s and 10s give even totals, so an odd amount needs an odd number of 15s, i.e. exactly one (45 is too big), and 29 − 15 = 14 is not a sum of 6s and 10s. 30–35 are makeable: 30, 31 = 15 + 16, 32 = 6·2 + 20, 33 = 15 + 18, 34 = 24 + 10, 35 = 15 + 20.",
+      "Six consecutive makeable amounts (30–35) plus adding 6¢ cover everything above, so 29 is the largest impossible."
+     ],
+     "answer": "(a) 27; (b) 5 base cases (28–32); (c) 29"
+    },
+    {
+     "type": "example",
+     "title": "losing positions of a subtraction game",
+     "prompt": "Players alternately remove 2, 3 or 4 stones; a player who cannot move loses. Which pile sizes n with 1 ≤ n ≤ 30 are losing for the player to move?",
+     "steps": [
+      "n = 0, 1: no move possible, losing. n = 2, 3, 4, 5: you can move to 0 or 1, winning. — a position is winning iff some move reaches a losing one",
+      "n = 6: moves to 4, 3, 2 (all winning), so losing. n = 7: moves to 5, 4, 3, losing. n = 8–11: can reach 6 or 7, winning.",
+      "Pattern: losing ⇔ n ≡ 0 or 1 (mod 6). Strong induction proves it: from n ≡ 0, 1 every move (2–4) lands on residues 2–5; from residues 2–5 a move of 2, 3 or 4 reaches residue 0 or 1.",
+      "Losing n in 1..30: 1, 6, 7, 12, 13, 18, 19, 24, 25, 30."
+     ],
+     "answer": "10 losing sizes: n ≡ 0 or 1 (mod 6)"
+    },
+    {
+     "type": "warn",
+     "text": "Strong induction needs as many base cases as the step reaches back. If the step uses P(k + 1 − s), you need s consecutive base cases, and the step must start after the last one."
     }
    ]
   },
   {
    "title": "Well-ordering and strengthening the hypothesis",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Well-ordering says every nonempty set of natural numbers has a smallest element. It sounds obvious, but it powers “smallest counterexample” proofs: if a claim failed, look at the first failure and build an even smaller one, which is impossible. It also produces things: the smallest positive value of sa + tb is the gcd."
+    },
     {
      "type": "thm",
      "name": "Well-ordering principle",
@@ -641,12 +745,33 @@
       "So the sum is ≤ 2 − 1/n ≤ 2. A stronger IH made the step easier."
      ],
      "answer": "Σ 1/i² ≤ 2 − 1/n ≤ 2"
+    },
+    {
+     "type": "example",
+     "title": "well-ordering finds a gcd and a least counterexample",
+     "prompt": "(a) S = {42s + 70t + 105u : s, t, u ∈ ℤ} ∩ ℤ⁺ has a least element d. Find d. (b) “Every positive integer is a sum of at most 3 perfect squares (0 allowed).” Find the least counterexample.",
+     "steps": [
+      "(a) Every element of S is a multiple of g = gcd(42, 70, 105). gcd(42, 70) = 14 and gcd(14, 105) = 7. So d ≥ 7.",
+      "And 7 ∈ S: 70 − 42 = 28, 105 − 3·28 = 21, 28 − 21 = 7, so 7 = 4·(70 − 42) − 105 = −4·42 + 4·70 − 1·105. So d = 7. — run Euclid and back-substitute",
+      "(b) Test n = 1, 2, … in order: 1 = 1, 2 = 1 + 1, 3 = 1 + 1 + 1, 4 = 4, 5 = 4 + 1, 6 = 4 + 1 + 1.",
+      "7: only the squares 0, 1, 4 are ≤ 7. Three of them with no 4 sum to at most 3; with one 4 they give 4, 5 or 6; with two 4s at least 8. So 7 is impossible.",
+      "So the set of counterexamples is nonempty and its least element is 7."
+     ],
+     "answer": "(a) 7; (b) 7"
+    },
+    {
+     "type": "warn",
+     "text": "In a well-ordering proof, say why the set of counterexamples is a nonempty set of natural numbers (or positive integers). “Take the smallest positive rational with …” is invalid: positive rationals have no smallest element."
     }
    ]
   },
   {
    "title": "Finding the flaw in a bogus induction",
    "blocks": [
+    {
+     "type": "p",
+     "text": "Bogus-induction questions give a “proof” of a false (or unproven) claim and ask where it breaks. Since a correct base case plus a correct step would make the claim true, the bug is always one of: a false or missing base case, a step that fails for some particular k (usually the smallest), or a step that assumes what it should prove."
+    },
     {
      "type": "steps",
      "title": "Spotting a broken proof",
@@ -682,6 +807,21 @@
       "The true statement is: every n ≥ 8 is 3a + 5b (bases 8, 9, 10)."
      ],
      "answer": "Too few base cases: the claim is false for 1, 2, 4, 7; true for n ≥ 8"
+    },
+    {
+     "type": "example",
+     "title": "the step that fails at one k",
+     "prompt": "a₁ = 4, a₂ = 1 and aₙ = 3aₙ₋₁ − 2aₙ₋₂ for n ≥ 3. “Proof” that aₙ = 1 for all n ≥ 2: base a₂ = 1; step: assume aⱼ = 1 for 2 ≤ j ≤ k, then aₖ₊₁ = 3·1 − 2·1 = 1. Where is the flaw?",
+     "steps": [
+      "The step uses aₖ and aₖ₋₁. The IH only covers indices 2..k, so it needs k − 1 ≥ 2, i.e. k ≥ 3.",
+      "At k = 2 the step uses a₁ = 4, which is not 1: a₃ = 3·1 − 2·4 = −5. — compute it",
+      "So the step P(2) ⇒ P(3) is invalid; the claim is false already at n = 3. A second base case (a₃ = 1) would be needed, and it is false."
+     ],
+     "answer": "The step fails for k = 2 (it uses a₁ = 4); a₃ = −5."
+    },
+    {
+     "type": "tip",
+     "text": "To locate the flaw fast, run the “proof” for the first two or three values of k with actual numbers. The first k where a line becomes false is the answer; it is almost always the smallest k the step claims to cover."
     },
     {
      "type": "warn",
