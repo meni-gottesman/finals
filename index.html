@@ -304,7 +304,13 @@ function qFrom(sp){ if(!sp) return null; if(sp.pz) return pzFrom(sp); if(sp.syn)
 function makeSpec(u,type,gid){ let gs=(G[u]||[]).filter(g=>gid?g.id===gid:(!type||g.type===type)); if(!gs.length) gs=(G[u]||[]).filter(g=>!type||g.type===type); if(!gs.length) return null;
   for(let i=0;i<25;i++){ const g=makeRng(seed()).pick(gs), sp={u,g:g.id,s1:seed(),s2:seed()}; if(qFrom(sp)) return sp; } return null; }
 function makeQ(u,type,gid){ return qFrom(makeSpec(u,type,gid)); }
-function track(Q,ok){ if(!Q||!Q.unit) return; S.stat=S.stat||{}; const k=Q.unit+'|'+(Q.type||''); const e=S.stat[k]=S.stat[k]||{a:0,c:0,recent:[]}; e.a++; if(ok) e.c++; e.recent.push(ok?1:0); if(e.recent.length>8) e.recent.shift(); e.last=today(); }
+const LOGKEY=KEY+'-log'; let LOG=[]; try{ LOG=JSON.parse(localStorage.getItem(LOGKEY)||'[]'); }catch(e){ LOG=[]; }
+function logAns(r){ r.at=new Date().toISOString(); r.day=today(); LOG.push(r); if(DEAD) return;
+  for(let i=0;i<6;i++){ try{ localStorage.setItem(LOGKEY,JSON.stringify(LOG)); return; }catch(e){ LOG.splice(0,Math.ceil(LOG.length*0.1)); } } }
+const ansStr=v=>{ if(v==null) return ''; const x=typeof v==='string'?v:JSON.stringify(v); return x.length>1500?x.slice(0,1500)+'…':x; };
+function exportAnswers(){ const blob=new Blob([JSON.stringify({exported:new Date().toISOString(),answers:LOG,stats:S.stat||{},mistakes:S.err,notes:S.notes,done:S.done},null,1)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='finals-answers-'+today()+'.json'; document.body.appendChild(a); a.click(); a.remove(); }
+function track(Q,ok,v,ctx){ if(!Q||!Q.unit) return; logAns({ctx:ctx||'',u:Q.unit,ty:Q.type||'',g:Q.gen||'',q:plain(Q.prompt).slice(0,600),a:ansStr(v),ok:!!ok}); S.stat=S.stat||{}; const k=Q.unit+'|'+(Q.type||''); const e=S.stat[k]=S.stat[k]||{a:0,c:0,recent:[]}; e.a++; if(ok) e.c++; e.recent.push(ok?1:0); if(e.recent.length>8) e.recent.shift(); e.last=today(); }
 function logMiss(Q){ const d=today(); S.err.push({id:'e'+Date.now()+Math.random(),unit:Q.unit,gen:Q.gen,type:Q.type,d,due:addDays(d,2),cleared:false,hits:0});
   S.err.push({id:'f'+Date.now()+Math.random(),unit:Q.unit,gen:Q.gen,type:Q.type,d,due:addDays(d,7),cleared:false,hits:0}); }
 function inputHTML(Q,name,v){
@@ -462,7 +468,9 @@ function readiness(){ chrome('',false); const td=today(); const fin={}; exams.fo
       ${dem.length?`<h3>Un-passed chapters</h3>${dem.map(u=>`<div class="trow"><span class="ic">⚠</span><span>${esc(uname(u))}</span></div>`).join('')}`:''}
       ${notPassedPractice.length?`<details class="fold"><summary><b>Not passed yet</b> <span class="small muted">· ${notPassedPractice.length} practice sets</span></summary>${notPassedPractice.map(u=>`<div class="trow"><span class="ic">○</span><span>${esc(uname(u))} <small class="muted">· ${subsDone(u)}/${nSubs(u)} sub-chapters</small></span></div>`).join('')}</details>`:''}
       ${exNotes.length?`<h3>Exam scores</h3>${exNotes.slice(-5).map(n=>`<div class="trow"><span>${fmt(n.d)}</span><span style="margin-left:auto"><b style="color:${n.pts/n.tot>=0.95?'var(--ok)':'var(--bad)'}">${Math.round(100*n.pts/n.tot)}%</b></span></div>`).join('')}`:''}</section>`; };
-  $('main').innerHTML=`<div class="narrow"><div class="card"><h1>Readiness</h1><p class="muted">Measured only from what you’ve answered in the app. A course is “A+ ready” only when every sub-chapter and practice set is passed at full difficulty, no question type is below 90% recently, there are no open mistakes or un-passed chapters, and your last full exam was at least 95%.</p></div>${COURSES.map(card).join('')}</div>`;
+  $('main').innerHTML=`<div class="narrow"><div class="card"><h1>Readiness</h1><p class="muted">Measured only from what you’ve answered in the app. A course is “A+ ready” only when every sub-chapter and practice set is passed at full difficulty, no question type is below 90% recently, there are no open mistakes or un-passed chapters, and your last full exam was at least 95%.</p>
+    <p class="small">Every answer you give is recorded (${LOG.length} so far${LOG.length?', since '+fmt(LOG[0].day):''}): question, what you entered, right or wrong, when.</p><button class="btn ghost" id="exp">Download all my answers (JSON)</button></div>${COURSES.map(card).join('')}</div>`;
+  $('exp').onclick=exportAnswers;
   document.querySelectorAll('[data-drill]').forEach(b=>b.onclick=()=>{ const [u,ty]=b.dataset.drill.split('|'); S.drill={u,ty}; go('drill'); });
   focusMain(); }
 // Drill: an untracked-gate practice round on one weak question type (counts toward accuracy stats, nothing else)
@@ -470,7 +478,7 @@ function drill(u,ty){ chrome('',false); let q=null; try{ q=makeQ(u,ty); }catch(e
   if(!q){ $('main').innerHTML=`<div class="narrow"><div class="card"><h1>Drill unavailable</h1><p>That question type no longer exists.</p><button class="btn" onclick="go('ready')">Back to Readiness</button></div></div>`; return; }
   const draw=()=>{ $('main').innerHTML=`<div class="narrow"><div class="card"><div class="crumb"><a href="#" onclick="event.preventDefault();go('ready')">Readiness</a> › Drill</div><h1>${esc(ty)}</h1><p class="small muted">${esc(uname(u))} · fresh questions until you get 5 in a row · streak ${streak}/5</p>
     <form id="df"><div class="q">${q.prompt}</div>${inputHTML(q,'da',null)}<button class="btn" type="submit">Submit</button></form><div id="dfb"></div></div></div>`;
-    $('df').onsubmit=e=>{ e.preventDefault(); const v=readInput(q,'da'); if(v==null) return; const ok=grade(q,v); track(q,ok); if(!ok) logMiss(q); streak=ok?streak+1:0; save();
+    $('df').onsubmit=e=>{ e.preventDefault(); const v=readInput(q,'da'); if(v==null) return; const ok=grade(q,v); track(q,ok,v,'drill'); if(!ok) logMiss(q); streak=ok?streak+1:0; save();
       $('dfb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Correct ✓':'Not quite ✗'}</b><div style="margin-top:8px"><b>Solution:</b> ${q.solution||''}</div></div><button class="btn ${ok?'go':''}" id="dn">${streak>=5?'Done: 5 in a row ✓':'Next question'}</button>`;
       document.querySelectorAll('#df input,#df button').forEach(x=>x.disabled=true);
       $('dn').onclick=()=>{ if(streak>=5) return go('ready'); q=makeQ(u,ty); draw(); window.scrollTo(0,0); }; }; };
@@ -560,7 +568,7 @@ async function learnView(t,nx){ const D=await loadOr(t,t.u); if(!D||VIEW!=='task
       <button class="ghostlink" id="rb">← Back to reading</button></div></div>`;
     wireSide(t);
     const nx2=k=>{ if(k){ cs.q.shift(); cs.known++; } else cs.q.splice(Math.min(3,cs.q.length),0,cs.q.shift()); cs.shown=false; cs.typed=''; save(); render(); };
-    if($('sh')) $('sh').onclick=()=>{ cs.typed=$('ty')?$('ty').value.trim():''; cs.shown=true; save(); render(); };
+    if($('sh')) $('sh').onclick=()=>{ cs.typed=$('ty')?$('ty').value.trim():''; if(cs.typed) logAns({ctx:'card:'+t.key,u:t.u,ty:'flashcard recall',q:plain((D.cards[cs.q[0]]||{}).front||''),a:cs.typed.slice(0,1500),ok:null}); cs.shown=true; save(); render(); };
     if($('ag')) $('ag').onclick=()=>nx2(false); if($('gt')) $('gt').onclick=()=>nx2(true);
     $('rb').onclick=()=>{ S.ss[K]='read'; save(); render(); };
     document.onkeydown=e=>{ if(VIEW!=='task') return; if(/INPUT|TEXTAREA/.test(e.target.tagName)){ if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&$('sh')){ e.preventDefault(); $('sh').click(); } return; } if(e.key===' '&&$('sh')){ e.preventDefault(); $('sh').click(); } else if(e.key==='1'&&$('ag')) $('ag').click(); else if(e.key==='2'&&$('gt')) $('gt').click(); };
@@ -654,6 +662,7 @@ function writeIt(t,nx,PZ,stages,on,done,P,p){ const K=t.key+'|w'+P.i; S.ws=S.ws|
     let r; try{ r=await runJava(unent(p.test.harness).replace('//@@STUDENT@@',$('code').value)); }catch(e){ $('ro').innerHTML=`<div class="fb bad">Couldn’t start Java in this browser (${esc(e.message||e)}). Use “Build from lines” for now.</div>`; b.disabled=false; b.textContent='Run the tests'; return; }
     b.disabled=false; b.textContent='Run the tests';
     const pass=r.status==='OUTPUT'&&normOut(r.out)===normOut(p.test.expected);
+    logAns({ctx:'code:'+t.key,u:t.u,ty:'write code',q:plain(p.title),a:$('code').value.slice(0,4000),ok:pass,status:r.status});
     if(pass){ P.i++; P.order=null; P.miss=false; P.mode=null; save(); $('ro').innerHTML=`<div class="fb ok"><b>All tests pass ✓</b></div><button class="btn go" id="pn">Next →</button>`; $('pn').onclick=()=>parsonsRun(t,nx,PZ,stages,on,done); return; }
     if(!P.miss){ S.hmiss.push({unit:t.u,title:'Write: '+plain(p.title),pz:P.i,due:addDays(today(),2),cleared:false,hits:0}); P.miss=true; save(); }
     const exp=normOut(p.test.expected).split('\n'), got=normOut(r.out).split('\n'); let first=-1; for(let k=0;k<Math.max(exp.length,got.length);k++) if(exp[k]!==got[k]){ first=k; break; }
@@ -673,6 +682,7 @@ function parsonsRun(t,nx,PZ,stages,on,done){ const P=S.pz[t.key]=S.pz[t.key]||{i
     document.querySelectorAll('#pl button').forEach(b=>b.onclick=()=>{ P.pick.push(+b.dataset.k); save(); draw(); });
     document.querySelectorAll('#pa button').forEach(b=>b.onclick=()=>{ P.pick.splice(+b.dataset.j,1); save(); draw(); });
     $('pc').onclick=()=>{ const good=P.pick.length===p.lines.length&&P.pick.every((k,j)=>k===j);
+      logAns({ctx:'build:'+t.key,u:t.u,ty:'build',q:plain(p.title),a:ansStr(P.pick.map(k=>plain(unent(all[k]||'')))),ok:good});
       if(good&&P.miss&&!P.again){ P.again=true; P.order=null; save(); $('pf').innerHTML='<div class="fb ok"><b>Correct ✓</b> You missed this one earlier, so build it once more from a fresh shuffle.</div><button class="btn" id="pn">Again →</button>'; $('pn').onclick=()=>parsonsRun(t,nx,PZ,stages,on,done); return; }
       if(good){ P.i++; P.order=null; P.miss=false; P.again=false; save(); $('pf').innerHTML=`<div class="fb ok"><b>Correct ✓</b></div><button class="btn go" id="pn">Next →</button>`; $('pn').onclick=()=>parsonsRun(t,nx,PZ,stages,on,done); }
       else { P.order=makeRng(seed()).shuffle(all.map((x,k)=>k)); P.pick=[]; if(!P.miss){ S.hmiss.push({unit:t.u,title:'Build: '+p.title.replace(/<[^>]+>/g,''),pz:P.i,due:addDays(today(),2),cleared:false,hits:0}); P.miss=true; } save();
@@ -763,7 +773,7 @@ function checkView(t,nx){ const C=S.check[t.key], reqs=C.reqs||[];
   if(S.q.answered){ showFb(); return; }
   const inp=$('qa'); if(inp){ inp.oninput=()=>{ S.q.draft=inp.value; save(); }; inp.focus(); }
   $('qf').onsubmit=e=>{ e.preventDefault(); const v=readInput(Q,'qa'); if(v==null||S.q.answered) return;
-    const ok=grade(Q,v); track(Q,ok); S.q.answered=true; S.q.v=v; S.q.ok=ok; S.q.at=Date.now(); C.asked++; C.ra++; const key=S.q.req;
+    const ok=grade(Q,v); track(Q,ok,v,'check:'+(S.open||'')); S.q.answered=true; S.q.v=v; S.q.ok=ok; S.q.at=Date.now(); C.asked++; C.ra++; const key=S.q.req;
     if(ok){ C.streak[key]=(C.streak[key]||0)+(guessable(Q)?0.5:1); const r=reqs.find(x=>rk(x)===key); if(r&&r.err){ const e=S.err.find(x=>x.id===r.err); if(e&&(!e.lastHit||daysBetween(e.lastHit,today())>=2)){ e.hits++; e.lastHit=today(); if(e.hits>=2) e.cleared=true; else e.due=addDays(today(),5); } } }
     else { C.streak[key]=0; C.wrong++; C.rw++; logMiss(Q); if(C.testout) C.failedOut=true; C.missedTypes=[...new Set([...(C.missedTypes||[]),Q.type])]; }
     save(); showFb(); }; }
@@ -842,7 +852,7 @@ function gradeExam(t){ const C=S.check[t.key]; let ok=0; const miss=new Set();
   C.res=C.qs.map((sp,j)=>{ const Q=qFrom(sp), v=C.ans[j]; let g=false;
     if(Q&&Q.kind==='pz') g=Array.isArray(v)&&v.length===Q.lines.length&&v.every((k,i)=>k===i);
     else if(Q) g=v!=null&&grade(Q,v);
-    if(Q&&Q.kind!=='pz') track(Q,g); if(g) ok++; else { miss.add(sp.u); if(Q&&Q.kind!=='pz') logMiss(Q); } return g; });
+    if(Q&&Q.kind!=='pz') track(Q,g,v,'exam:'+t.key); else if(Q) logAns({ctx:'exam:'+t.key,u:sp.u,ty:'build',q:plain(Q.title||Q.goal||''),a:ansStr(v),ok:g}); if(g) ok++; else { miss.add(sp.u); if(Q&&Q.kind!=='pz') logMiss(Q); } return g; });
   // a miss on an earlier chapter un-passes that chapter's Practice: it must be re-proved
   C.demoted=[]; miss.forEach(u=>{ if(u!==t.u&&S.done['H:'+u]){ delete S.done['H:'+u]; delete (S.doneDay||{})['H:'+u]; S.stage['H:'+u]='check'; delete S.check['H:'+u]; S.demoted=S.demoted||{}; S.demoted[u]=today(); C.demoted.push(u); } });
   C.score=ok; C.missed=[...miss]; C.phase='result'; S.notes.push({d:today(),key:t.key,title:t.title,pts:ok,tot:C.qs.length}); save(); }
