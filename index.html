@@ -425,6 +425,7 @@ function hashFor(){ if(VIEW==='home') return '#/';
   if(VIEW==='course'||VIEW==='plan') return '#/course/'+(S.course||'54');
   if(VIEW==='mist') return '#/mistakes';
   if(VIEW==='ready') return '#/readiness';
+  if(VIEW==='repair') return '#/repair/'+(S.course||'54');
   if(VIEW==='drill'&&S.drill) return '#/drill/'+encodeURIComponent(S.drill.u)+'/'+encodeURIComponent(S.drill.ty);
   if(VIEW==='review') return '#/review/'+encodeURIComponent(S.review||'')+(S.review&&S.review[0]==='L'?'/'+((S.reviewSec||0)+1):'');
   if(VIEW==='task'){ const k=S.open&&byKey[S.open]?S.open:(nextTask(S.course).t||{}).key; if(!k) return '#/course/'+(S.course||'54');
@@ -434,6 +435,7 @@ function applyHash(){ const h=decodeURIComponent(location.hash||'#/'); let m;
   if((m=h.match(/^#\/course\/(54|55|B)$/))){ S.course=m[1]; VIEW='course'; }
   else if(h==='#/mistakes') VIEW='mist';
   else if(h==='#/readiness') VIEW='ready';
+  else if((m=h.match(/^#\/repair\/(54|55|B)$/))){ S.course=m[1]; VIEW='repair'; }
   else if((m=h.match(/^#\/drill\/([^/]+)\/(.+)$/))){ S.drill={u:m[1],ty:m[2]}; VIEW='drill'; }
   else if((m=h.match(/^#\/review\/([^/]+)(?:\/(\d+))?$/))&&byKey[m[1]]){ S.review=m[1]; S.reviewSec=m[2]?(+m[2])-1:0; S.course=byKey[m[1]].c; VIEW='review'; }
   else if((m=h.match(/^#\/task\/([^/]+)(?:\/(\d+))?$/))&&byKey[m[1]]){ const t=byKey[m[1]]; S.course=t.c; if(isDone(t)){ S.review=t.key; VIEW='review'; } else { S.open=t.key; VIEW='task'; if(m[2]&&t.t==='L'){ leaveCheck(t.key); S.stage[t.key]='lesson'; S.sec[t.key]=(+m[2])-1; } } }
@@ -446,7 +448,7 @@ function render(){ { const h=hashFor(); if(!ROUTING&&h!==location.hash){ if(loca
       $('main').innerHTML=`<div class="narrow"><div class="card"><h1>Exam in progress</h1><p>${esc(xt.title)} is still open. Lessons, reviews, mistakes and drills are closed until you submit it — exams are closed-book.</p><button class="btn go" id="bx">Back to the exam</button></div></div>`;
       $('bx').onclick=()=>{ S.open=xt.key; S.course=xt.c; save(); go('task'); }; return; } }
   if(VIEW==='review') return reviewPassed();
-  if(VIEW==='home') home(); else if(VIEW==='plan'||VIEW==='course') courseView(); else if(VIEW==='mist') mistakes(); else if(VIEW==='ready') readiness(); else if(VIEW==='drill') drill(S.drill.u,S.drill.ty); else task(); }
+  if(VIEW==='home') home(); else if(VIEW==='plan'||VIEW==='course') courseView(); else if(VIEW==='mist') mistakes(); else if(VIEW==='ready') readiness(); else if(VIEW==='repair') repair(S.course||'54'); else if(VIEW==='drill') drill(S.drill.u,S.drill.ty); else task(); }
 
 // ----- home -----
 function stats(){ const all=TASKS.filter(real), o={};
@@ -486,7 +488,8 @@ async function courseView(){ const c=S.course||'54'; VIEW='course'; chrome('',fa
   const us=unitsOf(c), other=courseTasks(c).filter(t=>!t.u);
   $('main').innerHTML=`<div class="narrow c${c}"><div class="card"><div class="kicker">${k?fmt(k.d)+' · '+esc(k.title.replace(/^.*FINAL · /,''))+' · '+Math.max(0,daysBetween(td,k.d))+' days':''}</div>
       <div class="ringrow"><div class="ring" style="--p:${st.pct}"><b>${st.pct}%</b></div><div><h1 style="margin:0">${CN[c]}</h1><div class="stats"><b>${subStats(c).k}/${subStats(c).n}</b> sub-chapters · <b>${d.H}/${d.us}</b> practice sets · <b>${d.E}/${d.ex}</b> exams & reviews</div></div></div>
-      ${cur?`<button class="cta" id="cc" style="margin-top:14px">${S.start[cur.key]?'Continue':'Start'} →<small>${esc(ctaLabel(cur))}</small></button>`:'<div class="note ok"><b>Course complete ✓</b></div>'}</div>
+      ${cur?`<button class="cta" id="cc" style="margin-top:14px">${S.start[cur.key]?'Continue':'Start'} →<small>${esc(ctaLabel(cur))}</small></button>`:'<div class="note ok"><b>Course complete ✓</b></div>'}
+       ${dueErr(c).length||dueHard(c).length?`<button class="btn" id="fixm" style="margin-top:10px;width:100%;background:var(--bad);color:#fff">Fix ${dueErr(c).length+dueHard(c).length} due mistake${dueErr(c).length+dueHard(c).length>1?'s':''} first →</button>`:''}</div>
     <div class="card"><div class="kicker">The course, sub-chapter by sub-chapter · tap anything to jump; only what you pass counts</div>
       ${(()=>{ let g=0; const curSub=cur&&cur.t==='L'?(S.sec[cur.key]!=null?S.sec[cur.key]:0):-1; return us.map(u=>{ const L=byKey['L:'+u], H=byKey['H:'+u], D=CONTENT[u]||{lesson:[]};
         const rows=D.lesson.map((x,k)=>{ g++; const ok=(L&&isDone(L))||(S.subok||{})['L:'+u+'|'+k], here=cur&&cur.key==='L:'+u&&curSub===k;
@@ -497,6 +500,7 @@ async function courseView(){ const c=S.course||'54'; VIEW='course'; chrome('',fa
   document.querySelectorAll('.srow.prac').forEach(b=>b.onclick=()=>{ const t=byKey[b.dataset.k]; S.course=t.c; if(isDone(t)){ S.review=t.key; save(); go('review'); } else { S.open=t.key; save(); go('task'); } });
   document.querySelectorAll('.step2[data-k]').forEach(b=>b.onclick=()=>{ const t=byKey[b.dataset.k]; S.course=t.c; if(isDone(t)){ S.review=t.key; save(); go('review'); } else { S.open=t.key; save(); go('task'); } });
   if($('cc')) $('cc').onclick=()=>{ S.open=cur.key; save(); go('task'); };
+  if($('fixm')) $('fixm').onclick=()=>{ if(dueErr(c).length) return go('repair'); redoHard(dueHard(c)[0]); };
   document.querySelectorAll('button.sub2').forEach(x=>x.onclick=()=>{ const key='L:'+x.dataset.u, t=byKey[key]; S.course=t.c; if(isDone(t)){ S.review=key; S.reviewSec=+x.dataset.k; save(); return go('review'); } leaveCheck(key); S.open=key; S.stage[key]='lesson'; S.sec[key]=+x.dataset.k; S.ss=S.ss||{}; save(); go('task'); });
   focusMain(); }
 // ----- Readiness: where you are short, measured -----
@@ -547,13 +551,36 @@ function drill(u,ty){ chrome('',false); let q=null; try{ q=makeQ(u,ty); }catch(e
       document.querySelectorAll('#df input,#df button').forEach(x=>x.disabled=true);
       $('dn').onclick=()=>{ if(streak>=5) return go('ready'); q=makeQ(u,ty); draw(); window.scrollTo(0,0); }; }; };
   draw(); }
+// ----- Mistake repair: every miss returns with new numbers (2 days, then 7; pulled in before the final) -----
+function finalOf(c){ const k=exams.find(x=>x.c===c); return k?k.d:null; }
+function effDue(e){ const f=finalOf(courseOfUnit(e.unit)); return f&&addDays(f,-1)<e.due?addDays(f,-1):e.due; }
+function courseOfUnit(u){ return u[0]==='B'?'B':u.slice(0,2); }
+function dueErr(c){ return S.err.filter(e=>!e.cleared&&courseOfUnit(e.unit)===c&&effDue(e)<=today()); }
+function dueHard(c){ return S.hmiss.filter(h=>!h.cleared&&h.idx!=null&&courseOfUnit(h.unit)===c&&h.due<=today()); }
+function repair(c){ chrome('',false); const due=dueErr(c);
+  if(!due.length){ S.rq=null; save(); $('main').innerHTML=`<div class="narrow"><div class="card"><h1>${CN[c]}: no mistakes due ✓</h1><p class="muted">Misses come back with new numbers 2 days later and again at 7 days (moved up to the day before the final).</p><button class="btn" onclick="S.course='${c}';go('course')">Back to ${CN[c]}</button></div></div>`; return; }
+  let e=due.find(x=>S.rq&&S.rq.id===x.id)||due[0]; if(!S.rq||S.rq.id!==e.id) { S.rq={id:e.id,sp:makeSpec(e.unit,e.type,e.gen),answered:false}; save(); }
+  const q=qFrom(S.rq.sp); if(!q){ e.cleared=true; S.rq=null; save(); return repair(c); }
+  $('main').innerHTML=`<div class="narrow"><div class="card"><div class="crumb"><a href="#/course/${c}">${CN[c]}</a> › Mistakes due</div><div class="kicker">${due.length} due · new numbers · get it right to clear it</div><h2>${esc(q.type||'')}</h2><p class="small muted">${esc(uname(e.unit))}</p>
+    <form id="rf"><div class="q">${q.prompt}</div>${inputHTML(q,'ra',null)}<button class="btn" type="submit">Submit</button></form><div id="rfb"></div></div></div>`;
+  $('rf').onsubmit=ev=>{ ev.preventDefault(); const v=readInput(q,'ra'); if(v==null||S.rq.answered) return; const ok=grade(q,v); track(q,ok,v,'repair'); S.rq.answered=true;
+    if(ok){ e.hits=(e.hits||0)+1; e.cleared=true; } else { e.hits=0; e.due=addDays(today(),1); }
+    save(); document.querySelectorAll('#rf input,#rf button,#rf select,#rf textarea').forEach(x=>x.disabled=true);
+    $('rfb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Correct ✓ cleared':'Not yet ✗ — it comes back tomorrow with new numbers'}</b><div style="margin-top:8px"><b>Solution:</b> ${q.solution||''}</div></div><button class="btn go" id="rn">Next →</button>`;
+    $('rn').onclick=()=>{ S.rq=null; save(); repair(c); window.scrollTo(0,0); }; };
+  focusMain(); }
+function redoHard(h){ const t=byKey['H:'+h.unit]; if(!t) return; const k=t.key+'|'+h.idx; delete S.hrev[k]; delete S.hans[k]; h.redo=true;
+  if(S.done[t.key]){ S.redoH=S.redoH||{}; S.redoH[t.key]=1; } S.stage[t.key]='work'; S.hp[t.key]=h.idx; S.open=t.key; S.course=t.c; save(); VIEW='task'; render(); }
 function mistakes(){ chrome('',false); const open=S.err.filter(e=>!e.cleared&&e.id[0]==='e'), by={};
   open.forEach(e=>{ (by[e.unit]=by[e.unit]||[]).push(e); });
   const hm=S.hmiss.filter(h=>!h.cleared);
-  $('main').innerHTML=`<div class="card"><h1>Mistakes</h1><p class="muted">Every miss comes back with new numbers after 2 days and again after 7, inside your reviews, repair tasks and final sweeps. It clears after you get it right twice.</p>
+  $('main').innerHTML=`<div class="card"><h1>Mistakes</h1><p class="muted">Every miss comes back with new numbers after 2 days and again after 7 (moved up to the day before that course’s final). Get it right to clear it.</p>
+    <div class="row" style="flex-wrap:wrap;gap:8px">${COURSES.map(c=>{ const n=dueErr(c).length; return `<button class="btn ${n?'go':'ghost'}" data-rep="${c}" ${n?'':'disabled'}>${CN[c]}: ${n} due</button>`; }).join('')}</div>
     ${open.length?Object.keys(by).map(u=>`<h3>${esc(uname(u))}</h3>${by[u].map(e=>`<div class="trow"><span class="ic">•</span><span>${esc(e.type||'')}</span><span class="small muted" style="margin-left:auto">back ${fmt(e.due)}</span></div>`).join('')}`).join(''):'<div class="empty muted">No open mistakes.</div>'}
-    ${hm.length?`<h3>Hard problems to redo</h3>${hm.map(h=>`<div class="trow"><span class="ic">•</span><span>${esc(uname(h.unit))} · ${esc(h.title)}</span><span class="small muted" style="margin-left:auto">back ${fmt(h.due)}</span></div>`).join('')}`:''}</div>
+    ${hm.length?`<h3>Problems to redo</h3>${hm.map((h,j)=>`<div class="trow"><span class="ic">•</span><span>${esc(uname(h.unit))} · ${esc(h.title)}</span><span class="small muted" style="margin-left:auto">${h.idx!=null&&h.due<=today()?`<button class="step2" data-redo="${j}">Redo now</button>`:'back '+fmt(h.due)}</span></div>`).join('')}`:''}</div>
     <div class="card"><h2>Exam scores</h2>${S.notes.filter(n=>n.tot).map(n=>`<div class="trow"><span>${fmt(n.d)} · ${esc(n.title)}</span><span style="margin-left:auto"><b>${Math.round(100*n.pts/n.tot)}%</b></span></div>`).join('')||'<div class="empty muted">None yet.</div>'}</div>`;
+  document.querySelectorAll('[data-rep]').forEach(b=>b.onclick=()=>{ S.course=b.dataset.rep; save(); go('repair'); });
+  document.querySelectorAll('[data-redo]').forEach(b=>b.onclick=()=>redoHard(hm[+b.dataset.redo]));
   focusMain(); }
 
 // ----- review a passed task (read-only; progress unchanged) -----
@@ -699,6 +726,7 @@ async function hardView(t,nx){ const D=await loadOr(t,t.u); if(!D||VIEW!=='task'
         if(!g&&!((ans&&ans.tries)>=1)){ S.hans[k_(i)]={draft:'',work:$('hw').value,tries:1,last:v}; save(); render(); return; }
         if(!g) S.hmiss.push({unit:t.u,idx:i,title:h.title,due:addDays(today(),2),cleared:false,hits:0}); }
       else logAns({ctx:'problem:'+t.key,u:t.u,ty:'hard problem (ungraded)',q:plain(h.title),a:v,ok:null,right:plain(h.answer)});
+      if(g) S.hmiss.forEach(x=>{ if(x.unit===t.u&&x.idx===i&&!x.cleared) x.cleared=true; });
       S.hans[k_(i)]={v,graded:g,work:$('hw').value}; S.hrev[k_(i)]=Date.now(); save(); render(); };
     $('pv').onclick=()=>{ S.hp[t.key]=i-1; save(); render(); window.scrollTo(0,0); };
     $('nx').onclick=()=>{ if(i<n-1) S.hp[t.key]=i+1; else S.stage[t.key]=PZ.length?'proofs':'check'; save(); render(); window.scrollTo(0,0); };
