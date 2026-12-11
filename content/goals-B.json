@@ -1,0 +1,2919 @@
+{
+ "B-1": [
+  {
+   "sec": 0,
+   "block": 1,
+   "type": "Definition: Class",
+   "kind": "text",
+   "prompt": "What does this program print?<br><code>class Counter {<br>    static int total = 0;<br>    int mine = 0;<br>    void hit() { total++; mine++; }<br>}<br>class Main {<br>    public static void main(String[] args) {<br>        Counter x = new Counter(), y = new Counter();<br>        Counter z = x;<br>        x.hit(); y.hit(); z.hit();<br>        Counter w = new Counter();<br>        System.out.println(Counter.total + \" \" + x.mine + \" \" + y.mine + \" \" + w.mine);<br>    }<br>}</code>",
+   "answer": [
+    "3 2 1 0"
+   ],
+   "why": "A class has ONE copy of a static field (total = 3 after three hits) but each object has its own instance fields. z is an alias of x, so x.mine = 2; the new object w starts with mine = 0."
+  },
+  {
+   "sec": 0,
+   "block": 2,
+   "type": "Definition: Object (instance)",
+   "kind": "num",
+   "prompt": "How many <code>Dog</code> objects are created by this code? (Dog has a constructor Dog(int w).)<br><code>Dog[] pack = new Dog[4];<br>Dog a = new Dog(5);<br>pack[0] = a;<br>pack[1] = a;<br>for (int i = 2; i &lt; 4; i++) pack[i] = pack[i - 1];<br>pack[3] = new Dog(9);</code>",
+   "answer": 2,
+   "why": "Only <code>new Dog(…)</code> creates a Dog: it appears twice. <code>new Dog[4]</code> creates one array of 4 null references, and copying references (pack[i] = pack[i − 1]) never creates objects."
+  },
+  {
+   "sec": 0,
+   "block": 3,
+   "type": "Definition: Constructor",
+   "kind": "mc",
+   "prompt": "What happens when this is compiled and run?<br><code>class Dog {<br>    int weight;<br>    void Dog(int w) { weight = w; }<br>}<br>class Main {<br>    public static void main(String[] args) {<br>        Dog d = new Dog(5);<br>        System.out.println(d.weight);<br>    }<br>}</code>",
+   "choices": [
+    "Prints 5",
+    "Prints 0",
+    "Compile error at <code>new Dog(5)</code>",
+    "Runtime error (exception)"
+   ],
+   "answer": 2,
+   "why": "A constructor has NO return type. <code>void Dog(int w)</code> is an ordinary method that happens to be named Dog, so the class only has the implicit no-argument constructor and <code>new Dog(5)</code> does not compile."
+  },
+  {
+   "sec": 0,
+   "block": 4,
+   "type": "Definition: Compile error vs runtime error",
+   "kind": "mc",
+   "prompt": "Exactly one of these snippets is a <b>compile</b> error (the others compile and fail, if at all, at runtime). Which?",
+   "choices": [
+    "<code>int[] a = new int[3]; a[3] = 1;</code>",
+    "<code>String s = null; int n = s.length();</code>",
+    "<code>int x = 5 / 0;</code>",
+    "<code>int x = \"5\";</code>",
+    "<code>Object o = \"hi\"; Integer i = (Integer) o;</code>"
+   ],
+   "answer": 3,
+   "why": "javac only checks types: a String can never be assigned to an int. Index 3 out of bounds, a null dereference, division by zero (even of constants) and a bad downcast all type-check and throw at runtime."
+  },
+  {
+   "sec": 0,
+   "block": 8,
+   "type": "Definition: Exception, try / catch / finally",
+   "kind": "text",
+   "prompt": "What does this program print (one line)?<br><code>class Main {<br>    static int f(int x) {<br>        try {<br>            System.out.print(\"t\");<br>            int y = 10 / x;<br>            System.out.print(\"y\");<br>            return y;<br>        } catch (ArithmeticException e) {<br>            System.out.print(\"c\");<br>            return -1;<br>        } finally {<br>            System.out.print(\"f\");<br>        }<br>    }<br>    public static void main(String[] args) {<br>        System.out.println(\" \" + f(0) + f(5));<br>    }<br>}</code>",
+   "answer": [
+    "tcftyf -12"
+   ],
+   "why": "The argument string is built left to right before println prints: f(0) prints t, throws, catch prints c, finally prints f, returns −1; f(5) prints t y f and returns 2. Then println prints \" \" + −1 + 2 = \" −12\" (string concatenation, not addition)."
+  },
+  {
+   "sec": 0,
+   "block": 8,
+   "type": "Definition: Exception, try / catch / finally",
+   "kind": "text",
+   "prompt": "What does this program print?<br><code>class Main {<br>    static void g() {<br>        try {<br>            throw new IllegalStateException();<br>        } catch (IllegalArgumentException e) {<br>            System.out.print(\"A\");<br>        } finally {<br>            System.out.print(\"F\");<br>        }<br>        System.out.print(\"G\");<br>    }<br>    public static void main(String[] args) {<br>        try { g(); }<br>        catch (RuntimeException e) { System.out.print(\"M\"); }<br>        System.out.println(\"E\");<br>    }<br>}</code>",
+   "answer": [
+    "FME"
+   ],
+   "why": "No catch in g matches IllegalStateException, so finally runs (F) and the exception leaves g immediately, skipping G. main's catch (RuntimeException is a supertype) handles it (M), then execution continues (E)."
+  },
+  {
+   "sec": 0,
+   "block": 9,
+   "type": "Rule: finally beats everything",
+   "kind": "mc",
+   "prompt": "What does <code>System.out.println(h() + k());</code> do?<br><code>static int h() {<br>    int x = 1;<br>    try { x = 2; return x; }<br>    finally { x = 3; }<br>}<br>static int k() {<br>    try { throw new RuntimeException(\"boom\"); }<br>    finally { return 7; }<br>}</code>",
+   "choices": [
+    "Prints 9",
+    "Prints 10",
+    "Prints 3",
+    "Throws RuntimeException: boom",
+    "Compile error"
+   ],
+   "answer": 0,
+   "why": "In h, <code>return x</code> fixes the pending value 2 before finally runs; changing x afterwards does not change it. In k, finally's own return 7 replaces the pending exception, which is silently swallowed. 2 + 7 = 9."
+  },
+  {
+   "sec": 0,
+   "block": 10,
+   "type": "Method: Fast method for ‘what would Java print’",
+   "kind": "text",
+   "prompt": "What does this print?<br><code>class Main {<br>    static void m(int[] a, int n) {<br>        a[0] = n;<br>        a = new int[]{9, 9};<br>        a[1] = n;<br>        n = 100;<br>    }<br>    public static void main(String[] args) {<br>        int[] arr = {1, 2};<br>        int n = 5;<br>        m(arr, n);<br>        System.out.println(1 + 2 + \"\" + arr[0] + arr[1] + n + 1 + 2);<br>    }<br>}</code>",
+   "answer": [
+    "352512"
+   ],
+   "why": "a[0] = 5 writes through the copied arrow into arr; after a = new …, writes are lost; n is a copy. In the print, 1 + 2 = 3 is arithmetic (no String yet), then everything after \"\" concatenates: \"3\" \"5\" \"2\" \"5\" \"1\" \"2\"."
+  },
+  {
+   "sec": 1,
+   "block": 2,
+   "type": "Rule: Static access through an instance",
+   "kind": "mc",
+   "prompt": "What does the last line print?<br><code>class Dog {<br>    static String binomen = \"Canis\";<br>    String name;<br>    Dog(String n) { name = n; }<br>}<br>// in main:<br>Dog d1 = new Dog(\"a\");<br>Dog d2 = new Dog(\"b\");<br>d2.binomen = \"Lupus\";<br>Dog d3 = new Dog(\"c\");<br>d3.binomen = d1.binomen + \"2\";<br>System.out.println(d1.binomen + \" \" + d2.binomen + \" \" + Dog.binomen);</code>",
+   "choices": [
+    "Lupus2 Lupus2 Lupus2",
+    "Canis Lupus Canis",
+    "Canis Lupus Lupus2",
+    "Lupus Lupus Lupus2",
+    "Canis2 Lupus Canis"
+   ],
+   "answer": 0,
+   "why": "binomen is static: d2.binomen and d3.binomen both write the single variable Dog.binomen. After \"Lupus\" it becomes \"Lupus\" + \"2\", and every object and the class read that one value."
+  },
+  {
+   "sec": 1,
+   "block": 3,
+   "type": "Rule: Default values",
+   "kind": "mc",
+   "prompt": "Which snippet fails to <b>compile</b>? (Box is <code>class Box { int n; String s; static int c; }</code>.)",
+   "choices": [
+    "<code>int k; if (args.length > 0) k = 1; System.out.println(k);</code>",
+    "<code>int[] a = new int[2]; System.out.println(a[1]);</code>",
+    "<code>System.out.println(Box.c);</code>",
+    "<code>Box b = new Box(); System.out.println(b.s + \"!\");</code>"
+   ],
+   "answer": 0,
+   "why": "Local variables have no default; k is not definitely assigned on every path, so reading it is a compile error. Array elements and fields (static or instance) default to 0 / null, so the others print 0, 0 and null!."
+  },
+  {
+   "sec": 1,
+   "block": 3,
+   "type": "Rule: Default values",
+   "kind": "text",
+   "prompt": "What does this print?<br><code>class Box { int n; boolean b; double d; String s; int[] arr; }<br>class Main {<br>    public static void main(String[] args) {<br>        Box x = new Box();<br>        System.out.println(x.n + \" \" + x.b + \" \" + x.d + \" \" + x.s + \" \" + x.arr);<br>    }<br>}</code>",
+   "answer": [
+    "0 false 0.0 null null"
+   ],
+   "why": "Fields start at 0, false, 0.0 and null (for every reference type, including String and arrays). No exception: concatenating null just prints \"null\"."
+  },
+  {
+   "sec": 1,
+   "block": 4,
+   "type": "Method: Bulk method for a static counter",
+   "kind": "text",
+   "prompt": "What does this print?<br><code>class Ticket {<br>    static int count = 0;<br>    int id;<br>    Ticket() { count += 2; id = count; }<br>    void bump() { count += 1; id += 10; }<br>}<br>class Main {<br>    public static void main(String[] args) {<br>        Ticket a = new Ticket();<br>        Ticket b = new Ticket();<br>        a.bump();<br>        Ticket.count = 14;<br>        Ticket c = new Ticket();<br>        Ticket d = c;<br>        d.bump();<br>        b.bump();<br>        c.count += 3;<br>        System.out.println(Ticket.count + \" \" + a.id + \" \" + b.id + \" \" + c.id);<br>    }<br>}</code>",
+   "answer": [
+    "21 12 14 26"
+   ],
+   "why": "Only operations after the reset count = 14 matter for count: +2 (new c) +1 +1 (two bumps) +3 = 21. ids are snapshots: a = 2 then +10; b = 4 then +10; c = 16, and d.bump() is c.bump() (alias) so 26."
+  },
+  {
+   "sec": 2,
+   "block": 1,
+   "type": "Rule: Golden Rule of Equals (GRoE)",
+   "kind": "text",
+   "prompt": "What does this print? (<code>class Dog { int weight; Dog(int w) { weight = w; } }</code>)<br><code>Dog a = new Dog(1);<br>Dog b = new Dog(2);<br>Dog[] ds = {a, b};<br>Dog t = ds[0];<br>ds[0] = ds[1];<br>ds[1] = t;<br>ds[0].weight = 20;<br>a = ds[0];<br>System.out.println(a.weight + \" \" + b.weight + \" \" + ds[1].weight);</code>",
+   "answer": [
+    "20 20 1"
+   ],
+   "why": "Assignments copy arrows. After the swap ds = {B, A} (B = the weight-2 Dog). ds[0].weight = 20 changes B; then a = ds[0] makes a point to B too. ds[1] is still the original A with weight 1."
+  },
+  {
+   "sec": 2,
+   "block": 2,
+   "type": "Rule: Parameter passing is GRoE (pass by value)",
+   "kind": "mc",
+   "prompt": "What does this print? (<code>class Dog { int weight; Dog(int w) { weight = w; } }</code>)<br><code>static void swap(Dog x, Dog y) {<br>    Dog t = x; x = y; y = t;<br>    x.weight++;<br>}<br>// main:<br>Dog a = new Dog(1), b = new Dog(2);<br>swap(a, b);<br>System.out.println(a.weight + \" \" + b.weight);</code>",
+   "choices": [
+    "1 3",
+    "3 1",
+    "2 2",
+    "2 1",
+    "1 2"
+   ],
+   "answer": 0,
+   "why": "Pass by value: swapping the parameters x and y never affects a and b. But after the local swap x points at b's Dog, so x.weight++ mutates that object: a is still 1, b becomes 3."
+  },
+  {
+   "sec": 2,
+   "block": 4,
+   "type": "Method: Tracing a call that receives an int and an array",
+   "kind": "text",
+   "prompt": "What does this print?<br><code>class Main {<br>    static int f(int n, int[] a) {<br>        a[0] += n;<br>        n += 10;<br>        a = new int[]{n, n};<br>        a[0]++;<br>        return a[0] + n;<br>    }<br>    public static void main(String[] args) {<br>        int n = 1;<br>        int[] a = {1, 2};<br>        int r = f(n, a);<br>        r += f(n, a);<br>        System.out.println(n + \" \" + a[0] + \" \" + a[1] + \" \" + r);<br>    }<br>}</code>",
+   "answer": [
+    "1 3 2 46"
+   ],
+   "why": "Each call adds n = 1 to the caller's a[0] (written before the parameter is reassigned), so a[0] goes 1 → 2 → 3. Each call returns 12 + 11 = 23 using only its private copies; the caller's n stays 1."
+  },
+  {
+   "sec": 3,
+   "block": 1,
+   "type": "Method: Drawing a box-and-pointer diagram",
+   "kind": "num",
+   "prompt": "After this code runs, how many Node objects are garbage (unreachable from any variable)? <code>class Node { int v; Node next; Node(int v, Node n) {…} }</code><br><code>Node a = new Node(1, null);<br>Node b = new Node(2, a);<br>Node c = new Node(3, b);<br>a.next = c;<br>b = null;<br>c = new Node(4, c.next.next);<br>a = null;<br>c.next = null;</code>",
+   "answer": 3,
+   "why": "Nodes 1 → 3 → 2 → 1 form a cycle; node 4 was built pointing at node 1 (c.next.next). After a = null and c.next = null, only node 4 is reachable. The cycle members point to each other but nothing reaches them: 3 garbage nodes."
+  },
+  {
+   "sec": 4,
+   "block": 1,
+   "type": "Rule: Leap of faith",
+   "kind": "mc",
+   "prompt": "This method should return how many times x occurs in a[i..]. Using the leap of faith checks, what is wrong?<br><code>static int count(int[] a, int i, int x) {<br>    if (i == a.length - 1) return a[i] == x ? 1 : 0;<br>    return (a[i] == x ? 1 : 0) + count(a, i + 1, x);<br>}</code>",
+   "choices": [
+    "Nothing: it is correct for every array",
+    "The combine step is wrong: it double-counts a[i]",
+    "The base case is wrong: <code>count(new int[0], 0, 5)</code> throws ArrayIndexOutOfBoundsException",
+    "It makes no progress: it recurses forever on arrays of length ≥ 2",
+    "It is off by one: it ignores the last element"
+   ],
+   "answer": 2,
+   "why": "For nonempty arrays the combine step and progress are fine (it returns 2 on {5, 1, 5}). But the empty suffix is never a base case: with length 0, i = 0 ≠ −1, so it reads a[0] and throws. The base case should be i == a.length → 0."
+  },
+  {
+   "sec": 4,
+   "block": 3,
+   "type": "Method: Evaluating a recursive method on a list: bottom-up",
+   "kind": "num",
+   "prompt": "What does <code>f(new int[]{3, 4, 1, 2}, 0)</code> return? Work bottom-up from the empty suffix.<br><code>static int f(int[] a, int i) {<br>    if (i == a.length) return 1;<br>    int r = f(a, i + 1);<br>    if (a[i] % 2 == 0) return r * 2 - a[i];<br>    return r + a[i];<br>}</code>",
+   "answer": 1,
+   "why": "Suffix values: [] = 1; [2] = 1·2 − 2 = 0; [1, 2] = 0 + 1 = 1; [4, 1, 2] = 1·2 − 4 = −2; [3, 4, 1, 2] = −2 + 3 = 1."
+  },
+  {
+   "sec": 5,
+   "block": 3,
+   "type": "Definition: Non-destructive",
+   "kind": "text",
+   "prompt": "cat is non-destructive. What does the last line print? (str prints a list like [1 2 3].)<br><code>class IntList {<br>    int first; IntList rest;<br>    IntList(int f, IntList r) { first = f; rest = r; }<br>}<br>class Main {<br>    static IntList cat(IntList A, IntList B) {<br>        if (A == null) return B;<br>        return new IntList(A.first, cat(A.rest, B));<br>    }<br>    static String str(IntList L) {<br>        String s = \"[\";<br>        for (IntList p = L; p != null; p = p.rest) s += (p == L ? \"\" : \" \") + p.first;<br>        return s + \"]\";<br>    }<br>    public static void main(String[] args) {<br>        IntList A = new IntList(1, new IntList(2, new IntList(3, null)));<br>        IntList B = new IntList(4, new IntList(5, null));<br>        IntList C = cat(A, B);<br>        C.first = 10;<br>        C.rest.rest.rest.first = 40;<br>        System.out.println(str(A) + str(B) + str(C));<br>    }<br>}</code>",
+   "answer": [
+    "[1 2 3][40 5][10 2 3 40 5]"
+   ],
+   "why": "cat copies A's three nodes (3 calls to new) but its result ENDS in B's original nodes. C.first changes a copy (A unaffected); C.rest.rest.rest is B's first node itself, so B sees 40. Non-destructive ≠ shares nothing."
+  },
+  {
+   "sec": 5,
+   "block": 4,
+   "type": "Definition: Destructive",
+   "kind": "text",
+   "prompt": "dsquare is destructive. What does the last line print?<br><code>class IntList {<br>    int first; IntList rest;<br>    IntList(int f, IntList r) { first = f; rest = r; }<br>}<br>class Main {<br>    static IntList dsquare(IntList L) {<br>        for (IntList p = L; p != null; p = p.rest) p.first *= p.first;<br>        return L;<br>    }<br>    static String str(IntList L) {<br>        String s = \"[\";<br>        for (IntList p = L; p != null; p = p.rest) s += (p == L ? \"\" : \" \") + p.first;<br>        return s + \"]\";<br>    }<br>    public static void main(String[] args) {<br>        IntList L = new IntList(2, new IntList(3, new IntList(4, null)));<br>        IntList M = L.rest;<br>        IntList N = new IntList(L.first, M);<br>        dsquare(N);<br>        System.out.println(str(L) + str(M) + str(N));<br>    }<br>}</code>",
+   "answer": [
+    "[2 9 16][9 16][4 9 16]"
+   ],
+   "why": "N is a new node holding 2 whose rest is L's second node. dsquare edits nodes in place: N's own node becomes 4, and the shared nodes 3, 4 become 9, 16, which L and M also reach. L's first node was never visited, so it stays 2."
+  },
+  {
+   "sec": 5,
+   "block": 6,
+   "type": "Method: Tracing destructive and non-destructive calls",
+   "kind": "text",
+   "prompt": "incr is non-destructive (returns a new list with x added to each item). What does the last line print?<br><code>class IntList {<br>    int first; IntList rest;<br>    IntList(int f, IntList r) { first = f; rest = r; }<br>}<br>class Main {<br>    static IntList incr(IntList L, int x) {<br>        if (L == null) return null;<br>        return new IntList(L.first + x, incr(L.rest, x));<br>    }<br>    static String str(IntList L) {<br>        String s = \"[\";<br>        for (IntList p = L; p != null; p = p.rest) s += (p == L ? \"\" : \" \") + p.first;<br>        return s + \"]\";<br>    }<br>    public static void main(String[] args) {<br>        IntList A = new IntList(1, new IntList(2, new IntList(3, null)));<br>        IntList B = incr(A, 10);<br>        IntList C = A.rest;<br>        C.rest.first = B.first;<br>        B.rest = C;<br>        C.first += B.first;<br>        System.out.println(str(A) + str(B) + str(C));<br>    }<br>}</code>",
+   "answer": [
+    "[1 13 11][11 13 11][13 11]"
+   ],
+   "why": "Name A's nodes a1 a2 a3 and B's b1 b2 b3. C = a2. a3.first = 11. B.rest = a2 makes B = b1 → a2 → a3. a2.first = 2 + 11 = 13. A and B now share a2 → a3."
+  },
+  {
+   "sec": 6,
+   "block": 1,
+   "type": "Method: Recipe for list recursion",
+   "kind": "mc",
+   "prompt": "Which implementation of destructive <code>removeAll(L, x)</code> (remove every node holding x, return the new head) is correct for ALL inputs, including the empty list and consecutive x's such as [5 5 1]?",
+   "choices": [
+    "<code>if (L == null) return null; if (L.first == x) return removeAll(L.rest, x); L.rest = removeAll(L.rest, x); return L;</code>",
+    "<code>if (L == null) return null; if (L.first == x) { removeAll(L.rest, x); return L.rest; } L.rest = removeAll(L.rest, x); return L;</code>",
+    "<code>if (L == null) return null; if (L.first == x) L = L.rest; L.rest = removeAll(L.rest, x); return L;</code>",
+    "<code>if (L.first == x) return removeAll(L.rest, x); if (L == null) return null; L.rest = removeAll(L.rest, x); return L;</code>"
+   ],
+   "answer": 0,
+   "why": "Option A trusts the recursive result in both branches. B returns L.rest instead of the recursive result, so on [5 5 1] it returns [5 1]. C skips only one x (gives [5 1]) and throws NullPointerException on [1 5] when L becomes null. D reads L.first before the null check, so it throws on the empty list (and at the end of every list)."
+  }
+ ],
+ "B-2": [
+  {
+   "sec": 0,
+   "block": 1,
+   "type": "Definition: Unit test / integration test",
+   "kind": "mc",
+   "prompt": "testScore builds a <code>Game</code> (which internally uses your ArrayDeque, a scoreboard and a parser), plays 50 scripted moves and checks the final score. It fails because of a bug in ArrayDeque.resize. Which statement is right?",
+   "choices": [
+    "It is a unit test, and its failure pinpoints resize",
+    "It is an integration test: it detects that something is wrong, but a unit test of ArrayDeque alone would point at the deque",
+    "It is an integration test, so it cannot detect bugs inside a single class",
+    "It is a randomized comparison test",
+    "It is a unit test, because it checks only one value"
+   ],
+   "answer": 1,
+   "why": "An integration test exercises several pieces together; it can catch a bug in any of them but does not say which. A unit test checks one piece in isolation, so a failure there localizes the bug."
+  },
+  {
+   "sec": 0,
+   "block": 2,
+   "type": "Definition: Assertion",
+   "kind": "mc",
+   "prompt": "The actual list is <code>[3, 1, 2, 2]</code>. Which Truth assertion PASSES?",
+   "choices": [
+    "<code>assertThat(list).containsExactly(1, 2, 3);</code>",
+    "<code>assertThat(list).containsExactly(1, 2, 2, 3);</code>",
+    "<code>assertThat(list).containsExactly(1, 2, 2, 3).inOrder();</code>",
+    "<code>assertThat(list.size()).isEqualTo(3);</code>",
+    "<code>assertThat(list.get(0) == 1).isTrue();</code>"
+   ],
+   "answer": 1,
+   "why": "containsExactly ignores order unless .inOrder() is added, but it respects multiplicity: 2 must appear exactly twice, so (1, 2, 3) fails. The size is 4 and the first item is 3."
+  },
+  {
+   "sec": 0,
+   "block": 3,
+   "type": "Definition: Test-driven development (TDD)",
+   "kind": "tf",
+   "prompt": "TDD: you write <code>testRemoveFromEmptyReturnsNull</code> before implementing removeFirst, run it, and it PASSES immediately. True or false: under TDD this is the expected, healthy outcome.",
+   "answer": false,
+   "why": "TDD is red → green: a new test must fail first. A test that passes before the feature exists is not testing the new behaviour (e.g. a stub already returns null), so it gives no evidence the implementation is right."
+  },
+  {
+   "sec": 0,
+   "block": 4,
+   "type": "Definition: Randomized comparison test",
+   "kind": "mc",
+   "prompt": "Your ArrayDeque (initial capacity 8) has a bug that only shows up after a resize. A randomized comparison test runs 10,000 trials; each trial starts from a new empty deque and applies 6 random operations (addFirst, addLast, removeFirst, removeLast), comparing with java.util.ArrayDeque after every step. It never fails. Why?",
+   "choices": [
+    "Randomized tests cannot find resize bugs",
+    "Comparing after every step hides the bug",
+    "A deque never holds more than 6 items, so it never fills capacity 8 and never resizes",
+    "java.util.ArrayDeque has the same bug",
+    "10,000 trials are too few"
+   ],
+   "answer": 2,
+   "why": "A randomized test only finds bugs whose trigger its sequences can reach. With 6 operations per fresh deque the size is at most 6 &lt; 8, so resize never runs; sequences need ≥ 9 adds."
+  },
+  {
+   "sec": 0,
+   "block": 6,
+   "type": "Method: Designing a good test suite",
+   "kind": "mc",
+   "prompt": "An array-based list starts with capacity 8 and resizes when an add finds it full. Which set of sizes best covers the edge cases with the fewest tests?",
+   "choices": [
+    "1, 2, 3",
+    "0, 1, 8, 9",
+    "7, 8",
+    "100",
+    "0, 50, 100"
+   ],
+   "answer": 1,
+   "why": "Edge sizes: empty (0), one element (1), the size where behaviour changes (8 = full), and one past it (9 = the add that triggers the resize)."
+  },
+  {
+   "sec": 1,
+   "block": 1,
+   "type": "Definition: Invariant",
+   "kind": "num",
+   "prompt": "SLList (sentinel, size field) has this buggy removeFirst. Starting from an empty list, run <code>addFirst(5); removeFirst(); removeFirst(); addLast(7);</code>. What does <code>size()</code> return?<br><code>void removeFirst() {<br>    if (sentinel.next != null) sentinel.next = sentinel.next.next;<br>    size -= 1;<br>}</code>",
+   "answer": 0,
+   "why": "The invariant \"size = number of real nodes\" breaks on removeFirst of an empty list: size becomes −1 while the list is unchanged. After addLast(7) the list holds 1 node but size is 0."
+  },
+  {
+   "sec": 1,
+   "block": 3,
+   "type": "Rule: Why the sentinel works",
+   "kind": "mc",
+   "prompt": "A list WITHOUT a sentinel (field <code>first</code>, null when empty) has these methods. Starting from a new empty list, which sequence throws a NullPointerException?<br><code>void addFirst(int x) { first = new Node(x, first); }<br>void removeFirst()    { first = first.next; }<br>void addLast(int x) {<br>    Node p = first;<br>    while (p.next != null) p = p.next;<br>    p.next = new Node(x, null);<br>}</code>",
+   "choices": [
+    "addFirst(1); addLast(2); addLast(3)",
+    "addFirst(1); removeFirst(); addFirst(2); addLast(3)",
+    "addFirst(1); addFirst(2); removeFirst(); removeFirst(); addLast(3)",
+    "addFirst(1); addFirst(2); removeFirst(); addLast(3)"
+   ],
+   "answer": 2,
+   "why": "Only C empties the list (two removes after two adds) and then calls addLast, whose loop dereferences p = first = null. A sentinel would give every node a non-null predecessor, removing the special case."
+  },
+  {
+   "sec": 1,
+   "block": 4,
+   "type": "Method: Tracing SLList code fast",
+   "kind": "list",
+   "prompt": "The SLList holds 10 20 30 40 50 60 70 80 90. What does it hold after this loop? (List the items in order.)<br><code>IntNode p = sentinel;<br>int i = 0;<br>while (p.next != null) {<br>    if (i % 3 == 0) p.next = p.next.next;<br>    else p = p.next;<br>    i++;<br>}</code>",
+   "answer": [
+    20,
+    30,
+    50,
+    60,
+    80,
+    90
+   ],
+   "why": "The counter advances on removals too, so i counts ORIGINAL positions: positions 0, 3, 6 (items 10, 40, 70) are removed."
+  },
+  {
+   "sec": 1,
+   "block": 4,
+   "type": "Method: Tracing SLList code fast",
+   "kind": "list",
+   "prompt": "The SLList holds 1 2 3 4 5 6 7. One pass of the loop body below runs <code>k = 10</code> times. List the final items in order.<br><code>for (int j = 0; j &lt; k; j++) {<br>    IntNode f = sentinel.next;<br>    sentinel.next = f.next;<br>    IntNode p = sentinel;<br>    while (p.next != null) p = p.next;<br>    p.next = f;<br>    f.next = null;<br>}</code>",
+   "answer": [
+    4,
+    5,
+    6,
+    7,
+    1,
+    2,
+    3
+   ],
+   "why": "One pass moves the front node to the back (a rotation). 10 rotations of 7 items = 10 mod 7 = 3 rotations."
+  },
+  {
+   "sec": 2,
+   "block": 2,
+   "type": "Rule: Four-arrow rule",
+   "kind": "text",
+   "prompt": "A circular-sentinel DLList has this removeFirst, which forgets one arrow. After <code>addLast(1); addLast(2); addLast(3); removeFirst();</code>, what does a BACKWARD walk print (start at sentinel.prev, follow .prev, stop on reaching the sentinel, print items separated by spaces)?<br><code>Node first = sentinel.next;<br>sentinel.next = first.next;<br>size -= 1;</code>",
+   "answer": [
+    "3 2 1"
+   ],
+   "why": "Removing must fix 2 neighbour arrows; only sentinel.next was fixed. Node 2's prev still points at the removed node 1 (whose prev is the sentinel), so going forward shows 2 3 but going backward resurrects 1."
+  },
+  {
+   "sec": 2,
+   "block": 3,
+   "type": "Method: Pointer chains on a circular sentinel DLList",
+   "kind": "num",
+   "prompt": "A circular sentinel DLList holds 10 20 30 40 50 (in order). What is <code>sentinel.prev.prev.next.prev.prev.prev.prev.prev.prev.prev.item</code>?",
+   "answer": 40,
+   "why": "Positions 0 (sentinel) … 5 form a circle of 6. Net steps: −1 −1 +1 then 7 × (−1) = −8; −8 mod 6 = 4, the 4th item, 40."
+  },
+  {
+   "sec": 3,
+   "block": 2,
+   "type": "Definition: Amortized cost",
+   "kind": "num",
+   "prompt": "An AList starts with capacity 1 and doubles when an add finds it full (copying every item). You call addLast 1025 times. How many items does the single most expensive add copy?",
+   "answer": 1024,
+   "why": "Add #1025 finds size = capacity = 1024 and copies all 1024 items. That is fine for amortized Θ(1): amortized cost bounds the AVERAGE over the sequence, not each single operation."
+  },
+  {
+   "sec": 3,
+   "block": 3,
+   "type": "Rule: Geometric resizing is amortized Θ(1)",
+   "kind": "mc",
+   "prompt": "Which resize rule does NOT give amortized Θ(1) addLast?",
+   "choices": [
+    "newCap = 2·cap",
+    "newCap = 3·cap",
+    "newCap = ⌈1.1·cap⌉ + 1",
+    "newCap = cap + 1,000,000",
+    "newCap = 4·cap"
+   ],
+   "answer": 3,
+   "why": "Any constant FACTOR > 1 makes copy sizes geometric (total Θ(n)). Adding a constant, however huge, makes copies c + 2c + 3c + ⋯ ≈ n²/(2c): Θ(n²) total, Θ(n) per add asymptotically."
+  },
+  {
+   "sec": 3,
+   "block": 5,
+   "type": "Method: Counting resizes without simulating",
+   "kind": "list",
+   "prompt": "An AList starts with capacity 5 and grows by +5 (5, 10, 15, …) when an add finds it full. After 27 adds, give [total items copied by resizes, final capacity].",
+   "answer": [
+    75,
+    30
+   ],
+   "why": "Grows fire at capacities 5, 10, 15, 20, 25 (all &lt; 27): copies 5 + 10 + 15 + 20 + 25 = 75; final capacity = first chain value ≥ 27 = 30."
+  },
+  {
+   "sec": 3,
+   "block": 5,
+   "type": "Method: Counting resizes without simulating",
+   "kind": "list",
+   "prompt": "An AList starts at capacity 16, doubles when an add finds it full, and after each removeLast halves if cap ≥ 16 and size &lt; cap/4. Do 40 adds, then 35 removes. Give [total number of resizes (grows + shrinks), final capacity].",
+   "answer": [
+    4,
+    16
+   ],
+   "why": "Grows at 16 and 32 → capacity 64. Removing down to 5: size 15 &lt; 16 halves to 32; size 7 &lt; 8 halves to 16; size 3 &lt; 4 is never reached. 2 + 2 = 4 resizes, final capacity 16."
+  },
+  {
+   "sec": 3,
+   "block": 9,
+   "type": "Rule: Accounting (banker’s) argument",
+   "kind": "num",
+   "prompt": "Banker's argument with a WRONG charge. Capacity starts at 1 and doubles; writing an item costs 1 coin and a resize copies every current item at 1 coin each. Each add deposits 2 coins (instead of 3) and pays its costs from the bank, which starts at 0. On which add (1, 2, 3, …) does the balance first go negative?",
+   "answer": 3,
+   "why": "Add 1: +2 − 1 = 1. Add 2: copy 1 → 0, then +2 − 1 = 1. Add 3: must copy 2 items with only 1 coin → −1. With 2 coins per add only C coins are saved between resizes, but the next resize copies 2C items; 3 coins save exactly 2C."
+  },
+  {
+   "sec": 3,
+   "block": 10,
+   "type": "Rule: Shrinking",
+   "kind": "list",
+   "prompt": "Capacity 16, size 9. Doubling happens when an add finds the array full. Run remove, add, remove, add, … (6 remove/add pairs, starting with remove). Each resize copies the current items. Give [total copies if we halve after a remove whenever size ≤ cap/2, total copies if we halve only when size &lt; cap/4].",
+   "answer": [
+    96,
+    0
+   ],
+   "why": "Halving at ½: the remove drops size to 8 = 16/2 → halve (8 copies); the next add finds 8 = cap → double (8 copies). Every one of the 12 operations copies 8: 96. With the ¼ rule size stays between 8 and 9 and nothing ever resizes."
+  },
+  {
+   "sec": 4,
+   "block": 5,
+   "type": "Method: Fast method for circular-array questions",
+   "kind": "list",
+   "prompt": "ArrayDeque (lesson code; floorMod for addFirst, resize unrolls in logical order to 0…size−1 with nextFirst = cap − 1, nextLast = size). Capacity 8, empty, nextFirst = 3, nextLast = 4. Run addLast(1) … addLast(5), then addFirst(6), addFirst(7), addFirst(8), addFirst(9). Give [array index holding 9, nextLast, get(3)].",
+   "answer": [
+    15,
+    8,
+    6
+   ],
+   "why": "After 8 adds the deque is full, so addFirst(9) first resizes to 16: logical order 8 7 6 1 2 3 4 5 lands at 0…7, nextFirst = 15, nextLast = 8. Then 9 is written at 15. get(3) = items[(14 + 1 + 3) mod 16] = items[2] = 6."
+  },
+  {
+   "sec": 4,
+   "block": 12,
+   "type": "Method: Which of these tests fail? (trigger filter)",
+   "kind": "list",
+   "prompt": "An ArrayDeque (capacity 8, starts with nextFirst = 3, nextLast = 4; resize unrolls with get) has a bug: <code>get(i)</code> returns <code>items[(nextFirst + i) % cap]</code> (missing + 1). Which of these tests FAIL? List the test numbers in increasing order.<br>T1: addLast(5); assert size() == 1<br>T2: addLast(1); addLast(2); assert removeFirst() == 1<br>T3: addFirst(3); assert get(0) == 3<br>T4: addLast(1) … addLast(9); assert removeLast() == 9<br>T5: addLast(1) … addLast(9); assert removeFirst() == 1",
+   "answer": [
+    3,
+    5
+   ],
+   "why": "Trigger: get, which resize also uses. T1, T2 never call get. T3 reads the empty slot at nextFirst. In T4/T5 the 9th add resizes with the shifted get: a[i] = items[(3 + i) mod 8] copies 8 7…: index 0 gets item 8 and items 1…7 land at 1…7. removeLast reads index nextLast − 1 = 8, where 9 was written after the resize, so T4 passes; removeFirst reads index 0 = 8, so T5 fails."
+  },
+  {
+   "sec": 5,
+   "block": 1,
+   "type": "Method: Bug checklist for linked/array lists",
+   "kind": "num",
+   "prompt": "A circular-array deque (capacity 8) starts with nextFirst = 2 and uses this buggy addFirst. On which addFirst call (1st, 2nd, 3rd, …) is an exception first thrown?<br><code>void addFirst(T x) {<br>    items[nextFirst] = x;<br>    nextFirst = (nextFirst - 1) % items.length;<br>    size += 1;<br>}</code>",
+   "answer": 4,
+   "why": "Writes happen at 2, 1, 0; then nextFirst = (0 − 1) % 8 = −1 in Java (negative mod), so the 4th call writes items[−1] and throws. Use Math.floorMod or (i − 1 + cap) % cap."
+  }
+ ],
+ "B-3": [
+  {
+   "sec": 0,
+   "block": 1,
+   "type": "Definition: is-a (subtype polymorphism)",
+   "kind": "num",
+   "prompt": "Shape is an interface and <code>class Sq implements Shape</code>. Which numbered line is the FIRST compile error?<br><code>/*1*/ Shape s = new Sq();<br>/*2*/ Shape[] arr = new Sq[3];<br>/*3*/ Object o = arr;<br>/*4*/ Sq q = s;<br>/*5*/ arr[0] = s;</code>",
+   "answer": 4,
+   "why": "is-a goes one way: a Sq is a Shape, so lines 1–3 are upward assignments (a Sq[] is also a Shape[] and an Object). Line 4 assigns a Shape to a Sq variable without a cast: not every Shape is a Sq. (Line 5 would compile.)"
+  },
+  {
+   "sec": 0,
+   "block": 2,
+   "type": "Definition: Default method",
+   "kind": "text",
+   "prompt": "What does this print?<br><code>interface Greeter {<br>    String name();<br>    default String greet() { return \"Hi \" + name(); }<br>}<br>class A implements Greeter { public String name() { return \"A\"; } }<br>class B extends A {<br>    public String name() { return \"B\"; }<br>    public String greet() { return \"Yo \" + name(); }<br>}<br>class C extends B { public String name() { return \"C\"; } }<br>class Main {<br>    public static void main(String[] args) {<br>        Greeter g = new C();<br>        A a = new B();<br>        System.out.println(g.greet() + \",\" + a.greet() + \",\" + new A().greet());<br>    }<br>}</code>",
+   "answer": [
+    "Yo C,Yo B,Hi A"
+   ],
+   "why": "C inherits B's overriding greet, which calls name() on the C object → \"Yo C\". a is a B → \"Yo B\". A does not override greet, so it inherits the interface default, which calls A's name() → \"Hi A\"."
+  },
+  {
+   "sec": 0,
+   "block": 3,
+   "type": "Definition: @Override",
+   "kind": "mc",
+   "prompt": "What happens?<br><code>class Pt {<br>    int x;<br>    Pt(int x) { this.x = x; }<br>    @Override<br>    public boolean equals(Pt p) { return x == p.x; }<br>}</code>",
+   "choices": [
+    "Compiles; Pt now overrides Object's equals",
+    "Compiles, but equals is only an overload",
+    "Compile error: the method does not override anything (the parameter must be Object)",
+    "Compile error: equals cannot be public",
+    "Runtime error when equals is called"
+   ],
+   "answer": 2,
+   "why": "Object's method is equals(Object). equals(Pt) is a different signature (an overload). Without @Override it would silently compile as an overload; with @Override the compiler reports that nothing is overridden."
+  },
+  {
+   "sec": 0,
+   "block": 6,
+   "type": "Method: Tracing default methods and super calls",
+   "kind": "text",
+   "prompt": "What does <code>new Q().talk()</code> return?<br><code>interface Talker {<br>    String name();<br>    default String talk() { return \"T:\" + name(); }<br>}<br>class P implements Talker {<br>    public String name() { return \"P\"; }<br>    public String talk() { return \"P:\" + Talker.super.talk(); }<br>}<br>class Q extends P {<br>    public String name() { return \"Q\"; }<br>    public String talk() { return \"Q:\" + super.talk(); }<br>}</code>",
+   "answer": [
+    "Q:P:T:Q"
+   ],
+   "why": "Each super call goes exactly one level up: Q's talk → P's talk → Talker's default, giving the prefix chain Q: P: T:. The name() inside the default is this.name() on the original Q object → \"Q\"."
+  },
+  {
+   "sec": 1,
+   "block": 1,
+   "type": "Rule: Constructor chaining",
+   "kind": "mc",
+   "prompt": "Which version of Sub compiles? (<code>class Base { int v; Base(int v) { this.v = v; } }</code> has no other constructor.)",
+   "choices": [
+    "<code>class Sub extends Base { Sub() { System.out.println(\"s\"); } }</code>",
+    "<code>class Sub extends Base { }</code>",
+    "<code>class Sub extends Base { Sub() { this(5); } Sub(int x) { super(x * 2); } }</code>",
+    "<code>class Sub extends Base { Sub() { v = 3; super(3); } }</code>"
+   ],
+   "answer": 2,
+   "why": "A and B get an inserted super() (B via the default constructor), but Base has no no-argument constructor. D puts super(…) after another statement; it must be first. C chains this(5) → super(10), which exists."
+  },
+  {
+   "sec": 1,
+   "block": 1,
+   "type": "Rule: Constructor chaining",
+   "kind": "text",
+   "prompt": "What does <code>new Sub();</code> print?<br><code>class Base {<br>    Base() { System.out.print(\"B\"); }<br>    Base(int x) { this(); System.out.print(\"b\" + x); }<br>}<br>class Sub extends Base {<br>    Sub() { this(4); System.out.print(\"S\"); }<br>    Sub(int x) { super(x + 1); System.out.print(\"s\"); }<br>}</code>",
+   "answer": [
+    "Bb5sS"
+   ],
+   "why": "Follow the first lines all the way up before any body prints: Sub() → Sub(4) → Base(5) → Base(). Then bodies run coming back down: B, b5, s, S."
+  },
+  {
+   "sec": 1,
+   "block": 2,
+   "type": "Rule: super.m()",
+   "kind": "text",
+   "prompt": "What does <code>new C().m()</code> return?<br><code>class A {<br>    String m() { return \"A\" + n(); }<br>    String n() { return \"a\"; }<br>}<br>class B extends A {<br>    String m() { return \"B\" + super.m(); }<br>    String n() { return \"b\"; }<br>}<br>class C extends B {<br>    String n() { return \"c\"; }<br>}</code>",
+   "answer": [
+    "BAc"
+   ],
+   "why": "C inherits B.m. super.m() statically means A's m, but inside it n() is this.n() and dispatches on the C object → \"c\"."
+  },
+  {
+   "sec": 1,
+   "block": 3,
+   "type": "Method: Order of events in new Sub(…)",
+   "kind": "text",
+   "prompt": "What does this print?<br><code>class P {<br>    int a = 1;<br>    P() { System.out.print(\"P\" + get()); a = 5; }<br>    int get() { return a; }<br>}<br>class S extends P {<br>    int b = 7;<br>    S() { System.out.print(\"S\" + get()); }<br>    int get() { return b; }<br>}<br>class Main {<br>    public static void main(String[] args) {<br>        S s = new S();<br>        System.out.println(\" \" + s.a + s.b);<br>    }<br>}</code>",
+   "answer": [
+    "P0S7 57"
+   ],
+   "why": "S() first runs P(): P's initializer a = 1, then P's body calls get(), which dispatches to S.get — but S's initializer b = 7 has not run yet, so it prints P0. Then a = 5; back in S: b = 7, prints S7. Finally \" \" + 5 + 7."
+  },
+  {
+   "sec": 2,
+   "block": 1,
+   "type": "Definition: Static type",
+   "kind": "mc",
+   "prompt": "Which statement compiles?",
+   "choices": [
+    "<code>Object o = \"hi\"; int n = o.length();</code>",
+    "<code>Object o = \"hi\"; int n = ((String) o).length();</code>",
+    "<code>String s = (Object) \"hi\";</code>",
+    "<code>Object o = \"hi\"; String s = o;</code>",
+    "<code>Object o = \"hi\"; int n = (String) o.length();</code>"
+   ],
+   "answer": 1,
+   "why": "The compiler only knows static types. o's static type is Object (no length()); the cast in B makes that one expression a String. (Object) \"hi\" has static type Object, which cannot go into a String. In E the cast binds after o.length(), which is looked up on Object."
+  },
+  {
+   "sec": 2,
+   "block": 2,
+   "type": "Definition: Dynamic type",
+   "kind": "text",
+   "prompt": "Animal.sound() returns \"...\", Dog overrides it with \"woof\", Cat with \"meow\". What does this print?<br><code>Animal a = new Dog();<br>Animal b = a;<br>a = new Cat();<br>Animal[] zoo = {a, b};<br>zoo[0] = zoo[1];<br>b = new Animal();<br>System.out.println(a.sound() + zoo[0].sound() + b.sound());</code>",
+   "answer": [
+    "meowwoof..."
+   ],
+   "why": "The dynamic type is the class of the object the arrow points to NOW: a → Cat; zoo[0] got a copy of zoo[1]'s arrow (the Dog, copied before b was reassigned); b → a plain Animal."
+  },
+  {
+   "sec": 2,
+   "block": 3,
+   "type": "Rule: Rule 1 — compile time uses static types only",
+   "kind": "list",
+   "prompt": "Animal has eat(); Dog extends Animal and adds bark(); Cat extends Animal. With <code>Animal a = new Dog();</code>, which lines are compile errors? List their numbers in increasing order.<br><code>/*1*/ a.eat();<br>/*2*/ a.bark();<br>/*3*/ ((Dog) a).bark();<br>/*4*/ Dog d = a;<br>/*5*/ Dog d2 = (Dog) a;<br>/*6*/ ((Cat) a).eat();</code>",
+   "answer": [
+    2,
+    4
+   ],
+   "why": "Rule 1 uses only the static type Animal: it has eat() but not bark(), and an Animal cannot be assigned to a Dog without a cast. Line 6 compiles (Cat is related to Animal) but throws ClassCastException at runtime."
+  },
+  {
+   "sec": 2,
+   "block": 4,
+   "type": "Rule: Rule 2 — overridden instance methods use the dynamic type",
+   "kind": "text",
+   "prompt": "What does this print?<br><code>class A { String f() { return \"A\"; } }<br>class B extends A { String f() { return \"B\"; } }<br>class C extends B { }<br>class D extends C { String f() { return \"D\" + super.f(); } }<br>class Main {<br>    public static void main(String[] args) {<br>        A x = new C();<br>        A y = new D();<br>        System.out.println(x.f() + y.f());<br>    }<br>}</code>",
+   "answer": [
+    "BDB"
+   ],
+   "why": "x's dynamic type C has no f, so the nearest ancestor's version (B) runs. y is a D: \"D\" + super.f(), and super of D is C, which inherits B's f → \"B\"."
+  },
+  {
+   "sec": 2,
+   "block": 5,
+   "type": "Rule: Exceptions to Rule 2",
+   "kind": "text",
+   "prompt": "What does this print?<br><code>class A {<br>    static String s() { return \"As\"; }<br>    String name = \"A\";<br>    String who() { return \"A\" + name; }<br>}<br>class B extends A {<br>    static String s() { return \"Bs\"; }<br>    String name = \"B\";<br>}<br>class Main {<br>    public static void main(String[] args) {<br>        A x = new B();<br>        B y = (B) x;<br>        System.out.println(x.s() + y.s() + x.name + y.name + x.who());<br>    }<br>}</code>",
+   "answer": [
+    "AsBsABAA"
+   ],
+   "why": "Static methods and fields use the STATIC type: x.s() → As, y.s() → Bs, x.name → A, y.name → B (B's field hides A's). who() is written in A, so its bare name means A's field → \"AA\"."
+  },
+  {
+   "sec": 2,
+   "block": 6,
+   "type": "Method: Syntax binning",
+   "kind": "num",
+   "prompt": "What does <code>System.out.println(p.v + p.get() + p.s() + c.base());</code> print?<br><code>class P {<br>    int v = 1;<br>    int get() { return v; }<br>    static int s() { return 10; }<br>}<br>class C extends P {<br>    int v = 2;<br>    int get() { return v + 100; }<br>    static int s() { return 20; }<br>    int base() { return super.get(); }<br>}<br>// main:<br>P p = new C();<br>C c = (C) p;</code>",
+   "answer": 114,
+   "why": "p.v: field → static type P → 1. p.get(): instance method → dynamic C → 2 + 100 = 102. p.s(): static → P → 10. c.base() runs P's get, whose bare v is P's field → 1. Sum 114."
+  },
+  {
+   "sec": 3,
+   "block": 2,
+   "type": "Method: Procedure for x.m(arg)",
+   "kind": "text",
+   "prompt": "What does this print?<br><code>class Animal { }<br>class Dog extends Animal { }<br>class Vet {<br>    String treat(Animal a) { return \"VA\"; }<br>    String treat(Dog d) { return \"VD\"; }<br>}<br>class SuperVet extends Vet {<br>    String treat(Animal a) { return \"SA\"; }<br>}<br>class Main {<br>    public static void main(String[] args) {<br>        Vet v = new SuperVet();<br>        Animal a = new Dog();<br>        Dog d = new Dog();<br>        System.out.println(v.treat(a) + v.treat(d) + v.treat((Animal) d));<br>    }<br>}</code>",
+   "answer": [
+    "SAVDSA"
+   ],
+   "why": "Compile time picks the signature from static types: treat(a) and treat((Animal) d) lock treat(Animal); treat(d) locks treat(Dog). Runtime: SuperVet overrides treat(Animal) → SA, but not treat(Dog) → VD. The argument's dynamic type is never consulted."
+  },
+  {
+   "sec": 4,
+   "block": 1,
+   "type": "Method: Decision procedure for (T) expr",
+   "kind": "mc",
+   "prompt": "With <code>Animal a = new Dog(); Dog d = new Dog();</code> (Dog and Cat both extend Animal), which statement compiles but throws ClassCastException?",
+   "choices": [
+    "<code>Dog d1 = (Dog) a;</code>",
+    "<code>Cat c = (Cat) a;</code>",
+    "<code>Cat c2 = (Cat) d;</code>",
+    "<code>String s = (String) a;</code>",
+    "<code>Object o = a; Dog d3 = (Dog) o;</code>"
+   ],
+   "answer": 1,
+   "why": "Compile time: the cast type must be related to the static type. Cat vs Animal is related, so B compiles; at runtime the object is a Dog → ClassCastException. Cat vs Dog and String vs Animal are unrelated classes → compile errors. A and E succeed."
+  },
+  {
+   "sec": 4,
+   "block": 1,
+   "type": "Method: Decision procedure for (T) expr",
+   "kind": "list",
+   "prompt": "Same classes (Dog, Cat extend Animal). With <code>Animal a = new Cat(); Dog d = new Dog(); Object o = d;</code>, which lines fail to COMPILE? List in increasing order.<br><code>/*1*/ Dog x1 = (Dog) a;<br>/*2*/ Dog x2 = (Dog) o;<br>/*3*/ Cat x3 = (Cat) d;<br>/*4*/ Animal x4 = d;<br>/*5*/ Dog x5 = o;<br>/*6*/ Integer x6 = (Integer) o;</code>",
+   "answer": [
+    3,
+    5
+   ],
+   "why": "Line 3 casts between unrelated sibling classes; line 5 assigns downward without a cast. Lines 1 and 6 compile (related types) but throw ClassCastException at runtime; lines 2 and 4 are fine."
+  },
+  {
+   "sec": 5,
+   "block": 2,
+   "type": "Definition: Functional interface",
+   "kind": "mc",
+   "prompt": "Which interface can be the target type of a lambda such as <code>x -> x + 1</code>?",
+   "choices": [
+    "<code>interface F { int apply(int x); default int twice(int x) { return apply(apply(x)); } }</code>",
+    "<code>interface G { int a(int x); int b(int x); }</code>",
+    "<code>interface H { }</code>",
+    "<code>interface K extends F { int other(int x); }</code> (F as in the first choice)"
+   ],
+   "answer": 0,
+   "why": "A functional interface has exactly ONE abstract method; default methods do not count. G and K have two abstract methods (K inherits apply), H has none."
+  },
+  {
+   "sec": 5,
+   "block": 3,
+   "type": "Method: Evaluating higher-order code",
+   "kind": "text",
+   "prompt": "What does this print?<br><code>import java.util.function.IntUnaryOperator;<br>class Main {<br>    static IntUnaryOperator compose(IntUnaryOperator f, IntUnaryOperator g) {<br>        return x -> f.applyAsInt(g.applyAsInt(x));<br>    }<br>    static IntUnaryOperator twice(IntUnaryOperator f) { return compose(f, f); }<br>    public static void main(String[] args) {<br>        IntUnaryOperator f = x -> 3 * x - 1;<br>        IntUnaryOperator g = x -> x + 4;<br>        int[] box = {1};<br>        IntUnaryOperator h = x -> x + box[0];<br>        box[0] = 10;<br>        System.out.println(compose(f, g).applyAsInt(2) + \" \"<br>            + twice(compose(g, f)).applyAsInt(1) + \" \" + h.applyAsInt(5));<br>    }<br>}</code>",
+   "answer": [
+    "17 21 15"
+   ],
+   "why": "compose(f, g)(2) = f(g(2)) = f(6) = 17 (inner runs first). compose(g, f)(x) = 3x + 3, applied twice: 3(3x + 3) + 3 = 9x + 12 → 21. h reads box[0] when CALLED, after it became 10 → 15."
+  }
+ ],
+ "B-4": [
+  {
+   "sec": 0,
+   "block": 1,
+   "type": "Definition: Iterable&lt;T>",
+   "kind": "mc",
+   "prompt": "What happens when this is compiled?<br><code>import java.util.Iterator;<br>class Range implements Iterator&lt;Integer> {<br>    int i = 0, n;<br>    Range(int n) { this.n = n; }<br>    public boolean hasNext() { return i &lt; n; }<br>    public Integer next() { return i++; }<br>}<br>class Main {<br>    public static void main(String[] args) {<br>        for (int x : new Range(3)) System.out.print(x);<br>    }<br>}</code>",
+   "choices": [
+    "Prints 012",
+    "Prints 123",
+    "Compile error: the for-each loop needs an Iterable (or array), and Range is only an Iterator",
+    "Runtime error: NoSuchElementException",
+    "Prints nothing"
+   ],
+   "answer": 2,
+   "why": "The enhanced for loop calls iterator(), which only Iterable (or an array) provides. Implementing Iterator gives hasNext/next but no iterator() method, so the loop does not compile."
+  },
+  {
+   "sec": 0,
+   "block": 2,
+   "type": "Definition: Iterator&lt;T>",
+   "kind": "text",
+   "prompt": "hasNext() has a side effect here. What does this print?<br><code>import java.util.Iterator;<br>class Countdown implements Iterator&lt;Integer> {<br>    int n;<br>    Countdown(int n) { this.n = n; }<br>    public boolean hasNext() { n--; return n >= 0; }<br>    public Integer next() { return n; }<br>}<br>class Main {<br>    public static void main(String[] args) {<br>        Countdown c = new Countdown(3);<br>        String s = \"\";<br>        while (c.hasNext()) s += c.next();<br>        Countdown c2 = new Countdown(3);<br>        c2.hasNext(); c2.hasNext();<br>        s += \"|\" + c2.next() + c2.hasNext() + c2.hasNext();<br>        System.out.println(s);<br>    }<br>}</code>",
+   "answer": [
+    "210|1truefalse"
+   ],
+   "why": "Each hasNext call moves the position (n − 1). The loop sees n = 2, 1, 0, then −1 stops. For c2, two hasNext calls bring n from 3 to 2 then 1, so next() returns 1; the later hasNext calls move n to 0 (true) and −1 (false). Correct iterators keep hasNext side-effect free."
+  },
+  {
+   "sec": 0,
+   "block": 6,
+   "type": "Method: Tracing a for-each loop",
+   "kind": "text",
+   "prompt": "iterator() returns <code>this</code>. What does this print?<br><code>import java.util.Iterator;<br>class Bag implements Iterable&lt;Integer>, Iterator&lt;Integer> {<br>    int i = 0;<br>    int[] a;<br>    Bag(int... a) { this.a = a; }<br>    public Iterator&lt;Integer> iterator() { i = 0; return this; }<br>    public boolean hasNext() { return i &lt; a.length; }<br>    public Integer next() { return a[i++]; }<br>}<br>class Main {<br>    public static void main(String[] args) {<br>        Bag b = new Bag(1, 2, 3);<br>        for (int x : b)<br>            for (int y : b)<br>                System.out.print(x + \"\" + y + \" \");<br>        System.out.println();<br>    }<br>}</code>",
+   "answer": [
+    "11 12 13",
+    "11 12 13 "
+   ],
+   "why": "Both loops share one iterator object. After x = 1, the inner loop's iterator() resets i to 0 and runs it to 3 (prints 11 12 13). The outer hasNext then sees i = 3 and stops."
+  },
+  {
+   "sec": 1,
+   "block": 1,
+   "type": "Method: Recipe: lazy filtering iterator",
+   "kind": "text",
+   "prompt": "This filtering iterator should produce only even numbers, but its constructor forgot to call advance(). What does it print for <code>{3, 5, 4, 7, 8, 9}</code>?<br><code>import java.util.Iterator;<br>class EvenIt implements Iterator&lt;Integer> {<br>    int[] a; int i = 0;<br>    EvenIt(int[] a) { this.a = a; }<br>    void advance() { while (i &lt; a.length && a[i] % 2 != 0) i++; }<br>    public boolean hasNext() { return i &lt; a.length; }<br>    public Integer next() { int v = a[i]; i++; advance(); return v; }<br>}<br>class Main {<br>    public static void main(String[] args) {<br>        EvenIt it = new EvenIt(new int[]{3, 5, 4, 7, 8, 9});<br>        String s = \"\";<br>        while (it.hasNext()) s += it.next() + \" \";<br>        System.out.println(s.trim());<br>    }<br>}</code>",
+   "answer": [
+    "3 4 8"
+   ],
+   "why": "Without advance() in the constructor, the position starts on 3 (odd) and it is returned. Every later next() calls advance() after stepping, so from then on only evens appear: 4, 8 (9 is skipped and the end is reached)."
+  },
+  {
+   "sec": 2,
+   "block": 2,
+   "type": "Method: Tracing the stack-based in-order iterator",
+   "kind": "list",
+   "prompt": "BST built by inserting 50, 30, 70, 20, 40, 60, 80, 35, 45. The stack-based in-order iterator is constructed and next() is called 4 times. List the stack contents top first.",
+   "answer": [
+    45,
+    50
+   ],
+   "why": "Constructor pushes 50, 30, 20. next() → 20; → 30 (push 40 and its left spine 35); → 35; → 40 (push 45). Stack top-first: 45, 50. Returned so far: 20, 30, 35, 40."
+  },
+  {
+   "sec": 3,
+   "block": 1,
+   "type": "Method: Writing equals and hashCode",
+   "kind": "text",
+   "prompt": "What does this print?<br><code>import java.util.*;<br>class Pt {<br>    int x, y;<br>    Pt(int x, int y) { this.x = x; this.y = y; }<br>    public boolean equals(Pt o) { return x == o.x && y == o.y; }<br>    public int hashCode() { return 31 * x + y; }<br>}<br>class Main {<br>    public static void main(String[] args) {<br>        Set&lt;Pt> s = new HashSet&lt;>();<br>        s.add(new Pt(1, 2));<br>        s.add(new Pt(1, 2));<br>        Object o = new Pt(1, 2);<br>        System.out.println(s.size() + \" \" + new Pt(1, 2).equals(new Pt(1, 2)) + \" \"<br>            + o.equals(new Pt(1, 2)) + \" \" + s.contains(new Pt(1, 2)));<br>    }<br>}</code>",
+   "answer": [
+    "2 true false false"
+   ],
+   "why": "equals(Pt) OVERLOADS instead of overriding equals(Object). Called with static type Pt it is chosen (true); with static type Object, Object's identity equals runs (false). HashSet calls equals(Object), so the two equal-looking points are different: size 2, contains false."
+  },
+  {
+   "sec": 3,
+   "block": 4,
+   "type": "Rule: equals rules",
+   "kind": "mc",
+   "prompt": "Which equals rule do these classes break?<br><code>class Pt {<br>    int x;<br>    public boolean equals(Object o) {<br>        if (!(o instanceof Pt)) return false;<br>        return x == ((Pt) o).x;<br>    }<br>}<br>class CPt extends Pt {<br>    String c;<br>    public boolean equals(Object o) {<br>        if (!(o instanceof CPt)) return false;<br>        return super.equals(o) && c.equals(((CPt) o).c);<br>    }<br>}</code>",
+   "choices": [
+    "Reflexivity",
+    "Symmetry",
+    "x.equals(null) must be false (these throw)",
+    "Consistency",
+    "None: both are correct"
+   ],
+   "answer": 1,
+   "why": "With p = Pt(1) and q = CPt(1, \"red\"): p.equals(q) is true (a CPt is a Pt with the same x) but q.equals(p) is false (p is not a CPt). instanceof also handles null, so equals(null) is false without an exception."
+  },
+  {
+   "sec": 3,
+   "block": 5,
+   "type": "Rule: hashCode contract",
+   "kind": "num",
+   "prompt": "equals for <code>class Pt { int x, y, z; }</code> compares ONLY x and y. How many of these hashCode bodies are VALID (obey the contract, however slow)?<br>(a) <code>return x + y;</code><br>(b) <code>return 0;</code><br>(c) <code>return x;</code><br>(d) <code>return 31 * x + y + z;</code><br>(e) <code>return (int) (Math.random() * 100);</code><br>(f) <code>return Objects.hash(y, x);</code>",
+   "answer": 4,
+   "why": "Valid means a.equals(b) ⇒ equal hash codes: any deterministic function of (a subset of) x and y works — (a), (b), (c), (f). (d) uses z, which equals ignores, and (e) is random, so equal points can get different codes."
+  },
+  {
+   "sec": 4,
+   "block": 2,
+   "type": "Rule: Sign convention",
+   "kind": "mc",
+   "prompt": "With <code>Comparator&lt;Integer> c = (p, q) -> p - q;</code>, what does <code>c.compare(-5, Integer.MAX_VALUE)</code> claim?",
+   "choices": [
+    "−5 comes before MAX_VALUE (negative result)",
+    "−5 comes after MAX_VALUE (positive result)",
+    "They tie (zero)",
+    "It throws ArithmeticException on overflow"
+   ],
+   "answer": 1,
+   "why": "−5 − 2147483647 overflows int and wraps to +2147483644, a positive number, so the comparator says −5 comes AFTER MAX_VALUE. Only the sign matters, and overflow flips it. Use Integer.compare(p, q)."
+  },
+  {
+   "sec": 4,
+   "block": 4,
+   "type": "Method: Predicting a sort with comparators",
+   "kind": "text",
+   "prompt": "What order does this produce? (Write the words separated by spaces.)<br><code>import java.util.*;<br>class Main {<br>    public static void main(String[] args) {<br>        List&lt;String> w = new ArrayList&lt;>(Arrays.asList(<br>            \"pear\", \"fig\", \"apple\", \"kiwi\", \"date\", \"plum\", \"banana\"));<br>        w.sort(Comparator.comparing(String::length)<br>                .thenComparing(Comparator.naturalOrder())<br>                .reversed());<br>        System.out.println(String.join(\" \", w));<br>    }<br>}</code>",
+   "answer": [
+    "banana apple plum pear kiwi date fig"
+   ],
+   "why": ".reversed() flips the ENTIRE comparator built so far, tie-breaker included: length descending, and within length 4 reverse alphabetical (plum, pear, kiwi, date)."
+  }
+ ],
+ "B-5": [
+  {
+   "sec": 0,
+   "block": 1,
+   "type": "Definition: Θ (tight bound)",
+   "kind": "mc",
+   "prompt": "R(N) = N² when N is even and R(N) = N when N is odd. Which statement is true?",
+   "choices": [
+    "R(N) ∈ Θ(N²)",
+    "R(N) ∈ Θ(N)",
+    "R(N) ∈ O(N²) and R(N) ∈ Ω(N), but R is neither Θ(N) nor Θ(N²)",
+    "R(N) ∈ O(N) only",
+    "R(N) has no O bound"
+   ],
+   "answer": 2,
+   "why": "Θ needs BOTH k₁f ≤ R ≤ k₂f for all large N. R ≤ N² always and R ≥ N always, but on odd N, R = N is not ≥ k₁N², and on even N, R = N² is not ≤ k₂N."
+  },
+  {
+   "sec": 0,
+   "block": 2,
+   "type": "Definition: O (upper bound)",
+   "kind": "mc",
+   "prompt": "Which statement is FALSE?",
+   "choices": [
+    "N log N ∈ O(N²)",
+    "2<sup>N+1</sup> ∈ O(2<sup>N</sup>)",
+    "4<sup>N</sup> ∈ O(2<sup>N</sup>)",
+    "1000·N ∈ O(N)",
+    "log(N⁵) ∈ O(log N)"
+   ],
+   "answer": 2,
+   "why": "2<sup>N+1</sup> = 2·2<sup>N</sup> (a constant factor), but 4<sup>N</sup> = 2<sup>N</sup>·2<sup>N</sup>: the ratio 2<sup>N</sup> is unbounded, so no constant k₂ works. log(N⁵) = 5 log N."
+  },
+  {
+   "sec": 0,
+   "block": 3,
+   "type": "Definition: Ω (lower bound)",
+   "kind": "mc",
+   "prompt": "Which function is NOT in Ω(N log N)?",
+   "choices": [
+    "N<sup>1.01</sup>",
+    "N² / log N",
+    "N log(N²)",
+    "√N · (log N)²",
+    "N log N / 1000"
+   ],
+   "answer": 3,
+   "why": "Ω needs R ≥ k₁·N log N eventually. √N(log N)² / (N log N) = log N / √N → 0. N<sup>1.01</sup> beats N log N because N<sup>0.01</sup> eventually outgrows log N; N log(N²) = 2N log N."
+  },
+  {
+   "sec": 0,
+   "block": 4,
+   "type": "Method: Simplifying a cost",
+   "kind": "mc",
+   "prompt": "Simplify R(N) = 5N log N + N<sup>1.5</sup>/100 + 10⁶·N.",
+   "choices": [
+    "Θ(N log N)",
+    "Θ(N<sup>1.5</sup>)",
+    "Θ(N)",
+    "Θ(10⁶ N)",
+    "Θ(N<sup>2.5</sup> log N)"
+   ],
+   "answer": 1,
+   "why": "Keep the fastest-growing term: N<sup>1.5</sup> beats N log N (√N outgrows log N) and N; constants like 1/100 and 10⁶ do not matter asymptotically."
+  },
+  {
+   "sec": 0,
+   "block": 8,
+   "type": "Method: Ordering messy functions",
+   "kind": "list",
+   "prompt": "Order from slowest- to fastest-growing (give the indices): f₁ = log(4<sup>n</sup>), f₂ = 4<sup>log₂ n</sup>, f₃ = 2<sup>2n</sup>, f₄ = √n·log n, f₅ = n!, f₆ = 2<sup>n+5</sup>.",
+   "answer": [
+    4,
+    1,
+    2,
+    6,
+    3,
+    5
+   ],
+   "why": "f₁ = n log 4 = Θ(n); f₂ = (2<sup>log₂ n</sup>)² = n²; f₃ = 4<sup>n</sup>; f₆ = 32·2<sup>n</sup> = Θ(2<sup>n</sup>). Chain: √n log n ≺ n ≺ n² ≺ 2<sup>n</sup> ≺ 4<sup>n</sup> ≺ n!."
+  },
+  {
+   "sec": 1,
+   "block": 1,
+   "type": "Rule: Arithmetic sum",
+   "kind": "num",
+   "prompt": "For N = 100, how many times does <code>count++</code> run?<br><code>for (int i = N / 2; i &lt; N; i++)<br>    for (int j = 0; j &lt; i; j++)<br>        count++;</code>",
+   "answer": 3725,
+   "why": "Σ i for i = 50…99 = (50 + 99)·50/2 = 3725. Every term is about N, and there are N/2 of them: Θ(N²)."
+  },
+  {
+   "sec": 1,
+   "block": 2,
+   "type": "Rule: Geometric sum",
+   "kind": "num",
+   "prompt": "For N = 1000, how many times does <code>count++</code> run?<br><code>for (int i = 1; i &lt; N; i *= 2)<br>    for (int j = 0; j &lt; i; j++)<br>        count++;</code>",
+   "answer": 1023,
+   "why": "i takes 1, 2, 4, …, 512 (1024 is not &lt; 1000). 1 + 2 + ⋯ + 512 = 1023: a geometric sum is Θ(its largest term) = Θ(N)."
+  },
+  {
+   "sec": 1,
+   "block": 3,
+   "type": "Rule: Harmonic sum",
+   "kind": "mc",
+   "prompt": "What is the order of growth of the count?<br><code>for (int i = 1; i &lt;= N; i++)<br>    for (int j = 1; j &lt;= N; j += i)<br>        count++;</code>",
+   "choices": [
+    "Θ(N)",
+    "Θ(N log N)",
+    "Θ(N²)",
+    "Θ(log N)",
+    "Θ(N√N)"
+   ],
+   "answer": 1,
+   "why": "The inner loop runs about N/i times: N(1 + 1/2 + ⋯ + 1/N) = N·Θ(log N) by the harmonic sum."
+  },
+  {
+   "sec": 1,
+   "block": 4,
+   "type": "Rule: Sum of logs",
+   "kind": "mc",
+   "prompt": "What is the order of growth of the count?<br><code>for (int i = 1; i &lt;= N; i++)<br>    for (int j = 1; j &lt; i; j *= 2)<br>        count++;</code>",
+   "choices": [
+    "Θ(N)",
+    "Θ(log² N)",
+    "Θ(N log N)",
+    "Θ(N²)",
+    "Θ(log N)"
+   ],
+   "answer": 2,
+   "why": "The inner loop runs about log₂ i times. Σ log i = log(N!) ∈ Θ(N log N) (half the terms are at least log(N/2))."
+  },
+  {
+   "sec": 2,
+   "block": 1,
+   "type": "Method: Method",
+   "kind": "mc",
+   "prompt": "What is the order of growth of the count?<br><code>for (int i = 1; i * i &lt;= N; i++)<br>    for (int j = i; j &lt;= N; j += i)<br>        count++;</code>",
+   "choices": [
+    "Θ(N)",
+    "Θ(√N)",
+    "Θ(N log N)",
+    "Θ(N√N)",
+    "Θ(N²)"
+   ],
+   "answer": 2,
+   "why": "The outer variable takes 1 … √N; the inner cost is about N/i. Σ_{i ≤ √N} N/i = N·Θ(log √N) = Θ(N log N): multiplying loop lengths (√N · N) would wrongly give N√N."
+  },
+  {
+   "sec": 2,
+   "block": 1,
+   "type": "Method: Method",
+   "kind": "num",
+   "prompt": "Sanity check by counting: for N = 16, how many times does <code>count++</code> run in the same loop?<br><code>for (int i = 1; i * i &lt;= N; i++)<br>    for (int j = i; j &lt;= N; j += i)<br>        count++;</code>",
+   "answer": 33,
+   "why": "i = 1: j = 1…16 (16); i = 2: 2, 4, …, 16 (8); i = 3: 3, 6, …, 15 (5); i = 4: 4, 8, 12, 16 (4). Total 33."
+  },
+  {
+   "sec": 3,
+   "block": 1,
+   "type": "Method: Recursion-tree method",
+   "kind": "mc",
+   "prompt": "What is the runtime of f(n)?<br><code>static int f(int n) {<br>    if (n &lt;= 1) return 1;<br>    int s = 0;<br>    for (int i = 0; i &lt; n; i++) s++;<br>    return f(n / 2) + f(n / 2) + f(n / 2) + s;<br>}</code>",
+   "choices": [
+    "Θ(n log n)",
+    "Θ(n<sup>log₂ 3</sup>)",
+    "Θ(n²)",
+    "Θ(3<sup>n</sup>)",
+    "Θ(n)"
+   ],
+   "answer": 1,
+   "why": "Level k has 3<sup>k</sup> nodes doing n/2<sup>k</sup> work each: n·(3/2)<sup>k</sup>, geometric INCREASING, so the bottom level dominates: 3<sup>log₂ n</sup> = n<sup>log₂ 3</sup> ≈ n<sup>1.585</sup>."
+  },
+  {
+   "sec": 3,
+   "block": 1,
+   "type": "Method: Recursion-tree method",
+   "kind": "num",
+   "prompt": "For the same f, how many calls to f (including the first) does f(16) make?",
+   "answer": 121,
+   "why": "The call tree has levels of size 16, 8, 4, 2, 1 with 1, 3, 9, 27, 81 nodes: 121 calls."
+  },
+  {
+   "sec": 4,
+   "block": 1,
+   "type": "Method: Best and worst case",
+   "kind": "mc",
+   "prompt": "Best and worst case of g on arrays of length N?<br><code>static int g(int[] a) {<br>    int c = 0;<br>    for (int i = 0; i &lt; a.length; i++) {<br>        if (a[i] % 2 == 0)<br>            for (int j = 0; j &lt; a.length; j++) c++;<br>        else<br>            c++;<br>    }<br>    return c;<br>}</code>",
+   "choices": [
+    "Best Θ(1), worst Θ(N²)",
+    "Best Θ(N), worst Θ(N²)",
+    "Best Θ(N²), worst Θ(N²)",
+    "Best Θ(1), worst Θ(N)",
+    "Best Θ(N), worst Θ(N)"
+   ],
+   "answer": 1,
+   "why": "There is no early exit, so even the cheapest input (all odd) visits every i: Θ(N). All even values take the expensive branch every time: Θ(N²)."
+  },
+  {
+   "sec": 5,
+   "block": 1,
+   "type": "Definition: Amortized cost",
+   "kind": "mc",
+   "prompt": "A stack supports push (cost 1) and multipop(k), which pops min(k, size) items (cost = items popped). Starting empty, which statement is correct?",
+   "choices": [
+    "A single multipop can cost Θ(n), so the amortized cost per operation is Θ(n)",
+    "Every multipop costs O(1)",
+    "Any sequence of n operations costs at most 2n, so the amortized cost is Θ(1), even though one multipop may cost Θ(n)",
+    "Amortized analysis does not apply because multipop is not constant time",
+    "The amortized cost is Θ(log n)"
+   ],
+   "answer": 2,
+   "why": "Each item is popped at most once after being pushed once, so total pops ≤ total pushes ≤ n: total ≤ 2n. Amortized cost is the total over the worst sequence divided by n; individual operations may still be expensive."
+  },
+  {
+   "sec": 5,
+   "block": 2,
+   "type": "Method: Exact amortized counts",
+   "kind": "num",
+   "prompt": "A binary counter starts at 0 and is incremented 100 times. How many bit flips happen in total?",
+   "answer": 197,
+   "why": "Bit i flips ⌊100/2<sup>i</sup>⌋ times: 100 + 50 + 25 + 12 + 6 + 3 + 1 = 197 = 2·100 − (number of 1 bits in 100 = 1100100₂, three)."
+  },
+  {
+   "sec": 5,
+   "block": 2,
+   "type": "Method: Exact amortized counts",
+   "kind": "num",
+   "prompt": "An array starts with capacity 1 and doubles when an add finds it full. Counting 1 per item written and 1 per item copied, what is the total cost of 100 adds?",
+   "answer": 227,
+   "why": "Writes = 100. Resizes fire at sizes 1, 2, 4, 8, 16, 32, 64 (the chain below 100): copies 127. Total 227, i.e. about 2.27 per add: Θ(1) amortized."
+  },
+  {
+   "sec": 6,
+   "block": 2,
+   "type": "Method: Runtime of code that calls library methods",
+   "kind": "mc",
+   "prompt": "What is the runtime of this method in terms of N?<br><code>static String build(int N) {<br>    ArrayList&lt;Integer> L = new ArrayList&lt;>();<br>    for (int i = 0; i &lt; N; i++) L.add(i);<br>    String s = \"\";<br>    for (int i = 0; i &lt; N; i++) {<br>        if (i % 100 == 0) s += \"x\";<br>        L.remove(0);<br>    }<br>    return s;<br>}</code>",
+   "choices": [
+    "Θ(N)",
+    "Θ(N log N)",
+    "Θ(N²)",
+    "Θ(N² / 100) = Θ(N)",
+    "Θ(N³)"
+   ],
+   "answer": 2,
+   "why": "remove(0) shifts the whole current list: N + (N − 1) + ⋯ = Θ(N²). The string has only N/100 appends of growing length ≤ N/100: Θ(N²/10⁴), also Θ(N²) but with a tiny constant. The adds are Θ(N). Dominant: Θ(N²)."
+  }
+ ],
+ "B-6": [
+  {
+   "sec": 0,
+   "block": 1,
+   "type": "Definition: Quick Find",
+   "kind": "mc",
+   "prompt": "Quick Find on N items. A client performs N − 1 connects that end with everything in one set, then N isConnected queries. Total cost?",
+   "choices": [
+    "Θ(N)",
+    "Θ(N log N)",
+    "Θ(N²)",
+    "Θ(N α(N))",
+    "It depends on the order of the connects"
+   ],
+   "answer": 2,
+   "why": "Every Quick Find connect scans the whole id array, Θ(N), no matter how small the sets are: (N − 1)·N. The isConnected queries are Θ(1) each."
+  },
+  {
+   "sec": 0,
+   "block": 3,
+   "type": "Method: Tracing Quick Find",
+   "kind": "list",
+   "prompt": "Quick Find with id = [0, 1, 2, 3, 4, 5, 6, 7]; connect(p, q) relabels everything with id[p]'s label to id[q]'s label. After connect(0, 1), connect(2, 3), connect(1, 2), connect(4, 5), connect(6, 4), connect(3, 7), give the id array.",
+   "answer": [
+    7,
+    7,
+    7,
+    7,
+    5,
+    5,
+    5,
+    7
+   ],
+   "why": "Read BOTH labels first and replace every copy of a. connect(1, 2) moves the whole group {0, 1} (label 1) to label 3, not just id[1]. connect(6, 4) gives 6 the label 5; connect(3, 7) moves {0, 1, 2, 3} to 7."
+  },
+  {
+   "sec": 1,
+   "block": 1,
+   "type": "Definition: Quick Union",
+   "kind": "num",
+   "prompt": "Quick Union on 10 items (connect(p, q): parent[find(p)] = find(q)). Run connect(0, 1), connect(0, 2), connect(0, 3), …, connect(0, 9). What is the height of the resulting tree?",
+   "answer": 9,
+   "why": "Each connect hangs the current root under the new singleton: 0→1, then root 1→2, then 2→3, … giving the chain 0→1→2→⋯→9 of height 9. Unweighted Quick Union can build Θ(N)-tall trees, so find is Θ(N) worst case."
+  },
+  {
+   "sec": 1,
+   "block": 3,
+   "type": "Method: Tracing Quick Union",
+   "kind": "list",
+   "prompt": "Quick Union on 8 items, parent = [0, 1, …, 7], connect(p, q): parent[root(p)] = root(q). After connect(0, 1), connect(2, 3), connect(1, 3), connect(4, 5), connect(6, 7), connect(4, 6), connect(7, 0), give the parent array.",
+   "answer": [
+    1,
+    3,
+    3,
+    3,
+    5,
+    7,
+    7,
+    3
+   ],
+   "why": "Only roots change parent. connect(1, 3) links root 1 under 3; connect(4, 6) links root 5 under 7; connect(7, 0) links root 7 under root 3, so 7's whole tree (4, 5, 6) joins below 3."
+  },
+  {
+   "sec": 2,
+   "block": 1,
+   "type": "Rule: Tie-breaking convention",
+   "kind": "num",
+   "prompt": "Weighted Quick Union on 8 items; on equal sizes the FIRST argument's root goes under the second argument's root. After connect(0, 1), connect(2, 3), connect(1, 2), connect(4, 5), connect(6, 7), connect(5, 6), connect(3, 7), which item is the root of the single tree?",
+   "answer": 7,
+   "why": "Every merge here is between equal sizes (1+1, 1+1, 2+2, 1+1, 1+1, 2+2, 4+4), so the tie rule decides every link: the second argument's root always survives (1, 3, then 3 over 1, 5, 7, then 7 over 5), and finally connect(3, 7) puts root 3 under root 7."
+  },
+  {
+   "sec": 2,
+   "block": 3,
+   "type": "Method: WQU traces and the height bound",
+   "kind": "list",
+   "prompt": "Weighted Quick Union on 8 items, stored as a parent array where a root holds −(size). Ties: p's root goes under q's root. After connect(0, 1), connect(2, 3), connect(1, 3), connect(4, 5), connect(5, 6), connect(7, 6), connect(0, 7), give the array.",
+   "answer": [
+    1,
+    3,
+    3,
+    5,
+    5,
+    -8,
+    5,
+    5
+   ],
+   "why": "connect(5, 6) and connect(7, 6) hang the smaller singletons under root 5 (size 4). connect(0, 7) compares roots 3 and 5, both size 4: tie → 3 under 5, and 5 holds −8. Height 3 = log₂ 8, the maximum."
+  },
+  {
+   "sec": 2,
+   "block": 3,
+   "type": "Method: WQU traces and the height bound",
+   "kind": "num",
+   "prompt": "What is the maximum possible height of a Weighted Quick Union tree on N = 37 items?",
+   "answer": 5,
+   "why": "Max height is ⌊log₂ N⌋ = ⌊log₂ 37⌋ = 5 (reached only by repeatedly merging equal-size trees; height 6 would need 64 items)."
+  },
+  {
+   "sec": 2,
+   "block": 8,
+   "type": "Rule: Height of WQU is at most log₂ N",
+   "kind": "mc",
+   "prompt": "The proof that Weighted Quick Union trees have height ≤ log₂ N rests on which fact?",
+   "choices": [
+    "Each connect increases the height of the tree by at most 1",
+    "Whenever an item's depth increases, its tree at least doubles in size",
+    "Each item's depth increases at most once",
+    "Roots never change",
+    "A tree of height h has exactly 2<sup>h</sup> items"
+   ],
+   "answer": 1,
+   "why": "An item gets deeper only when its tree is hung under a root of a tree at least as big, so its tree's size at least doubles. After d increases the tree has ≥ 2<sup>d</sup> ≤ N items, so d ≤ log₂ N. (Depth can increase many times, and connect can raise height without bounding size.)"
+  },
+  {
+   "sec": 3,
+   "block": 2,
+   "type": "Method: Tracing WQU with path compression",
+   "kind": "list",
+   "prompt": "WQU WITH path compression on 8 items (root stores −size; ties: p's root under q's). Every find compresses its path, including those inside connect. Run connect(0, 1), connect(2, 3), connect(0, 2), connect(4, 5), connect(6, 7), connect(4, 6), connect(0, 4), then find(1), then connect(7, 3). Give the final array.",
+   "answer": [
+    3,
+    7,
+    3,
+    7,
+    7,
+    7,
+    7,
+    -8
+   ],
+   "why": "connect(0, 4) first does find(0) (compresses 0 → 3) and find(4) (compresses 4 → 7), then links root 3 under 7 (tie). find(1) walks 1 → 3 → 7 and repoints 1 to 7. In connect(7, 3) both finds reach 7: nothing changes. 2 still points to 3: it was never on a find path."
+  },
+  {
+   "sec": 3,
+   "block": 7,
+   "type": "Rule: Runtime with both optimizations",
+   "kind": "tf",
+   "prompt": "True or false: with Weighted Quick Union plus path compression, EVERY single find operation runs in O(α(N)) time.",
+   "answer": false,
+   "why": "The bound O(N + M α(N)) is for a whole sequence of M operations (amortized). One individual find can still walk a path of length up to about log N before compressing it."
+  },
+  {
+   "sec": 4,
+   "block": 3,
+   "type": "Method: Modeling with disjoint sets",
+   "kind": "list",
+   "prompt": "Percolation on a grid with 6 rows and 7 columns uses cell (r, c) ↦ r·W + c plus a virtual top site and a virtual bottom site. Give [the number of items the disjoint-set structure needs, the index of cell (4, 3)].",
+   "answer": [
+    44,
+    31
+   ],
+   "why": "6·7 = 42 cells + 2 virtual nodes = 44 items. W is the number of COLUMNS (row width): 4·7 + 3 = 31."
+  }
+ ],
+ "B-7": [
+  {
+   "sec": 0,
+   "block": 1,
+   "type": "Definition: BST property",
+   "kind": "mc",
+   "prompt": "Trees are written key(left, right), with - for an empty child. Which one is a valid BST?",
+   "choices": [
+    "8(3(1, 6(4, 9)), 10)",
+    "8(3(1, 6(2, 7)), 10)",
+    "8(3(1, 6(4, 7)), 10(9, 7))",
+    "8(3(1, 6(4, 7)), 10(9, 12))",
+    "8(3(4, 6), 10(9, 12))"
+   ],
+   "answer": 3,
+   "why": "The property is about whole subtrees: in A, 9 sits in 8's left subtree; in B, 2 is under 6 but in 3's right subtree (must be > 3); in C, 7 is in 10's right subtree; in E, 4 is 3's left child. Only D keeps every key inside its allowed interval."
+  },
+  {
+   "sec": 0,
+   "block": 3,
+   "type": "Method: BST insert traces and checks",
+   "kind": "list",
+   "prompt": "Insert 50, 30, 35, 80, 20, 90, 33, 40, 85, 45 (in this order) into an empty BST. Give the level-order traversal.",
+   "answer": [
+    50,
+    30,
+    80,
+    20,
+    35,
+    90,
+    33,
+    40,
+    85,
+    45
+   ],
+   "why": "The tree is 50(30(20, 35(33, 40(-, 45))), 80(-, 90(85, -))). 35 becomes 30's right child, so 33 walks 50 → 30 → 35 → left and 45 walks 50 → 30 → 35 → 40 → right; 85 goes 50 → 80 → 90 → left. Read row by row, left to right."
+  },
+  {
+   "sec": 0,
+   "block": 5,
+   "type": "Rule: Height and runtime",
+   "kind": "mc",
+   "prompt": "Which insertion order of the keys 1…7 produces a BST of the minimum possible height (2)?",
+   "choices": [
+    "4, 1, 2, 3, 6, 5, 7",
+    "2, 1, 4, 3, 6, 5, 7",
+    "4, 6, 5, 2, 1, 7, 3",
+    "5, 3, 7, 1, 6, 2, 4",
+    "1, 2, 3, 4, 5, 6, 7"
+   ],
+   "answer": 2,
+   "why": "Height 2 needs a perfect tree: 4 at the root and 2, 6 as its children before any other key arrives under them. C inserts 4, 6, 5, 2, … — 2 and 6 become 4's children, and every later key lands at depth 2. In A, 1 takes 4's left-child spot (2, 3 then hang below it); B and D put the wrong key at the root; E builds a chain of height 6."
+  },
+  {
+   "sec": 1,
+   "block": 1,
+   "type": "Method: Deleting key k",
+   "kind": "list",
+   "prompt": "Same BST (inserted 50, 30, 35, 80, 20, 90, 33, 40, 85, 45). Delete 30 with Hibbard deletion using the SUCCESSOR. Give the level-order traversal afterwards.",
+   "answer": [
+    50,
+    33,
+    80,
+    20,
+    35,
+    90,
+    40,
+    85,
+    45
+   ],
+   "why": "30 has two children. Its successor: go right once (35), then left as far as possible (33). Copy 33 into the node, then delete the old 33 leaf from the right subtree, leaving 35 with no left child. Level order is NOT the old one with 30 removed."
+  },
+  {
+   "sec": 2,
+   "block": 1,
+   "type": "Definition: 2-3 tree / 2-3-4 tree",
+   "kind": "mc",
+   "prompt": "Nodes are written [keys](children). Which one is NOT a valid 2-3 tree?",
+   "choices": [
+    "[20]([10], [30 40])",
+    "[20 40]([10], [30], [50 60])",
+    "[20 40]([10], [45], [50])",
+    "[30]([10 20], [40])",
+    "[25]([10]([5], [15]), [40]([30], [50]))"
+   ],
+   "answer": 2,
+   "why": "Children are ordered like a BST: in [20 40] the middle child must hold keys strictly between 20 and 40, but 45 is there. The others have the right number of children (keys + 1), sorted keys and all leaves at one depth."
+  },
+  {
+   "sec": 2,
+   "block": 2,
+   "type": "Method: B-tree insertion",
+   "kind": "list",
+   "prompt": "Insert 5, 15, 25, 35, 45, 10, 20, 30, 40, 1 (in this order) into an empty 2-3 tree (an overflowing 3-key node sends its middle key up). List the keys in the root's LEFT child.",
+   "answer": [
+    5,
+    15
+   ],
+   "why": "Final tree: [25]([5 15]([1], [10], [20]), [35]([30], [40 45])). Inserting 30 splits [20 25 30] (25 up) and then the root [15 25 35] (25 up, new root). Inserting 1 splits leaf [1 5 10], pushing 5 into [15] → [5 15]."
+  },
+  {
+   "sec": 2,
+   "block": 2,
+   "type": "Method: B-tree insertion",
+   "kind": "list",
+   "prompt": "Insert 1, 2, …, 10 in order into an empty 2-3-4 tree; a 4-key node splits by sending its LEFT-middle key up. List the keys in the root's RIGHT child.",
+   "answer": [
+    6,
+    8
+   ],
+   "why": "Splits push up 2, 4, 6, 8 (left-middle of [1 2 3 4], [3 4 5 6], …). Pushing 8 makes the root [2 4 6 8] overflow, so 4 goes up: [4]([2]([1], [3]), [6 8]([5], [7], [9 10]))."
+  },
+  {
+   "sec": 2,
+   "block": 7,
+   "type": "Rule: B-tree height",
+   "kind": "list",
+   "prompt": "A 2-3 tree has height 2 (a root, one middle level, a leaf level). Give [the minimum number of keys it can hold, the maximum number].",
+   "answer": [
+    7,
+    26
+   ],
+   "why": "All 2-nodes: 1 + 2 + 4 = 7 = 2³ − 1 keys. All 3-nodes: nodes 1 + 3 + 9 = 13, each with 2 keys = 26 = 3³ − 1."
+  },
+  {
+   "sec": 3,
+   "block": 3,
+   "type": "Method: Converting between an LLRB and a 2-3 tree",
+   "kind": "list",
+   "prompt": "Convert the 2-3 tree [20 40]([10], [30], [50 60]) to an LLRB. Give [LLRB height, number of red nodes, height of the 2-3 tree].",
+   "answer": [
+    2,
+    2,
+    1
+   ],
+   "why": "Each 3-node [a b] becomes b with a red left child a: root 40 with red 20 (children 10, 30) and right child 60 with red 50. Both 3-nodes give one red each. LLRB height counts red edges: 40 → 20 → 10 is 2, while the 2-3 height (black edges) is 1."
+  },
+  {
+   "sec": 3,
+   "block": 6,
+   "type": "Rule: LLRB height",
+   "kind": "num",
+   "prompt": "An LLRB corresponds to a 2-3 tree of height 3. What is the maximum possible height of the LLRB?",
+   "answer": 7,
+   "why": "A root-to-leaf path has 3 black edges; each of the 4 nodes on the 2-3 path can be a 3-node contributing one extra red edge: 3 + 4 = 2H + 1 = 7."
+  },
+  {
+   "sec": 4,
+   "block": 1,
+   "type": "Method: Insert into an LLRB",
+   "kind": "list",
+   "prompt": "Insert 10, 20, 30, 40, 50 into an empty LLRB (rotate left, rotate right, color flip, root painted black). Give the root key followed by every key whose node is red, in increasing order.",
+   "answer": [
+    40,
+    20
+   ],
+   "why": "After 30 a flip makes 20 the black root of 10, 30. 40 is rotated left over 30 (40 with red 30). 50 makes 40 have two red children → flip, passing red up to 40, which is a right-leaning red under 20 → rotate left: root 40, red left child 20 (with 10, 30), right child 50."
+  },
+  {
+   "sec": 5,
+   "block": 2,
+   "type": "Method: Height bounds",
+   "kind": "list",
+   "prompt": "N = 100 keys. Give [minimum BST height, maximum BST height, minimum 2-3 tree height, maximum 2-3 tree height].",
+   "answer": [
+    6,
+    99,
+    4,
+    5
+   ],
+   "why": "BST: ⌊log₂ 100⌋ = 6 to N − 1 = 99. 2-3 min: smallest h with 3<sup>h+1</sup> − 1 ≥ 100 → 3⁴ − 1 = 80 is too few, 3⁵ − 1 = 242 works: h = 4. 2-3 max: largest h with 2<sup>h+1</sup> − 1 ≤ 100 → 63 ≤ 100, 127 > 100: h = 5."
+  }
+ ],
+ "B-8": [
+  {
+   "sec": 0,
+   "block": 1,
+   "type": "Definition: Min priority queue",
+   "kind": "num",
+   "prompt": "A min priority queue starts empty. After add(5), add(2), add(8), removeSmallest(), add(1), add(2), add(5), removeSmallest(), removeSmallest(), removeSmallest(), what does getSmallest() return?",
+   "answer": 5,
+   "why": "Contents: {2, 5, 8} → remove 2 → {5, 8} → add 1, 2, 5 → {1, 2, 5, 5, 8} → remove 1, 2, then ONE copy of 5 → {5, 8}. Duplicates are separate items, so the smallest is still 5."
+  },
+  {
+   "sec": 0,
+   "block": 2,
+   "type": "Definition: Binary min-heap",
+   "kind": "mc",
+   "prompt": "Trees written key(left, right), - = empty. Which is a valid binary min-heap?",
+   "choices": [
+    "1(3(4, 5), 2(-, 6))",
+    "1(3(4, 5), 2(6, -))",
+    "1(3(4, 2), 5(6, -))",
+    "1(3, 2(4, 5))",
+    "2(3(4, 5), 1(6, -))"
+   ],
+   "answer": 1,
+   "why": "A heap must be COMPLETE (last level filled left to right) and heap-ordered. A has an empty left slot before 6; C has 2 below 3; D's last level starts under 2 while 3 has no children; E has 1 below 2. B satisfies both."
+  },
+  {
+   "sec": 0,
+   "block": 6,
+   "type": "Method: Checking an array for the heap property",
+   "kind": "num",
+   "prompt": "Array (position 1 = first entry): 2, 4, 3, 9, 5, 3, 8, 10, 1. Checking the min-heap property row by row, at which position is the first violation? (Answer the child's position.)",
+   "answer": 9,
+   "why": "Parent of k is ⌊k/2⌋. 2 ≤ 4, 3; 4 ≤ 9, 5; 3 ≤ 3, 8 (equal keys are fine); 9 ≤ 10 but 9 > 1 at position 9."
+  },
+  {
+   "sec": 1,
+   "block": 2,
+   "type": "Method: Fast array traces",
+   "kind": "list",
+   "prompt": "Starting from an empty min-heap, add 5, 3, 8, 1, 9, 2, 7, then removeMin, then add 4, then removeMin. Give the final heap array (position 1 first).",
+   "answer": [
+    3,
+    5,
+    4,
+    7,
+    9,
+    8
+   ],
+   "why": "Before the first removeMin: [1, 3, 2, 5, 9, 8, 7]. removeMin moves 7 to the root and sinks it toward the SMALLER child 2: [2, 3, 7, 5, 9, 8]. add 4 swims above 7: [2, 3, 4, 5, 9, 8, 7]. removeMin moves 7 up and sinks: 7 ↔ 3, then 7 ↔ 5."
+  },
+  {
+   "sec": 2,
+   "block": 1,
+   "type": "Rule: Bottom-up heapify is Θ(N)",
+   "kind": "num",
+   "prompt": "Bottom-up heapify on N = 15 items (a perfect tree of height 3). What is the MAXIMUM possible total number of swaps over all inputs?",
+   "answer": 11,
+   "why": "A node at height h sinks at most h levels: 4 nodes of height 1, 2 of height 2, 1 of height 3 → 4 + 4 + 3 = 11 (the leaves never move). This Σ h·N/2<sup>h+1</sup> sum is why heapify is Θ(N), not Θ(N log N)."
+  },
+  {
+   "sec": 2,
+   "block": 2,
+   "type": "Method: Heapify and heapsort steps",
+   "kind": "list",
+   "prompt": "Bottom-up heapify [3, 9, 1, 7, 5, 8, 2, 6] into a MAX-heap (0-indexed, children 2k + 1 and 2k + 2, sink k = 3, 2, 1, 0). Give the resulting array.",
+   "answer": [
+    9,
+    7,
+    8,
+    6,
+    5,
+    1,
+    2,
+    3
+   ],
+   "why": "k = 3: 7 ≥ 6, no move. k = 2: 1 swaps with the larger child 8. k = 1: 9 ≥ 7, 5. k = 0: 3 sinks: ↔ 9, ↔ 7, ↔ 6."
+  },
+  {
+   "sec": 2,
+   "block": 2,
+   "type": "Method: Heapify and heapsort steps",
+   "kind": "list",
+   "prompt": "Continue heapsort from the max-heap [9, 7, 8, 6, 5, 1, 2, 3]: do TWO sort-down steps (swap root with last heap item, shrink, sink). Give the whole array.",
+   "answer": [
+    7,
+    6,
+    3,
+    2,
+    5,
+    1,
+    8,
+    9
+   ],
+   "why": "Step 1: 9 ↔ 3, sink 3 (↔ 8): [8, 7, 3, 6, 5, 1, 2 | 9]. Step 2: 8 ↔ 2, sink 2 (↔ 7, ↔ 6): [7, 6, 3, 2, 5, 1 | 8, 9]. The 2 largest sit sorted at the end."
+  },
+  {
+   "sec": 3,
+   "block": 1,
+   "type": "Method: Top-k of a stream",
+   "kind": "list",
+   "prompt": "Find the 3 largest of the stream 4, 9, 2, 7, 1, 8, 6, 3 with a MIN-heap of size ≤ 3 (add each item; if size > 3, removeMin). Give the final heap array (position 1 first).",
+   "answer": [
+    7,
+    8,
+    9
+   ],
+   "why": "Each removeMin throws away the smallest of the current 4 (removed in order: 2, 1, 4, 6, 3). The root of the min-heap is the 3rd largest so far. Cost Θ(N log k)."
+  },
+  {
+   "sec": 4,
+   "block": 1,
+   "type": "Definition: Preorder",
+   "kind": "list",
+   "prompt": "Give the PREORDER traversal of the tree 8(3(6, 1(9, -)), 5(-, 2(4, 7))) (key(left, right), - = empty).",
+   "answer": [
+    8,
+    3,
+    6,
+    1,
+    9,
+    5,
+    2,
+    4,
+    7
+   ],
+   "why": "Node, then the whole left subtree, then the whole right subtree: 8, [3, 6, 1, 9], [5, 2, 4, 7]. 5 has no left child, so 2 follows it."
+  },
+  {
+   "sec": 4,
+   "block": 2,
+   "type": "Definition: Inorder",
+   "kind": "list",
+   "prompt": "Give the INORDER traversal of the tree 8(3(6, 1(9, -)), 5(-, 2(4, 7))).",
+   "answer": [
+    6,
+    3,
+    9,
+    1,
+    8,
+    5,
+    4,
+    2,
+    7
+   ],
+   "why": "Left, node, right: 6 3 [9 1] for the left subtree (9 is 1's LEFT child, so it comes before 1), then 8, then 5 (no left child) followed by 4 2 7."
+  },
+  {
+   "sec": 4,
+   "block": 3,
+   "type": "Definition: Postorder",
+   "kind": "list",
+   "prompt": "Give the POSTORDER traversal of the tree 8(3(6, 1(9, -)), 5(-, 2(4, 7))).",
+   "answer": [
+    6,
+    9,
+    1,
+    3,
+    4,
+    7,
+    2,
+    5,
+    8
+   ],
+   "why": "Children finish before their parent: 6, then 9 before 1, then 3; on the right 4, 7, 2, 5; the root 8 is last."
+  },
+  {
+   "sec": 4,
+   "block": 4,
+   "type": "Definition: Level order",
+   "kind": "list",
+   "prompt": "Give the LEVEL-ORDER traversal of the tree 8(3(6, 1(9, -)), 5(-, 2(4, 7))).",
+   "answer": [
+    8,
+    3,
+    5,
+    6,
+    1,
+    2,
+    9,
+    4,
+    7
+   ],
+   "why": "Depth 0: 8; depth 1: 3, 5; depth 2: 6, 1, 2 (5 has no left child); depth 3: 9, 4, 7."
+  },
+  {
+   "sec": 4,
+   "block": 6,
+   "type": "Method: Rebuilding a tree from inorder + pre/postorder",
+   "kind": "list",
+   "prompt": "A binary tree (keys are NOT in BST order) has preorder 6 9 3 1 7 4 2 8 10 5 and inorder 3 9 7 1 4 6 8 10 2 5. Give its postorder.",
+   "answer": [
+    3,
+    7,
+    4,
+    1,
+    9,
+    10,
+    8,
+    5,
+    2,
+    6
+   ],
+   "why": "Root 6 (first in preorder). Inorder left of 6: 3 9 7 1 4 (5 items) → preorder 9 3 1 7 4; right: 8 10 2 5 → preorder 2 8 10 5. Recurse: 9 has left 3 and right subtree rooted at 1 (children 7, 4); 2 has left subtree 8 (right child 10) and right child 5."
+  }
+ ],
+ "B-9": [
+  {
+   "sec": 0,
+   "block": 1,
+   "type": "Definition: Graph",
+   "kind": "num",
+   "prompt": "What is the maximum number of edges in a simple UNDIRECTED graph with V = 12 vertices?",
+   "answer": 66,
+   "why": "Simple: no self-loops, no parallel edges, so each unordered pair at most once: 12·11/2 = 66. (A simple directed graph could have 12·11 = 132; V² = 144 is only a loose bound.)"
+  },
+  {
+   "sec": 0,
+   "block": 2,
+   "type": "Definition: Directed / undirected / weighted",
+   "kind": "list",
+   "prompt": "DIRECTED graph with edges 0→1, 1→2, 2→0, 2→3, 4→3. Give [number of vertices reachable from 0 (excluding 0), number reachable from 3 (excluding 3)].",
+   "answer": [
+    3,
+    0
+   ],
+   "why": "From 0: 1, 2 (around the cycle) and 3 via 2→3; 4 is not reachable since 4→3 points INTO 3. From 3 there are no out-edges, so nothing is reachable (in the undirected version everything would be)."
+  },
+  {
+   "sec": 0,
+   "block": 3,
+   "type": "Definition: Path, cycle, connected",
+   "kind": "num",
+   "prompt": "An undirected graph has vertices 0…9 and edges 0–1, 1–2, 2–0, 3–4, 5–6, 6–7, 7–5. How many connected components does it have?",
+   "answer": 5,
+   "why": "Components are maximal connected pieces: {0, 1, 2}, {3, 4}, {5, 6, 7}, and the isolated vertices 8 and 9 are each a component of their own."
+  },
+  {
+   "sec": 0,
+   "block": 4,
+   "type": "Definition: Tree, DAG",
+   "kind": "tf",
+   "prompt": "True or false: an undirected graph with V = 10 vertices and exactly E = 9 edges must be a tree.",
+   "answer": false,
+   "why": "A tree has V − 1 edges, but V − 1 edges alone do not make a tree: e.g. a triangle with a 6-edge path hanging off it covers 9 vertices with 9 edges and leaves the 10th vertex isolated (cyclic and disconnected). V − 1 edges AND connected (or acyclic) is needed."
+  },
+  {
+   "sec": 0,
+   "block": 5,
+   "type": "Rule: Handshake lemma",
+   "kind": "mc",
+   "prompt": "Which degree sequence is impossible for an undirected simple graph?",
+   "choices": [
+    "2, 2, 2",
+    "3, 3, 3, 3",
+    "3, 3, 3, 2, 2",
+    "1, 1, 1, 1",
+    "4, 2, 2, 2, 2"
+   ],
+   "answer": 2,
+   "why": "Degrees sum to 2E, so the sum must be even: 3 + 3 + 3 + 2 + 2 = 13 is odd. The others exist: a triangle, K₄, two disjoint edges, and a hub joined to all four others plus edges 1–2 and 3–4."
+  },
+  {
+   "sec": 1,
+   "block": 2,
+   "type": "Method: Counting work for a representation",
+   "kind": "list",
+   "prompt": "An UNDIRECTED graph has V = 1000 and E = 3000. A traversal visits every vertex and scans all its neighbours. Give [entries touched with adjacency lists (V + list entries), entries scanned with an adjacency matrix].",
+   "answer": [
+    7000,
+    1000000
+   ],
+   "why": "Lists: the array of 1000 lists plus every entry; each undirected edge sits in two lists → 1000 + 2·3000 = 7000. Matrix: each vertex scans a whole row of V entries → V² = 10⁶, regardless of E."
+  },
+  {
+   "sec": 2,
+   "block": 2,
+   "type": "Definition: DFS preorder / postorder",
+   "kind": "list",
+   "prompt": "Undirected graph, edges 0–3, 0–5, 3–1, 1–5, 3–2, 2–6, 5–4, 4–6. Run DFS from 0, scanning neighbours in increasing order. Give the POSTORDER.",
+   "answer": [
+    2,
+    6,
+    4,
+    5,
+    1,
+    3,
+    0
+   ],
+   "why": "Preorder is 0 3 1 5 4 6 2; a vertex enters postorder only when ALL its neighbours are marked and its call returns, so the deepest vertex of the first long path finishes first."
+  },
+  {
+   "sec": 2,
+   "block": 4,
+   "type": "Method: Tracing DFS orders exactly",
+   "kind": "list",
+   "prompt": "Directed graph on 0…7 with edges 0→2, 0→5, 1→0, 2→3, 3→5, 4→1, 4→6, 5→2, 6→4, 7→6, 3→7. Run DFS from every vertex (restart at the smallest unmarked one), neighbours in increasing order. Give the PREORDER.",
+   "answer": [
+    0,
+    2,
+    3,
+    5,
+    7,
+    6,
+    4,
+    1
+   ],
+   "why": "From 0: 2 → 3 → 5 (5's only neighbour 2 is marked) → back to 3 → 7 → 6 → 4 → 1 (1→0 is marked). The single call from 0 reaches everything."
+  },
+  {
+   "sec": 2,
+   "block": 4,
+   "type": "Method: Tracing DFS orders exactly",
+   "kind": "list",
+   "prompt": "Same directed graph (0→2, 0→5, 1→0, 2→3, 3→5, 4→1, 4→6, 5→2, 6→4, 7→6, 3→7), same DFS. Give the POSTORDER.",
+   "answer": [
+    5,
+    1,
+    4,
+    6,
+    7,
+    3,
+    2,
+    0
+   ],
+   "why": "5 finishes first (its neighbour 2 is in progress). Then the chain 3 → 7 → 6 → 4 → 1 unwinds from the bottom: 1, 4, 6, 7, then 3, 2, and finally 0."
+  },
+  {
+   "sec": 3,
+   "block": 2,
+   "type": "Rule: BFS finds fewest-edge paths",
+   "kind": "list",
+   "prompt": "Undirected graph, edges 0–1, 1–2, 2–3, 3–4, 4–5, 0–5, 1–5. From 0, with neighbours in increasing order, give [number of edges on the DFS path 0 ⇝ 5 found via edgeTo, number of edges on the BFS path 0 ⇝ 5].",
+   "answer": [
+    5,
+    1
+   ],
+   "why": "DFS goes 0 → 1 → 2 → 3 → 4 → 5 and marks 5 at the end of that long path (5 edges), even though 0–5 is a direct edge. BFS visits in order of distance, so distTo[5] = 1: only BFS guarantees fewest edges."
+  },
+  {
+   "sec": 3,
+   "block": 3,
+   "type": "Method: Tracing BFS",
+   "kind": "list",
+   "prompt": "BFS from 0. The adjacency lists are NOT sorted; follow them exactly as written: 0: [3, 1], 1: [4, 0], 2: [5, 6], 3: [0, 6, 5], 4: [1, 6], 5: [2, 3], 6: [4, 3, 2]. Give the BFS (dequeue) order.",
+   "answer": [
+    0,
+    3,
+    1,
+    6,
+    5,
+    4,
+    2
+   ],
+   "why": "0 enqueues 3, 1. 3 enqueues 6, 5. 1 enqueues 4. 6 enqueues 2 (so edgeTo[2] = 6, not 5), since 6 is dequeued before 5. Then 5, 4, 2."
+  },
+  {
+   "sec": 4,
+   "block": 1,
+   "type": "Definition: Topological order",
+   "kind": "num",
+   "prompt": "How many different topological orders does the DAG with edges 0→1, 0→2, 1→3, 2→3, 3→4, 5→4 have (vertices 0…5)?",
+   "answer": 10,
+   "why": "0, 3, 4 are forced in that relative order with 1 and 2 (in either order) between 0 and 3: 2 orders of those five. Vertex 5 only needs to precede 4: 5 slots. 2 × 5 = 10."
+  },
+  {
+   "sec": 4,
+   "block": 2,
+   "type": "Rule: Reverse DFS postorder is a topological order",
+   "kind": "tf",
+   "prompt": "True or false: in a DAG, the DFS PREORDER (from every vertex, increasing order) is always a topological order.",
+   "answer": false,
+   "why": "Counterexample: edges 0→1 and 2→1. Preorder is 0, 1, 2, which puts 1 before 2 despite 2→1. Only REVERSE POSTORDER is guaranteed: for every edge u→v, v finishes before u."
+  },
+  {
+   "sec": 4,
+   "block": 3,
+   "type": "Method: Topological sort",
+   "kind": "list",
+   "prompt": "DAG on 0…6 with edges 0→1, 0→3, 1→2, 3→2, 4→0, 4→5, 5→2, 6→5. Run DFS from every vertex in increasing order (neighbours increasing) and give the reverse postorder.",
+   "answer": [
+    6,
+    4,
+    5,
+    0,
+    3,
+    1,
+    2
+   ],
+   "why": "Postorder: 2 1 3 0 5 4 6 (from 0: 2 finishes, then 1, 3, 0; from 4: 5, 4; then 6). Reversed it is a valid topological order: check e.g. 6→5 and 4→0."
+  },
+  {
+   "sec": 5,
+   "block": 1,
+   "type": "Rule: Directed cycles",
+   "kind": "list",
+   "prompt": "Directed graph with edges 0→1, 1→2, 2→3, 3→1, 0→4, 4→5, 5→0. DFS with white/gray/black colors from 0 (neighbours increasing, restart from smallest white vertex). Give the FIRST edge found that points to a gray vertex, as [u, v].",
+   "answer": [
+    3,
+    1
+   ],
+   "why": "DFS goes 0 → 1 → 2 → 3; at 3 the edge 3→1 points to 1, still gray (on the recursion path). That closes the cycle 1→2→3→1 before 0 ever explores 4, 5 (where 5→0 is the other back edge)."
+  },
+  {
+   "sec": 5,
+   "block": 2,
+   "type": "Rule: Undirected cycles",
+   "kind": "mc",
+   "prompt": "A student detects cycles in an undirected graph by DFS, reporting a cycle whenever it sees an edge to an ALREADY MARKED vertex. On the path graph 0–1–2 (no cycle), started at 0, what happens?",
+   "choices": [
+    "Correctly reports no cycle",
+    "Reports a cycle when, at vertex 1, it scans neighbour 0",
+    "Reports a cycle only if the graph is disconnected",
+    "Throws because 2 has degree 1",
+    "Reports a cycle at vertex 2 only if neighbours are unsorted"
+   ],
+   "answer": 1,
+   "why": "In an undirected graph each edge appears in both lists, so the edge back to the vertex you came from always looks like an edge to a marked vertex. The correct rule ignores the parent; only an edge to a marked vertex OTHER than the parent means a cycle."
+  },
+  {
+   "sec": 5,
+   "block": 3,
+   "type": "Method: Design patterns on top of a traversal",
+   "kind": "tf",
+   "prompt": "Undirected graph on 0…7 with edges 0–1, 1–2, 2–3, 3–0, 4–5, 5–6, 6–7, 7–4, 6–4. True or false: it is bipartite.",
+   "answer": false,
+   "why": "The 4-cycles are fine, but 4–5–6–4 is a triangle (an odd cycle): coloring 4 red, 5 blue, 6 red, the edge 6–4 joins two reds. Bipartite checks must cover every component (restart from every uncolored vertex)."
+  }
+ ],
+ "B-10": [
+  {
+   "sec": 0,
+   "block": 1,
+   "type": "Definition: Relax edge v → w with weight c",
+   "kind": "mc",
+   "prompt": "During Dijkstra, distTo[v] = 5, distTo[w] = 9 with edgeTo[w] = 2, and v → w has weight 4. What does relaxing v → w do?",
+   "choices": [
+    "Sets edgeTo[w] = v (a tie means the newer path wins)",
+    "Nothing: 5 + 4 = 9 is not strictly smaller than 9",
+    "Sets distTo[w] = 9 and edgeTo[w] = v",
+    "Sets distTo[w] = 4",
+    "Removes w from the PQ"
+   ],
+   "answer": 1,
+   "why": "Relaxation updates only if distTo[v] + c is STRICTLY smaller than distTo[w]. On a tie both distTo[w] and edgeTo[w] stay as they are."
+  },
+  {
+   "sec": 0,
+   "block": 3,
+   "type": "Method: Dijkstra trace as a table",
+   "kind": "list",
+   "prompt": "Run Dijkstra from 0 on the directed graph 0→1 (4), 0→2 (1), 2→1 (2), 1→3 (1), 2→3 (5), 3→4 (3), 2→4 (8), 4→5 (1), 3→5 (6), 1→5 (9). Ties go to the smaller vertex. Give the order in which vertices are popped.",
+   "answer": [
+    0,
+    2,
+    1,
+    3,
+    4,
+    5
+   ],
+   "why": "Final distTo = [0, 3, 1, 4, 7, 8]. 2 (distance 1) is popped before 1, and relaxing 2→1 improves 1 from 4 to 3; 3 then gets 4, 4 gets 7, and 5 gets 8 via 4 (the direct 3→5 gives 10, 1→5 gives 12)."
+  },
+  {
+   "sec": 0,
+   "block": 3,
+   "type": "Method: Dijkstra trace as a table",
+   "kind": "list",
+   "prompt": "Same graph (0→1 (4), 0→2 (1), 2→1 (2), 1→3 (1), 2→3 (5), 3→4 (3), 2→4 (8), 4→5 (1), 3→5 (6), 1→5 (9)). Read the shortest path 0 ⇝ 5 from edgeTo. List its vertices from 0 to 5.",
+   "answer": [
+    0,
+    2,
+    1,
+    3,
+    4,
+    5
+   ],
+   "why": "edgeTo[5] = 4, edgeTo[4] = 3, edgeTo[3] = 1, edgeTo[1] = 2, edgeTo[2] = 0. Read backward from 5 and reverse: total weight 1 + 2 + 1 + 3 + 1 = 8."
+  },
+  {
+   "sec": 0,
+   "block": 6,
+   "type": "Rule: Runtime",
+   "kind": "mc",
+   "prompt": "Dijkstra with a binary-heap PQ on a DENSE graph with E ≈ V² edges. Which bound is correct, and how does the Θ(V²) array version compare?",
+   "choices": [
+    "O(V log V) for the heap version, so it always wins",
+    "O(V² log V) for the heap version; the array version is better here",
+    "O(E) for both",
+    "O(V²) for the heap version, same as the array version",
+    "O(E log E) = O(V⁴) for the heap version"
+   ],
+   "answer": 1,
+   "why": "O((V + E) log V) with E ≈ V² is O(V² log V). The array version scans all V vertices per pop: Θ(V²), which beats V² log V when the graph is dense. (log E = log V² = 2 log V, so O(E log E) is still O(V² log V).)"
+  },
+  {
+   "sec": 0,
+   "block": 7,
+   "type": "Rule: Correctness (non-negative weights)",
+   "kind": "mc",
+   "prompt": "The correctness proof says: when v is popped, any other path to v leaves the visited set via some x with distTo[x] ≥ distTo[v], \"and the rest of the path adds ≥ 0\". Which input breaks exactly that last step?",
+   "choices": [
+    "A graph with a directed cycle",
+    "A graph with two equal-weight shortest paths",
+    "A graph with a negative-weight edge",
+    "A disconnected graph",
+    "A graph with a zero-weight edge"
+   ],
+   "answer": 2,
+   "why": "With a negative edge, the remainder of a path can DECREASE its length, so a path through a not-yet-popped x might end up shorter than distTo[v]. Cycles, ties, zero weights and disconnected parts are all fine."
+  },
+  {
+   "sec": 1,
+   "block": 1,
+   "type": "Method: Predicting Dijkstra’s answer with a negative edge",
+   "kind": "list",
+   "prompt": "Directed graph 0→1 (2), 0→2 (5), 2→1 (-4), 1→3 (1). Run Dijkstra from 0 exactly as usual (an edge into an already-popped vertex is ignored). Give [Dijkstra's distTo[1], Dijkstra's distTo[3], true distance to 1, true distance to 3].",
+   "answer": [
+    2,
+    3,
+    1,
+    2
+   ],
+   "why": "Pops: 0, 1 (2), 3 (3), 2 (5). When 2 is popped, 2→1 points at the already-final 1, so 1 keeps 2 and 3 keeps 3. Truly 0→2→1 = 1 and 0→2→1→3 = 2: the negative edge's target AND everything after it are wrong."
+  },
+  {
+   "sec": 2,
+   "block": 1,
+   "type": "Method: DAG shortest/longest paths",
+   "kind": "list",
+   "prompt": "DAG with weighted edges 0→1 (3), 0→2 (2), 1→3 (-1), 2→3 (4), 1→4 (6), 3→4 (2), 3→5 (5), 4→5 (-2), source 0. Using topological-order relaxation, give [shortest distance to 5, longest distance to 5].",
+   "answer": [
+    2,
+    11
+   ],
+   "why": "Order 0, 1, 2, 3, 4, 5 is topological. Shortest: 0→1→3→4→5 = 3 − 1 + 2 − 2 = 2 (negative edges are fine in a DAG). Longest: 0→2→3→5 = 2 + 4 + 5 = 11."
+  },
+  {
+   "sec": 3,
+   "block": 1,
+   "type": "Definition: Admissible heuristic",
+   "kind": "num",
+   "prompt": "Undirected graph 0–1 (2), 0–2 (4), 1–3 (5), 2–3 (2), 1–2 (1), 3–4 (3), 2–4 (7), 0–5 (1), 5–6 (1), 6–1 (3), goal 4. Heuristic h = [7, 7, 5, 3, 0, 8, 8] for vertices 0…6. Exactly one vertex makes h NOT admissible. Which?",
+   "answer": 1,
+   "why": "True distances to 4 are [8, 6, 5, 3, 0, 9, 9]. Admissible needs h(v) ≤ true distance: h(1) = 7 > 6 (1→2→3→4 = 1 + 2 + 3)."
+  },
+  {
+   "sec": 3,
+   "block": 2,
+   "type": "Definition: Consistent heuristic",
+   "kind": "mc",
+   "prompt": "Same graph (0–1 (2), 0–2 (4), 1–3 (5), 2–3 (2), 1–2 (1), 3–4 (3), 2–4 (7), 0–5 (1), 5–6 (1), 6–1 (3)), goal 4, h = [7, 6, 3, 3, 0, 8, 8]. This h is admissible. Which directed edge violates consistency h(u) ≤ w(u, v) + h(v)?",
+   "choices": [
+    "0→2",
+    "1→2",
+    "3→4",
+    "5→0",
+    "6→1"
+   ],
+   "answer": 1,
+   "why": "h(1) = 6 but w(1, 2) + h(2) = 1 + 3 = 4. Admissible does not imply consistent; consistency must be checked on EVERY edge in both directions. 0→2: 7 ≤ 4 + 3; 3→4: 3 ≤ 3 + 0; 5→0: 8 ≤ 1 + 7; 6→1: 8 ≤ 3 + 6."
+  },
+  {
+   "sec": 3,
+   "block": 3,
+   "type": "Method: Classifying a heuristic, then running A*",
+   "kind": "list",
+   "prompt": "Same graph (0–1 (2), 0–2 (4), 1–3 (5), 2–3 (2), 1–2 (1), 3–4 (3), 2–4 (7), 0–5 (1), 5–6 (1), 6–1 (3)), start 0, goal 4, consistent h = [7, 5, 5, 3, 0, 8, 8]. Run A* (priority distTo + h, ties to the smaller vertex, stop when the goal is popped). List the pops.",
+   "answer": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "why": "Priorities: 1 has 2 + 5 = 7, 5 has 1 + 8 = 9, 2 has 4 + 5 = 9. Pop 1 improves 2 to 3 (priority 8); pop 2 improves 3 to 5 (8); pop 3 sets 4 to 8 (8); pop 4 and stop. Plain Dijkstra would also pop 5 and 6."
+  },
+  {
+   "sec": 4,
+   "block": 1,
+   "type": "Definition: Minimum spanning tree",
+   "kind": "num",
+   "prompt": "Undirected graph 0–1 (4), 0–2 (3), 1–2 (2), 1–3 (5), 2–3 (7), 2–4 (8), 3–4 (6), 3–5 (1), 4–5 (9), 1–4 (10). What is the total weight of its minimum spanning tree?",
+   "answer": 17,
+   "why": "An MST has V − 1 = 5 edges: 3–5 (1), 1–2 (2), 0–2 (3), 1–3 (5), 3–4 (6) = 17. 0–1 (4) would close cycle 0–1–2, and 2–3 (7) cycle 1–2–3."
+  },
+  {
+   "sec": 4,
+   "block": 2,
+   "type": "Rule: Cut property",
+   "kind": "mc",
+   "prompt": "For some cut, the two lightest crossing edges e and f both have weight 3; every other crossing edge is heavier. What does the cut property guarantee?",
+   "choices": [
+    "Both e and f are in every MST",
+    "e is in every MST because it was listed first",
+    "At least one MST contains e (and at least one contains f), but neither is guaranteed to be in every MST",
+    "Neither e nor f is in any MST",
+    "The MST is not unique, so some MST contains both"
+   ],
+   "answer": 2,
+   "why": "The \"every MST\" conclusion needs a UNIQUE minimum crossing edge. With a tie, each lightest crossing edge is in SOME MST; whether one is forced depends on other cuts."
+  },
+  {
+   "sec": 4,
+   "block": 3,
+   "type": "Rule: Cycle property",
+   "kind": "mc",
+   "prompt": "Graph 0–1 (4), 0–2 (3), 1–2 (2), 1–3 (5), 2–3 (7), 2–4 (8), 3–4 (6), 3–5 (1), 4–5 (9), 1–4 (10). Which of these edges is in NO MST?",
+   "choices": [
+    "3–5 (1)",
+    "1–2 (2)",
+    "1–3 (5)",
+    "3–4 (6)",
+    "2–3 (7)"
+   ],
+   "answer": 4,
+   "why": "2–3 (7) is the unique heaviest edge on the cycle 1–2–3 (2, 5, 7), so by the cycle property no MST uses it. The others are all in the MST."
+  },
+  {
+   "sec": 4,
+   "block": 5,
+   "type": "Method: MST true/false questions",
+   "kind": "tf",
+   "prompt": "True or false: if a connected weighted graph has two edges with the same weight, its MST cannot be unique.",
+   "answer": false,
+   "why": "Distinct weights are sufficient for uniqueness, not necessary. A tree whose two edges both weigh 5 has exactly one spanning tree; ties only matter when a tied edge can be swapped for another on some cycle."
+  },
+  {
+   "sec": 5,
+   "block": 1,
+   "type": "Method: Eager Prim trace",
+   "kind": "list",
+   "prompt": "Eager Prim from 0 on 0–1 (4), 0–2 (3), 1–2 (2), 1–3 (5), 2–3 (7), 2–4 (8), 3–4 (6), 3–5 (1), 4–5 (9), 1–4 (10) (ties to the smaller vertex). Give the order in which vertices are added to the tree.",
+   "answer": [
+    0,
+    2,
+    1,
+    3,
+    5,
+    4
+   ],
+   "why": "After 0: distTo 1 = 4, 2 = 3 → add 2, which lowers 1 to 2 and sets 3 = 7, 4 = 8. Add 1 (lowers 3 to 5). Add 3 (sets 5 = 1, 4 = 6). Add 5, then 4. Added weights: 3, 2, 5, 1, 6."
+  },
+  {
+   "sec": 5,
+   "block": 4,
+   "type": "Rule: Runtime",
+   "kind": "mc",
+   "prompt": "For a dense graph with E ≈ V², which Prim implementation is asymptotically faster?",
+   "choices": [
+    "Binary heap: O((V + E) log V) = O(V² log V)",
+    "Array version: Θ(V²)",
+    "They are the same",
+    "Neither: Prim needs Θ(V³) on dense graphs",
+    "Binary heap, because log V is a constant"
+   ],
+   "answer": 1,
+   "why": "The array version finds the minimum by scanning V entries per added vertex and relaxes each edge in O(1): Θ(V² + E) = Θ(V²). The heap version pays log V per edge: V² log V."
+  },
+  {
+   "sec": 6,
+   "block": 1,
+   "type": "Method: Kruskal trace",
+   "kind": "list",
+   "prompt": "Kruskal on 0–1 (4), 0–2 (3), 1–2 (2), 1–3 (5), 2–3 (7), 2–4 (8), 3–4 (6), 3–5 (1), 4–5 (9), 1–4 (10). List the weights of the edges in the order they are ACCEPTED.",
+   "answer": [
+    1,
+    2,
+    3,
+    5,
+    6
+   ],
+   "why": "Sorted: 1, 2, 3, 4, 5, 6, 7, … Accept 3–5 (1), 1–2 (2), 0–2 (3); skip 0–1 (4) because find(0) = find(1) already; accept 1–3 (5), 3–4 (6), and stop at V − 1 = 5 edges."
+  },
+  {
+   "sec": 6,
+   "block": 4,
+   "type": "Rule: Runtime",
+   "kind": "mc",
+   "prompt": "Kruskal is given its E edges ALREADY sorted by weight and uses Weighted Quick Union without path compression. What is the runtime?",
+   "choices": [
+    "O(E log E), dominated by sorting",
+    "O(E log V), from up to 2E finds of cost O(log V)",
+    "O(E)",
+    "O(V²)",
+    "O(E α(V)) exactly"
+   ],
+   "answer": 1,
+   "why": "With sorting removed, what remains is the union-find work: each edge does two finds on WQU trees of height ≤ log V. (With path compression too it would be nearly O(E).)"
+  }
+ ],
+ "B-11": [
+  {
+   "sec": 0,
+   "block": 1,
+   "type": "Definition: Hash function / hash code",
+   "kind": "mc",
+   "prompt": "Class Pt has fields x, y and equals compares x and y. Which hashCode is NOT a valid hash function for it?",
+   "choices": [
+    "<code>return 0;</code>",
+    "<code>return x * 7 - y;</code>",
+    "<code>return System.identityHashCode(this);</code>",
+    "<code>return Integer.hashCode(x) ^ Integer.hashCode(y);</code>"
+   ],
+   "answer": 2,
+   "why": "A hash function must be deterministic and consistent with equals. The identity hash differs for two distinct but equal points, so equal keys could land in different buckets. return 0 is valid, just terrible."
+  },
+  {
+   "sec": 0,
+   "block": 2,
+   "type": "Definition: Bucket index",
+   "kind": "list",
+   "prompt": "With h = Integer.MIN_VALUE (−2147483648) and M = 10 buckets, give [<code>Math.abs(h) % M</code>, <code>Math.floorMod(h, M)</code>].",
+   "answer": [
+    -8,
+    2
+   ],
+   "why": "Math.abs(MIN_VALUE) overflows and stays −2147483648, so abs(h) % 10 = −8: a negative bucket index (exception). floorMod always lands in 0 … M − 1: −2147483648 = −214748365·10 + 2."
+  },
+  {
+   "sec": 0,
+   "block": 3,
+   "type": "Definition: Collision",
+   "kind": "num",
+   "prompt": "25 distinct keys go into a hash table with 8 buckets, using the best possible hash function. What is the smallest possible size of the LARGEST bucket?",
+   "answer": 4,
+   "why": "Pigeonhole: 8 buckets with at most 3 keys hold at most 24 &lt; 25, so some bucket has ≥ ⌈25/8⌉ = 4. Collisions are unavoidable once N > M."
+  },
+  {
+   "sec": 0,
+   "block": 4,
+   "type": "Method: Computing a bucket",
+   "kind": "list",
+   "prompt": "Integer keys (hashCode = the value) go into M = 8 buckets with floorMod. Give the bucket of each key: -11, 21, -3, 16, 13.",
+   "answer": [
+    5,
+    5,
+    5,
+    0,
+    5
+   ],
+   "why": "−11 % 8 = −3 → add 8 → 5; 21 → 5; −3 → 5; 16 → 0; 13 → 5. Four of five keys collide in bucket 5."
+  },
+  {
+   "sec": 1,
+   "block": 1,
+   "type": "Rule: String.hashCode",
+   "kind": "mc",
+   "prompt": "Which string has the same hashCode as \"Ab\"?",
+   "choices": [
+    "\"BC\"",
+    "\"Ba\"",
+    "\"AB\"",
+    "\"bA\"",
+    "\"Ac\""
+   ],
+   "answer": 0,
+   "why": "\"Ab\" = 65·31 + 98 = 2113. \"BC\" = 66·31 + 67 = 2046 + 67 = 2113: raising the first char by 1 adds 31, lowering the second by 31 cancels it. \"Ba\" = 66·31 + 97 = 2143."
+  },
+  {
+   "sec": 1,
+   "block": 2,
+   "type": "Method: Judging a hashCode",
+   "kind": "list",
+   "prompt": "Keys are the 16 points (x, y) with x, y ∈ {0, 1, 2, 3}; M = 17 buckets with floorMod. Give [size of the largest bucket with hashCode x + y, size of the largest bucket with hashCode 31·x + y].",
+   "answer": [
+    4,
+    2
+   ],
+   "why": "x + y loses order and only takes values 0…6: sum 3 has 4 points (0,3), (1,2), (2,1), (3,0). With 31x + y order matters and the values spread out; only a few wrap to the same bucket mod 17, so the worst chain has 2."
+  },
+  {
+   "sec": 1,
+   "block": 5,
+   "type": "Rule: Good hash codes",
+   "kind": "list",
+   "prompt": "Consider all 24 permutations of \"abcd\". Give [number of DISTINCT hash codes if hashCode = sum of the chars, number of distinct values of Java's String.hashCode].",
+   "answer": [
+    1,
+    24
+   ],
+   "why": "A sum ignores order, so all 24 anagrams collide (1 distinct code). Multiplying by 31 before adding each next char weights positions differently, so all 24 get different codes."
+  },
+  {
+   "sec": 2,
+   "block": 2,
+   "type": "Method: Hash table traces and load-factor questions",
+   "kind": "list",
+   "prompt": "Separate chaining, integer keys, bucket = floorMod(key, M), append at the END of a chain. Start with M = 4; after each insert, if N/M > 1.5 (strict), double M and rehash by walking buckets 0, 1, … and each chain front to back. Insert 7, 3, 11, 15, 4, 19, 8, 23. Give the final chain of the bucket that holds 7, in order.",
+   "answer": [
+    7,
+    15,
+    23
+   ],
+   "why": "N/M = 7/4 > 1.5 after the 7th insert (6/4 = 1.5 does NOT resize), so M becomes 8 then. Rehashing walks old bucket 0 (4, 8) then bucket 3 (7, 3, 11, 15, 19): 7, 15 → bucket 7; 3, 11, 19 → bucket 3. Then 23 → bucket 7, appended at the end."
+  },
+  {
+   "sec": 3,
+   "block": 1,
+   "type": "Rule: Contract",
+   "kind": "text",
+   "prompt": "What does this print?<br><code>import java.util.*;<br>class Pt {<br>    int x, y; String tag;<br>    Pt(int x, int y, String t) { this.x = x; this.y = y; tag = t; }<br>    public boolean equals(Object o) {<br>        if (!(o instanceof Pt)) return false;<br>        Pt p = (Pt) o;<br>        return x == p.x && y == p.y;<br>    }<br>    public int hashCode() { return Objects.hash(x, y, tag); }<br>}<br>class Main {<br>    public static void main(String[] args) {<br>        Set&lt;Pt> s = new HashSet&lt;>();<br>        s.add(new Pt(1, 2, \"a\"));<br>        System.out.println(new Pt(1, 2, \"a\").equals(new Pt(1, 2, \"b\")) + \" \"<br>            + s.contains(new Pt(1, 2, \"a\")) + \" \" + s.contains(new Pt(1, 2, \"b\")));<br>    }<br>}</code>",
+   "answer": [
+    "true true false"
+   ],
+   "why": "hashCode uses tag but equals ignores it, breaking a.equals(b) ⇒ same hash. Pt(1, 2, \"b\") equals the stored point, but its hash leads to a different bucket, so the set never even calls equals on it: false."
+  },
+  {
+   "sec": 3,
+   "block": 2,
+   "type": "Method: Predicting HashSet/HashMap behaviour",
+   "kind": "text",
+   "prompt": "What does this print?<br><code>import java.util.*;<br>class Main {<br>    public static void main(String[] args) {<br>        List&lt;Integer> k = new ArrayList&lt;>();<br>        k.add(1);<br>        Set&lt;List&lt;Integer>> s = new HashSet&lt;>();<br>        s.add(k);<br>        k.add(2);<br>        System.out.print(s.contains(k) + \" \" + s.contains(Arrays.asList(1)) + \" \" + s.size());<br>        s.add(k);<br>        System.out.println(\" \" + s.size());<br>    }<br>}</code>",
+   "answer": [
+    "false false 1 2"
+   ],
+   "why": "After mutation, k's hash is that of [1, 2], so lookups go to a different bucket from where k sits (it was filed under the hash of [1]). contains([1]) finds the right bucket, but equals([1], [1, 2]) is false. Adding k again creates a second entry: size 2."
+  },
+  {
+   "sec": 4,
+   "block": 2,
+   "type": "Method: Choosing a structure",
+   "kind": "mc",
+   "prompt": "You need: add(x) in Θ(log N), remove(x) in Θ(log N), and ceiling(x) (smallest stored key ≥ x) in Θ(log N), all worst case. Which structure?",
+   "choices": [
+    "HashSet",
+    "Balanced search tree (e.g. TreeSet / LLRB)",
+    "Binary min-heap",
+    "ArrayList kept sorted",
+    "Disjoint sets"
+   ],
+   "answer": 1,
+   "why": "The hardest operation is the ordered query ceiling: a hash table has no order, a heap only knows the min, and a sorted ArrayList needs Θ(N) shifts for add/remove. A balanced BST does all three in Θ(log N) worst case."
+  }
+ ],
+ "B-12": [
+  {
+   "sec": 0,
+   "block": 1,
+   "type": "Definition: Trie",
+   "kind": "num",
+   "prompt": "A trie stores to, tea, ten, i, in, inn, tent. How many nodes are marked isKey AND have at least one child?",
+   "answer": 3,
+   "why": "A key can be a prefix of another key, so marks are not only at leaves: \"i\" (child n), \"in\" (child n of \"inn\") and \"ten\" (child t of \"tent\") are marked internal nodes."
+  },
+  {
+   "sec": 0,
+   "block": 3,
+   "type": "Method: Trie traces",
+   "kind": "num",
+   "prompt": "Insert sea, sells, she, shell, shells, shore, by, the, s into an empty trie (count the root). Then delete \"shells\", \"she\" and \"by\" (unmark, then remove nodes bottom-up while unmarked and childless). How many nodes remain?",
+   "answer": 17,
+   "why": "Before deleting: 1 + 19 distinct prefixes = 20 nodes. \"shells\" frees 1 node (stops at the marked \"shell\"); \"she\" is only unmarked (it still has the child l); \"by\" frees \"by\" and then \"b\". 20 − 3 = 17."
+  },
+  {
+   "sec": 1,
+   "block": 1,
+   "type": "Definition: keysWithPrefix(pre)",
+   "kind": "text",
+   "prompt": "A trie with alphabetical child order stores sea, sells, she, shell, shells, shore, by, the, s. What does keysWithPrefix(\"s\") return? Write the keys in order, separated by spaces.",
+   "answer": [
+    "s sea sells she shell shells shore",
+    "s, sea, sells, she, shell, shells, shore",
+    "s,sea,sells,she,shell,shells,shore"
+   ],
+   "why": "Walk to the node for \"s\", then DFS its subtrie emitting marked nodes in preorder with children alphabetical: \"s\" itself is a key and comes first; \"se…\" before \"sh…\"; a shorter key comes before its extensions (shell before shells), and shells before shore."
+  },
+  {
+   "sec": 1,
+   "block": 2,
+   "type": "Definition: longestPrefixOf(q)",
+   "kind": "text",
+   "prompt": "Same trie (sea, sells, she, shell, shells, shore, by, the, s). What does longestPrefixOf(\"shelter\") return?",
+   "answer": [
+    "she"
+   ],
+   "why": "Walk s, sh, she (marked), shel (not marked); then \"shelt\" does not exist, so the walk stops. The last MARKED node passed is \"she\". \"shel\" is a node but not a key."
+  },
+  {
+   "sec": 1,
+   "block": 4,
+   "type": "Method: Prefix queries",
+   "kind": "mc",
+   "prompt": "Same trie (sea, sells, she, shell, shells, shore, by, the, s). Which pair is correct?",
+   "choices": [
+    "longestPrefixOf(\"shellsort\") = \"shell\"; keysWithPrefix(\"sho\") = [shore]",
+    "longestPrefixOf(\"shellsort\") = \"shells\"; keysWithPrefix(\"shel\") = [shell, shells]",
+    "longestPrefixOf(\"shellsort\") = \"shells\"; keysWithPrefix(\"shel\") = []",
+    "longestPrefixOf(\"bye\") = \"bye\"; keysWithPrefix(\"b\") = [by]",
+    "longestPrefixOf(\"x\") = \"s\"; keysWithPrefix(\"x\") = []"
+   ],
+   "answer": 1,
+   "why": "Walking \"shellsort\": s (key), she, shell, shells (keys), then \"shellso\" falls off: the last mark is \"shells\". keysWithPrefix(\"shel\") walks to the unmarked node \"shel\" and collects shell, shells. \"bye\" stops at \"by\"; \"x\" passes no mark."
+  },
+  {
+   "sec": 2,
+   "block": 2,
+   "type": "Rule: Key fact",
+   "kind": "mc",
+   "prompt": "A trie holds N = 10⁶ keys over the 26 lowercase letters, and none starts with q. How much work does contains(\"quixotic\") do?",
+   "choices": [
+    "Θ(log N) node visits",
+    "Θ(N) in the worst case",
+    "One failed link lookup at the root: constant, independent of N and of the query length",
+    "8 node visits, one per character",
+    "Θ(L log N) character comparisons"
+   ],
+   "answer": 2,
+   "why": "Trie cost depends only on how far the walk goes in the key, never on N: the root has no q link, so the miss is detected immediately."
+  },
+  {
+   "sec": 2,
+   "block": 3,
+   "type": "Method: Comparing runtimes",
+   "kind": "mc",
+   "prompt": "N strings, each of length L. Worst-case cost of contains(s) for a BALANCED BST of the strings (compareTo character by character)?",
+   "choices": [
+    "Θ(log N)",
+    "Θ(L)",
+    "Θ(L log N)",
+    "Θ(N L)",
+    "Θ(L + log N)"
+   ],
+   "answer": 2,
+   "why": "Θ(log N) comparisons along a root-to-leaf path, and each compareTo may scan up to L characters (e.g. strings sharing long prefixes). A trie is Θ(L); a hash table Θ(L) expected."
+  },
+  {
+   "sec": 3,
+   "block": 3,
+   "type": "Definition: Ternary search tree (TST)",
+   "kind": "num",
+   "prompt": "Insert \"cat\", \"cap\", \"car\", \"at\", \"cut\", \"c\" (in this order) into an empty ternary search tree. How many nodes does it have?",
+   "answer": 9,
+   "why": "\"cat\" creates c, a, t. \"cap\": at t, p &lt; t → new lo node p. \"car\": r &lt; t → lo to p, r > p → new hi node r. \"at\": a &lt; c → new lo node a at the root, then t. \"cut\": u > a → hi node u, then t. \"c\" only marks the root. 3 + 1 + 1 + 2 + 2 = 9."
+  },
+  {
+   "sec": 3,
+   "block": 4,
+   "type": "Method: Counting link slots and tracing a TST",
+   "kind": "list",
+   "prompt": "An ARRAY-based trie (R = 26 links per node) stores cat, cap, car, at, cut, c. Give [total link slots, non-null links].",
+   "answer": [
+    260,
+    9
+   ],
+   "why": "Nodes = root + distinct prefixes (c, ca, cat, cap, car, cu, cut, a, at) = 10. Every node has 26 slots: 260; each non-root node has exactly one incoming link: 9 non-null."
+  },
+  {
+   "sec": 3,
+   "block": 4,
+   "type": "Method: Counting link slots and tracing a TST",
+   "kind": "num",
+   "prompt": "In the TST built from cat, cap, car, at, cut, c (inserted in that order), how many nodes have their character compared during the (failed) search for \"cup\"?",
+   "answer": 4,
+   "why": "c (equal → eq, next char), a (u > a → hi), u (equal → eq, next char), t (p &lt; t → lo, which is null): 4 nodes, then the search falls off."
+  }
+ ],
+ "B-13": [
+  {
+   "sec": 0,
+   "block": 1,
+   "type": "Definition: Comparison sort",
+   "kind": "mc",
+   "prompt": "A comparison sort may learn about the items ONLY through compare. Which step can a comparison sort never perform?",
+   "choices": [
+    "Swap two items",
+    "Copy an item into a temporary array",
+    "Ask whether a[i] &lt; a[j]",
+    "Use an item's value (e.g. its last digit) as an index into an array of buckets",
+    "Recurse on half of the array"
+   ],
+   "answer": 3,
+   "why": "Moving and copying items is fine; what defines a comparison sort is that its decisions come only from pairwise comparisons. Indexing by a key's value inspects the key itself, which only works for special key types (ints, strings)."
+  },
+  {
+   "sec": 0,
+   "block": 2,
+   "type": "Definition: Inversion",
+   "kind": "num",
+   "prompt": "How many inversions does [3, 1, 4, 1, 5, 9, 2, 6] have?",
+   "answer": 8,
+   "why": "Pairs i &lt; j with a[i] > a[j]: 3 > 1, 1, 2 (3); 4 > 1, 2 (2); 5 > 2 (1); 9 > 2, 6 (2) = 8. The two 1s are equal, so (1, 1) is NOT an inversion."
+  },
+  {
+   "sec": 0,
+   "block": 3,
+   "type": "Definition: Stable",
+   "kind": "text",
+   "prompt": "Records (name, age): (Dan, 19), (Ann, 20), (Eve, 19), (Bob, 20), (Cat, 19). First sort by name, then sort by age with a STABLE sort. List the names in the final order, separated by spaces.",
+   "answer": [
+    "Cat Dan Eve Ann Bob",
+    "Cat, Dan, Eve, Ann, Bob"
+   ],
+   "why": "After the name sort: Ann, Bob, Cat, Dan, Eve. The stable age sort keeps that order among equal ages: the 19s (Cat, Dan, Eve) then the 20s (Ann, Bob). Result: sorted by age, ties by name."
+  },
+  {
+   "sec": 0,
+   "block": 4,
+   "type": "Definition: In place",
+   "kind": "mc",
+   "prompt": "Which sorting procedure is NOT in place?",
+   "choices": [
+    "One that only swaps adjacent items and uses three int variables",
+    "One that recurses to depth log₂ N with O(1) extra variables per call",
+    "One that, at each step, copies the range being worked on into a new temporary array of the same length",
+    "One that repeatedly swaps a[i] with the minimum of a[i..]"
+   ],
+   "answer": 2,
+   "why": "In place means O(1) extra memory (O(log N) recursion is usually accepted). A temporary array as long as the range uses Θ(N) extra memory."
+  },
+  {
+   "sec": 1,
+   "block": 1,
+   "type": "Method: Selection sort traces and properties",
+   "kind": "list",
+   "prompt": "Selection sort (swap the FIRST minimum of a[i..] into position i) on [5, 2, 8, 1, 9, 3, 7, 4]. Give the array after 3 passes.",
+   "answer": [
+    1,
+    2,
+    3,
+    5,
+    9,
+    8,
+    7,
+    4
+   ],
+   "why": "Pass 0 swaps 1 with 5 (5 jumps far right); pass 1 finds 2 already in place (a swap with itself); pass 2 swaps 3 with 8. Prefix = the 3 smallest in final order; the rest is the leftover input with displaced items."
+  },
+  {
+   "sec": 2,
+   "block": 2,
+   "type": "Method: Counting insertion sort’s work",
+   "kind": "list",
+   "prompt": "Insertion sort (adjacent swaps) on [4, 1, 3, 9, 2, 7, 5]. Give [total swaps, total comparisons].",
+   "answer": [
+    8,
+    13
+   ],
+   "why": "Swaps = inversions K = 8 (4 > 1, 3, 2; 3 > 2; 9 > 2, 7, 5; 7 > 5). Comparisons = K + (N − 1) − (items that slid to index 0) = 8 + 6 − 1 = 13: only the 1 reaches the front, so its iteration has no failing comparison."
+  },
+  {
+   "sec": 2,
+   "block": 6,
+   "type": "Rule: Insertion sort and inversions",
+   "kind": "mc",
+   "prompt": "Insertion sort on N items. On which input family is it Θ(N²)?",
+   "choices": [
+    "Sorted except that the LAST item is the minimum",
+    "Every item is at most 10 positions from its sorted position",
+    "The two halves swapped: N/2 + 1, …, N, 1, …, N/2",
+    "Sorted except that the first 100 items are reversed",
+    "Already sorted"
+   ],
+   "answer": 2,
+   "why": "Runtime is Θ(N + K). Swapped halves: every item of the first half is inverted with every item of the second: K = N²/4. Last item minimum: K = N − 1; ≤ 10 away: K ≤ 10N; reversed first 100: K = 4950, a constant."
+  },
+  {
+   "sec": 3,
+   "block": 1,
+   "type": "Method: Heapsort traces",
+   "kind": "list",
+   "prompt": "Heapsort (0-indexed max-heap, bottom-up heapify, then sort-down) on [4, 10, 3, 5, 1, 8, 7]. Give the whole array after heapify and TWO sort-down steps.",
+   "answer": [
+    7,
+    5,
+    3,
+    4,
+    1,
+    8,
+    10
+   ],
+   "why": "Heapify gives [10, 5, 8, 4, 1, 3, 7] (sink 3 ↔ 8, then 4 ↔ 10 ↔ 5). Step 1: 10 ↔ 7, sink 7 ↔ 8. Step 2: 8 ↔ 3, sink 3 ↔ 7. The 2 largest sit sorted at the end; the front is a max-heap."
+  },
+  {
+   "sec": 4,
+   "block": 2,
+   "type": "Method: Mergesort snapshots",
+   "kind": "list",
+   "prompt": "Top-down mergesort (mid = (lo + hi)/2, sort left, sort right, merge) on [8, 3, 5, 1, 9, 2, 7, 4, 6, 0]. Give the array right after the 6th merge finishes.",
+   "answer": [
+    1,
+    3,
+    5,
+    8,
+    9,
+    2,
+    4,
+    7,
+    6,
+    0
+   ],
+   "why": "Merges in finishing order: [0,1], [0,2], [3,4], [0,4], [5,6], [5,7], … The 6th merges a[5..7] = 2, 7, 4 (after [5,6] sorted 2, 7) into 2, 4, 7; a[8..9] is still untouched."
+  },
+  {
+   "sec": 5,
+   "block": 2,
+   "type": "Method: Identifying a sort from a snapshot",
+   "kind": "mc",
+   "prompt": "Input [5, 2, 8, 1, 9, 3, 7, 4]. A sort is stopped partway and the array is [2, 5, 8, 1, 9, 3, 7, 4]. Which sorts could have produced this snapshot?",
+   "choices": [
+    "Only insertion sort",
+    "Only top-down mergesort",
+    "Either insertion sort (after 2 iterations) or top-down mergesort (after its first merge): ambiguous",
+    "Selection sort",
+    "Heapsort"
+   ],
+   "answer": 2,
+   "why": "Insertion: the first 3 input items sorted, rest untouched. Mergesort's first merge sorts a[0..1] → 2, 5 and leaves the rest, which also matches (8 untouched). Selection would put 1 first; heapsort would put large items at the end."
+  }
+ ],
+ "B-14": [
+  {
+   "sec": 0,
+   "block": 1,
+   "type": "Definition: Partition around pivot x",
+   "kind": "mc",
+   "prompt": "Which array is a correct partition around the pivot 5 (pivot position given)?",
+   "choices": [
+    "[3, 1, 6, 5, 9, 7, 8], pivot at index 3",
+    "[3, 5, 2, 5, 9, 7, 5], pivot at index 3",
+    "[3, 1, 2, 5, 4, 7, 8], pivot at index 3",
+    "[5, 3, 1, 2, 9, 7, 8], pivot at index 0",
+    "[3, 1, 2, 9, 5, 7, 8], pivot at index 4"
+   ],
+   "answer": 1,
+   "why": "Partition only needs everything left of the pivot ≤ 5 and everything right ≥ 5; the sides need not be sorted, and items EQUAL to the pivot may sit on either side. A has 6 on the left, C has 4 on the right, D has 1, 2, 3 right of it, E has 9 on the left."
+  },
+  {
+   "sec": 0,
+   "block": 3,
+   "type": "Method: 3-way list partition",
+   "kind": "list",
+   "prompt": "3-way list partition with pivot = leftmost item (keep arrival order within each group). Give the result for [5, 8, 2, 5, 9, 1, 5, 7, 3].",
+   "answer": [
+    2,
+    1,
+    3,
+    5,
+    5,
+    5,
+    8,
+    9,
+    7
+   ],
+   "why": "smaller (in arrival order) = 2, 1, 3; equal = 5, 5, 5; larger = 8, 9, 7. Every copy of the pivot is now in its final position; quicksort recurses only on the outer groups."
+  },
+  {
+   "sec": 1,
+   "block": 1,
+   "type": "Method: Hoare partition with pivot p = a[lo]",
+   "kind": "list",
+   "prompt": "Hoare partition with pivot p = a[lo] (L stops on items ≥ p, G stops on items ≤ p; swap and step both while L &lt; G; finally swap a[lo] with a[G]). Give the array afterwards for [6, 3, 9, 6, 1, 8, 2, 7, 6].",
+   "answer": [
+    1,
+    3,
+    6,
+    2,
+    6,
+    8,
+    6,
+    7,
+    9
+   ],
+   "why": "L stops at 9 (idx 2), G at the 6 in idx 8: swap. L stops at the 6 in idx 3, G at 2 (idx 6): swap. L stops at 8 (idx 5), G at 1 (idx 4): crossed. Swap the pivot with a[4]. Copies of 6 end up on BOTH sides; the returned index is 4."
+  },
+  {
+   "sec": 1,
+   "block": 4,
+   "type": "Rule: Why stop on equal items",
+   "kind": "num",
+   "prompt": "Hoare partition (stopping on items equal to the pivot) on an array of NINE equal items [5, 5, 5, 5, 5, 5, 5, 5, 5]. At which index does the pivot end up?",
+   "answer": 4,
+   "why": "Both pointers stop on every equal item and swap, so they move inward in lockstep and meet in the middle: the pivot lands at index 4 and the halves are balanced, keeping all-equal input Θ(N log N)."
+  },
+  {
+   "sec": 2,
+   "block": 2,
+   "type": "Method: Spotting worst-case inputs",
+   "kind": "mc",
+   "prompt": "Quicksort with leftmost pivot and the 3-way list partition (arrival order kept). Which input of size 8 is NOT a worst case?",
+   "choices": [
+    "1 2 3 4 5 6 7 8",
+    "8 7 6 5 4 3 2 1",
+    "1 8 2 7 3 6 4 5",
+    "4 1 2 3 5 6 7 8",
+    "8 1 7 2 6 3 5 4"
+   ],
+   "answer": 3,
+   "why": "Worst case needs the pivot to be the min or max of its subarray at EVERY level: sorted, reversed and both zig-zags qualify (28 = 8·7/2 comparisons). In 4 1 2 3 5 6 7 8 the first pivot 4 splits off 3 items on the left."
+  },
+  {
+   "sec": 2,
+   "block": 5,
+   "type": "Rule: Why expected Θ(N log N)",
+   "kind": "tf",
+   "prompt": "True or false: if every partition split the array 1% / 99%, quicksort would still run in Θ(N log N).",
+   "answer": true,
+   "why": "Along any path the size shrinks by a factor 99/100 per level, so the depth is log_{100/99} N = Θ(log N) (a big constant), with Θ(N) partition work per level."
+  },
+  {
+   "sec": 3,
+   "block": 1,
+   "type": "Method: Quickselect traces",
+   "kind": "list",
+   "prompt": "Quickselect with the 3-way list partition (pivot = leftmost) for index k = 4 (0-based) in [6, 3, 9, 1, 8, 2, 7, 5, 4]. Give [the answer, the number of partition calls].",
+   "answer": [
+    5,
+    3
+   ],
+   "why": "Round 1, pivot 6: smaller = 3 1 2 5 4 (5 items), k = 4 is inside → keep k. Round 2, pivot 3: smaller 1 2, equal 3, larger 5 4; k = 4 ≥ 3 → larger with k = 4 − 3 = 1. Round 3, pivot 5: smaller 4, equal 5; k = 1 → 5."
+  },
+  {
+   "sec": 3,
+   "block": 4,
+   "type": "Rule: Quickselect runtime",
+   "kind": "list",
+   "prompt": "Quickselect with leftmost pivot on the sorted array [1, 2, …, 9]. Give [partition calls to find k = 0 (the minimum), partition calls to find k = 8 (the maximum)].",
+   "answer": [
+    1,
+    9
+   ],
+   "why": "k = 0: the first pivot 1 lands at index 0 = k: one call. k = 8: each pivot is the minimum, removing one item per call: 9 calls, Θ(N²) total work. Same algorithm, same input, very different cost."
+  },
+  {
+   "sec": 4,
+   "block": 1,
+   "type": "Rule: Ω(N log N) for comparison sorts",
+   "kind": "tf",
+   "prompt": "True or false: the Ω(N log N) lower bound means every comparison sort needs Ω(N log N) comparisons on EVERY input of size N.",
+   "answer": false,
+   "why": "It bounds the WORST case: some input forces ≥ log₂(N!) comparisons. Insertion sort uses only N − 1 comparisons on sorted input."
+  },
+  {
+   "sec": 4,
+   "block": 2,
+   "type": "Method: Using the bound in numbers",
+   "kind": "num",
+   "prompt": "What is the minimum worst-case number of comparisons needed to sort 7 items with a comparison sort, according to the decision-tree bound?",
+   "answer": 13,
+   "why": "⌈log₂ 7!⌉ = ⌈log₂ 5040⌉ = ⌈12.3⌉ = 13 (2¹² = 4096 &lt; 5040 ≤ 8192 = 2¹³). A claim of sorting any 7 items with 12 comparisons is disproved."
+  },
+  {
+   "sec": 5,
+   "block": 1,
+   "type": "Method: Counting sort for keys 0 … R−1",
+   "kind": "list",
+   "prompt": "Counting sort with keys 0…3 on (key, name): (3, a), (1, b), (3, c), (0, d), (1, e), (2, f), (0, g). Give the starting position of each key 0, 1, 2, 3 (running sums).",
+   "answer": [
+    0,
+    2,
+    4,
+    5
+   ],
+   "why": "Counts = [2, 2, 1, 2]; starts = [0, 2, 4, 5]. Scanning left to right then places d, g at 0, 1; b, e at 2, 3; f at 4; a, c at 5, 6: d g b e f a c (stable)."
+  },
+  {
+   "sec": 5,
+   "block": 4,
+   "type": "Rule: Cost",
+   "kind": "mc",
+   "prompt": "You must sort N = 1000 ints whose values range over 0 … 10⁹ − 1. Why is counting sort a bad idea here?",
+   "choices": [
+    "It is not stable",
+    "It only works for strings",
+    "Its Θ(N + R) time and space with R = 10⁹ dwarfs N log N ≈ 10⁴",
+    "It needs Θ(N²) comparisons",
+    "It cannot handle duplicate keys"
+   ],
+   "answer": 2,
+   "why": "Counting sort is excellent when R = O(N); here the count array alone has a billion entries."
+  },
+  {
+   "sec": 6,
+   "block": 1,
+   "type": "Method: Radix sort traces",
+   "kind": "text",
+   "prompt": "LSD radix sort on [cab, abc, bca, bac, cba, acb, aab, bba]: run the first TWO passes (stable, by the last character, then by the middle character). Write the array, separated by spaces.",
+   "answer": [
+    "cab aab bac cba bba abc bca acb",
+    "cab, aab, bac, cba, bba, abc, bca, acb"
+   ],
+   "why": "Pass 1 by last char: a: bca, cba, bba; b: cab, aab; c: abc, bac, acb (arrival order kept). Pass 2 stably by middle char: a: cab, aab, bac; b: cba, bba, abc; c: bca, acb. Items are now sorted by their last two characters, and ties (cab/aab, cba/bba) keep their pass-1 order: they are NOT yet alphabetical."
+  },
+  {
+   "sec": 6,
+   "block": 3,
+   "type": "Rule: LSD cost",
+   "kind": "num",
+   "prompt": "LSD radix sort on N 64-bit integers, using digits of 16 bits (R = 2¹⁶). How many counting-sort passes are needed?",
+   "answer": 4,
+   "why": "W = 64 / 16 = 4 digits, each pass is a counting sort Θ(N + R): Θ(W(N + R)) = Θ(4(N + 65536)), linear in N for large N."
+  }
+ ],
+ "B-15": [
+  {
+   "sec": 0,
+   "block": 1,
+   "type": "Definition: Code",
+   "kind": "num",
+   "prompt": "An alphabet has R = 27 symbols. Using a fixed-length code with the fewest bits per symbol, how many bits does a 200-symbol message take?",
+   "answer": 1000,
+   "why": "Fixed-length codes need ⌈log₂ 27⌉ = 5 bits per symbol (4 bits give only 16 codewords). 200 × 5 = 1000 bits."
+  },
+  {
+   "sec": 0,
+   "block": 2,
+   "type": "Definition: Prefix-free code",
+   "kind": "mc",
+   "prompt": "Which code is NOT prefix-free?",
+   "choices": [
+    "{00, 01, 10, 110, 111}",
+    "{1, 01, 001, 000}",
+    "{10, 11, 010, 011, 00}",
+    "{0, 10, 101, 111}",
+    "{110, 111, 10, 0}"
+   ],
+   "answer": 3,
+   "why": "10 is the start of 101, so after reading 10 the decoder cannot tell whether the symbol is complete. In every other set no codeword begins another."
+  },
+  {
+   "sec": 0,
+   "block": 4,
+   "type": "Method: Decoding and checking prefix-freeness",
+   "kind": "text",
+   "prompt": "Code: a = 0, b = 10, c = 110, d = 111. Decode 1101001110110.",
+   "answer": [
+    "cbadac"
+   ],
+   "why": "Read bits until the buffer equals a codeword: 110 → c, 10 → b, 0 → a, 111 → d, 0 → a, 110 → c. No bits are left over, so the message is valid."
+  },
+  {
+   "sec": 1,
+   "block": 1,
+   "type": "Method: Huffman’s algorithm",
+   "kind": "num",
+   "prompt": "Frequencies: a 10, b 15, c 30, d 16, e 29 (100 symbols in all). How many bits does the Huffman encoding of the whole message take?",
+   "answer": 225,
+   "why": "Merge 10 + 15 = 25; then 16 + 25 = 41; then 29 + 30 = 59; then 41 + 59. Lengths: a, b → 3; c, d, e → 2. Total 3·10 + 3·15 + 2·(30 + 16 + 29) = 225 bits (vs 300 for a fixed 3-bit code)."
+  },
+  {
+   "sec": 1,
+   "block": 4,
+   "type": "Rule: Huffman is optimal",
+   "kind": "tf",
+   "prompt": "True or false: for frequencies a 1, b 1, c 2, d 2, every way of breaking ties in Huffman's algorithm gives the same codeword LENGTHS.",
+   "answer": false,
+   "why": "After merging a + b (2) there is a three-way tie at weight 2. Merging (ab) with c gives lengths 3, 3, 2, 1; merging c with d gives 2, 2, 2, 2. Both cost 12: Huffman is optimal in total cost, not unique in lengths."
+  },
+  {
+   "sec": 2,
+   "block": 1,
+   "type": "Rule: No universal compressor",
+   "kind": "mc",
+   "prompt": "A startup claims its lossless compressor shrinks EVERY 1000-bit file by at least one bit. Why is this impossible?",
+   "choices": [
+    "Compression always loses some information",
+    "There are 2¹⁰⁰⁰ inputs but only 2¹⁰⁰⁰ − 1 bit strings shorter than 1000 bits, so two inputs would share an output",
+    "Huffman coding is already optimal",
+    "Decompression would take too long",
+    "It is possible if the compressor is large enough"
+   ],
+   "answer": 1,
+   "why": "A lossless compressor must be one-to-one. The number of strings of lengths 0 … 999 is 2¹⁰⁰⁰ − 1 &lt; 2¹⁰⁰⁰ (pigeonhole). Huffman's optimality is only among symbol-by-symbol prefix codes."
+  },
+  {
+   "sec": 2,
+   "block": 2,
+   "type": "Method: Pigeonhole counting for compression",
+   "kind": "num",
+   "prompt": "A lossless compressor maps 20-bit inputs to outputs. At most how many of the 2²⁰ inputs can it map to outputs of at most 10 bits?",
+   "answer": 2047,
+   "why": "Strings of length 0, 1, …, 10: 1 + 2 + ⋯ + 2¹⁰ = 2¹¹ − 1 = 2047. One-to-one means at most 2047 inputs can get such short outputs; the remaining 1,046,529 inputs cannot."
+  },
+  {
+   "sec": 2,
+   "block": 5,
+   "type": "Rule: Compression model",
+   "kind": "mc",
+   "prompt": "A 10 MB image is \"compressed\" to 100 bytes, but only by a 50 MB decompressor that was built specifically for that image. Under the compression model, how big is the compressed representation?",
+   "choices": [
+    "100 bytes",
+    "About 50 MB: the bits plus the decoder that turns them back into the image",
+    "10 MB",
+    "Zero: the decompressor already contains the image",
+    "It cannot be measured"
+   ],
+   "answer": 1,
+   "why": "A compressed file is useful only together with its decompressor: size = bits + decoder. 100 bytes + 50 MB is bigger than the original 10 MB, so this is no compression at all."
+  },
+  {
+   "sec": 3,
+   "block": 1,
+   "type": "Definition: Complexity",
+   "kind": "mc",
+   "prompt": "By the definition \"anything about a system's structure that makes it hard to understand or modify\", which of these is NOT complexity?",
+   "choices": [
+    "Changing the date format requires edits in 12 files",
+    "A method silently depends on another class being initialized first",
+    "The program takes 3 seconds to sort a large file",
+    "A developer must read 5 classes to understand one feature",
+    "Nobody knows which code must change to add a feature"
+   ],
+   "answer": 2,
+   "why": "Slowness is a performance property, not a structural property that makes the code hard to understand or change. The others are change amplification, hidden dependencies, cognitive load and unknown unknowns."
+  },
+  {
+   "sec": 4,
+   "block": 1,
+   "type": "Definition: Module depth",
+   "kind": "mc",
+   "prompt": "Which module is the DEEPEST?",
+   "choices": [
+    "A class with getX/setX for each of its 12 fields and nothing else",
+    "A file API with open, read, write, close that hides disk blocks, caching, permissions and scheduling",
+    "A method <code>addItem(list, x)</code> whose body is <code>list.add(x)</code>",
+    "An interface with 40 configuration methods wrapping a 50-line implementation",
+    "A wrapper that renames each method of another class"
+   ],
+   "answer": 1,
+   "why": "Depth = functionality hidden relative to interface size. Four simple calls hiding a huge amount of machinery is deep; getters/setters, pass-throughs and renamings have interfaces as complex as what they hide."
+  },
+  {
+   "sec": 4,
+   "block": 2,
+   "type": "Method: Judging a module",
+   "kind": "mc",
+   "prompt": "A <code>Library</code> class exposes <code>getBooksArrayList()</code>, and callers sort, filter and add to that ArrayList directly. What is the main problem?",
+   "choices": [
+    "The module is deep, which is good",
+    "The design decision \"books are stored in an ArrayList\" leaks to every caller: the module is shallow and the data layout cannot change without editing them",
+    "ArrayList is too slow",
+    "There is no problem as long as it is documented",
+    "Callers should use a LinkedList instead"
+   ],
+   "answer": 1,
+   "why": "Callers now depend on the representation, and the class hides almost nothing. Offering operations such as addBook or booksBy(author) would hide the layout in one place."
+  },
+  {
+   "sec": 4,
+   "block": 5,
+   "type": "Definition: Information hiding / leakage",
+   "kind": "mc",
+   "prompt": "Two classes, <code>Loader</code> and <code>Saver</code>, each contain their own code for the same CSV file format. The format gains a new column. What is this an example of?",
+   "choices": [
+    "Information hiding",
+    "Information leakage, causing change amplification (both classes must change)",
+    "A deep module",
+    "Good separation of concerns because loading and saving differ",
+    "Unavoidable complexity"
+   ],
+   "answer": 1,
+   "why": "One design decision (the file format) is reflected in two modules, so a single change must be made in both. Putting the format in one module (e.g. a CsvFormat class used by both) hides it."
+  }
+ ]
+}
