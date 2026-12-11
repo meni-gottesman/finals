@@ -196,6 +196,7 @@ details.fold>summary::before{content:"›";display:inline-block;width:14px;color
 .tag{border-radius:6px;font-weight:600;background:var(--bg);color:var(--muted)}
 .step2{font-family:var(--sans);font-weight:500}
 .q{font-size:1.05rem;line-height:1.65}
+.part{border-top:1px solid var(--rule);padding-top:10px;margin-top:12px}.plabel{font-weight:500}
 .tprog{display:grid;grid-template-columns:1fr 1fr auto;gap:14px;align-items:end;margin:14px 0 6px}.tprog .meter{display:block}.tprog small{display:block;font-size:.74rem;color:var(--muted);margin-top:5px}
 .tprog .streak{text-align:right;line-height:1.1}.tprog .streak b{font-size:1.3rem;font-weight:650}.tprog .streak small{margin-top:0}
 .qhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 6px}.qhead>div{margin:0!important}.qhead .ghostlink{margin-left:auto;padding:0}
@@ -401,7 +402,11 @@ function whereHTML(Q){ if(!Q||!Q.unit) return ''; const k=secOf(Q), D=CONTENT[Q.
 function mqSpec(u,ty,qi){ const f=FASTD[u+'|'+ty]; if(!f||!(f.quiz||[]).length) return null; return {mq:1,u,ty,i:qi!=null&&f.quiz[qi]?qi:makeRng(seed()).int(0,f.quiz.length-1),s1:seed()}; }
 function mqQ(sp){ const f=FASTD[sp.u+'|'+sp.ty], qz=f&&(f.quiz||[])[sp.i]; if(!qz) return null;
   return {kind:'mc',prompt:`${qz.q}`,choices:qz.choices,answer:qz.answer,order:makeRng(sp.s1).shuffle(qz.choices.map((c,i)=>i)),solution:`${qz.why}${methodsHTML(f)}`,unit:sp.u,type:MQP+sp.ty,gen:null,mq:1}; }
-function qFrom(sp){ if(!sp) return null; if(sp.pz) return pzFrom(sp); if(sp.syn) return synQ(sp); if(sp.mq) return mqQ(sp); const g=(G[sp.u]||[]).find(x=>x.id===sp.g); if(!g) return null;
+function hpQ(sp){ const D=CONTENT[sp.u], h=D&&D.hard[sp.hi], P=PARTS[sp.u+'#'+sp.hi]; if(!h||!P||!(P.parts||[]).length) return null;
+  const parts=P.parts.map((p,i)=>Object.assign({},p,{prompt:p.label||'',order:p.kind==='mc'?makeRng((sp.s1||1)+i).shuffle(p.choices.map((c,k)=>k)):undefined}));
+  return {kind:'hp',unit:sp.u,sec:P.sec,type:'Exam problem: '+plain(h.title),prompt:`<div class="lesson">${blocks(h.prompt)}</div>`,parts,solution:`<div><b>Answer:</b> ${h.answer}</div><div class="lesson">${blocks(h.solution)}</div>`,gen:null,full:1}; }
+function pfQ(sp){ const it=(PROOFS[sp.u]||[])[sp.i]; if(!it) return null; return {kind:'mc',unit:sp.u,sec:it.sec,type:it.type||'Proof',prompt:it.prompt,choices:it.choices,answer:it.answer,order:makeRng(sp.s1).shuffle(it.choices.map((c,k)=>k)),solution:it.why||'',gen:null,full:1}; }
+function qFrom(sp){ if(!sp) return null; if(sp.hp) return hpQ(sp); if(sp.pf) return pfQ(sp); if(sp.pz) return pzFrom(sp); if(sp.syn) return synQ(sp); if(sp.mq) return mqQ(sp); const g=(G[sp.u]||[]).find(x=>x.id===sp.g); if(!g) return null;
   try{ const Q=g.make(makeRng(sp.s1)); if(!Q||!Q.prompt) return null; Q.gen=g.id; Q.unit=sp.u; Q.type=g.type; if(Q.kind==='mc') Q.order=makeRng(sp.s2).shuffle(Q.choices.map((c,i)=>i)); return Q; }catch(e){ return null; } }
 function makeSpec(u,type,gid){ let gs=(G[u]||[]).filter(g=>gid?g.id===gid:(!type||g.type===type)); if(!gs.length) gs=(G[u]||[]).filter(g=>!type||g.type===type); if(!gs.length) return null;
   for(let i=0;i<25;i++){ const g=makeRng(seed()).pick(gs), sp={u,g:g.id,s1:seed(),s2:seed()}; if(qFrom(sp)) return sp; } return null; }
@@ -410,11 +415,12 @@ const LOGKEY=KEY+'-log'; let LOG=[]; try{ LOG=JSON.parse(localStorage.getItem(LO
 function logAns(r){ r.at=new Date().toISOString(); r.day=today(); LOG.push(r); if(DEAD) return;
   for(let i=0;i<6;i++){ try{ localStorage.setItem(LOGKEY,JSON.stringify(LOG)); return; }catch(e){ LOG.splice(0,Math.ceil(LOG.length*0.1)); } } }
 const ansStr=v=>{ if(v==null) return ''; const x=typeof v==='string'?v:JSON.stringify(v); return x.length>1500?x.slice(0,1500)+'…':x; };
-function exportAnswers(){ const blob=new Blob([JSON.stringify({exported:new Date().toISOString(),answers:LOG,stats:S.stat||{},mistakes:S.err,notes:S.notes,done:S.done},null,1)],{type:'application/json'});
+function exportAnswers(){ const blob=new Blob([JSON.stringify({exported:new Date().toISOString(),answers:LOG,disputes:S.disputes||[],stats:S.stat||{},mistakes:S.err,notes:S.notes,done:S.done},null,1)],{type:'application/json'});
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='finals-answers-'+today()+'.json'; document.body.appendChild(a); a.click(); a.remove(); }
 // ----- fastest exam method per question type (content/fast-<course>.json) -----
 var FASTD={}, FASTLOADED=false; const FASTREADY=window.FASTREADY_=Promise.all(['54','55','B'].map(c=>fetch('content/fast-'+c+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>Object.assign(FASTD,j)).catch(()=>{}))).then(()=>{ FASTLOADED=true; });
 const fastFor=Q=>Q&&FASTD[Q.unit+'|'+Q.type];
+var PARTS={}, PROOFS={}; const EXTRAREADY=Promise.all(['parts-54','parts-55','parts-B','proofs'].map(f=>fetch('content/'+f+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{ if(f==='proofs') Object.assign(PROOFS,j); else Object.assign(PARTS,j); }).catch(()=>{})));
 function methodsHTML(f){ if(!f) return ''; const M=f.methods||[], b=f.best;
   return `<div class="note info small" style="margin-top:10px"><b>Ways to solve this</b>${M.length?` · ${M.length} methods, best: <b>${M[b]?M[b].name:''}</b>`:''}
     ${M.length?`<ol style="margin:6px 0 4px 18px;padding:0">${M.map((m,k)=>`<li>${k===b?'<b>★ '+m.name+' (optimal)</b>':'<b>'+m.name+'</b>'}: ${m.how}${m.when?`<br><span class="muted"><b>${k===b?'When it’s best':'Why it’s less optimal'}:</b> ${m.when}</span>`:''}</li>`).join('')}</ol>`:''}
@@ -661,10 +667,14 @@ function repair(c){ chrome('',false); const due=dueErr(c);
   focusMain(); }
 function redoHard(h){ const t=byKey['H:'+h.unit]; if(!t) return; const k=t.key+'|'+h.idx; delete S.hrev[k]; delete S.hans[k]; h.redo=true;
   if(S.done[t.key]){ S.redoH=S.redoH||{}; S.redoH[t.key]=1; } S.stage[t.key]='work'; S.hp[t.key]=h.idx; S.open=t.key; S.course=t.c; save(); VIEW='task'; render(); }
-function subReqsFor(u,i){ const D=CONTENT[u]; if(!D||!D.lesson[i]||/not on the final/i.test(D.lesson[i].title)) return []; const types=secTypes(u,i);
+function extraReqs(u,i){ const D=CONTENT[u]; const hp=(D.hard||[]).map((h,hi)=>({h,hi})).filter(x=>{ const P=PARTS[u+'#'+x.hi]; return P&&P.sec===i&&(P.parts||[]).length; }).map(x=>({unit:u,type:'Exam problem: '+plain(x.h.title),hp:true,hi:x.hi,gid:'hp'+x.hi,need:1}));
+  const pf=(PROOFS[u]||[]).map((it,pi)=>({it,pi})).filter(x=>x.it.sec===i).map(x=>({unit:u,type:(x.it.type||'Proof')+' #'+(x.pi+1),pf:true,pi:x.pi,gid:'pf'+x.pi,need:1}));
+  return hp.concat(pf); }
+function subReqsFor(u,i){ const base=subReqsBase(u,i); if(!base.length&&!(CONTENT[u]&&CONTENT[u].lesson[i]&&!/not on the final/i.test(CONTENT[u].lesson[i].title))) return base; return base.concat(extraReqs(u,i)); }
+function subReqsBase(u,i){ const D=CONTENT[u]; if(!D||!D.lesson[i]||/not on the final/i.test(D.lesson[i].title)) return []; const types=secTypes(u,i);
   if(types.length) return types.map(ty=>({unit:u,type:ty,need:2})).concat((G[u]||[]).filter(g=>g.level==='hard'&&types.includes(g.type)).map(g=>({unit:u,type:g.type,need:1,gid:g.id}))).concat(types.filter(ty=>((FASTD[u+'|'+ty]||{}).quiz||[]).length).map(ty=>({unit:u,type:MQP+ty,need:1,mq:ty})));
   const pool=synPool(u,i); return makeRng(hashStr('L:'+u+i)).sample(pool.map((p,j)=>j),Math.min(8,pool.length)).map(j=>({unit:u,type:pool[j].t==='tf'?'True/False traps':(pool[j].t==='def'?'Definitions':'Recall'),need:1,syn:true,k:i,j,gid:'syn'+i+'.'+j})); }
-function specFor(r){ return r.pz?{pz:1,u:r.unit,pi:r.pi,s1:seed()}:r.syn?{syn:1,u:r.unit,k:r.k,j:r.j,s1:seed()}:r.mq?mqSpec(r.unit,r.mq,r.qi):(makeSpec(r.unit,r.type,r.gid)||makeSpec(r.unit,r.type)); }
+function specFor(r){ return r.hp?{hp:1,u:r.unit,hi:r.hi,s1:seed()}:r.pf?{pf:1,u:r.unit,i:r.pi,s1:seed()}:r.pz?{pz:1,u:r.unit,pi:r.pi,s1:seed()}:r.syn?{syn:1,u:r.unit,k:r.k,j:r.j,s1:seed()}:r.mq?mqSpec(r.unit,r.mq,r.qi):(makeSpec(r.unit,r.type,r.gid)||makeSpec(r.unit,r.type)); }
 // ===== The Run: every sub-chapter from the very start, in order, cumulative; it stops at your first miss =====
 function runFlat(c){ const out=[]; unitsOf(c).forEach(u=>{ for(let k=0;k<nSubs(u);k++) out.push({u,k}); }); return out; }
 function runState(c){ S.gx=S.gx||{}; return S.gx[c]=S.gx[c]||{i:0,reqs:null,streak:{},q:null,n:0,run:0,best:0,stop:null,redo:[],cleared:0}; }
@@ -701,7 +711,7 @@ async function runView(c){ VIEW='run'; chrome('',false); const g=runState(c), fl
     ${g.focus?`<div class="note warn small"><b>Proving a weak spot</b> · ${esc(g.focus.r.type)} · ${g.focus.got}/${g.focus.need} in a row</div>`:''}
     ${g.redo.length?`<div class="note warn small">Re-clearing ${esc(plain(CONTENT[flat[g.redo[0]].u].lesson[flat[g.redo[0]].k].title))}</div>`:''}
     <div class="qhead">${g.q.focus?'<span class="tag">Weak spot</span>':(g.q.review?'<span class="tag">From earlier</span>':'')}${g.q.focus||g.q.review?whereHTML(Q):`<span class="small muted">${esc(Q.type||'')}</span>`}<button class="ghostlink" id="gstudy">Study this sub-chapter</button></div>
-    <form id="gf"><div class="q">${Q.prompt}</div>${Q.kind==='pz'?(()=>{ const pick=g.q.pick||[]; return `<p class="small muted">Tap the lines in order; leave the wrong ones out. Tap a chosen line to remove it.</p><div class="pz ans ${Q.code?'code':''}" id="gpa">${pick.map((k,i)=>`<button type="button" data-j="${i}">${Q.code?esc(unent(Q.all[k])):Q.all[k]}</button>`).join('')||'<span class="small muted" style="padding:8px">Nothing yet.</span>'}</div><div class="pz ${Q.code?'code':''}" id="gpl">${Q.order.filter(k=>!pick.includes(k)).map((k,pp)=>`<button type="button" data-p="${pp}">${Q.code?esc(unent(Q.all[k])):Q.all[k]}</button>`).join('')}</div>`; })():inputHTML(Q,'ga',g.q.answered?g.q.v:g.q.draft)}<button class="btn" id="gsub" type="submit">Submit</button></form><div id="gfb"></div>
+    <form id="gf"><div class="q">${Q.prompt}</div>${Q.kind==='hp'?Q.parts.map((p,i)=>`<div class="part"><div class="plabel">${p.label}</div>${inputHTML(p,'gp'+i,(g.q.pv||[])[i])}</div>`).join(''):Q.kind==='pz'?(()=>{ const pick=g.q.pick||[]; return `<p class="small muted">Tap the lines in order; leave the wrong ones out. Tap a chosen line to remove it.</p><div class="pz ans ${Q.code?'code':''}" id="gpa">${pick.map((k,i)=>`<button type="button" data-j="${i}">${Q.code?esc(unent(Q.all[k])):Q.all[k]}</button>`).join('')||'<span class="small muted" style="padding:8px">Nothing yet.</span>'}</div><div class="pz ${Q.code?'code':''}" id="gpl">${Q.order.filter(k=>!pick.includes(k)).map((k,pp)=>`<button type="button" data-p="${pp}">${Q.code?esc(unent(Q.all[k])):Q.all[k]}</button>`).join('')}</div>`; })():inputHTML(Q,'ga',g.q.answered?g.q.v:g.q.draft)}<button class="btn" id="gsub" type="submit">Submit</button></form><div id="gfb"></div>
     <details class="fold"><summary><b>Scratch work</b></summary><textarea class="in" id="gscr" style="min-height:120px">${esc(g.q.scr||'')}</textarea></details></div></div>`;
   $('gstudy').onclick=()=>studySection(c,fx.u,fx.k);
   if(c==='B') codeEditor($('gscr')); $('gscr').oninput=()=>{ g.q.scr=$('gscr').value; save(); };
@@ -719,33 +729,37 @@ async function runView(c){ VIEW='run'; chrome('',false); const g=runState(c), fl
     $('gn').onclick=()=>{ g.q=null; save(); runView(c); window.scrollTo(0,0); }; if(!$('gn').disabled) $('gn').focus(); };
   // first attempt decides credit; later attempts only unlock the explanation
   const score=(ok,v)=>{ g.q.firstOk=ok; g.n++;
-    if(g.q.focus&&g.focus){ if(ok){ g.focus.got+=guessable(Q)&&!Q.mq?0.5:1; if(g.focus.got>=g.focus.need) g.focus=null; } else g.focus.got=0; }
+    if(g.q.focus&&g.focus){ if(ok){ g.focus.got+=guessable(Q)&&!Q.mq&&!Q.full?0.5:1; if(g.focus.got>=g.focus.need) g.focus=null; } else g.focus.got=0; }
     if(g.fin&&!g.complete){ if(ok&&!g.q.focus){ g.fin.n++; if(g.fin.n>=g.fin.need&&!g.focus) g.complete=today(); } else if(!ok) g.fin.n=0; }
     if(ok){ g.run++; g.best=Math.max(g.best,g.run);
-      if(!g.q.review&&!g.q.focus){ g.streak[g.q.rk]=(g.streak[g.q.rk]||0)+(guessable(Q)&&!Q.mq?0.5:1);
+      if(!g.q.review&&!g.q.focus){ g.streak[g.q.rk]=(g.streak[g.q.rk]||0)+(guessable(Q)&&!Q.mq&&!Q.full?0.5:1);
         const rk2=x=>x.unit+'|'+x.type+'|'+(x.gid||'');
         if(g.reqs&&g.reqs.every(x=>(g.streak[rk2(x)]||0)>=x.need)){ const x=flat[g.q.seg]; S.subok=S.subok||{}; S.subok['L:'+x.u+'|'+x.k]=1; S.tok=S.tok||{}; S.tok[x.u+'|'+x.k]=1; g.cleared++;
           if(D&&CARDSEC[x.u]&&Array.from({length:nSubs(x.u)},(_,k)=>S.subok['L:'+x.u+'|'+k]).every(Boolean)&&byKey['L:'+x.u]&&!isDone(byKey['L:'+x.u])) markDone(byKey['L:'+x.u]);
           if(g.redo.length&&g.redo[0]===g.q.seg) g.redo.shift(); else g.i=Math.max(g.i,g.q.seg+1); g.reqs=null; g.streak={}; } } }
-    else { if(Q.kind!=="pz") logMiss(Q); g.run=0; const x=g.q.review||flat[g.q.seg];
+    else { if(Q.kind!=="pz"&&Q.kind!=="hp"&&Q.gen) logMiss(Q); g.run=0; const x=g.q.review||flat[g.q.seg];
       const rq=g.q.focus&&g.focus?g.focus.r:(g.q.review?{unit:x.u,type:Q.type,mq:Q.mq?Q.type.slice(MQP.length):undefined,gid:Q.gen&&!Q.mq?undefined:undefined}:((g.reqs||[]).find(y=>y.unit+'|'+y.type+'|'+(y.gid||'')===g.q.rk)||{unit:x.u,type:Q.type}));
-      g.focus={r:rq,review:g.q.review,got:0,need:Q.kind==='pz'?2:3};
+      g.focus={r:rq,review:g.q.review,got:0,need:Q.kind==='pz'?2:(Q.kind==='hp'?1:3)};
       if(g.q.review){ delete (S.subok||{})['L:'+x.u+'|'+x.k]; delete (S.tok||{})[x.u+'|'+x.k]; if(S.done['L:'+x.u]){ delete S.done['L:'+x.u]; } const fi=flat.findIndex(y=>y.u===x.u&&y.k===x.k); if(fi>=0&&!g.redo.includes(fi)) g.redo.unshift(fi); }
       if(!g.q.review&&g.streak[g.q.rk]) g.streak[g.q.rk]=0; }
   };
   if(g.q.answered) return after();
   // forfeit: show me the explanation (counts as a miss)
   $('gf').insertAdjacentHTML('beforeend',`<button type="button" class="ghostlink" id="gff" style="display:block;margin-top:10px">I don’t know: show me the explanation (counts as missed)</button>`);
-  $('gff').onclick=()=>{ if(!g.q.tries) score(false,null); g.q.forfeit=true; g.q.answered=true; if(Q.kind==='pz') g.q.fixed=true; save(); after(); };
+  $('gf').insertAdjacentHTML('beforeend',`<button type="button" class="ghostlink small" id="gdis" style="display:block;color:var(--muted)">Think the answer key is wrong? Report it</button>`);
+  $('gdis').onclick=()=>{ S.disputes=S.disputes||[]; S.disputes.push({at:new Date().toISOString(),u:Q.unit,type:Q.type,spec:g.q.sp,q:plain(Q.prompt).slice(0,500),given:ansStr(g.q.v),key:ansStr(Q.answer)}); save(); $('gdis').outerHTML='<p class="small muted">Reported. It’s in your answer export (Readiness → Download all my answers); send it to me and I’ll check it.</p>'; };
+  $('gff').onclick=()=>{ if(!g.q.tries) score(false,null); g.q.forfeit=true; g.q.answered=true; if(Q.kind==='pz'||Q.kind==='hp') g.q.fixed=true; save(); after(); };
   if(g.q.tries&&!g.q.answered) $('gfb').innerHTML=`<div class="fb bad"><b>Not right.</b> Try again, or show the explanation. No credit for this one now: it already counts as a miss.</div>`;
-  $('gf').onsubmit=e=>{ e.preventDefault(); const v=Q.kind==='pz'?(g.q.pick||[]):readInput(Q,'ga'); if(v==null||g.q.answered||(Q.kind==='pz'&&!v.length)) return;
-    const ok=Q.kind==='pz'?(v.length===Q.lines.length&&v.every((k,i)=>k===i)):grade(Q,v);
+  $('gf').onsubmit=e=>{ e.preventDefault(); const v=Q.kind==='pz'?(g.q.pick||[]):Q.kind==='hp'?Q.parts.map((p,i)=>readInput(p,'gp'+i)):readInput(Q,'ga'); if(Q.kind==='hp'&&v.some(x=>x==null)) { $('gfb').innerHTML='<div class="fb bad">Answer every part first.</div>'; return; } if(v==null||g.q.answered||(Q.kind==='pz'&&!v.length)) return;
+    const ok=Q.kind==='pz'?(v.length===Q.lines.length&&v.every((k,i)=>k===i)):Q.kind==='hp'?Q.parts.every((p,i)=>v[i]!=null&&grade(p,v[i])):grade(Q,v);
+    if(Q.kind==='hp'){ g.q.pv=v; g.q.partsRight=Q.parts.filter((p,i)=>v[i]!=null&&grade(p,v[i])).length; }
     if(Q.kind==='pz') logAns({ctx:'run'+(g.q.tries?' retry':''),u:Q.unit,ty:Q.type,q:plain(Q.prompt).slice(0,300),a:ansStr(v.map(k=>plain(unent(Q.all[k])))),ok});
+    else if(Q.kind==='hp'){ logAns({ctx:'run'+(g.q.tries?' retry':''),u:Q.unit,ty:Q.type,q:plain(Q.prompt).slice(0,300),a:ansStr(v),ok}); if(!g.q.tries){ S.stat=S.stat||{}; const e=S.stat[Q.unit+'|'+Q.type]=S.stat[Q.unit+'|'+Q.type]||{a:0,c:0,recent:[]}; e.a++; if(ok) e.c++; e.recent.push(ok?1:0); if(e.recent.length>8) e.recent.shift(); } }
     else if(!g.q.tries) track(Q,ok,v,'run'); else logAns({ctx:'run retry',u:Q.unit,ty:Q.type||'',q:plain(Q.prompt).slice(0,300),a:ansStr(v),ok});
     if(!g.q.tries) score(ok,v); g.q.tries=(g.q.tries||0)+1; g.q.v=v;
     if(ok){ g.q.answered=true; save(); return after(); }
     if(Q.kind==='pz') g.q.pick=[]; save(); if(Q.kind==='pz') return runView(c);
-    $('gfb').innerHTML=`<div class="fb bad"><b>Not right.</b> Try again, or show the explanation. No credit for this one now: it already counts as a miss.</div>`; };
+    $('gfb').innerHTML=`<div class="fb bad"><b>Not right.</b>${Q.kind==='hp'?` ${g.q.partsRight} of ${Q.parts.length} parts are correct.`:''} Try again, or show the explanation. No credit for this one now: it already counts as a miss.</div>`; };
   focusMain(); }
 function studySection(c,u,k){ S.ret=c; const key='L:'+u; leaveCheck(key); S.open=key; S.course=c; S.stage[key]='lesson'; S.sec[key]=k; S.ss=S.ss||{}; S.ss[key+'|'+k]='read'; save(); VIEW='task'; render(); window.scrollTo(0,0); }
 function learnPct(c){ const ss=subStats(c); return Math.round(100*ss.k/Math.max(1,ss.n)); }
@@ -1175,7 +1189,7 @@ function gradeExam(t){ const C=S.check[t.key]; let ok=0; const miss=new Set();
 
 setTimeout(()=>{ Promise.all(Object.keys(CO.U).map(u=>content(u).catch(()=>{}))).then(()=>{ if(BOOTED&&VIEW==='home') render(); }); },300);
 $('main').innerHTML='<div class="narrow"><div class="card"><p class="muted">Loading…</p></div></div>';
-MAPS_READY.push(FASTREADY);
+MAPS_READY.push(FASTREADY,EXTRAREADY);
 Promise.race([Promise.all(MAPS_READY),new Promise(r=>setTimeout(r,4000))]).then(()=>{ BOOTED=true; if(location.hash&&location.hash!=='#/'){ ROUTING=true; applyHash(); render(); ROUTING=false; } else render(); });
 </script>
 </body>
