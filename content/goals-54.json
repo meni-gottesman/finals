@@ -1,0 +1,3368 @@
+{
+ "54-1": [
+  {
+   "sec": 0,
+   "block": 1,
+   "type": "Definition: Linear equation",
+   "kind": "mc",
+   "prompt": "Which of these is a <b>linear</b> equation in x₁, x₂, x₃?",
+   "choices": [
+    "x₁x₂ + x₃ = 1",
+    "x₁ + 2/x₂ = 3",
+    "√2·x₁ − πx₂ = (sin 1)·x₃",
+    "2√x₁ + x₃ = 0",
+    "x₁² − x₂ = 0"
+   ],
+   "answer": 2,
+   "why": "Coefficients may be any constants, even √2, π or sin 1, so the third equation is linear. The others contain a product x₁x₂, a reciprocal 1/x₂, a square root of a variable, or a square."
+  },
+  {
+   "sec": 0,
+   "block": 2,
+   "type": "Definition: Solution / solution set",
+   "kind": "tf",
+   "prompt": "True or false: the system {x + y = 2, x − y = 0} and the system {x = 1, y = 1, 2x + 3y = 5} are equivalent.",
+   "answer": true,
+   "why": "Equivalent means the same solution set, not the same number of equations. Both have exactly one solution, (1, 1), since 2·1 + 3·1 = 5."
+  },
+  {
+   "sec": 0,
+   "block": 3,
+   "type": "Theorem: Three outcomes",
+   "kind": "mc",
+   "prompt": "u ≠ v are both solutions of Ax = b, where b ≠ 0. Which vector <b>must</b> also be a solution?",
+   "choices": [
+    "u + v",
+    "2u − v",
+    "u − v",
+    "2u",
+    "0"
+   ],
+   "answer": 1,
+   "why": "A(2u − v) = 2b − b = b. Any combination whose weights add to 1 is again a solution, which is why two solutions force infinitely many. u + v gives 2b, u − v gives 0, 2u gives 2b, and 0 gives 0, none of which equal b ≠ 0."
+  },
+  {
+   "sec": 0,
+   "block": 6,
+   "type": "Definition: Elementary row operations",
+   "kind": "mc",
+   "prompt": "Which of these steps can change the solution set of a system?",
+   "choices": [
+    "R₁ → 2R₁ + R₂",
+    "R₃ → R₃ − 5R₁",
+    "R₁ ↔ R₂",
+    "R₁ → R₁ − R₂ and R₂ → R₂ − R₁, both computed from the old rows at the same time",
+    "R₂ → (1/7)R₂"
+   ],
+   "answer": 3,
+   "why": "If both rows are updated at the same time from the old rows, the new R₂ = R₂ − R₁ is exactly −(new R₁). One equation's information is lost. The other steps are elementary operations, or (like R₁ → 2R₁ + R₂) a scaling followed by a replacement, so each can be undone."
+  },
+  {
+   "sec": 0,
+   "block": 10,
+   "type": "Theorem: Row operations never change the solution set",
+   "kind": "list",
+   "prompt": "The system x₁ + 2x₂ = 5, x₂ = 2 has solution (1, 2). Now swap <b>columns</b> 1 and 2 of its coefficient matrix, which is not a row operation, and solve the new system. Enter [x₁, x₂].",
+   "answer": [
+    2,
+    1
+   ],
+   "why": "The new system is 2x₁ + x₂ = 5, x₁ = 2, so (x₁, x₂) = (2, 1). A column swap renames the variables, so the solution set changes. The theorem only covers row operations."
+  },
+  {
+   "sec": 0,
+   "block": 12,
+   "type": "Method: Read the number of solutions from an augmented echelon form",
+   "kind": "mc",
+   "prompt": "A system in x₁, …, x₄ has augmented echelon form with rows [1 −2 0 3 | 1], [0 0 1 −1 | 4], [0 0 0 5 | 0]. How many solutions does it have?",
+   "choices": [
+    "No solution",
+    "Exactly one solution",
+    "Infinitely many, with 1 free variable",
+    "Infinitely many, with 2 free variables"
+   ],
+   "answer": 2,
+   "why": "The last row says 5x₄ = 0. That is fine; only a row [0 0 0 0 | c] with c ≠ 0 means no solution. The pivots are in columns 1, 3 and 4, so x₂ is the single free variable."
+  },
+  {
+   "sec": 1,
+   "block": 1,
+   "type": "Definition: Echelon form (REF)",
+   "kind": "mc",
+   "prompt": "Which matrix is in echelon form?",
+   "choices": [
+    "[0 1 2; 1 0 3]",
+    "[1 2 3; 0 0 0; 0 0 4]",
+    "[0 3 1 2; 0 0 0 5; 0 0 0 0]",
+    "[1 2; 0 3; 0 4]",
+    "[2 0 0; 0 0 1; 0 1 0]"
+   ],
+   "answer": 2,
+   "why": "[0 3 1 2; 0 0 0 5; 0 0 0 0] is in echelon form. Leading entries need not be 1 and need not start in column 1. They only have to move right, with zero rows at the bottom. The others have a zero row above a nonzero row, two leading entries in the same column, or a leading entry that moves left."
+  },
+  {
+   "sec": 1,
+   "block": 2,
+   "type": "Definition: Reduced echelon form (RREF)",
+   "kind": "mc",
+   "prompt": "Which matrix is in <b>reduced</b> echelon form?",
+   "choices": [
+    "[1 0 0; 0 2 0; 0 0 1]",
+    "[1 4 0 −2; 0 0 1 5]",
+    "[1 3 1; 0 0 1]",
+    "[0 1 0; 1 0 0]",
+    "[1 0 4; 0 1 0; 0 0 0; 0 0 1]"
+   ],
+   "answer": 1,
+   "why": "In [1 4 0 −2; 0 0 1 5] every pivot is 1 and is the only nonzero entry in its column. Entries such as 4, −2 and 5 in non-pivot columns are allowed. The others have a pivot equal to 2, a nonzero entry above a pivot, or are not in echelon form."
+  },
+  {
+   "sec": 1,
+   "block": 3,
+   "type": "Theorem: Uniqueness of the RREF",
+   "kind": "tf",
+   "prompt": "True or false: two matrices of the same size with the same pivot positions are row equivalent.",
+   "answer": false,
+   "why": "Row equivalent matrices share the whole RREF, not only the pivot positions. [1 0; 0 0] and [1 1; 0 0] both have one pivot in column 1, but they are different RREFs, so they are not row equivalent."
+  },
+  {
+   "sec": 1,
+   "block": 4,
+   "type": "Definition: Pivot position / pivot column",
+   "kind": "mc",
+   "prompt": "A = [0 2 4 2; 0 1 2 3; 0 3 6 1]. Which columns are pivot columns?",
+   "choices": [
+    "1 and 2",
+    "2 and 3",
+    "2 and 4",
+    "2, 3 and 4",
+    "1, 2 and 4"
+   ],
+   "answer": 2,
+   "why": "Reducing gives [0 1 2 0; 0 0 0 1; 0 0 0 0]. Column 3 is twice column 2, so it gets no pivot, even though it has nonzero entries. Column 1 is zero. Pivot positions are read from the echelon form, not from the original entries."
+  },
+  {
+   "sec": 1,
+   "block": 5,
+   "type": "Definition: Basic and free variables",
+   "kind": "mc",
+   "prompt": "The augmented RREF of a system in x₁, …, x₄ is [1 2 0 3 | 5], [0 0 1 −1 | 2]. Which description of the solutions is correct?",
+   "choices": [
+    "x₂, x₄ free; x₁ = 5 − 2x₂ − 3x₄, x₃ = 2 + x₄",
+    "x₁, x₃ free; x₂ = (5 − x₁)/2, x₄ = x₃ − 2",
+    "x₂, x₄ free; x₁ = 5 + 2x₂ + 3x₄, x₃ = 2 − x₄",
+    "x₄ free only; x₁ = 5 − 3x₄, x₂ = 0, x₃ = 2 + x₄"
+   ],
+   "answer": 0,
+   "why": "The pivot columns are 1 and 3, so x₁ and x₃ are basic and x₂ and x₄ are free. Moving the free terms to the right changes their signs: x₁ = 5 − 2x₂ − 3x₄ and x₃ = 2 + x₄."
+  },
+  {
+   "sec": 1,
+   "block": 6,
+   "type": "Method: Row reduction algorithm",
+   "kind": "num",
+   "prompt": "Row reduce the augmented matrix [0 3 −6 6 4 | −5; 3 −7 8 −5 8 | 9; 3 −9 12 −9 6 | 15] to RREF. What is the entry in row 1 of the last (augmented) column?",
+   "answer": -24,
+   "why": "Swap R₁ and R₃ first, because the leftmost nonzero column needs a nonzero top entry. Then clear below, scale and clear above. The RREF is [1 0 −2 3 0 | −24; 0 1 −2 2 0 | −7; 0 0 0 0 1 | 4]."
+  },
+  {
+   "sec": 2,
+   "block": 1,
+   "type": "Theorem: Existence and Uniqueness Theorem",
+   "kind": "mc",
+   "prompt": "A linear system has 3 equations in 4 unknowns. Which outcome is <b>impossible</b>?",
+   "choices": [
+    "No solution",
+    "Exactly one solution",
+    "Infinitely many, with 1 free variable",
+    "Infinitely many, with 3 free variables",
+    "No solution, with 2 pivots in the coefficient matrix"
+   ],
+   "answer": 1,
+   "why": "There are at most 3 pivots among 4 coefficient columns, so a consistent system always has a free variable. Exactly one solution is therefore impossible. No solution, 1 free variable, 3 free variables (all equations proportional) and inconsistency with 2 coefficient pivots can all happen."
+  },
+  {
+   "sec": 2,
+   "block": 3,
+   "type": "Method: Parameter problems (square coefficient matrix)",
+   "kind": "list",
+   "prompt": "The system x + y + z = 1, x + 2y + hz = 2, 2x + 3y + 3z = k has infinitely many solutions for exactly one pair (h, k). Enter [h, k].",
+   "answer": [
+    2,
+    3
+   ],
+   "why": "Elimination gives the last row [0 0 2 − h | k − 3]. For h ≠ 2 there is a unique solution for every k. For h = 2 the system is consistent, with a free variable, only when k = 3 (then R₃ = R₁ + R₂)."
+  },
+  {
+   "sec": 3,
+   "block": 1,
+   "type": "Definition: Vector in ℝⁿ",
+   "kind": "mc",
+   "prompt": "0, u = (1, 3) and v = (4, 1) are three vertices of a parallelogram. Which point can <b>not</b> be its fourth vertex?",
+   "choices": [
+    "(5, 4)",
+    "(−3, 2)",
+    "(3, −2)",
+    "(−5, −4)"
+   ],
+   "answer": 3,
+   "why": "The fourth vertex can be u + v = (5, 4) (opposite 0), u − v = (−3, 2) (opposite v) or v − u = (3, −2) (opposite u). (−5, −4) = −(u + v) is not one of these."
+  },
+  {
+   "sec": 3,
+   "block": 2,
+   "type": "Definition: Linear combination",
+   "kind": "num",
+   "prompt": "(4, 6) = c₁(1, 1) + c₂(2, 2) + c₃(0, 1). The weights are not unique. If c₂ = 1, what is c₁?",
+   "answer": 2,
+   "why": "Subtracting the two coordinate equations forces c₃ = 2. The first coordinate then says c₁ + 2c₂ = 4, so c₁ = 2 when c₂ = 1. Only the combination c₁ + 2c₂ is determined, because (2, 2) is a multiple of (1, 1)."
+  },
+  {
+   "sec": 3,
+   "block": 3,
+   "type": "Definition: Span",
+   "kind": "tf",
+   "prompt": "True or false: for all u, v, w ∈ ℝ³, Span{u − v, v − w, w − u} = Span{u, v, w}.",
+   "answer": false,
+   "why": "The three differences add to 0, so they span at most a plane. With u, v, w = e₁, e₂, e₃ the left side is the plane x + y + z = 0, while the right side is all of ℝ³."
+  },
+  {
+   "sec": 3,
+   "block": 4,
+   "type": "Theorem: Vector equation = augmented matrix",
+   "kind": "num",
+   "prompt": "For which h is (3, 6, h) in Span{(1, 4, 0), (2, 5, 1)}?",
+   "answer": 2,
+   "why": "Use the augmented matrix whose columns are the vectors: [1 2 | 3; 4 5 | 6; 0 1 | h]. The first two rows force x₁ = −1 and x₂ = 2, and the third row then needs h = x₂ = 2."
+  },
+  {
+   "sec": 3,
+   "block": 5,
+   "type": "Method: Is b in Span{v₁, …, vₖ}?",
+   "kind": "num",
+   "prompt": "Find h so that (h, 1, 4) lies in Span{(1, 2, −1), (3, 1, 2)}.",
+   "answer": 5,
+   "why": "n = (1, 2, −1) × (3, 1, 2) = (5, −5, −5) is normal to the plane. Then n·b = 5h − 5 − 20 = 0 gives h = 5."
+  },
+  {
+   "sec": 3,
+   "block": 7,
+   "type": "Theorem: Algebraic properties of ℝⁿ",
+   "kind": "mc",
+   "prompt": "Keep ordinary addition on ℝ², but define a new scalar multiple c ⊙ (x, y) = (cx, y). Which property fails?",
+   "choices": [
+    "c ⊙ (u + v) = c ⊙ u + c ⊙ v",
+    "(c + d) ⊙ u = c ⊙ u + d ⊙ u",
+    "c ⊙ (d ⊙ u) = (cd) ⊙ u",
+    "1 ⊙ u = u"
+   ],
+   "answer": 1,
+   "why": "(c + d) ⊙ (x, y) = ((c + d)x, y), but c ⊙ (x, y) + d ⊙ (x, y) = ((c + d)x, 2y). These differ whenever y ≠ 0. The other three properties still hold for this ⊙."
+  },
+  {
+   "sec": 4,
+   "block": 1,
+   "type": "Definition: Matrix–vector product",
+   "kind": "list",
+   "prompt": "A = [1 2 −1; 0 3 4] and x = (2, −1, 3). Compute Ax.",
+   "answer": [
+    -3,
+    9
+   ],
+   "why": "Ax = 2(1, 0) − 1(2, 3) + 3(−1, 4) = (−3, 9). The result is in ℝ², one entry per row of A, even though x is in ℝ³."
+  },
+  {
+   "sec": 4,
+   "block": 2,
+   "type": "Theorem: Three views of one problem",
+   "kind": "tf",
+   "prompt": "True or false: if the <b>augmented</b> matrix [A | b] has a pivot position in every row, then Ax = b is consistent.",
+   "answer": false,
+   "why": "The pivot in a row could sit in the augmented column. For A = [1; 0] and b = (0, 1), [A | b] has a pivot in both rows, but its second row says 0 = 1. The test for every b uses the pivots of A itself."
+  },
+  {
+   "sec": 4,
+   "block": 3,
+   "type": "Theorem: Spanning theorem (Lay Thm 4)",
+   "kind": "tf",
+   "prompt": "True or false: A is 3×4, and Ax = e₁, Ax = e₂ and Ax = e₃ are each consistent. Then Ax = b is consistent for every b ∈ ℝ³.",
+   "answer": true,
+   "why": "If Axᵢ = eᵢ, then A(b₁x₁ + b₂x₂ + b₃x₃) = b. So every b is a combination of the columns, and by the theorem A has a pivot in every row."
+  },
+  {
+   "sec": 4,
+   "block": 5,
+   "type": "Method: Do the columns of an m×n matrix A span ℝᵐ?",
+   "kind": "num",
+   "prompt": "A = [1 2 3; 2 4 7; −1 −2 −2] does not have columns spanning ℝ³. For which h is Ax = (1, 5, h) consistent?",
+   "answer": 2,
+   "why": "Carrying a general b through the reduction gives the condition 3b₁ − b₂ + b₃ = 0. With b = (1, 5, h), 3 − 5 + h = 0, so h = 2."
+  },
+  {
+   "sec": 4,
+   "block": 7,
+   "type": "Theorem: Linearity of A x",
+   "kind": "list",
+   "prompt": "A is 2×3 with A(1, 1, 0) = (3, 1), A(0, 1, 1) = (2, 4) and A(1, 0, 1) = (1, 1). Find A(1, 1, 1).",
+   "answer": [
+    3,
+    3
+   ],
+   "why": "The three inputs add to 2(1, 1, 1). By linearity, 2·A(1, 1, 1) = (3, 1) + (2, 4) + (1, 1) = (6, 6), so A(1, 1, 1) = (3, 3)."
+  },
+  {
+   "sec": 5,
+   "block": 1,
+   "type": "Definition: Homogeneous system",
+   "kind": "tf",
+   "prompt": "True or false: if Ax = 0 has only the trivial solution, then Ax = b has exactly one solution for every b.",
+   "answer": false,
+   "why": "Only the trivial solution means there are no free variables, which gives uniqueness, not existence. For the 2×1 matrix A = [1; 0], Ax = (0, 1) has no solution."
+  },
+  {
+   "sec": 5,
+   "block": 2,
+   "type": "Definition: Parametric vector form",
+   "kind": "mc",
+   "prompt": "Which describes the same set as x = (1, 0, 2) + s(1, 1, 0) + t(0, 1, 1)?",
+   "choices": [
+    "x = s(1, 1, 0) + t(0, 1, 1)",
+    "x = (2, 2, 2) + s(1, 1, 0) + t(0, 1, 1)",
+    "x = (2, 1, 2) + s(1, 2, 1) + t(1, 0, −1)",
+    "x = (1, 0, 2) + s(2, 2, 0) + t(1, 1, 0)",
+    "x = (1, 0, 2) + s(1, 1, 0)"
+   ],
+   "answer": 2,
+   "why": "(2, 1, 2) − (1, 0, 2) = (1, 1, 0) lies in the plane. (1, 2, 1) and (1, 0, −1) are the sum and difference of the old directions, so they span the same plane. The others pass through 0 (which is not on the set), are only lines, or have a base point off the plane."
+  },
+  {
+   "sec": 5,
+   "block": 3,
+   "type": "Theorem: Structure of solution sets",
+   "kind": "num",
+   "prompt": "p = (1, 2, 0) solves Ax = b, and the solutions of Ax = 0 are exactly the multiples of (1, −1, 1). For which h is (4, h, 3) a solution of Ax = b?",
+   "answer": -1,
+   "why": "(4, h, 3) − p = (3, h − 2, 3) must be a homogeneous solution, so it equals 3(1, −1, 1). Then h − 2 = −3, so h = −1."
+  },
+  {
+   "sec": 5,
+   "block": 5,
+   "type": "Method: Writing parametric vector form",
+   "kind": "list",
+   "prompt": "The augmented RREF of a system in x₁, …, x₄ is [1 0 −2 3 | 4; 0 1 1 −1 | −2]. Writing x = p + x₃u + x₄v, enter v (the vector multiplying x₄).",
+   "answer": [
+    -3,
+    1,
+    0,
+    1
+   ],
+   "why": "x₁ = 4 + 2x₃ − 3x₄ and x₂ = −2 − x₃ + x₄, so v = (−3, 1, 0, 1). As a check, the coefficient part of the RREF times v is 0, as a direction vector should give."
+  },
+  {
+   "sec": 6,
+   "block": 1,
+   "type": "Method: Deciding an existence/uniqueness True/False",
+   "kind": "mc",
+   "prompt": "A is 5×3 with 3 pivot positions. Which statement is true?",
+   "choices": [
+    "Ax = b has a solution for every b",
+    "Ax = b has at most one solution for every b",
+    "Ax = 0 has a nontrivial solution",
+    "The columns of A span ℝ⁵",
+    "Ax = b has exactly one solution for every b"
+   ],
+   "answer": 1,
+   "why": "p = n = 3 means a pivot in every column, so Ax = b never has two solutions. With p = 3 &lt; m = 5, some b give no solution. So existence for every b fails, and so do 'exactly one' and 'the columns span ℝ⁵'."
+  }
+ ],
+ "54-2": [
+  {
+   "sec": 0,
+   "block": 1,
+   "type": "Definition: Linearly independent",
+   "kind": "mc",
+   "prompt": "{u, v, w} is linearly independent. Which set is linearly <b>dependent</b>?",
+   "choices": [
+    "{u + v, v + w, w + u}",
+    "{u − v, v − w, w − u}",
+    "{u, u + v, u + v + w}",
+    "{u + 2v, v, w − u}",
+    "{2u, 3v, u + w}"
+   ],
+   "answer": 1,
+   "why": "(u − v) + (v − w) + (w − u) = 0 is a nontrivial dependence relation. Each of the other sets has a coordinate matrix (in terms of u, v, w) with 3 pivots, so it stays independent."
+  },
+  {
+   "sec": 0,
+   "block": 2,
+   "type": "Theorem: Columns test",
+   "kind": "mc",
+   "prompt": "A = [a₁ a₂ a₃] is 4×3, and its RREF has pivots exactly in columns 1 and 3. Which must be true?",
+   "choices": [
+    "The columns are independent, since 4 > 3",
+    "a₂ is a multiple of a₁",
+    "a₃ is a combination of a₁ and a₂",
+    "Ax = 0 has only the trivial solution",
+    "a₁ = 0"
+   ],
+   "answer": 1,
+   "why": "Column 2 of the RREF is (c, 0, 0, 0), so a₂ = c·a₁. The columns are dependent because x₂ is free. a₃ is a pivot column, so it is not a combination of a₁ and a₂, and a₁ ≠ 0."
+  },
+  {
+   "sec": 0,
+   "block": 4,
+   "type": "Theorem: Characterization of dependent sets",
+   "kind": "tf",
+   "prompt": "True or false: if {v₁, v₂, v₃} is linearly dependent, then v₃ is a linear combination of v₁ and v₂.",
+   "answer": false,
+   "why": "Some vector is a combination of the others, but it need not be v₃. Take v₁ = (1, 0), v₂ = (2, 0), v₃ = (0, 1): the set is dependent (v₂ = 2v₁), but v₃ is not in Span{v₁, v₂}."
+  },
+  {
+   "sec": 0,
+   "block": 5,
+   "type": "Method: Test independence and find a dependence relation",
+   "kind": "list",
+   "prompt": "The RREF of [v₁ v₂ v₃ v₄] is [1 0 2 0; 0 1 −3 0; 0 0 0 1]. Write v₃ = c₁v₁ + c₂v₂ + c₄v₄ and enter [c₁, c₂, c₄].",
+   "answer": [
+    2,
+    -3,
+    0
+   ],
+   "why": "Row operations keep column relations, and RREF column 3 is 2·(col 1) − 3·(col 2). So v₃ = 2v₁ − 3v₂. A common error is the opposite signs, which come from solving Ax = 0 with x₃ = 1."
+  },
+  {
+   "sec": 0,
+   "block": 7,
+   "type": "Theorem: More vectors than entries ⇒ dependent",
+   "kind": "mc",
+   "prompt": "Which set is <b>guaranteed</b> to be linearly dependent?",
+   "choices": [
+    "Any 4 vectors in ℝ⁵",
+    "3 nonzero, pairwise non-parallel vectors in ℝ³",
+    "The columns of a 3×5 matrix",
+    "The rows of a 3×5 matrix",
+    "The columns of a 5×3 matrix"
+   ],
+   "answer": 2,
+   "why": "The columns of a 3×5 matrix are 5 vectors in ℝ³, and 5 > 3. The rows of that matrix are only 3 vectors in ℝ⁵, and the columns of a 5×3 matrix are 3 vectors in ℝ⁵. Neither of those is forced to be dependent."
+  },
+  {
+   "sec": 1,
+   "block": 4,
+   "type": "Method: Parameter h making a square set dependent",
+   "kind": "list",
+   "prompt": "For which h is {(1, −1, −1), (2, h, −2), (−2, −2, h)} linearly dependent? Enter all values in increasing order.",
+   "answer": [
+    -2,
+    2
+   ],
+   "why": "Reducing without dividing by h leaves the pivot expression (h − 2)(h + 2). At h = −2, (2, −2, −2) = 2v₁. At h = 2, v₃ = −v₂. Both roots count."
+  },
+  {
+   "sec": 2,
+   "block": 1,
+   "type": "Definition: Transformation",
+   "kind": "tf",
+   "prompt": "True or false: T(x₁, x₂) = (x₁ + x₂, x₁ − x₂, 2x₁) has (3, 1, 5) in its range.",
+   "answer": false,
+   "why": "The first two outputs force x₁ = 2 and x₂ = 1, and then the third output is 4, not 5. The codomain is ℝ³, but the range is only part of it."
+  },
+  {
+   "sec": 2,
+   "block": 2,
+   "type": "Definition: Linear",
+   "kind": "mc",
+   "prompt": "Which map ℝ² → ℝ² is linear?",
+   "choices": [
+    "T(x, y) = (x + 1, y)",
+    "T(x, y) = (∛(x³ + y³), 0)",
+    "T(x, y) = (xy, 0)",
+    "T(x, y) = (0, x − 3y)",
+    "T(x, y) = (|x|, y)"
+   ],
+   "answer": 3,
+   "why": "(0, x − 3y) has a standard matrix [0 0; 1 −3]. (x + 1, y) sends 0 to a nonzero vector. (∛(x³ + y³), 0) satisfies T(cu) = cT(u) but is not additive. xy and |x| fail both conditions."
+  },
+  {
+   "sec": 2,
+   "block": 5,
+   "type": "Theorem: Standard matrix",
+   "kind": "mc",
+   "prompt": "T: ℝ³ → ℝ² is linear with T(e₁) = (1, 2), T(e₂) = (0, −1) and T(e₃) = (3, 0). What is its standard matrix?",
+   "choices": [
+    "[1 0 3; 2 −1 0]",
+    "[1 2; 0 −1; 3 0]",
+    "[1 2 0; −1 3 0]",
+    "[2 1; −1 0; 0 3]"
+   ],
+   "answer": 0,
+   "why": "The columns are T(e₁), T(e₂), T(e₃), which gives a 2×3 matrix. Writing the images as rows instead gives the 3×2 transpose, which does not even map ℝ³ to ℝ²."
+  },
+  {
+   "sec": 2,
+   "block": 7,
+   "type": "Theorem: Superposition",
+   "kind": "tf",
+   "prompt": "True or false: there is a linear T: ℝ² → ℝ² with T(1, 2) = (1, 0) and T(2, 4) = (2, 1).",
+   "answer": false,
+   "why": "(2, 4) = 2(1, 2), so linearity forces T(2, 4) = 2T(1, 2) = (2, 0), not (2, 1)."
+  },
+  {
+   "sec": 2,
+   "block": 9,
+   "type": "Method: Standard matrix of a linear T: ℝⁿ → ℝᵐ",
+   "kind": "list",
+   "prompt": "T: ℝ² → ℝ² is linear with T(1, 1) = (3, 1) and T(1, −1) = (1, 5). Enter its standard matrix as [a₁₁, a₁₂, a₂₁, a₂₂].",
+   "answer": [
+    2,
+    1,
+    3,
+    -2
+   ],
+   "why": "e₁ = ½[(1, 1) + (1, −1)], so T(e₁) = (2, 3). e₂ = ½[(1, 1) − (1, −1)], so T(e₂) = (1, −2). These are the columns, giving A = [2 1; 3 −2]."
+  },
+  {
+   "sec": 2,
+   "block": 12,
+   "type": "Definition: Domain, codomain, range",
+   "kind": "mc",
+   "prompt": "T(x) = Ax with A = [1 2; 2 4; 3 6]. Which statement is true?",
+   "choices": [
+    "Domain ℝ³, range ℝ²",
+    "Domain ℝ², codomain ℝ³, range = codomain",
+    "Domain ℝ², codomain ℝ³, range = the line through 0 and (1, 2, 3)",
+    "Domain ℝ², range = a plane in ℝ³",
+    "Range = ℝ², since A has 2 columns"
+   ],
+   "answer": 2,
+   "why": "A is 3×2, so the domain is ℝ² and the codomain is ℝ³. The columns are proportional, so the range is only the line spanned by (1, 2, 3)."
+  },
+  {
+   "sec": 3,
+   "block": 3,
+   "type": "Method: Matrix of a geometric map or a composition",
+   "kind": "list",
+   "prompt": "T first rotates ℝ² by 90° counterclockwise, then reflects across the line y = x. Enter its standard matrix as [a₁₁, a₁₂, a₂₁, a₂₂].",
+   "answer": [
+    1,
+    0,
+    0,
+    -1
+   ],
+   "why": "e₁ → (0, 1) → (1, 0) and e₂ → (−1, 0) → (0, −1). So A = [1 0; 0 −1], the reflection across the x-axis. Applying the maps in the wrong order gives [−1 0; 0 1] instead."
+  },
+  {
+   "sec": 4,
+   "block": 1,
+   "type": "Definition: Onto ℝᵐ",
+   "kind": "tf",
+   "prompt": "True or false: T(x) = Ax with A = [1 2 3; 2 4 6] is onto ℝ².",
+   "answer": false,
+   "why": "A wide matrix is not automatically onto. Row 2 = 2·Row 1, so there is only one pivot, and the range is the line spanned by (1, 2)."
+  },
+  {
+   "sec": 4,
+   "block": 2,
+   "type": "Definition: One-to-one",
+   "kind": "tf",
+   "prompt": "True or false: T(x₁, x₂) = (x₁ − x₂, 2x₂ − 2x₁, 3x₁ − 3x₂) is one-to-one.",
+   "answer": false,
+   "why": "The columns (1, −2, 3) and (−1, 2, −3) are proportional, so T(1, 1) = 0 = T(0, 0). A tall shape does not guarantee one-to-one."
+  },
+  {
+   "sec": 4,
+   "block": 3,
+   "type": "Theorem: Kernel test",
+   "kind": "tf",
+   "prompt": "True or false: if T: ℝ → ℝ satisfies T(x) = 0 only for x = 0, then T is one-to-one.",
+   "answer": false,
+   "why": "The kernel test needs T to be linear. T(x) = x² vanishes only at 0, yet T(1) = T(−1)."
+  },
+  {
+   "sec": 4,
+   "block": 4,
+   "type": "Theorem: Pivot tests for T(x) = Ax (A is m×n)",
+   "kind": "mc",
+   "prompt": "T(x) = Ax with A = [1 2 0 1; 2 4 1 3; 3 6 1 4]. T is…",
+   "choices": [
+    "one-to-one and onto",
+    "onto but not one-to-one",
+    "one-to-one but not onto",
+    "neither one-to-one nor onto"
+   ],
+   "answer": 3,
+   "why": "R₂ − 2R₁ and R₃ − 3R₁ both give [0 0 1 1], so there are only 2 pivots. That is fewer than 3 rows (not onto) and fewer than 4 columns (not one-to-one). Being wide only rules out one-to-one; it does not give onto."
+  },
+  {
+   "sec": 4,
+   "block": 6,
+   "type": "Method: Decide one-to-one / onto for T(x) = Ax, A m×n",
+   "kind": "mc",
+   "prompt": "A is 4×4, and each of Ax = e₁, e₂, e₃, e₄ is consistent. What follows for T(x) = Ax?",
+   "choices": [
+    "T is onto, but may fail to be one-to-one",
+    "T is one-to-one and onto",
+    "Ax = 0 may still have a nontrivial solution",
+    "Nothing can be said about one-to-one without row reducing"
+   ],
+   "answer": 1,
+   "why": "Every b = Σbᵢeᵢ is hit, so T is onto and A has 4 pivots. For a square matrix 4 pivots also means a pivot in every column, so T is one-to-one as well."
+  },
+  {
+   "sec": 5,
+   "block": 1,
+   "type": "Method: Deciding an independence True/False",
+   "kind": "mc",
+   "prompt": "For vectors in ℝ⁴, which statement is <b>always</b> true?",
+   "choices": [
+    "If {v₁, v₂, v₃} is independent, so is {v₁, v₂, v₃, v₄}",
+    "If {v₁, v₂, v₃, v₄} is dependent, so is {v₁, v₂, v₃}",
+    "If {v₁, v₂, v₃} is dependent, so is {v₁, v₂, v₃, v₄}",
+    "If v₄ is not a combination of v₁, v₂, v₃, then {v₁, v₂, v₃, v₄} is independent",
+    "If no two of v₁, v₂, v₃ are proportional, they are independent"
+   ],
+   "answer": 2,
+   "why": "A dependence relation among v₁, v₂, v₃ stays a relation when v₄ gets weight 0. Adding a vector can break independence, removing one can break dependence, and v₁ = v₂ defeats the remaining two."
+  }
+ ],
+ "54-3": [
+  {
+   "sec": 0,
+   "block": 1,
+   "type": "Definition: Sum, scalar multiple",
+   "kind": "mc",
+   "prompt": "A is 2×3 and B is 3×2. Exactly one of these expressions is defined. Which?",
+   "choices": [
+    "A + B",
+    "AB + BA",
+    "A + Bᵀ",
+    "BA + I₂",
+    "Aᵀ + A"
+   ],
+   "answer": 2,
+   "why": "A + Bᵀ adds two 2×3 matrices. A + B mixes sizes; AB is 2×2 but BA is 3×3, so AB + BA is undefined; BA + I₂ adds 3×3 to 2×2; Aᵀ + A adds 3×2 to 2×3."
+  },
+  {
+   "sec": 0,
+   "block": 2,
+   "type": "Definition: Product AB",
+   "kind": "mc",
+   "prompt": "B = [b₁ b₂ b₃] is 3×3 and its second column is twice its first: b₂ = 2b₁. For an arbitrary 4×3 matrix A, what can you say about AB?",
+   "choices": [
+    "Column 2 of AB is twice column 1 of AB, for every A",
+    "Row 2 of AB is twice row 1 of AB",
+    "Column 2 of AB is twice column 1 only if A is invertible",
+    "AB has a zero column",
+    "Nothing can be said without knowing A"
+   ],
+   "answer": 0,
+   "why": "AB = [Ab₁ Ab₂ Ab₃] and Ab₂ = A(2b₁) = 2Ab₁, so the column relation survives for every A. Nothing forces a row relation or a zero column."
+  },
+  {
+   "sec": 0,
+   "block": 4,
+   "type": "Theorem: Rules that hold",
+   "kind": "mc",
+   "prompt": "A, B, C are n×n. Which identity is NOT valid in general?",
+   "choices": [
+    "A(BC) = (AB)C",
+    "(B + C)A = BA + CA",
+    "r(AB) = A(rB)",
+    "(A + B)C = CA + CB",
+    "IₙA = AIₙ"
+   ],
+   "answer": 3,
+   "why": "(A + B)C = AC + BC (right distributive law); CA + CB = C(A + B) puts C on the wrong side, and matrices do not commute. The other four are the listed rules."
+  },
+  {
+   "sec": 0,
+   "block": 6,
+   "type": "Definition: Transpose",
+   "kind": "mc",
+   "prompt": "A is 3×2 and B is 3×4. Which formula for (AᵀB)ᵀ is correct (and defined)?",
+   "choices": [
+    "BᵀA",
+    "AᵀBᵀ",
+    "ABᵀ",
+    "BAᵀ",
+    "BᵀAᵀ"
+   ],
+   "answer": 0,
+   "why": "(AᵀB)ᵀ = Bᵀ(Aᵀ)ᵀ = BᵀA, a 4×2 matrix. Keeping the order (AᵀBᵀ) or transposing without reversing gives products whose inner sizes do not even match."
+  },
+  {
+   "sec": 0,
+   "block": 7,
+   "type": "Method: Simplifying an expression with transposes",
+   "kind": "num",
+   "prompt": "You are told only that AᵀB = M = [1 2; 3 4] (A, B unknown 2×2). What is the (1,2) entry of (BᵀA)(AᵀB)?",
+   "answer": 14,
+   "why": "BᵀA = (AᵀB)ᵀ = Mᵀ, so the product is MᵀM = [10 14; 14 20]. Using M·M instead (forgetting the transpose) gives 10."
+  },
+  {
+   "sec": 0,
+   "block": 9,
+   "type": "Theorem: Why (AB)ᵀ = BᵀAᵀ",
+   "kind": "mc",
+   "prompt": "A is 2×3 and B is 3×4. Entry (3,1) of (AB)ᵀ equals which dot product?",
+   "choices": [
+    "(row 1 of A)·(column 3 of B)",
+    "(row 3 of A)·(column 1 of B)",
+    "(column 3 of A)·(row 1 of B)",
+    "(row 1 of B)·(column 3 of A)",
+    "(row 3 of Aᵀ)·(column 1 of Bᵀ)"
+   ],
+   "answer": 0,
+   "why": "Entry (3,1) of (AB)ᵀ is entry (1,3) of AB = (row 1 of A)·(column 3 of B). The other options either swap the roles of i and j or pair vectors of different lengths."
+  },
+  {
+   "sec": 0,
+   "block": 10,
+   "type": "Theorem: Powers",
+   "kind": "num",
+   "prompt": "A = [1 1; 0 1], B = [1 0; 1 1]. Compute the sum of all four entries of (AB)² − A²B².",
+   "answer": 3,
+   "why": "AB = [2 1; 1 1], (AB)² = [5 3; 3 2]; A² = [1 2; 0 1], B² = [1 0; 2 1], A²B² = [5 2; 2 1]. The difference is [0 1; 1 1], sum 3. (AB)² = ABAB, and BA ≠ AB here, so it is not A²B²."
+  },
+  {
+   "sec": 1,
+   "block": 1,
+   "type": "Definition: Invertible",
+   "kind": "tf",
+   "prompt": "True or false: if A is 2×3, C is 3×2 and AC = I₂, then A is invertible.",
+   "answer": false,
+   "why": "Invertibility is defined only for square matrices with CA = I and AC = I. Example: A = [1 0 0; 0 1 0], C = Aᵀ gives AC = I₂ but CA = diag(1,1,0) ≠ I₃."
+  },
+  {
+   "sec": 1,
+   "block": 2,
+   "type": "Theorem: 2×2 inverse",
+   "kind": "num",
+   "prompt": "A = [3 h; 6 2h+1]. Take h = 5. What is the (1,2) entry of A⁻¹? (Note first whether A can ever be singular.)",
+   "answer": "-5/3",
+   "why": "ad − bc = 3(2h+1) − 6h = 3 for every h, so A is always invertible. A⁻¹ = (1/3)[2h+1 −h; −6 3]; at h = 5 the (1,2) entry is −5/3. Forgetting to negate gives 5/3; forgetting the swap mixes up the diagonal."
+  },
+  {
+   "sec": 1,
+   "block": 3,
+   "type": "Theorem: Properties",
+   "kind": "mc",
+   "prompt": "A and B are invertible n×n matrices. What is (AᵀB)⁻¹?",
+   "choices": [
+    "(A⁻¹)ᵀB⁻¹",
+    "B⁻¹(A⁻¹)ᵀ",
+    "A⁻¹(B⁻¹)ᵀ",
+    "(B⁻¹)ᵀA⁻¹",
+    "AᵀB need not be invertible"
+   ],
+   "answer": 1,
+   "why": "(PQ)⁻¹ = Q⁻¹P⁻¹ with P = Aᵀ, Q = B gives B⁻¹(Aᵀ)⁻¹ = B⁻¹(A⁻¹)ᵀ. The product of invertible matrices is always invertible."
+  },
+  {
+   "sec": 1,
+   "block": 3,
+   "type": "Theorem: Properties",
+   "kind": "list",
+   "prompt": "You know A⁻¹ = [2 1; 3 2] (A itself not given). Solve Aᵀx = (1, 1). Give x = [x₁, x₂].",
+   "answer": [
+    5,
+    3
+   ],
+   "why": "x = (Aᵀ)⁻¹(1,1) = (A⁻¹)ᵀ(1,1) = [2 3; 1 2](1,1) = (5, 3). Using A⁻¹ instead of its transpose gives the wrong (3, 5)."
+  },
+  {
+   "sec": 1,
+   "block": 4,
+   "type": "Theorem: Algorithm",
+   "kind": "mc",
+   "prompt": "Row reducing [A | I] for a 3×3 A, you reach a stage where the left block has a zero row, while the right block has no zero row and looks perfectly ordinary. What follows?",
+   "choices": [
+    "A⁻¹ is the right block",
+    "Continue reducing; the right block will eventually become A⁻¹",
+    "A is not invertible",
+    "A is invertible because the right block has no zero row",
+    "Swap the two blocks and read off A⁻¹"
+   ],
+   "answer": 2,
+   "why": "A zero row on the left means A cannot be reduced to I, so A is not invertible. The right block is just the product of the row operations (always invertible), so its look tells you nothing."
+  },
+  {
+   "sec": 1,
+   "block": 5,
+   "type": "Method: Choosing the inverse method",
+   "kind": "list",
+   "prompt": "A = [1 1 0; 0 2 1; 1 1 2]. Find column 2 of A⁻¹ (as [entry1, entry2, entry3]) without computing the whole inverse.",
+   "answer": [
+    "-1/2",
+    "1/2",
+    0
+   ],
+   "why": "Column 2 of A⁻¹ solves Ax = e₂ = (0,1,0); solving gives x = (−1/2, 1/2, 0). Check: A(−1/2, 1/2, 0) = (0, 1, 0). Row 2 of A⁻¹, (1/4, 1/2, −1/4), is a different vector."
+  },
+  {
+   "sec": 1,
+   "block": 9,
+   "type": "Theorem: The inverse is unique",
+   "kind": "mc",
+   "prompt": "The uniqueness proof is the chain B = BI = B(AC) = (BA)C = IC = C. Which two equations about B and C does this chain actually use?",
+   "choices": [
+    "BA = I and AC = I",
+    "AB = I and CA = I",
+    "AB = I and AC = I",
+    "BA = I and CA = I"
+   ],
+   "answer": 0,
+   "why": "Replacing I by AC uses AC = I; replacing BA by I uses BA = I. So a left inverse B and a right inverse C must coincide; associativity links them."
+  },
+  {
+   "sec": 1,
+   "block": 10,
+   "type": "Theorem: Invertible ⇒ unique solution",
+   "kind": "tf",
+   "prompt": "True or false: if A is 3×2 and Ax = (1, 2, 3) has exactly one solution, then A is invertible.",
+   "answer": false,
+   "why": "Invertibility needs a square matrix; a 3×2 A can have a unique solution for some b (e.g. A = [1 0; 0 1; 1 1], b = (1,2,3)) without being invertible. The theorem goes only one way: invertible ⇒ unique solution."
+  },
+  {
+   "sec": 2,
+   "block": 1,
+   "type": "Method: Recipe for solving for X",
+   "kind": "list",
+   "prompt": "A = [1 1; 0 1], B = [2 0; 1 1], and (AX)⁻¹ = B. Find X, entries in row order [x₁₁, x₁₂, x₂₁, x₂₂].",
+   "answer": [
+    1,
+    -1,
+    "-1/2",
+    1
+   ],
+   "why": "Invert both sides: AX = B⁻¹, then left-multiply by A⁻¹: X = A⁻¹B⁻¹ = [1 −1; −1/2 1]. The common slip X = B⁻¹A⁻¹ = [1/2 −1/2; −1/2 3/2] is different."
+  },
+  {
+   "sec": 3,
+   "block": 1,
+   "type": "Definition: Elementary matrix",
+   "kind": "mc",
+   "prompt": "E = [1 0 0; 0 1 0; −3 0 1]. For a 3×3 matrix A, what does the product AE (E on the right) do to A?",
+   "choices": [
+    "R₃ ← R₃ − 3R₁",
+    "Column 1 ← column 1 − 3·column 3",
+    "Column 3 ← column 3 − 3·column 1",
+    "R₁ ← R₁ − 3R₃"
+   ],
+   "answer": 1,
+   "why": "E is I after R₃ ← R₃ − 3R₁, so EA does that row operation. On the right, AE acts on columns: column j of AE is A times column j of E, so column 1 becomes column 1 − 3·column 3."
+  },
+  {
+   "sec": 3,
+   "block": 2,
+   "type": "Theorem: Inverses",
+   "kind": "num",
+   "prompt": "E₁ performs R₂ ← R₂ + 2R₁ and E₂ performs R₃ ← R₃ − R₂ (3×3). What is the (3,1) entry of (E₂E₁)⁻¹?",
+   "answer": 0,
+   "why": "(E₂E₁)⁻¹ = E₁⁻¹E₂⁻¹ = [1 0 0; −2 1 0; 0 1 1], entry 0. Keeping the order (E₂⁻¹E₁⁻¹) gives [1 0 0; −2 1 0; −2 1 1], with (3,1) entry −2."
+  },
+  {
+   "sec": 3,
+   "block": 3,
+   "type": "Theorem: Invertible = product of elementaries",
+   "kind": "tf",
+   "prompt": "True or false: if A is row equivalent to B and B is invertible, then A is a product of elementary matrices.",
+   "answer": true,
+   "why": "A = Eₖ⋯E₁B, and B is row equivalent to I, so A is row equivalent to I, hence invertible, hence a product of elementary matrices."
+  },
+  {
+   "sec": 3,
+   "block": 4,
+   "type": "Method: Elementary matrices",
+   "kind": "list",
+   "prompt": "The operations R₂ ← R₂ − 3R₁, then R₁ ← R₁ − 2R₂ turn a 2×2 matrix A into I. Find A, entries in row order.",
+   "answer": [
+    1,
+    2,
+    3,
+    7
+   ],
+   "why": "E₂E₁A = I, so A = E₁⁻¹E₂⁻¹ = (R₂ ← R₂ + 3R₁ matrix)(R₁ ← R₁ + 2R₂ matrix) = [1 0; 3 1][1 2; 0 1] = [1 2; 3 7]. Check: the two operations reduce it to I."
+  },
+  {
+   "sec": 4,
+   "block": 1,
+   "type": "Theorem: Invertible Matrix Theorem (square A, n×n)",
+   "kind": "mc",
+   "prompt": "A is 4×4 and there is some b for which Ax = b has no solution. Which must be true?",
+   "choices": [
+    "Ax = 0 has a nontrivial solution",
+    "Ax = b has infinitely many solutions for every b",
+    "The columns span ℝ⁴ but are linearly dependent",
+    "Aᵀ is invertible",
+    "A has 4 pivot positions"
+   ],
+   "answer": 0,
+   "why": "Failure of (g) means A is singular, so every IMT statement fails, including (d): Ax = 0 has a nontrivial solution. 'Infinitely many for every b' is false, since some b has none."
+  },
+  {
+   "sec": 4,
+   "block": 1,
+   "type": "Theorem: Invertible Matrix Theorem (square A, n×n)",
+   "kind": "tf",
+   "prompt": "True or false: if A is 3×4 and its columns span ℝ³, then x ↦ Ax is one-to-one.",
+   "answer": false,
+   "why": "The IMT's equivalences need a square matrix. A 3×4 matrix has at most 3 pivots, so one of its 4 columns has no pivot, there is a free variable, and the map is never one-to-one even when it is onto."
+  },
+  {
+   "sec": 4,
+   "block": 2,
+   "type": "Theorem: One-sided inverses suffice",
+   "kind": "tf",
+   "prompt": "True or false: if A is 2×3, B is 3×2 and AB = I₂, then BA = I₃.",
+   "answer": false,
+   "why": "The result needs square matrices. With A = [1 0 0; 0 1 0], B = Aᵀ: AB = I₂ but BA = diag(1, 1, 0). Indeed BA x = 0 has a nontrivial solution because Ax = 0 does (A has a free variable)."
+  },
+  {
+   "sec": 4,
+   "block": 4,
+   "type": "Method: Using the IMT",
+   "kind": "mc",
+   "prompt": "A is 5×5 and A(1, −1, 0, 2, 0) = 0. Which statement is guaranteed?",
+   "choices": [
+    "Ax = b has infinitely many solutions for every b",
+    "The columns of A span ℝ⁵",
+    "A has exactly 4 pivot positions",
+    "For some b, Ax = b has no solution",
+    "A has 5 pivot positions"
+   ],
+   "answer": 3,
+   "why": "A nonzero solution of Ax = 0 makes A singular, so every IMT statement fails: the columns do not span ℝ⁵, so some b gives no solution. The exact pivot count (4 or fewer) is not determined."
+  },
+  {
+   "sec": 4,
+   "block": 6,
+   "type": "Definition: Invertible linear map",
+   "kind": "list",
+   "prompt": "T: ℝ² → ℝ², T(x₁, x₂) = (2x₁ + x₂, 5x₁ + 3x₂). Let S be the map with S(T(x)) = x and T(S(x)) = x. Give S(1, 0).",
+   "answer": [
+    3,
+    -5
+   ],
+   "why": "T(x) = Ax with A = [2 1; 5 3], ad − bc = 1, so S(x) = A⁻¹x with A⁻¹ = [3 −1; −5 2], and S(1,0) is its first column (3, −5). Check: T(3, −5) = (1, 0)."
+  },
+  {
+   "sec": 5,
+   "block": 1,
+   "type": "Method: Deciding a matrix-algebra True/False",
+   "kind": "tf",
+   "prompt": "True or false: for A = [1 1; 0 1] and B = [2 3; 0 2], (A + B)² = A² + 2AB + B².",
+   "answer": true,
+   "why": "(A + B)² = A² + AB + BA + B², so the identity holds exactly when AB = BA. Here AB = BA = [2 5; 0 2], so it holds for this pair, even though it fails for matrices in general."
+  },
+  {
+   "sec": 6,
+   "block": 2,
+   "type": "Theorem: Diagonal and triangular inverses",
+   "kind": "num",
+   "prompt": "A = [2 1 0; 0 4 3; 0 0 −1]. What is the (1,3) entry of A⁻¹?",
+   "answer": "-3/8",
+   "why": "A⁻¹ is upper triangular with diagonal 1/2, 1/4, −1; but the off-diagonal entries are not simply 0 or −aᵢⱼ: A⁻¹ = [1/2 −1/8 −3/8; 0 1/4 3/4; 0 0 −1]. Even though a₁₃ = 0, the (1,3) entry of the inverse is −3/8."
+  }
+ ],
+ "54-4": [
+  {
+   "sec": 0,
+   "block": 2,
+   "type": "Definition: Minor and cofactor",
+   "kind": "num",
+   "prompt": "A = [1 2 3; 4 5 6; 7 8 10]. Compute the cofactor C₂₃.",
+   "answer": 6,
+   "why": "Delete row 2 and column 3: det[1 2; 7 8] = 8 − 14 = −6. The sign is (−1)²⁺³ = −1, so C₂₃ = 6. Forgetting the sign gives −6."
+  },
+  {
+   "sec": 0,
+   "block": 3,
+   "type": "Theorem: Cofactor expansion",
+   "kind": "num",
+   "prompt": "A = [1 2 3; 4 5 6; 7 8 10] (det A = −3). Compute a₁₁C₂₁ + a₁₂C₂₂ + a₁₃C₂₃: entries of row 1 with cofactors of row 2.",
+   "answer": 0,
+   "why": "This is the row-2 cofactor expansion of the matrix obtained by replacing row 2 with row 1. That matrix has two equal rows, so its determinant (and the sum) is 0, not det A. Expansions must pair a row's entries with its own cofactors."
+  },
+  {
+   "sec": 0,
+   "block": 6,
+   "type": "Theorem: Triangular matrices",
+   "kind": "num",
+   "prompt": "Compute det [0 0 2; 0 3 1; 4 5 6].",
+   "answer": -24,
+   "why": "The matrix is not triangular (its zeros sit above the anti-diagonal), so the product rule does not apply directly: expansion along row 1 gives 2·det[0 3; 4 5] = 2(−12) = −24, not 2·3·4 = 24."
+  },
+  {
+   "sec": 0,
+   "block": 8,
+   "type": "Method: Cofactor expansion along the best line",
+   "kind": "num",
+   "prompt": "Compute det [2 0 1 3; 1 0 4 1; 5 −2 0 1; 3 0 2 2].",
+   "answer": -34,
+   "why": "Column 2 has one nonzero entry, a₃₂ = −2, with sign (−1)³⁺² = −1. The minor det[2 1 3; 1 4 1; 3 2 2] = −17, so det = (−2)(−1)(−17) = −34."
+  },
+  {
+   "sec": 1,
+   "block": 1,
+   "type": "Theorem: Effect of row operations",
+   "kind": "num",
+   "prompt": "A is 3×3 with det A = 3. B comes from A by: R₁ ↔ R₃, then R₂ ← 2R₂ − 5R₁, then R₃ ← R₃ + 4R₂. Find det B.",
+   "answer": -6,
+   "why": "The swap gives −3. 'R₂ ← 2R₂ − 5R₁' is not a pure replacement: it scales R₂ by 2 (so ×2) and then adds a multiple of R₁ (no change), giving −6. The last step is a replacement, so it changes nothing."
+  },
+  {
+   "sec": 1,
+   "block": 2,
+   "type": "Method: Determinant by row reduction",
+   "kind": "num",
+   "prompt": "Compute det [0 1 2 1; 1 2 1 0; 2 4 3 1; 1 3 3 2] by row reduction.",
+   "answer": -1,
+   "why": "Swap R₁ ↔ R₂ (sign −). Then R₃ − 2R₁ = (0,0,1,1), R₄ − R₁ = (0,1,2,2), R₄ − R₂ = (0,0,0,1). The diagonal is 1·1·1·1, so det = (−1)¹·1 = −1."
+  },
+  {
+   "sec": 1,
+   "block": 6,
+   "type": "Theorem: Column operations",
+   "kind": "mc",
+   "prompt": "Exactly one of these matrices is singular. Which? (Look at columns, not just rows.)",
+   "choices": [
+    "[1 2 3; 4 5 9; 7 8 15]",
+    "[1 2 3; 4 5 6; 7 8 10]",
+    "[1 4 2; 2 8 5; 3 1 6]",
+    "[2 1 3; 4 3 6; 1 1 1]",
+    "[1 1 2; 2 3 4; 5 1 9]"
+   ],
+   "answer": 0,
+   "why": "In [1 2 3; 4 5 9; 7 8 15] column 3 = column 1 + column 2, and a column relation forces det = 0 just like a row relation (det Aᵀ = det A). The others have det −3, 11, −1, −1."
+  },
+  {
+   "sec": 1,
+   "block": 7,
+   "type": "Theorem: Linearity in one row",
+   "kind": "num",
+   "prompt": "Rows a, b, c of a 3×3 matrix give det[a; b; c] = 2, and det[a′; b; c] = 5. Find det[a + 3a′; 2b; c].",
+   "answer": 34,
+   "why": "Linearity in row 1: det[a + 3a′; b; c] = 2 + 3·5 = 17. Scaling row 2 by 2 doubles it: 34. (No such rule holds for the whole matrix: det(A + B) ≠ det A + det B.)"
+  },
+  {
+   "sec": 2,
+   "block": 1,
+   "type": "Theorem: Invertibility",
+   "kind": "mc",
+   "prompt": "A is n×n with det A = 0. Which statement must be true?",
+   "choices": [
+    "Some row is a multiple of another row",
+    "A has a zero row",
+    "Ax = b is inconsistent for every b ≠ 0",
+    "Ax = 0 has a nontrivial solution",
+    "A has exactly n − 1 pivots"
+   ],
+   "answer": 3,
+   "why": "det A = 0 ⇔ A singular ⇔ Ax = 0 has a nontrivial solution. A singular matrix need not have a zero row or a row that is a multiple of another row (e.g. [1 0 1; 0 1 1; 1 1 2]), Ax = b is solvable for some b ≠ 0, and the pivot count can be anything below n."
+  },
+  {
+   "sec": 2,
+   "block": 2,
+   "type": "Theorem: Multiplicative property",
+   "kind": "tf",
+   "prompt": "True or false: if A is 2×3, B is 3×2 and det(AB) = 5, then det(BA) = 5.",
+   "answer": false,
+   "why": "det(AB) = det A·det B needs square factors. BA is 3×3, and Ax = 0 has a nontrivial solution (3 unknowns, at most 2 pivots), so BAx = 0 does too: BA is singular and det(BA) = 0."
+  },
+  {
+   "sec": 2,
+   "block": 4,
+   "type": "Method: Evaluating det of an expression",
+   "kind": "num",
+   "prompt": "A and B are 3×3 with det A = 2, det B = −3. Compute det(2A⁻¹BᵀA²).",
+   "answer": -48,
+   "why": "det(2X) = 2³ det X for 3×3, so: 8·(1/2)·(−3)·2² = −48. Using 2 instead of 2³ for the scalar gives −12."
+  },
+  {
+   "sec": 3,
+   "block": 1,
+   "type": "Method: Find the parameter values with det = 0",
+   "kind": "list",
+   "prompt": "A = [h 2 0; 2 h 0; 1 1 h−3]. List every h with det A = 0, in increasing order.",
+   "answer": [
+    -2,
+    2,
+    3
+   ],
+   "why": "Expand down column 3 (only h − 3 is nonzero): det A = (h − 3)(h² − 4) = (h − 3)(h − 2)(h + 2). Dividing by h − 3 or by h ± 2 during elimination would lose a root."
+  },
+  {
+   "sec": 4,
+   "block": 1,
+   "type": "Theorem: Geometric meaning",
+   "kind": "num",
+   "prompt": "A parallelepiped has a vertex P = (1,1,1) whose three neighbouring vertices are (2,3,1), (1,2,4), (3,1,2). Find its volume.",
+   "answer": 13,
+   "why": "The edges are differences from P: (1,2,0), (0,1,3), (2,0,1). Volume = |det[edges]| = |13| = 13. Using the vertices themselves as columns gives a different, wrong number."
+  },
+  {
+   "sec": 4,
+   "block": 2,
+   "type": "Theorem: Scaling under T",
+   "kind": "num",
+   "prompt": "S is the triangle with vertices (0,0), (3,0), (0,2). T(x) = Ax with A = [1 3; 2 1]. Find the area of T(T(S)).",
+   "answer": 75,
+   "why": "area(S) = 3. det A = 1 − 6 = −5, so each application multiplies area by |−5| = 5: 3·5·5 = 75. A negative determinant flips orientation but does not make the area negative."
+  },
+  {
+   "sec": 4,
+   "block": 4,
+   "type": "Method: Area of a parallelogram and of its image",
+   "kind": "num",
+   "prompt": "A parallelogram has vertices (1,1), (4,2), (6,5), (3,4). Find the area of its image under T(x) = Ax, A = [2 1; 1 −1].",
+   "answer": 21,
+   "why": "Edges from (1,1) to its neighbours: (3,1) and (2,3); area = |9 − 2| = 7. |det A| = |−2 − 1| = 3, so the image area is 21. Using the vertices (4,2), (3,4) as edges gives 10, which is wrong."
+  },
+  {
+   "sec": 5,
+   "block": 1,
+   "type": "Method: Decision procedure for det A",
+   "kind": "num",
+   "prompt": "Compute det [2 1 0 0; 3 4 0 0; 5 6 1 2; 7 8 3 1].",
+   "answer": -25,
+   "why": "The matrix is block lower triangular, so det = det[2 1; 3 4]·det[1 2; 3 1] = 5·(−5) = −25. Multiplying the diagonal (2·4·1·1 = 8) works only for truly triangular matrices."
+  },
+  {
+   "sec": 5,
+   "block": 3,
+   "type": "Theorem: Proof idea of det(AB) = det A · det B",
+   "kind": "mc",
+   "prompt": "In the proof, why is det(AB) = 0 when A is singular (B any n×n matrix)?",
+   "choices": [
+    "If AB were invertible with inverse M, then A(BM) = I would make A invertible",
+    "Because B must then be singular as well",
+    "Because det is linear, so det(AB) = det A·det B automatically",
+    "Because AB = BA for square matrices",
+    "Because every singular matrix is a product of elementary matrices"
+   ],
+   "answer": 0,
+   "why": "If AB had an inverse M, then A(BM) = I, and a one-sided inverse of a square matrix makes A invertible, a contradiction. So AB is singular and both sides are 0. B itself may be invertible."
+  }
+ ],
+ "54-5": [
+  {
+   "sec": 0,
+   "block": 1,
+   "type": "Definition: Vector space",
+   "kind": "mc",
+   "prompt": "On V = ℝ² keep the usual addition but define scalar multiplication by c ⊙ (x, y) = (cx, 0). Exactly one of the listed axioms fails. Which?",
+   "choices": [
+    "c ⊙ (u + v) = c ⊙ u + c ⊙ v",
+    "(c + d) ⊙ u = c ⊙ u + d ⊙ u",
+    "c ⊙ (d ⊙ u) = (cd) ⊙ u",
+    "1 ⊙ u = u",
+    "closure under scalar multiplication"
+   ],
+   "answer": 3,
+   "why": "c(u+v), (c+d)u and c(du) all reduce to (·, 0) on both sides, and closure holds; but 1 ⊙ (x, y) = (x, 0) ≠ (x, y) when y ≠ 0, so 1u = u fails and V is not a vector space."
+  },
+  {
+   "sec": 1,
+   "block": 1,
+   "type": "Definition: Subspace",
+   "kind": "mc",
+   "prompt": "Which ONE of these subsets of ℝ³ is a subspace?",
+   "choices": [
+    "{(x,y,z) : x + y + z = 1}",
+    "{(x,y,z) : xy = 0}",
+    "{(x,y,z) : x ≥ 0}",
+    "{(x,y,z) : x = 2y and z = 3x + 1}",
+    "{(x,y,z) : x² + y² = 0}"
+   ],
+   "answer": 4,
+   "why": "x² + y² = 0 forces x = y = 0, so the set is the z-axis {(0,0,z)}, a line through 0. x+y+z=1 and z=3x+1 miss 0; xy = 0 is a union of two planes (fails addition: (1,0,0)+(0,1,0)); x ≥ 0 fails scaling by −1."
+  },
+  {
+   "sec": 1,
+   "block": 2,
+   "type": "Theorem: Spans are subspaces",
+   "kind": "num",
+   "prompt": "H = {s(1, 1, 0) + t(2, −1, 3) + (1, k, 2) : s, t ∈ ℝ}. For which k is H a subspace of ℝ³?",
+   "answer": -1,
+   "why": "H is a translate of the plane Span{(1,1,0),(2,−1,3)}; it is a subspace (equal to that span) exactly when (1,k,2) lies in the span. det[(1,1,0) (2,−1,3) (1,k,2)] = −3k − 3 = 0 gives k = −1, where (1,−1,2) = −(1/3)(1,1,0) + (2/3)(2,−1,3); otherwise 0 ∉ H."
+  },
+  {
+   "sec": 1,
+   "block": 3,
+   "type": "Method: How to answer 'is H a subspace?'",
+   "kind": "mc",
+   "prompt": "H = {p ∈ ℙ₂ : p(1)·p(2) = 0}. Which verdict, with its reason, is correct?",
+   "choices": [
+    "H is a subspace: it contains 0 and is closed under scalar multiples",
+    "H is not a subspace: 0 ∉ H",
+    "H is not a subspace: t − 1 and t − 2 are in H but their sum is not",
+    "H is not a subspace: it is not closed under scalar multiplication",
+    "H is a subspace because it is defined by an equation set equal to 0"
+   ],
+   "answer": 2,
+   "why": "0 ∈ H and cp ∈ H whenever p ∈ H, so the first two checks pass — passing them proves nothing. p = t − 1 and q = t − 2 are in H, but (p+q)(t) = 2t − 3 has (p+q)(1)(p+q)(2) = (−1)(1) ≠ 0."
+  },
+  {
+   "sec": 2,
+   "block": 1,
+   "type": "Definition: Null space",
+   "kind": "list",
+   "prompt": "A = [[1, 2, −1, 3], [2, 4, 1, 0]] (rows). Nul A is a subspace of ℝⁿ: give n, then the a and b for which (a, 1, b, 1) ∈ Nul A. Answer [n, a, b].",
+   "answer": [
+    4,
+    -3,
+    2
+   ],
+   "why": "Nul A sits in ℝ^(number of columns) = ℝ⁴, not ℝ². Membership is checked directly: a + 2 − b + 3 = 0 and 2a + 4 + b = 0 give a = −3, b = 2."
+  },
+  {
+   "sec": 2,
+   "block": 2,
+   "type": "Theorem: Nul A is a subspace",
+   "kind": "tf",
+   "prompt": "True or false: if the solution set S of Ax = b (A is m×n) is a subspace of ℝⁿ, then b = 0.",
+   "answer": true,
+   "why": "A subspace contains 0, so 0 ∈ S, i.e. A0 = b, so b = 0. Thus only homogeneous systems have subspaces as solution sets; for b ≠ 0 the set is a translate p + Nul A."
+  },
+  {
+   "sec": 2,
+   "block": 4,
+   "type": "Definition: Column space",
+   "kind": "num",
+   "prompt": "A has columns (1, 2, −1), (2, 1, 1), (3, 3, 0). Find h so that (4, h, 1) ∈ Col A.",
+   "answer": 3,
+   "why": "The third column is the sum of the first two, so Col A is only the plane spanned by (1,2,−1) and (2,1,1), with normal (1,2,−1)×(2,1,1) = (3,−3,−3) ∝ (1,−1,−1). Membership: 4 − h − 1 = 0, h = 3. Three columns in ℝ³ need not span ℝ³."
+  },
+  {
+   "sec": 2,
+   "block": 5,
+   "type": "Theorem: Col A = ℝᵐ",
+   "kind": "tf",
+   "prompt": "True or false: if A is 3×4 and the equation Ax = 0 has exactly one free variable, then Col A = ℝ³.",
+   "answer": true,
+   "why": "4 columns with 1 free variable means 3 pivot columns, hence 3 pivots in 3 rows: a pivot in every row, so Ax = b is consistent for every b and Col A = ℝ³."
+  },
+  {
+   "sec": 2,
+   "block": 6,
+   "type": "Method: Bases for Nul A and Col A",
+   "kind": "mc",
+   "prompt": "A = [[1, 2, 0, 1], [2, 4, 1, 4], [3, 6, 1, 5]] row reduces to [[1, 2, 0, 1], [0, 0, 1, 2], [0, 0, 0, 0]]. Which set is a basis for Col A?",
+   "choices": [
+    "{(1, 0, 0), (0, 1, 0)}",
+    "{(1, 2, 3), (0, 1, 1)}",
+    "{(1, 2, 3), (2, 4, 6)}",
+    "{(1, 2, 0, 1), (0, 0, 1, 2)}",
+    "{(−2, 1, 0, 0), (−1, 0, −2, 1)}"
+   ],
+   "answer": 1,
+   "why": "The pivots are in columns 1 and 3, and the basis uses those columns of the ORIGINAL A: (1,2,3), (0,1,1). The echelon columns (1,0,0),(0,1,0) span a different plane ((1,0,0) is not in Col A); (−2,1,0,0),(−1,0,−2,1) is a basis of Nul A."
+  },
+  {
+   "sec": 3,
+   "block": 1,
+   "type": "Definition: Row space",
+   "kind": "mc",
+   "prompt": "A = [[1, 1, 0], [0, 1, 1]]. Which vector lies in Row A?",
+   "choices": [
+    "(1, 0, −1)",
+    "(1, 0)",
+    "(1, 1, 1)",
+    "(2, 1, 1)",
+    "(0, 0, 1)"
+   ],
+   "answer": 0,
+   "why": "Row A = Span{(1,1,0), (0,1,1)} ⊆ ℝ³; (1,0,−1) = row 1 − row 2. (1,0) has the wrong size (it lives in Col A ⊆ ℝ²). a(1,1,0)+b(0,1,1) = (a, a+b, b), and (1,1,1), (2,1,1), (0,0,1) fail the middle-entry condition."
+  },
+  {
+   "sec": 3,
+   "block": 2,
+   "type": "Theorem: Row operations preserve the row space",
+   "kind": "tf",
+   "prompt": "True or false: if B is row equivalent to A, then Row B = Row A and Col B = Col A.",
+   "answer": false,
+   "why": "Row operations preserve the row space but not the column space: A = [[1],[1]] reduces to B = [[1],[0]], and Col A = Span{(1,1)} ≠ Span{(1,0)} = Col B. That is why Col A uses the original columns."
+  },
+  {
+   "sec": 3,
+   "block": 2,
+   "type": "Theorem: Row operations preserve the row space",
+   "kind": "mc",
+   "prompt": "A has rows (1, 2, 1), (2, 4, 2), (1, 3, 4). Which set is a basis of Row A?",
+   "choices": [
+    "{(1, 2, 1), (2, 4, 2)}",
+    "{(1, 2, 1), (0, 1, 3)}",
+    "{(1, 2, 1), (2, 4, 2), (1, 3, 4)}",
+    "{(1, 2, 1), (0, 0, 0), (0, 1, 3)}",
+    "{(1, 0), (0, 1)}"
+   ],
+   "answer": 1,
+   "why": "R₂ − 2R₁ = 0 and R₃ − R₁ = (0,1,3), so an echelon form has nonzero rows (1,2,1), (0,1,3): a basis of Row A. The first two rows of A are dependent (row 2 = 2·row 1), so 'rows of A in pivot positions' is wrong after a swap."
+  },
+  {
+   "sec": 3,
+   "block": 4,
+   "type": "Method: Bases for all three subspaces from one row reduction",
+   "kind": "list",
+   "prompt": "A = [[1, −1, 2, 0, 3], [2, −2, 5, 1, 7], [−1, 1, −1, 1, −2]] has RREF [[1, −1, 0, −2, 1], [0, 0, 1, 1, 1], [0, 0, 0, 0, 0]]. Give the number of vectors in the bases this method produces for [Row A, Col A, Nul A].",
+   "answer": [
+    2,
+    2,
+    3
+   ],
+   "why": "Row A: 2 nonzero echelon rows. Col A: pivot columns 1 and 3 of the original A, 2 vectors. Nul A: one vector per free variable (x₂, x₄, x₅), 3 vectors."
+  },
+  {
+   "sec": 4,
+   "block": 1,
+   "type": "Definition: Linear transformation",
+   "kind": "mc",
+   "prompt": "Which map T: ℙ₂ → ℙ₂ is NOT linear?",
+   "choices": [
+    "T(p) = p(t + 1)",
+    "T(p) = p(1)·t²",
+    "T(p) = p′(t) + p(2)",
+    "T(p) = p(t) + t",
+    "T(p) = t·p′(t)"
+   ],
+   "answer": 3,
+   "why": "T(p) = p(t) + t sends the zero polynomial to t ≠ 0, so it fails T(0) = 0 (and additivity: T(p+q) = p+q+t ≠ p+q+2t). The others are built from evaluation, shifting and differentiation, all linear, and stay in ℙ₂."
+  },
+  {
+   "sec": 4,
+   "block": 2,
+   "type": "Definition: Kernel and range",
+   "kind": "mc",
+   "prompt": "T: M₂ₓ₂ → M₂ₓ₂, T(A) = A − Aᵀ. Which matrix lies in the RANGE of T?",
+   "choices": [
+    "[[1, 0], [0, −1]]",
+    "[[0, 1], [1, 0]]",
+    "[[0, 3], [−3, 0]]",
+    "[[1, 2], [−2, 1]]",
+    "[[1, 0], [0, 1]]"
+   ],
+   "answer": 2,
+   "why": "A − Aᵀ always has zero diagonal and (2,1) entry = −(1,2) entry; T([[0,3],[0,0]]) = [[0,3],[−3,0]]. [[0,1],[1,0]] is symmetric: it lies in the kernel, not the range."
+  },
+  {
+   "sec": 4,
+   "block": 3,
+   "type": "Method: Kernel and range of a map on ℙₙ or matrices",
+   "kind": "list",
+   "prompt": "T: ℙ₂ → ℝ², T(p) = (p(2), p′(2)). The kernel consists of all multiples of one polynomial t² + bt + c. Give [b, c].",
+   "answer": [
+    -4,
+    4
+   ],
+   "why": "p = a₀ + a₁t + a₂t²: p(2) = a₀ + 2a₁ + 4a₂ = 0 and p′(2) = a₁ + 4a₂ = 0 give a₁ = −4a₂, a₀ = 4a₂, so p = a₂(t² − 4t + 4) = a₂(t − 2)². (The range is all of ℝ²: T(1) = (1,0), T(t) = (2,1).)"
+  },
+  {
+   "sec": 6,
+   "block": 1,
+   "type": "Method: Answering a subspace True/False",
+   "kind": "mc",
+   "prompt": "Let A = [1 1 0] and B = [0 1 1] (1×3 matrices). Which set is a subspace of ℝ³?",
+   "choices": [
+    "Nul A ∩ Nul B",
+    "Nul A ∪ Nul B",
+    "{x : Ax = 1}",
+    "{x : Ax ≥ 0}",
+    "{x : (Ax)² = (Bx)²}"
+   ],
+   "answer": 0,
+   "why": "An intersection of subspaces is a subspace. The union fails: (1,−1,0) ∈ Nul A, (0,1,−1) ∈ Nul B, but their sum (1,0,−1) is in neither. (Ax)² = (Bx)² is also a union of two planes; Ax = 1 misses 0; Ax ≥ 0 fails scaling by −1."
+  }
+ ],
+ "54-6": [
+  {
+   "sec": 0,
+   "block": 1,
+   "type": "Definition: Linear independence in V",
+   "kind": "mc",
+   "prompt": "In the vector space of all functions ℝ → ℝ, which set is linearly DEPENDENT?",
+   "choices": [
+    "{1, t, t²}",
+    "{sin t, cos t}",
+    "{sin²t, cos 2t, 1}",
+    "{eᵗ, e²ᵗ}",
+    "{t, |t|}"
+   ],
+   "answer": 2,
+   "why": "cos 2t = 1 − 2sin²t, so 2·sin²t + 1·cos 2t − 1·1 = 0 for every t. {t, |t|} is independent: t = 1 and t = −1 give c₁ + c₂ = 0 and −c₁ + c₂ = 0, so c₁ = c₂ = 0 (they agree only on t ≥ 0, not as functions)."
+  },
+  {
+   "sec": 0,
+   "block": 2,
+   "type": "Definition: Basis",
+   "kind": "mc",
+   "prompt": "H = {(x, y, z) : x − 2y + z = 0}. Which set is a basis of H?",
+   "choices": [
+    "{(2, 1, 0), (−1, 0, 1)}",
+    "{(2, 1, 0), (4, 2, 0)}",
+    "{(1, 0), (0, 1)}",
+    "{(2, 1, 0), (−1, 0, 1), (1, 1, 1)}",
+    "{(1, 0, 0), (0, 1, 0)}"
+   ],
+   "answer": 0,
+   "why": "(2,1,0) and (−1,0,1) lie in H and are independent, and every (x,y,z) ∈ H equals y(2,1,0) + z(−1,0,1). Adding (1,1,1) = (2,1,0)+(−1,0,1) keeps spanning but destroys independence; (1,0),(0,1) are not even in ℝ³; (1,0,0) ∉ H."
+  },
+  {
+   "sec": 0,
+   "block": 3,
+   "type": "Theorem: Spanning Set Theorem",
+   "kind": "mc",
+   "prompt": "v₁ = (1,0,0), v₂ = (0,1,0), v₃ = (1,1,0), v₄ = (0,0,1) span ℝ³. Which vector can NOT be removed without losing the span?",
+   "choices": [
+    "v₁",
+    "v₂",
+    "v₃",
+    "v₄",
+    "any one of them can be removed"
+   ],
+   "answer": 3,
+   "why": "Only a vector that is a combination of the others can be dropped. v₁, v₂, v₃ each are combinations of the other two (v₃ = v₁ + v₂), but v₄ is not a combination of v₁, v₂, v₃ (all have third entry 0)."
+  },
+  {
+   "sec": 0,
+   "block": 4,
+   "type": "Method: Is a given set a basis of V?",
+   "kind": "num",
+   "prompt": "For which h is {1 + t, t + t², 1 + ht²} NOT a basis of ℙ₂?",
+   "answer": -1,
+   "why": "Right count (3 = dim ℙ₂), so check independence via coefficient vectors (1,1,0), (0,1,1), (1,0,h): the determinant is h + 1, zero only at h = −1 (then 1 − t² = (1+t) − (t+t²))."
+  },
+  {
+   "sec": 0,
+   "block": 6,
+   "type": "Theorem: Basis Theorem",
+   "kind": "tf",
+   "prompt": "H is a subspace of ℝ⁴ spanned by three vectors u₁, u₂, u₃, and v₁, v₂, v₃ are linearly independent vectors in H. True or false: {v₁, v₂, v₃} is a basis of H.",
+   "answer": true,
+   "why": "H is spanned by 3 vectors, so dim H ≤ 3; it contains 3 independent vectors, so dim H ≥ 3. With dim H = 3, three independent vectors in H form a basis. (Without the spanning information the claim fails: two independent vectors in ℝ³ are not a basis.)"
+  },
+  {
+   "sec": 1,
+   "block": 1,
+   "type": "Theorem: Unique Representation Theorem",
+   "kind": "mc",
+   "prompt": "v₁ = (1,0), v₂ = (0,1), v₃ = (1,1). In how many ways can x = (2,3) be written as c₁v₁ + c₂v₂ + c₃v₃?",
+   "choices": [
+    "none",
+    "exactly one",
+    "exactly two",
+    "infinitely many"
+   ],
+   "answer": 2,
+   "why": "The set spans ℝ² but is dependent (v₃ = v₁ + v₂), so independence — the hypothesis that gives uniqueness — fails: (2 − s, 3 − s, s) works for every s. That is why coordinates are only defined relative to a basis."
+  },
+  {
+   "sec": 1,
+   "block": 3,
+   "type": "Method: Finding [x]ℬ",
+   "kind": "list",
+   "prompt": "ℬ = {1, 1 + t, 1 + t + t²} is a basis of ℙ₂. Find [x]ℬ for x = 3 − 2t + 5t².",
+   "answer": [
+    5,
+    -7,
+    5
+   ],
+   "why": "Match t²: c₃ = 5. Match t: c₂ + c₃ = −2, c₂ = −7. Match 1: c₁ + c₂ + c₃ = 3, c₁ = 5. Check: 5 − 7(1+t) + 5(1+t+t²) = 3 − 2t + 5t². (3, −2, 5) is the standard-basis coordinate vector, not [x]ℬ."
+  },
+  {
+   "sec": 1,
+   "block": 5,
+   "type": "Theorem: Coordinate mapping is an isomorphism",
+   "kind": "num",
+   "prompt": "For which h are the matrices [[1, 2], [0, 1]], [[0, 1], [1, 1]], [[1, 1], [−1, h]] linearly dependent in M₂ₓ₂?",
+   "answer": 0,
+   "why": "Use coordinates (1,2,0,1), (0,1,1,1), (1,1,−1,h). The third is a·first + b·second only with a = 1, b = −1 (from entries 1, 2), which matches entry 3 (−1) and gives entry 4 = a + b = 0. So dependent iff h = 0; three vectors in a 4-dimensional space need not be dependent."
+  },
+  {
+   "sec": 2,
+   "block": 1,
+   "type": "Theorem: All bases have the same size",
+   "kind": "tf",
+   "prompt": "True or false: if V is spanned by {v₁, v₂, v₃, v₄}, then every set of 4 vectors in V spans V.",
+   "answer": false,
+   "why": "Counting alone does not give spanning unless dim V = 4 and the 4 vectors are independent. E.g. {v₁, v₁, v₁, v₁} (or 4 vectors on one line) does not span ℝ⁴. What IS true: any 5 vectors in V are dependent."
+  },
+  {
+   "sec": 2,
+   "block": 3,
+   "type": "Theorem: Dimensions of Nul, Col, Row",
+   "kind": "list",
+   "prompt": "A has rows (1,2,3), (2,4,6), (1,1,1), (3,5,7). Give [dim Col A, dim Row A, dim Nul A].",
+   "answer": [
+    2,
+    2,
+    1
+   ],
+   "why": "Row 2 = 2·row 1 and row 4 = 2·row 1 + row 3, so there are 2 pivots: dim Col A = dim Row A = 2 (not 4 rows, not 3 columns), and with 3 columns there is 3 − 2 = 1 free variable."
+  },
+  {
+   "sec": 2,
+   "block": 4,
+   "type": "Theorem: Rank Theorem",
+   "kind": "num",
+   "prompt": "A is 7×9 and dim Nul Aᵀ = 2. Find dim Nul A.",
+   "answer": 4,
+   "why": "Aᵀ is 9×7, so rank Aᵀ = 7 − 2 = 5 = rank A. Then dim Nul A = 9 − 5 = 4 (columns of A, not rows)."
+  },
+  {
+   "sec": 2,
+   "block": 4,
+   "type": "Theorem: Rank Theorem",
+   "kind": "tf",
+   "prompt": "True or false: there is a 6×9 matrix whose null space is 2-dimensional.",
+   "answer": false,
+   "why": "rank A ≤ 6 (at most one pivot per row), so dim Nul A = 9 − rank A ≥ 3."
+  },
+  {
+   "sec": 2,
+   "block": 6,
+   "type": "Method: Dimension questions from the rank r",
+   "kind": "list",
+   "prompt": "A is 5×8 and Ax = b is consistent for every b ∈ ℝ⁵. Give [dim Nul A, dim Nul Aᵀ, dim Row A].",
+   "answer": [
+    3,
+    0,
+    5
+   ],
+   "why": "Existence for every b ⇔ r = m = 5. Then dim Nul A = 8 − 5 = 3, dim Nul Aᵀ = 5 − 5 = 0, dim Row A = r = 5."
+  },
+  {
+   "sec": 3,
+   "block": 1,
+   "type": "Definition: Change-of-coordinates matrix",
+   "kind": "list",
+   "prompt": "In V, b₁ = 6c₁ − 2c₂ and b₂ = 9c₁ − 4c₂, and x = −3b₁ + 2b₂. Find [x]𝒞.",
+   "answer": [
+    0,
+    -2
+   ],
+   "why": "The weights of bⱼ are COLUMN j: P𝒞←ℬ = [[6, 9], [−2, −4]], so [x]𝒞 = P(−3, 2) = (−18 + 18, 6 − 8) = (0, −2). Writing the weights as rows gives the wrong (−22, −35)."
+  },
+  {
+   "sec": 3,
+   "block": 2,
+   "type": "Theorem: Properties",
+   "kind": "list",
+   "prompt": "In ℝ², ℬ = {(7, 5), (−3, −1)} and 𝒞 = {(1, −5), (−2, 2)}. Give P𝒞←ℬ row by row: [p₁₁, p₁₂, p₂₁, p₂₂].",
+   "answer": [
+    -3,
+    1,
+    -5,
+    2
+   ],
+   "why": "P𝒞←ℬ = C⁻¹B (row reduce [C | B]). Check column 1: −3(1,−5) − 5(−2,2) = (7, 5) = b₁. Its inverse [[−2,1],[−5,3]] = B⁻¹C is Pℬ←𝒞."
+  },
+  {
+   "sec": 3,
+   "block": 2,
+   "type": "Theorem: Properties",
+   "kind": "mc",
+   "prompt": "B and C are the matrices whose columns are the bases ℬ and 𝒞 of ℝⁿ. Which matrix is Pℬ←𝒞?",
+   "choices": [
+    "C⁻¹B",
+    "B⁻¹C",
+    "CB⁻¹",
+    "BC⁻¹",
+    "(C⁻¹B)ᵀ"
+   ],
+   "answer": 1,
+   "why": "Pℬ←𝒞 = (P𝒞←ℬ)⁻¹ = (C⁻¹B)⁻¹ = B⁻¹C: it takes 𝒞-coordinates y to Cy (the vector) and then to B⁻¹Cy (its ℬ-coordinates)."
+  },
+  {
+   "sec": 3,
+   "block": 4,
+   "type": "Method: Computing P𝒞←ℬ",
+   "kind": "list",
+   "prompt": "ℬ = {b₁, b₂} and 𝒞 = {c₁, c₂} are bases with c₁ = b₁ + 2b₂ and c₂ = b₁ − b₂. Give P𝒞←ℬ row by row.",
+   "answer": [
+    "1/3",
+    "1/3",
+    "2/3",
+    "-1/3"
+   ],
+   "why": "The given weights are the columns of Pℬ←𝒞 = [[1, 1], [2, −1]] (the opposite direction). P𝒞←ℬ is its inverse: (1/−3)[[−1, −1], [−2, 1]] = [[1/3, 1/3], [2/3, −1/3]]. Check: (1/3)c₁ + (2/3)c₂ = b₁."
+  },
+  {
+   "sec": 4,
+   "block": 1,
+   "type": "Method: Answering a dimension True/False",
+   "kind": "mc",
+   "prompt": "Which statement is TRUE?",
+   "choices": [
+    "Any 4 linearly independent polynomials in ℙ₃ span ℙ₃",
+    "Some 5 matrices in M₂ₓ₂ are linearly independent",
+    "ℝ² is a two-dimensional subspace of ℝ³",
+    "Some 3 polynomials span ℙ₃",
+    "A 3×5 matrix can have rank 4"
+   ],
+   "answer": 0,
+   "why": "dim ℙ₃ = 4, so 4 independent vectors in ℙ₃ automatically span. dim M₂ₓ₂ = 4 so 5 matrices are dependent; ℝ² is not a subset of ℝ³; 3 vectors cannot span a 4-dimensional space; rank ≤ min(3, 5) = 3."
+  }
+ ],
+ "54-7": [
+  {
+   "sec": 0,
+   "block": 1,
+   "type": "Definition: Eigenvector / eigenvalue",
+   "kind": "mc",
+   "prompt": "A = [[1, 1], [1, 1]]. Which of the following is an eigenvector of A?",
+   "choices": [
+    "(0, 0)",
+    "(1, −1)",
+    "(1, 0)",
+    "(1, 2)",
+    "none: A has no eigenvector for λ = 0, since 0 cannot be an eigenvalue"
+   ],
+   "answer": 1,
+   "why": "A(1,−1) = (0,0) = 0·(1,−1): λ = 0 is allowed, the eigenVECTOR just must be nonzero. 0 is never an eigenvector; A(1,0) = (1,1) and A(1,2) = (3,3) are not multiples."
+  },
+  {
+   "sec": 0,
+   "block": 3,
+   "type": "Theorem: λ is an eigenvalue ⇔ A − λI is singular",
+   "kind": "num",
+   "prompt": "A = [[4, h], [2, 1]]. For which h is 5 an eigenvalue of A?",
+   "answer": 2,
+   "why": "5 is an eigenvalue ⇔ det(A − 5I) = det[[−1, h], [2, −4]] = 4 − 2h = 0 ⇔ h = 2. (Subtract 5 only on the diagonal.)"
+  },
+  {
+   "sec": 0,
+   "block": 4,
+   "type": "Definition: Eigenspace",
+   "kind": "tf",
+   "prompt": "A = [[2, 0], [0, 3]]. True or false: the set of all eigenvectors of A (for all eigenvalues), together with 0, is a subspace of ℝ².",
+   "answer": false,
+   "why": "Each eigenspace is a subspace, but their union is not: (1,0) (λ = 2) and (0,1) (λ = 3) are eigenvectors, yet A(1,1) = (2,3) is not a multiple of (1,1)."
+  },
+  {
+   "sec": 0,
+   "block": 5,
+   "type": "Method: Verify an eigenvector or an eigenvalue",
+   "kind": "mc",
+   "prompt": "A = [[4, −1, 6], [2, 1, 6], [2, −1, 8]]. Which vector is NOT an eigenvector of A?",
+   "choices": [
+    "(−3, 0, 1)",
+    "(1, 2, 0)",
+    "(1, 1, 1)",
+    "(1, 0, 1)"
+   ],
+   "answer": 3,
+   "why": "A(−3,0,1) = (−6,0,2) = 2v; A(1,2,0) = (2,4,0) = 2v; A(1,1,1) = (9,9,9) = 9v; A(1,0,1) = (10,8,10), not a multiple of (1,0,1)."
+  },
+  {
+   "sec": 0,
+   "block": 7,
+   "type": "Theorem: Triangular matrices",
+   "kind": "tf",
+   "prompt": "A = [[1, 2], [3, 4]] row reduces (R₂ − 3R₁) to U = [[1, 2], [0, −2]]. True or false: the eigenvalues of A are 1 and −2.",
+   "answer": false,
+   "why": "The triangular rule applies to A itself, and row operations change eigenvalues. Here λ² − 5λ − 2 = 0 gives λ = (5 ± √33)/2; check: the sum must be tr A = 5, not −1."
+  },
+  {
+   "sec": 0,
+   "block": 8,
+   "type": "Theorem: Distinct eigenvalues ⇒ independent eigenvectors",
+   "kind": "tf",
+   "prompt": "True or false: if v₁, v₂, v₃ are linearly independent eigenvectors of a 3×3 matrix A, then their eigenvalues are distinct.",
+   "answer": false,
+   "why": "Only the converse direction holds. For A = I, e₁, e₂, e₃ are independent eigenvectors all with λ = 1."
+  },
+  {
+   "sec": 1,
+   "block": 1,
+   "type": "Definition: Characteristic polynomial",
+   "kind": "num",
+   "prompt": "A = [[2, 0, 0], [1, 0, −4], [3, 1, 0]]. How many REAL eigenvalues does A have, counted with multiplicity?",
+   "answer": 1,
+   "why": "Expanding along row 1: det(A − λI) = (2 − λ)(λ² + 4). λ² + 4 has no real roots, so the only real eigenvalue is 2, of multiplicity 1 — a 3×3 matrix need not have 3 real eigenvalues."
+  },
+  {
+   "sec": 1,
+   "block": 2,
+   "type": "Definition: Algebraic multiplicity",
+   "kind": "num",
+   "prompt": "A = [[4, 1], [−1, 2]]. What is the algebraic multiplicity of the eigenvalue 3?",
+   "answer": 2,
+   "why": "det(A − λI) = (4 − λ)(2 − λ) + 1 = λ² − 6λ + 9 = (λ − 3)². So 3 is a double root, though 3 appears nowhere on the diagonal."
+  },
+  {
+   "sec": 1,
+   "block": 4,
+   "type": "Theorem: Trace and determinant",
+   "kind": "list",
+   "prompt": "A is a real 3×3 matrix with tr A = 6, det A = 10, and 2 is an eigenvalue. Give [sum, product] of the other two eigenvalues.",
+   "answer": [
+    4,
+    5
+   ],
+   "why": "Sum of all three = 6 ⇒ other two sum to 4; product of all three = 10 ⇒ other two multiply to 5. (They are 2 ± i, roots of λ² − 4λ + 5: the rule counts complex eigenvalues.)"
+  },
+  {
+   "sec": 1,
+   "block": 5,
+   "type": "Method: Characteristic polynomial fast",
+   "kind": "list",
+   "prompt": "A = [[1, 2, 0], [0, 3, 1], [2, 0, 1]]. Write det(A − λI) = −λ³ + aλ² + bλ + c. Give [a, b, c].",
+   "answer": [
+    5,
+    -7,
+    7
+   ],
+   "why": "det(λI − A) = λ³ − (tr A)λ² + (M₁₁+M₂₂+M₃₃)λ − det A = λ³ − 5λ² + 7λ − 7 (minors 3, 1, 3; det A = 3 + 4 = 7). det(A − λI) is the negative: −λ³ + 5λ² − 7λ + 7."
+  },
+  {
+   "sec": 2,
+   "block": 1,
+   "type": "Method: Eigenspace basis",
+   "kind": "num",
+   "prompt": "A = [[3, 0, 0], [−2, 4, 2], [−2, 1, 5]] has eigenvalue 3. What is the dimension of the eigenspace for λ = 3?",
+   "answer": 2,
+   "why": "A − 3I = [[0,0,0],[−2,1,2],[−2,1,2]] (subtract 3 only on the diagonal) has rank 1, so dim = 3 − 1 = 2, basis (1,2,0), (1,0,1)."
+  },
+  {
+   "sec": 2,
+   "block": 2,
+   "type": "Theorem: Geometric ≤ algebraic",
+   "kind": "mc",
+   "prompt": "A is 5×5 with characteristic polynomial (λ − 2)³(λ + 1)². Which pair (dim of eigenspace for 2, dim of eigenspace for −1) is possible?",
+   "choices": [
+    "(0, 2)",
+    "(3, 3)",
+    "(2, 1)",
+    "(4, 1)",
+    "(3, 0)"
+   ],
+   "answer": 2,
+   "why": "Each eigenspace dimension is between 1 and the algebraic multiplicity: 1–3 for λ = 2 and 1–2 for λ = −1. Only (2, 1) satisfies both; 0 is impossible because an eigenvalue always has an eigenvector."
+  },
+  {
+   "sec": 3,
+   "block": 1,
+   "type": "Definition: Similar matrices",
+   "kind": "list",
+   "prompt": "A = [[1, 2], [0, 3]] and P = [[1, 1], [0, 1]]. Compute B = P⁻¹AP, row by row.",
+   "answer": [
+    1,
+    0,
+    0,
+    3
+   ],
+   "why": "P⁻¹ = [[1, −1], [0, 1]], AP = [[1, 3], [0, 3]], P⁻¹AP = [[1, 0], [0, 3]]. Computing PAP⁻¹ instead gives [[1, 4], [0, 3]]."
+  },
+  {
+   "sec": 3,
+   "block": 2,
+   "type": "Theorem: Similar matrices share the characteristic polynomial",
+   "kind": "list",
+   "prompt": "A is similar to [[2, 7, 1], [0, 3, 4], [0, 0, −1]]. Give [tr A, det A, rank A].",
+   "answer": [
+    4,
+    -6,
+    3
+   ],
+   "why": "Similar matrices share trace, determinant and rank, so read them from the triangular matrix: tr = 2 + 3 − 1 = 4, det = 2·3·(−1) = −6, rank 3 (det ≠ 0)."
+  },
+  {
+   "sec": 3,
+   "block": 2,
+   "type": "Theorem: Similar matrices share the characteristic polynomial",
+   "kind": "mc",
+   "prompt": "B = P⁻¹AP and Av = λv with v ≠ 0. Which vector is an eigenvector of B for λ?",
+   "choices": [
+    "v",
+    "Pv",
+    "P⁻¹v",
+    "Pᵀv",
+    "none: B need not have λ as an eigenvalue"
+   ],
+   "answer": 2,
+   "why": "B(P⁻¹v) = P⁻¹AP P⁻¹v = P⁻¹Av = λP⁻¹v. Similar matrices share eigenvalues but not eigenvectors, so v itself generally fails."
+  },
+  {
+   "sec": 3,
+   "block": 3,
+   "type": "Definition: Diagonalizable",
+   "kind": "tf",
+   "prompt": "True or false: every diagonalizable matrix is invertible.",
+   "answer": false,
+   "why": "D may have 0 on the diagonal: [[1, 0], [0, 0]] is diagonal (P = I) but singular. Diagonalizability and invertibility are independent properties."
+  },
+  {
+   "sec": 3,
+   "block": 4,
+   "type": "Theorem: Diagonalization Theorem",
+   "kind": "mc",
+   "prompt": "A has eigenvectors v₁ = (1, 1) for λ = 3 and v₂ = (1, −1) for λ = −1. With P = [[1, 1], [−1, 1]] (columns v₂, v₁), which D gives A = PDP⁻¹?",
+   "choices": [
+    "diag(3, −1)",
+    "diag(−1, 3)",
+    "[[0, 3], [−1, 0]]",
+    "diag(1, 1)",
+    "no D works, because the columns of P are not orthonormal"
+   ],
+   "answer": 1,
+   "why": "The diagonal of D lists the eigenvalues in the SAME order as the columns of P: column 1 is v₂ (λ = −1), column 2 is v₁ (λ = 3), so D = diag(−1, 3). Orthonormal columns are not required."
+  },
+  {
+   "sec": 3,
+   "block": 5,
+   "type": "Theorem: Tests",
+   "kind": "tf",
+   "prompt": "True or false: if a 3×3 matrix is diagonalizable, it has 3 distinct eigenvalues.",
+   "answer": false,
+   "why": "Distinct eigenvalues are sufficient, not necessary: I (or diag(1,1,2)) is diagonal, hence diagonalizable, with a repeated eigenvalue."
+  },
+  {
+   "sec": 3,
+   "block": 5,
+   "type": "Theorem: Tests",
+   "kind": "num",
+   "prompt": "For which value of h is A = [[2, h, 1], [0, 2, 0], [0, 0, 3]] diagonalizable?",
+   "answer": 0,
+   "why": "λ = 2 has algebraic multiplicity 2. A − 2I = [[0, h, 1], [0, 0, 0], [0, 0, 1]] has rank 2 if h ≠ 0 (geometric multiplicity 1 &lt; 2: not diagonalizable) and rank 1 if h = 0 (geometric multiplicity 2: diagonalizable)."
+  },
+  {
+   "sec": 3,
+   "block": 7,
+   "type": "Method: Diagonalize A",
+   "kind": "mc",
+   "prompt": "A = [[3, 0, 0], [−2, 4, 2], [−2, 1, 5]] (eigenvalues 3, 3, 6). We want A = PDP⁻¹ with D = diag(6, 3, 3). Which vector can be the FIRST column of P?",
+   "choices": [
+    "(0, 1, 1)",
+    "(1, 2, 0)",
+    "(1, 0, 1)",
+    "(1, 1, 1)",
+    "(0, 1, −1)"
+   ],
+   "answer": 0,
+   "why": "Column 1 must be an eigenvector for the first diagonal entry 6: A − 6I gives x₁ = 0, x₂ = x₃, so (0,1,1). (1,2,0) and (1,0,1) are eigenvectors for 3 (wrong slot); (1,1,1) ↦ (3,4,4) and (0,1,−1) ↦ (0,2,−4) are not eigenvectors."
+  },
+  {
+   "sec": 4,
+   "block": 1,
+   "type": "Theorem: Powers",
+   "kind": "num",
+   "prompt": "A = [[1, 2], [2, −2]]. Compute the trace of A⁵.",
+   "answer": -211,
+   "why": "λ² + λ − 6 = 0 gives λ = 2, −3, so A = PDP⁻¹ and A⁵ = PD⁵P⁻¹ is similar to diag(32, −243): tr A⁵ = 32 − 243 = −211. (tr A)⁵ = −1 is the trap."
+  },
+  {
+   "sec": 4,
+   "block": 3,
+   "type": "Method: Computing Aᵏ or Aᵏx",
+   "kind": "list",
+   "prompt": "A = [[0.8, 0.3], [0.2, 0.7]] (eigenvalues 1 and 0.5) and x = (1, 0). Find lim Aᵏx as k → ∞.",
+   "answer": [
+    0.6,
+    0.4
+   ],
+   "why": "lim Aᵏ = (A − 0.5I)/(1 − 0.5) = [[0.6, 0.6], [0.4, 0.4]], so the limit is (0.6, 0.4): the 0.5ᵏ component dies, the λ = 1 eigenvector component survives."
+  },
+  {
+   "sec": 6,
+   "block": 2,
+   "type": "Method: Similar or not?",
+   "kind": "mc",
+   "prompt": "A = [[1, 2], [0, 3]]. Which matrix is similar to A?",
+   "choices": [
+    "[[3, 0], [5, 1]]",
+    "[[2, 1], [0, 2]]",
+    "[[2, 0], [0, 2]]",
+    "[[4, 0], [0, 0]]",
+    "[[2, −1], [1, 2]]"
+   ],
+   "answer": 0,
+   "why": "A has distinct eigenvalues 1, 3. [[3,0],[5,1]] also has eigenvalues 3, 1 (distinct), so both are similar to diag(1,3). The others: tr 4 but det 4 ([[2,1],[0,2]], 2I), det 0, det 5, or tr −2."
+  }
+ ],
+ "54-8": [
+  {
+   "sec": 0,
+   "block": 2,
+   "type": "Definition: Matrix of T relative to ℬ and 𝒞",
+   "kind": "list",
+   "prompt": "T: ℙ₂ → ℙ₁ is T(p) = p′. Input basis ℬ = {1, t, t²}, output basis 𝒞 = {1 + t, 1 − t}. Give the THIRD column of the matrix M of T relative to ℬ and 𝒞, as [entry 1, entry 2].",
+   "answer": [
+    1,
+    -1
+   ],
+   "why": "Column 3 is [T(t²)]𝒞 = [2t]𝒞. Solve 2t = a(1 + t) + b(1 − t): a + b = 0, a − b = 2, so a = 1, b = −1. Writing (0, 2), the standard coordinates of 2t, ignores that the output basis is 𝒞."
+  },
+  {
+   "sec": 0,
+   "block": 4,
+   "type": "Method: Recipe",
+   "kind": "list",
+   "prompt": "T: ℝ² → ℝ², T(x₁, x₂) = (x₁ + x₂, 2x₂). ℬ = {b₁ = (1, 0), b₂ = (1, 1)}, 𝒞 = {c₁ = (1, 1), c₂ = (0, 1)}. Give the matrix of T relative to ℬ and 𝒞 row by row: [m₁₁, m₁₂, m₂₁, m₂₂].",
+   "answer": [
+    1,
+    2,
+    -1,
+    0
+   ],
+   "why": "T(b₁) = (1, 0) = 1·c₁ − 1·c₂ and T(b₂) = (2, 2) = 2c₁ + 0c₂. These coordinate vectors are the COLUMNS: M = [1 2; −1 0]. Putting them in as rows gives the transpose [1, −1, 2, 0]."
+  },
+  {
+   "sec": 1,
+   "block": 2,
+   "type": "Theorem: ℬ-matrix of a matrix transformation",
+   "kind": "mc",
+   "prompt": "A = [1 2; 3 0], ℬ = {(1, 1), (1, 2)}, P = [b₁ b₂]. What is the (1, 2) entry of [T]ℬ for T(x) = Ax?",
+   "choices": [
+    "7",
+    "−2",
+    "5",
+    "0",
+    "2"
+   ],
+   "answer": 0,
+   "why": "[T]ℬ = P⁻¹AP = [3 7; 0 −2], so the entry is 7. −2 comes from PAP⁻¹ (P on the wrong side), 5 from AP without P⁻¹."
+  },
+  {
+   "sec": 1,
+   "block": 3,
+   "type": "Theorem: Diagonal Matrix Representation",
+   "kind": "mc",
+   "prompt": "Let A = [4 1; 0 4] and T(x) = Ax. Which statement is correct?",
+   "choices": [
+    "[T]ℬ is diagonal for ℬ = {e₁, e₂}, because e₁ is an eigenvector",
+    "[T]ℬ is diagonal for ℬ = {e₁, e₁ + e₂}",
+    "No basis ℬ of ℝ² makes [T]ℬ diagonal",
+    "[T]ℬ = 4I for a suitable basis ℬ, since 4 is the only eigenvalue"
+   ],
+   "answer": 2,
+   "why": "[T]ℬ is diagonal iff BOTH basis vectors are eigenvectors. The eigenvectors of A only fill the line Span{e₁}, so no eigenvector basis exists. One eigenvector in ℬ is not enough. And [T]ℬ = 4I would force A = P(4I)P⁻¹ = 4I."
+  },
+  {
+   "sec": 1,
+   "block": 3,
+   "type": "Theorem: Diagonal Matrix Representation",
+   "kind": "mc",
+   "prompt": "A = PDP⁻¹ with P = [b₁ b₂] and D = diag(2, 5). Let 𝒞 = {b₂, b₁} (the same vectors in the other order) and ℰ = {b₁, 3b₂}. Which is true?",
+   "choices": [
+    "[T]𝒞 = diag(5, 2) and [T]ℰ = diag(2, 5)",
+    "[T]𝒞 = diag(2, 5) and [T]ℰ = diag(2, 15)",
+    "[T]𝒞 = diag(5, 2) and [T]ℰ = diag(2, 15)",
+    "[T]𝒞 is not diagonal, because only P gives D"
+   ],
+   "answer": 0,
+   "why": "Any basis of eigenvectors gives a diagonal matrix, with each diagonal entry the eigenvalue of that basis vector, in basis order. Reordering swaps the entries. Scaling b₂ by 3 leaves its eigenvalue 5 unchanged."
+  },
+  {
+   "sec": 1,
+   "block": 5,
+   "type": "Method: ℬ-matrix of x ↦ Ax",
+   "kind": "list",
+   "prompt": "A = [4 −2; 1 1], ℬ = {(1, 1), (1, 0)}. Give [T]ℬ for T(x) = Ax row by row: [a₁₁, a₁₂, a₂₁, a₂₂].",
+   "answer": [
+    2,
+    1,
+    0,
+    3
+   ],
+   "why": "Ab₁ = (2, 2) = 2b₁ + 0b₂ and Ab₂ = (4, 1) = 1·b₁ + 3·b₂. So the columns are (2, 0) and (1, 3), and [T]ℬ = [2 1; 0 3]. Check: trace 5 and determinant 6, the same as A."
+  },
+  {
+   "sec": 2,
+   "block": 2,
+   "type": "Theorem: Conjugate pairs",
+   "kind": "mc",
+   "prompt": "A = [1 −2; 1 3] has eigenvalue 2 + i with eigenvector v = (2, −1 − i). Which vector is an eigenvector for 2 − i?",
+   "choices": [
+    "(2, −1 + i)",
+    "(2, −1 − i)",
+    "(−1 − i, 2)",
+    "(1, 1 + i)",
+    "(1, 1 − i)"
+   ],
+   "answer": 0,
+   "why": "A is real, so A v̄ = λ̄ v̄, and v̄ = (2, −1 + i) works. (2, −1 − i) is v itself and belongs to 2 + i. Checking A·x = (2 − i)x rules out every other option."
+  },
+  {
+   "sec": 2,
+   "block": 3,
+   "type": "Method: Eigenvector shortcut for 2×2",
+   "kind": "mc",
+   "prompt": "A = [3 −5; 1 −1] has eigenvalues 1 ± i. For λ = 1 − i, an eigenvector has the form (x, 1). What is x?",
+   "choices": [
+    "2 − i",
+    "2 + i",
+    "−2 + i",
+    "−2 − i",
+    "1 − i"
+   ],
+   "answer": 0,
+   "why": "Use row 2 of A − λI: (1, −1 − (1 − i)) = (1, −2 + i). So x + (−2 + i)·1 = 0 and x = 2 − i. The value 2 + i belongs to λ = 1 + i. You need only one row, because A − λI is singular."
+  },
+  {
+   "sec": 3,
+   "block": 0,
+   "type": "Theorem: Real canonical form",
+   "kind": "mc",
+   "prompt": "A = [3 −5; 1 −1], eigenvalues 1 ± i. v = (2 − i, 1) is an eigenvector for 1 − i, and v̄ = (2 + i, 1) for 1 + i. With C = [1 −1; 1 1], which P satisfies A = PCP⁻¹?",
+   "choices": [
+    "P = [2 −1; 1 0]",
+    "P = [2 1; 1 0]",
+    "P = [−1 2; 0 1]",
+    "P = [1 0; 2 −1]"
+   ],
+   "answer": 0,
+   "why": "The theorem needs λ = a − bi = 1 − i and P = [Re v  Im v] = [2 −1; 1 0]. Check AP = PC. If you take Re and Im of v̄ (the eigenvector for a + bi), or put Im before Re, P only works with Cᵀ."
+  },
+  {
+   "sec": 3,
+   "block": 1,
+   "type": "Theorem: C is a rotation times a scaling",
+   "kind": "num",
+   "prompt": "C = [−1 −√3; √3 −1]. Write C = r·R(φ) with R(φ) the rotation by φ. Give φ in degrees, with −180 &lt; φ ≤ 180.",
+   "answer": 120,
+   "why": "Here a = −1, b = √3 and r = 2. Then cos φ = −1/2 and sin φ = √3/2, so φ = 120°. The naive arctan(b/a) = arctan(−√3) = −60° lands in the wrong quadrant: φ is the angle of the point (a, b) = (−1, √3)."
+  },
+  {
+   "sec": 3,
+   "block": 3,
+   "type": "Method: Writing A = PCP⁻¹",
+   "kind": "list",
+   "prompt": "A real 2×2 matrix A has eigenvalues 3 ± 4i. Following the recipe (λ = a − bi, C = [a −b; b a]), give [r, cos φ, sin φ] for the rotation–scaling C.",
+   "answer": [
+    5,
+    "3/5",
+    "4/5"
+   ],
+   "why": "λ = 3 − 4i gives a = 3 and b = 4. So r = √(9 + 16) = 5, cos φ = 3/5 and sin φ = 4/5. Starting from 3 + 4i instead flips the sign of b, and you would report sin φ = −4/5."
+  },
+  {
+   "sec": 4,
+   "block": 2,
+   "type": "Method: Classify the orbit of Aᵏx",
+   "kind": "mc",
+   "prompt": "A = [0.5 1; 0.5 0.5]. Note det A &lt; 1. For a generic starting vector x₀, what does Aᵏx₀ do as k → ∞?",
+   "choices": [
+    "Spirals into 0, because det A &lt; 1",
+    "Moves on a closed ellipse",
+    "Spirals outward",
+    "No rotation: it grows without bound along one eigenvector direction",
+    "Tends to 0 without rotating"
+   ],
+   "answer": 3,
+   "why": "tr A = 1 and det A = −0.25, so (tr A)² = 1 > 4 det A = −1: the eigenvalues are real, (1 ± √2)/2 ≈ 1.207 and −0.207. The det-rule is only for complex eigenvalues. The component with λ ≈ 1.207 grows, and the other one dies out."
+  }
+ ],
+ "54-9": [
+  {
+   "sec": 0,
+   "block": 1,
+   "type": "Definition: Inner (dot) product",
+   "kind": "num",
+   "prompt": "‖u‖ = 3, ‖v‖ = 5 and u·v = 4. Compute (2u − v)·(u + 3v).",
+   "answer": -37,
+   "why": "Expand with bilinearity and symmetry: 2u·u + 6u·v − v·u − 3v·v = 18 + 24 − 4 − 75 = −37. The cross terms do not cancel, because u and v are not orthogonal."
+  },
+  {
+   "sec": 0,
+   "block": 2,
+   "type": "Definition: Length, unit vector, distance",
+   "kind": "list",
+   "prompt": "u = (3, −4, 0, 12). Give the unit vector in the direction of −2u, as a list of 4 entries.",
+   "answer": [
+    "-3/13",
+    "4/13",
+    0,
+    "-12/13"
+   ],
+   "why": "‖−2u‖ = 2‖u‖ = 2·13 = 26, so (−2u)/26 = −u/13. The direction is reversed, so the signs flip. The factor 2 disappears because ‖cu‖ = |c|‖u‖."
+  },
+  {
+   "sec": 0,
+   "block": 4,
+   "type": "Definition: Orthogonal",
+   "kind": "list",
+   "prompt": "Find every h for which (h, 2, h) and (h, h, −3) are orthogonal. List them in increasing order.",
+   "answer": [
+    0,
+    1
+   ],
+   "why": "The dot product is h² + 2h − 3h = h² − h = h(h − 1). It is 0 at h = 0 and at h = 1. Dividing by h would lose the root h = 0, where the vectors (0, 2, 0) and (0, 0, −3) are still orthogonal."
+  },
+  {
+   "sec": 0,
+   "block": 5,
+   "type": "Theorem: Pythagorean Theorem",
+   "kind": "mc",
+   "prompt": "‖u‖ = 3 and ‖v‖ = 4. Which extra fact forces u ⟂ v?",
+   "choices": [
+    "‖u + v‖ = 7",
+    "‖u − v‖ = 5",
+    "‖u + v‖ = 1",
+    "‖2u + v‖ = 10"
+   ],
+   "answer": 1,
+   "why": "‖u − v‖² = ‖u‖² + ‖v‖² − 2u·v, so 25 = 25 − 2u·v gives u·v = 0 (Pythagoras applied to u and −v). ‖u + v‖ = 7 or ‖2u + v‖ = 10 gives u·v = 12 (parallel), and ‖u + v‖ = 1 gives u·v = −12."
+  },
+  {
+   "sec": 0,
+   "block": 6,
+   "type": "Method: Dot product computations",
+   "kind": "num",
+   "prompt": "Find cos θ for the angle θ between u = (1, −1, 2) and v = (−2, 1, 1).",
+   "answer": "-1/6",
+   "why": "u·v = −2 − 1 + 2 = −1 and ‖u‖ = ‖v‖ = √6, so cos θ = −1/6. It is negative, so the angle is obtuse."
+  },
+  {
+   "sec": 0,
+   "block": 10,
+   "type": "Theorem: Cauchy–Schwarz in ℝⁿ",
+   "kind": "mc",
+   "prompt": "Vectors in ℝⁿ satisfy ‖u‖ = 2, ‖v‖ = 5 and u·v = −10. What can you conclude?",
+   "choices": [
+    "v = −(5/2)u",
+    "v = (5/2)u",
+    "u ⟂ v",
+    "No such vectors exist",
+    "v = −(2/5)u"
+   ],
+   "answer": 0,
+   "why": "|u·v| = 10 = ‖u‖‖v‖ is the equality case, so v = cu. Then c‖u‖² = 4c = −10 gives c = −5/2, and ‖v‖ = (5/2)·2 = 5 checks."
+  },
+  {
+   "sec": 1,
+   "block": 1,
+   "type": "Definition: Orthogonal complement",
+   "kind": "mc",
+   "prompt": "In ℝ⁴ let W = {x : x₁ + x₂ + x₃ + x₄ = 0}. What is W⊥?",
+   "choices": [
+    "Span{(1, 1, 1, 1)}",
+    "W itself",
+    "A 3-dimensional subspace",
+    "{0}"
+   ],
+   "answer": 0,
+   "why": "W is the set of vectors orthogonal to a = (1, 1, 1, 1), so a ∈ W⊥. dim W = 3, so dim W⊥ = 1 and W⊥ = Span{a}. It cannot be W, because W ∩ W⊥ = {0}."
+  },
+  {
+   "sec": 1,
+   "block": 2,
+   "type": "Theorem: Testing membership",
+   "kind": "mc",
+   "prompt": "W = Span{(1, 0, 1, 0), (0, 1, 0, 1), (1, 1, 1, 1)} in ℝ⁴. Which vector lies in W⊥?",
+   "choices": [
+    "(2, −3, −2, 3)",
+    "(1, −1, 1, −1)",
+    "(3, −1, −1, −1)",
+    "(1, 0, 0, −1)",
+    "(0, 1, −1, 0)"
+   ],
+   "answer": 0,
+   "why": "You must check the vector against every spanning vector. (2, −3, −2, 3) dots to 0 with all three. Each distractor is orthogonal to (1, 1, 1, 1) but not to (1, 0, 1, 0)."
+  },
+  {
+   "sec": 1,
+   "block": 3,
+   "type": "Theorem: Fundamental subspaces",
+   "kind": "mc",
+   "prompt": "A = [1 2; 2 4; 0 1] (3×2). Which vector spans (Col A)⊥?",
+   "choices": [
+    "(−2, 1, 0)",
+    "(0, 0, 1)",
+    "(1, 2, 0)",
+    "(4, −2, 1)"
+   ],
+   "answer": 0,
+   "why": "(Col A)⊥ = Nul Aᵀ: solve x + 2y = 0 and 2x + 4y + z = 0, which gives (−2, 1, 0). Nul A is {0} here, so the trap \"(Col A)⊥ = Nul A\" gives nothing."
+  },
+  {
+   "sec": 1,
+   "block": 3,
+   "type": "Theorem: Fundamental subspaces",
+   "kind": "list",
+   "prompt": "A is 5×7 with rank 3. Give [dim (Row A)⊥, dim (Col A)⊥].",
+   "answer": [
+    4,
+    2
+   ],
+   "why": "Row A ⊂ ℝ⁷ has dimension 3, so its complement has dimension 7 − 3 = 4 (it is Nul A). Col A ⊂ ℝ⁵ has dimension 3, so its complement has dimension 5 − 3 = 2 (it is Nul Aᵀ). The ambient spaces are different."
+  },
+  {
+   "sec": 1,
+   "block": 4,
+   "type": "Method: Find W⊥",
+   "kind": "list",
+   "prompt": "W = Span{(1, 1, 0, 1), (0, 1, 1, −1)} ⊂ ℝ⁴. The vector (a, b, 1, 2) lies in W⊥. Give [a, b].",
+   "answer": [
+    -3,
+    1
+   ],
+   "why": "Put the spanning vectors in as ROWS and solve: x₂ = −x₃ + x₄ and x₁ = x₃ − 2x₄. With x₃ = 1 and x₄ = 2 this gives x₂ = 1 and x₁ = −3. Check: both dot products with (−3, 1, 1, 2) are 0."
+  },
+  {
+   "sec": 2,
+   "block": 1,
+   "type": "Definition: Orthogonal / orthonormal set",
+   "kind": "mc",
+   "prompt": "Which set is orthonormal?",
+   "choices": [
+    "{(1/√2, 1/√2, 0), (1/√2, −1/√2, 0), (0, 0, 1)}",
+    "{(1, 0, 0), (0, 1, 0), (0, 0, 0)}",
+    "{(3/5, 4/5), (4/5, 3/5)}",
+    "{(1, 2, 2)/3, (2, 1, −2)/3, (2, −2, 1)}"
+   ],
+   "answer": 0,
+   "why": "Only the first set is pairwise orthogonal AND made of unit vectors. The set containing 0 is orthogonal but 0 is not a unit vector. (3/5, 4/5)·(4/5, 3/5) = 24/25 ≠ 0. In the last set, (2, −2, 1) has length 3."
+  },
+  {
+   "sec": 2,
+   "block": 2,
+   "type": "Theorem: Orthogonal ⇒ independent",
+   "kind": "tf",
+   "prompt": "True or false: every orthogonal set of vectors in ℝⁿ is linearly independent.",
+   "answer": false,
+   "why": "The vectors must be NONZERO. {(1, 0), (0, 0)} is orthogonal, since 0 is orthogonal to everything, but it is linearly dependent."
+  },
+  {
+   "sec": 2,
+   "block": 3,
+   "type": "Theorem: Coordinates in an orthogonal basis",
+   "kind": "list",
+   "prompt": "u₁ = (1, 1, 1), u₂ = (1, −2, 1), u₃ = (1, 0, −1) form an orthogonal basis of ℝ³. Give the coordinates [c₁, c₂, c₃] of y = (3, 0, 6).",
+   "answer": [
+    3,
+    "3/2",
+    "-3/2"
+   ],
+   "why": "cⱼ = y·uⱼ / uⱼ·uⱼ gives 9/3, 9/6 and −3/2. If you forget to divide by uⱼ·uⱼ you get (9, 9, −3). Check: 3u₁ + (3/2)u₂ − (3/2)u₃ = (3, 0, 6)."
+  },
+  {
+   "sec": 2,
+   "block": 4,
+   "type": "Method: Orthogonal basis and coordinates",
+   "kind": "tf",
+   "prompt": "u₁ = (1, 1, 0, 0), u₂ = (1, −1, 1, 0), u₃ = (−1, 1, 2, 0) are pairwise orthogonal, and y = (1, 2, 3, 4). True or false: with cᵢ = (y·uᵢ)/(uᵢ·uᵢ), y = c₁u₁ + c₂u₂ + c₃u₃.",
+   "answer": false,
+   "why": "The formula gives coordinates only when y is in W = Span{u₁, u₂, u₃}. Every uᵢ has 4th entry 0 but y has 4th entry 4, so y ∉ W. The rebuild check fails."
+  },
+  {
+   "sec": 3,
+   "block": 1,
+   "type": "Theorem: Projection onto a line",
+   "kind": "list",
+   "prompt": "Project y = (7, 6) orthogonally onto Span{u} with u = (−2, −1). Give ŷ.",
+   "answer": [
+    8,
+    4
+   ],
+   "why": "(y·u)/(u·u) = −20/5 = −4, so ŷ = −4(−2, −1) = (8, 4). The answer is the same for u = (4, 2): the projection depends only on the line. Dropping the division by u·u gives (40, 20)."
+  },
+  {
+   "sec": 3,
+   "block": 2,
+   "type": "Method: Projection onto the line Span{u}",
+   "kind": "num",
+   "prompt": "Find the distance from y = (5, −2, 4) to the line Span{(1, 2, 2)}.",
+   "answer": 6,
+   "why": "y·u = 9 and u·u = 9, so ŷ = (1, 2, 2) and z = y − ŷ = (4, −4, 2), with ‖z‖ = 6. The distance is ‖z‖, not ‖ŷ‖ = 3."
+  },
+  {
+   "sec": 4,
+   "block": 1,
+   "type": "Theorem: Orthogonal Decomposition Theorem",
+   "kind": "mc",
+   "prompt": "W = Span{x₁ = (1, 0, 0), x₂ = (1, 1, 0)} and y = (1, 2, 3). What is projW y?",
+   "choices": [
+    "(1, 2, 0)",
+    "(5/2, 3/2, 0)",
+    "(1, 2, 3)",
+    "(0, 0, 3)"
+   ],
+   "answer": 0,
+   "why": "W is the x₁x₂-plane, so ŷ = (1, 2, 0) and z = (0, 0, 3) ∈ W⊥. Plugging the non-orthogonal x₁, x₂ into the sum formula gives (5/2, 3/2, 0). That is wrong: the formula needs an ORTHOGONAL basis."
+  },
+  {
+   "sec": 4,
+   "block": 1,
+   "type": "Theorem: Orthogonal Decomposition Theorem",
+   "kind": "tf",
+   "prompt": "W = Span{e₁, e₂} ⊂ ℝ³ and y = (1, 2, 3) = (1, 1, 0) + (0, 1, 3), where (1, 1, 0) ∈ W. True or false: then projW y = (1, 1, 0).",
+   "answer": false,
+   "why": "Uniqueness holds only when the second piece lies in W⊥. Here (0, 1, 3) is not orthogonal to e₂. The true decomposition is (1, 2, 0) + (0, 0, 3)."
+  },
+  {
+   "sec": 4,
+   "block": 2,
+   "type": "Theorem: Best Approximation Theorem",
+   "kind": "num",
+   "prompt": "W = Span{(1, 1, 0), (1, −1, 1)} and y = (2, 0, 4). Find the minimum of ‖y − v‖² over all v ∈ W.",
+   "answer": 6,
+   "why": "The basis is orthogonal, so ŷ = 1·(1, 1, 0) + 2·(1, −1, 1) = (3, −1, 2). Then z = (−1, 1, 2) and ‖z‖² = 6. By the theorem no other point of W is as close."
+  },
+  {
+   "sec": 4,
+   "block": 4,
+   "type": "Method: Projection onto W and distance to W",
+   "kind": "num",
+   "prompt": "W = Span{(1, 0, 1), (1, 1, 0)} ⊂ ℝ³ and y = (1, 2, 3). Find the SQUARED distance from y to W.",
+   "answer": "16/3",
+   "why": "The basis is not orthogonal (dot product 1). Use the normal n = (−1, 1, 1): distance² = (y·n)²/‖n‖² = 16/3. Using the sum formula with the non-orthogonal basis gives the wrong value 15/2."
+  },
+  {
+   "sec": 6,
+   "block": 1,
+   "type": "Theorem: UᵀU = I",
+   "kind": "num",
+   "prompt": "U is 6×3 with orthonormal columns, x = (2, 1, 3) and y = (−1, 5, 3). Compute ‖Ux − Uy‖.",
+   "answer": 5,
+   "why": "Ux − Uy = U(x − y) and ‖Uw‖ = ‖w‖, so the answer is ‖(3, −4, 0)‖ = 5. You never need U itself."
+  },
+  {
+   "sec": 6,
+   "block": 1,
+   "type": "Theorem: UᵀU = I",
+   "kind": "tf",
+   "prompt": "True or false: if the columns of U are orthogonal and nonzero, then ‖Ux‖ = ‖x‖ for every x.",
+   "answer": false,
+   "why": "Length is preserved only for orthonormal columns (UᵀU = I). For U = [1 1; 1 −1], UᵀU = 2I and ‖Ue₁‖ = √2 ≠ 1."
+  },
+  {
+   "sec": 6,
+   "block": 2,
+   "type": "Theorem: Projection with orthonormal columns",
+   "kind": "list",
+   "prompt": "U = [1/√2 0; 1/√2 0; 0 1] has orthonormal columns. Compute UUᵀy for y = (4, 2, 5).",
+   "answer": [
+    3,
+    3,
+    5
+   ],
+   "why": "UUᵀ = [1/2 1/2 0; 1/2 1/2 0; 0 0 1] projects onto Col U, which gives (3, 3, 5). UUᵀ is not I because U is not square. Only UᵀU = I₂."
+  },
+  {
+   "sec": 6,
+   "block": 3,
+   "type": "Definition: Orthogonal matrix",
+   "kind": "mc",
+   "prompt": "Which matrix is an orthogonal matrix?",
+   "choices": [
+    "[1 1; 0 1] (det 1)",
+    "[3/5 −4/5; 4/5 3/5]",
+    "[1 −1; 1 1]",
+    "[0.6 0.8; 0.8 0.6]",
+    "The 3×2 matrix [1 0; 0 1; 0 0]"
+   ],
+   "answer": 1,
+   "why": "It must be SQUARE with orthonormal columns. det = ±1 alone is not enough ([1 1; 0 1]). [1 −1; 1 1] has orthogonal but non-unit columns. In [0.6 0.8; 0.8 0.6] the unit columns are not orthogonal. The 3×2 matrix is not square."
+  },
+  {
+   "sec": 6,
+   "block": 4,
+   "type": "Method: Working with orthonormal columns",
+   "kind": "num",
+   "prompt": "U = (1/3)·[1 2; 2 1; 2 −2]. Check that UᵀU = I₂, then give the (1, 1) entry of UUᵀ.",
+   "answer": "5/9",
+   "why": "The columns (1, 2, 2)/3 and (2, 1, −2)/3 are orthonormal, so UᵀU = I. But (UUᵀ)₁₁ = (row 1 of U)·(row 1 of U) = (1 + 4)/9 = 5/9. UUᵀ ≠ I because U is 3×2."
+  }
+ ],
+ "54-10": [
+  {
+   "sec": 0,
+   "block": 1,
+   "type": "Theorem: Gram–Schmidt",
+   "kind": "mc",
+   "prompt": "Run Gram–Schmidt on x₁ = (1, 1, 0), x₂ = (2, 2, 0), x₃ = (1, 0, 1). What happens?",
+   "choices": [
+    "v₂ = 0: the inputs are not a basis, so the output is not an orthogonal basis of 3 vectors",
+    "v₂ = (1, 1, 0), and {v₁, v₂, v₃} is an orthogonal basis of ℝ³",
+    "v₂ = (1, −1, 0), which is orthogonal to v₁",
+    "The process works and Span{v₁, v₂, v₃} = ℝ³"
+   ],
+   "answer": 0,
+   "why": "x₂ = 2x₁, so x₂ − proj = 0. The theorem needs a BASIS (independent vectors). Here W = Span{x₁, x₂, x₃} is only 2-dimensional, so no 3 orthogonal nonzero vectors can span it."
+  },
+  {
+   "sec": 0,
+   "block": 1,
+   "type": "Theorem: Gram–Schmidt",
+   "kind": "tf",
+   "prompt": "x₁, x₂, x₃ is a basis of ℝ³. Run Gram–Schmidt once in the order x₁, x₂, x₃ and once in the order x₂, x₁, x₃. True or false: the two third vectors v₃ are scalar multiples of each other.",
+   "answer": true,
+   "why": "Each v₃ is x₃ minus its projection onto Span{x₁, x₂}, and that span does not depend on the order. So both equal the same vector, the component of x₃ in Span{x₁, x₂}⊥. Only v₁ and v₂ change."
+  },
+  {
+   "sec": 0,
+   "block": 4,
+   "type": "Method: Gram–Schmidt",
+   "kind": "list",
+   "prompt": "Apply Gram–Schmidt to x₁ = (1, 1, 0), x₂ = (1, 0, 1), x₃ = (0, 1, 1), with no normalizing. Give v₃.",
+   "answer": [
+    "-2/3",
+    "2/3",
+    "2/3"
+   ],
+   "why": "v₂ = (1/2, −1/2, 1), or rescaled (1, −1, 2). Then v₃ = x₃ − (1/2)v₁ − (1/6)(1, −1, 2) = (−2/3, 2/3, 2/3). Subtracting projections onto the OLD x₂ gives (−1, 1/2, 1/2), which is not orthogonal to v₁."
+  },
+  {
+   "sec": 0,
+   "block": 6,
+   "type": "Theorem: Why vₖ is orthogonal to v₁ (the key computation)",
+   "kind": "num",
+   "prompt": "A student uses the OLD vectors: w = x₃ − proj onto x₁ of x₃ − proj onto x₂ of x₃, with x₁ = (1, 1, 0), x₂ = (1, 0, 1), x₃ = (0, 1, 1). Compute w·x₁.",
+   "answer": "-1/2",
+   "why": "w = (−1, 1/2, 1/2), so w·x₁ = −1/2 ≠ 0. The one-line cancellation needs every subtracted direction to be orthogonal to the others. x₂·x₁ = 1 ≠ 0, so the x₂-term spoils orthogonality to x₁."
+  },
+  {
+   "sec": 1,
+   "block": 1,
+   "type": "Theorem: QR factorization",
+   "kind": "tf",
+   "prompt": "True or false: every 3×2 matrix A can be written A = QR with Q 3×2 having orthonormal columns and R 2×2 upper triangular and invertible.",
+   "answer": false,
+   "why": "Independent columns are essential. If R is invertible, Col A = Col Q is 2-dimensional. A = [1 2; 1 2; 1 2] has a 1-dimensional column space, so it has no such factorization."
+  },
+  {
+   "sec": 1,
+   "block": 2,
+   "type": "Method: Find QR",
+   "kind": "list",
+   "prompt": "A has columns a₁ = (3, 4, 0) and a₂ = (7, 1, 12). Find R in A = QR and give [r₁₁, r₁₂, r₂₂].",
+   "answer": [
+    5,
+    5,
+    13
+   ],
+   "why": "q₁ = a₁/5, so r₁₁ = 5 and r₁₂ = q₁·a₂ = 25/5 = 5. Then a₂ − 5q₁ = (4, −3, 12) has length 13, so r₂₂ = 13 and q₂ = (4, −3, 12)/13. Using the unnormalized a₁·a₂ = 25 for r₁₂ is the usual slip."
+  },
+  {
+   "sec": 2,
+   "block": 1,
+   "type": "Definition: Least-squares solution",
+   "kind": "list",
+   "prompt": "Ax = b with A = [1; 1; 1] (one column) and b = (1, 2, 6). Give [x̂, squared least-squares error ‖b − Ax̂‖²].",
+   "answer": [
+    3,
+    14
+   ],
+   "why": "x̂ minimizes (1 − x)² + (2 − x)² + (6 − x)², so it is the mean, 3. The residual is (−2, −1, 3), with squared length 14. No x solves even two of the equations at once, and x̂ satisfies none of them."
+  },
+  {
+   "sec": 2,
+   "block": 2,
+   "type": "Theorem: Normal equations",
+   "kind": "list",
+   "prompt": "A = [1 1; 1 −1; 1 1] and b = (1, 0, −1). Give the least-squares solution x̂.",
+   "answer": [
+    0,
+    0
+   ],
+   "why": "Aᵀb = (0, 0), so b ⟂ Col A, b̂ = 0, and AᵀA (det 8) gives x̂ = (0, 0). The least-squares error is ‖b‖ = √2, not 0: x̂ = 0 does not mean an exact fit."
+  },
+  {
+   "sec": 2,
+   "block": 3,
+   "type": "Method: Least squares by normal equations",
+   "kind": "list",
+   "prompt": "A = [1 0; 1 1; 1 2] and b = (6, 0, 0). Give [x̂₁, x̂₂, ‖b − Ax̂‖²].",
+   "answer": [
+    5,
+    -3,
+    6
+   ],
+   "why": "AᵀA = [3 3; 3 5] and Aᵀb = (6, 0), so x̂ = (1/6)[5 −3; −3 3](6, 0) = (5, −3). Then Ax̂ = (5, 2, −1) and the residual (1, −2, 1) has squared length 6."
+  },
+  {
+   "sec": 2,
+   "block": 5,
+   "type": "Theorem: Least squares with QR",
+   "kind": "mc",
+   "prompt": "A = QR with q₁ = (3, 4, 0)/5, q₂ = (4, −3, 12)/13 and R = [5 5; 0 13]. For b = (58, −31, −13), Qᵀb = (10, 13). What is the least-squares solution x̂?",
+   "choices": [
+    "(1, 1)",
+    "(10, 13)",
+    "(2, 1)",
+    "(−1, 1)"
+   ],
+   "answer": 0,
+   "why": "Solve Rx̂ = Qᵀb by back-substitution: 13x̂₂ = 13 gives x̂₂ = 1, then 5x̂₁ + 5 = 10 gives x̂₁ = 1. Qᵀb itself is not x̂. (2, 1) comes from ignoring r₁₂."
+  },
+  {
+   "sec": 3,
+   "block": 1,
+   "type": "Theorem: When is x̂ unique?",
+   "kind": "tf",
+   "prompt": "True or false: if the columns of A are linearly dependent, then for some b the normal equations AᵀAx = Aᵀb have no solution.",
+   "answer": false,
+   "why": "The normal equations are ALWAYS consistent, since b̂ = proj onto Col A of b is in Col A. Dependence costs uniqueness, not existence: there are infinitely many least-squares solutions."
+  },
+  {
+   "sec": 3,
+   "block": 3,
+   "type": "Definition: Least-squares line",
+   "kind": "list",
+   "prompt": "Fit y = β₀ + β₁x by least squares to (0, 1), (1, 1), (2, 2), (3, 2). Give [β₀, β₁].",
+   "answer": [
+    "9/10",
+    "2/5"
+   ],
+   "why": "XᵀX = [4 6; 6 14] and Xᵀy = (6, 11). The determinant is 20, so β₀ = (14·6 − 6·11)/20 = 9/10 and β₁ = (4·11 − 6·6)/20 = 2/5."
+  },
+  {
+   "sec": 3,
+   "block": 4,
+   "type": "Method: Set up and solve a fit",
+   "kind": "num",
+   "prompt": "Fit y = β₀ + β₁x + β₂x² to (−1, 2), (0, 1), (1, 4). Find β₀. (Careful: are the columns of X orthogonal?)",
+   "answer": 1,
+   "why": "The columns 1, x, x² are (1, 1, 1), (−1, 0, 1), (1, 0, 1). The 1-column and the x²-column have dot product 2 ≠ 0, so the shortcut β₀ = (col·y)/(col·col) = 7/3 is invalid. The quadratic fits all 3 points exactly, and x = 0 gives β₀ = 1."
+  },
+  {
+   "sec": 4,
+   "block": 1,
+   "type": "Definition: Inner product",
+   "kind": "mc",
+   "prompt": "For which k is ⟨u, v⟩ = 4u₁v₁ + k·u₂v₂ an inner product on ℝ²?",
+   "choices": [
+    "k &gt; 0",
+    "k ≥ 0",
+    "k ≠ 0",
+    "every real k",
+    "k &gt; −4"
+   ],
+   "answer": 0,
+   "why": "Symmetry and linearity hold for every k. Positivity needs ⟨u, u⟩ = 4u₁² + k u₂² > 0 for u ≠ 0. u = (0, 1) gives k, so k > 0 is needed. k = 0 fails because ⟨(0, 1), (0, 1)⟩ = 0."
+  },
+  {
+   "sec": 4,
+   "block": 3,
+   "type": "Theorem: Cauchy–Schwarz and triangle inequalities",
+   "kind": "mc",
+   "prompt": "In some inner product space, ‖f‖ = 2 and ‖g‖ = 3. Which value can ‖f − g‖ NOT take?",
+   "choices": [
+    "1",
+    "5",
+    "0.5",
+    "3",
+    "4"
+   ],
+   "answer": 2,
+   "why": "The triangle inequality gives ‖f − g‖ ≤ 5. Applied as ‖g‖ ≤ ‖g − f‖ + ‖f‖ it gives ‖f − g‖ ≥ 1. Both endpoints are attained (g = 1.5f and g = −1.5f), but 0.5 is impossible."
+  },
+  {
+   "sec": 4,
+   "block": 4,
+   "type": "Method: Inner product checks and projections in function spaces",
+   "kind": "list",
+   "prompt": "On C[0, 1] with ⟨f, g⟩ = ∫₀¹ f g dt, project t² onto Span{1, t}. Write the result as c + d·t and give [c, d].",
+   "answer": [
+    "-1/6",
+    1
+   ],
+   "why": "Use the orthogonal pair 1 and t − 1/2: ⟨t², 1⟩/⟨1, 1⟩ = 1/3 and ⟨t², t − 1/2⟩/⟨t − 1/2, t − 1/2⟩ = (1/12)/(1/12) = 1. So the projection is 1/3 + (t − 1/2) = t − 1/6. Projecting separately onto the non-orthogonal 1 and t gives the wrong 1/3 + (3/4)t."
+  }
+ ],
+ "54-11": [
+  {
+   "sec": 0,
+   "block": 1,
+   "type": "Definition: Symmetric matrix",
+   "kind": "mc",
+   "prompt": "A and B are n×n symmetric matrices that do not commute. Which product is <b>always</b> symmetric?",
+   "choices": [
+    "AB",
+    "AB − BA",
+    "A²B",
+    "ABA",
+    "A + AB"
+   ],
+   "answer": 3,
+   "why": "(ABA)ᵀ = AᵀBᵀAᵀ = ABA. The others transpose to BA, BA − AB, BA², A + BA, which differ from the original unless AB = BA."
+  },
+  {
+   "sec": 0,
+   "block": 2,
+   "type": "Theorem: Orthogonal eigenvectors",
+   "kind": "tf",
+   "prompt": "True or false: if A is symmetric and v₁, v₂ are any two eigenvectors of A, then v₁·v₂ = 0.",
+   "answer": false,
+   "why": "The theorem needs eigenvectors from <i>different</i> eigenspaces. For A = I, v₁ = (1, 0) and v₂ = (1, 1) are both eigenvectors (λ = 1) but v₁·v₂ = 1."
+  },
+  {
+   "sec": 0,
+   "block": 3,
+   "type": "Theorem: Real eigenvalues",
+   "kind": "num",
+   "prompt": "A = [1 b; −1 4] is symmetric only when b = −1. Find the <b>largest</b> b for which every eigenvalue of A is real.",
+   "answer": "9/4",
+   "why": "The characteristic discriminant is (1 − 4)² − 4b = 9 − 4b ≥ 0 ⇔ b ≤ 9/4. Symmetric ⇒ real eigenvalues, but the converse fails: many non-symmetric b also give real eigenvalues."
+  },
+  {
+   "sec": 0,
+   "block": 8,
+   "type": "Method: Using “symmetric ⇒ orthogonal eigenvectors”",
+   "kind": "list",
+   "prompt": "A is a symmetric 3×3 matrix with eigenvalue 4 (simple, eigenvector v₁ = (1, 2, 2)) and eigenvalue 1 of multiplicity 2. Without building A, compute A(3, 0, 0). Enter the 3 entries.",
+   "answer": [
+    4,
+    2,
+    2
+   ],
+   "why": "A = 1·I + (4 − 1)v₁v₁ᵀ/‖v₁‖², so Ax = x + 3(v₁·x/9)v₁ = (3, 0, 0) + 3·(3/9)(1, 2, 2) = (4, 2, 2)."
+  },
+  {
+   "sec": 1,
+   "block": 1,
+   "type": "Definition: Orthogonally diagonalizable",
+   "kind": "tf",
+   "prompt": "A = PDP⁻¹ with D diagonal and P = [1 1; 1 −1]. Here P⁻¹ ≠ Pᵀ. True or false: A is orthogonally diagonalizable.",
+   "answer": true,
+   "why": "P's columns are orthogonal but not unit. Dividing each by √2 gives an orthogonal Q with A = QDQᵀ (D unchanged, since scaling eigenvectors keeps them eigenvectors)."
+  },
+  {
+   "sec": 1,
+   "block": 2,
+   "type": "Theorem: Spectral Theorem",
+   "kind": "mc",
+   "prompt": "Which matrix is <b>orthogonally</b> diagonalizable?",
+   "choices": [
+    "[2 1; 0 3]",
+    "[1 2; 2 −2]",
+    "[0 −1; 1 0]",
+    "[1 1; 0 1]",
+    "[1 2; 3 4]"
+   ],
+   "answer": 1,
+   "why": "Orthogonally diagonalizable ⇔ symmetric; only [1 2; 2 −2] is symmetric. [2 1; 0 3] and [1 2; 3 4] are diagonalizable but their eigenvectors are not orthogonal; [1 1; 0 1] is not diagonalizable; [0 −1; 1 0] has complex eigenvalues."
+  },
+  {
+   "sec": 1,
+   "block": 2,
+   "type": "Theorem: Spectral Theorem",
+   "kind": "num",
+   "prompt": "A is a <b>symmetric</b> 5×5 matrix with characteristic polynomial λ²(λ − 3)³. Find rank A.",
+   "answer": 3,
+   "why": "For symmetric A each eigenspace has dimension equal to its algebraic multiplicity, so dim Nul A = dim E₀ = 2 and rank A = 5 − 2 = 3. Without symmetry dim E₀ could be 1 (rank 4)."
+  },
+  {
+   "sec": 1,
+   "block": 3,
+   "type": "Method: Orthogonally diagonalize a symmetric A",
+   "kind": "num",
+   "prompt": "A = [2 1 1; 1 2 1; 1 1 2] has eigenvalue 4 (eigenvector (1, 1, 1)) and eigenvalue 1 with eigenspace basis (1, −1, 0), (1, 0, −1). A student skips Gram–Schmidt and just normalizes: P = [(1,1,1)/√3, (1,−1,0)/√2, (1,0,−1)/√2]. Find the (2, 3) entry of PᵀP.",
+   "answer": "1/2",
+   "why": "(2,3) entry = (1,−1,0)·(1,0,−1)/2 = 1/2 ≠ 0, so P is not orthogonal and Pᵀ ≠ P⁻¹. Vectors inside one eigenspace need Gram–Schmidt; only different eigenspaces are automatically orthogonal."
+  },
+  {
+   "sec": 2,
+   "block": 1,
+   "type": "Theorem: Spectral decomposition",
+   "kind": "num",
+   "prompt": "u₁ = (3/5, 4/5), u₂ = (−4/5, 3/5) and A = 3u₁u₁ᵀ − 2u₂u₂ᵀ. Find the (1, 1) entry of A².",
+   "answer": "29/5",
+   "why": "Since u₁u₁ᵀ and u₂u₂ᵀ are orthogonal projections with (u₁u₁ᵀ)(u₂u₂ᵀ) = 0, A² = 9u₁u₁ᵀ + 4u₂u₂ᵀ; (1,1) entry = 9·9/25 + 4·16/25 = 145/25 = 29/5."
+  },
+  {
+   "sec": 2,
+   "block": 3,
+   "type": "Method: Spectral decomposition",
+   "kind": "num",
+   "prompt": "A = [3 1; 1 3] (eigenvalues 4 and 2). Using A⁵ = 4⁵u₁u₁ᵀ + 2⁵u₂u₂ᵀ, find the (1, 2) entry of A⁵.",
+   "answer": 496,
+   "why": "u₁u₁ᵀ = (A − 2I)/(4 − 2) = [1/2 1/2; 1/2 1/2], u₂u₂ᵀ = I − u₁u₁ᵀ = [1/2 −1/2; −1/2 1/2]. (1,2) entry = 1024·(1/2) + 32·(−1/2) = 512 − 16 = 496."
+  },
+  {
+   "sec": 3,
+   "block": 2,
+   "type": "Definition: Singular values",
+   "kind": "num",
+   "prompt": "A = [2 3; 0 2] has both eigenvalues equal to 2. Find its largest singular value σ₁.",
+   "answer": 4,
+   "why": "Singular values come from AᵀA = [4 6; 6 13], whose eigenvalues are 16 and 1, so σ₁ = 4, σ₂ = 1. For a non-symmetric matrix the singular values are not the |eigenvalues|."
+  },
+  {
+   "sec": 3,
+   "block": 3,
+   "type": "Theorem: Singular values are ≥ 0",
+   "kind": "mc",
+   "prompt": "A = [−3 0; 0 2]. What are its singular values, listed as σ₁ ≥ σ₂?",
+   "choices": [
+    "σ₁ = 2, σ₂ = −3",
+    "σ₁ = 3, σ₂ = 2",
+    "σ₁ = 9, σ₂ = 4",
+    "σ₁ = 2, σ₂ = 3",
+    "σ₁ = √3, σ₂ = √2"
+   ],
+   "answer": 1,
+   "why": "AᵀA = diag(9, 4), so σ = √9, √4 = 3, 2. Singular values are lengths ‖Avᵢ‖, never negative, and are listed in decreasing order."
+  },
+  {
+   "sec": 3,
+   "block": 4,
+   "type": "Theorem: SVD",
+   "kind": "num",
+   "prompt": "A is 3×2 with SVD A = UΣVᵀ, σ₁ = 6, σ₂ = 2, v₁ = (1, 1)/√2, v₂ = (1, −1)/√2. Find ‖A(1, 0)‖².",
+   "answer": 20,
+   "why": "(1, 0) = (1/√2)v₁ + (1/√2)v₂, so A(1,0) = (1/√2)(6u₁) + (1/√2)(2u₂) with u₁ ⊥ u₂ unit; ‖·‖² = 36/2 + 4/2 = 20."
+  },
+  {
+   "sec": 3,
+   "block": 5,
+   "type": "Method: SVD recipe",
+   "kind": "list",
+   "prompt": "A = [2 2; 1 1; 2 2]. AᵀA has top eigenvalue 18 with v₁ = (1, 1)/√2. Find the first left singular vector u₁ (3 entries).",
+   "answer": [
+    "2/3",
+    "1/3",
+    "2/3"
+   ],
+   "why": "σ₁ = √18 = 3√2 and u₁ = Av₁/σ₁ = (4, 2, 4)/√2 ÷ 3√2 = (4, 2, 4)/6. Computing u₁ from Av₁ (not independently from AAᵀ) keeps the signs consistent; u₂, u₃ must come from Nul Aᵀ."
+  },
+  {
+   "sec": 4,
+   "block": 1,
+   "type": "Theorem: Bases from the SVD",
+   "kind": "num",
+   "prompt": "A is 4×3 with singular values σ₁ = 5, σ₂ = 2, σ₃ = 0 (so Σ is 4×3). Find dim Nul Aᵀ.",
+   "answer": 2,
+   "why": "rank A = number of nonzero σ = 2, and Nul Aᵀ is spanned by u₃, u₄: dimension m − r = 4 − 2 = 2. Counting the one zero on Σ's diagonal (1) is the classic mistake."
+  },
+  {
+   "sec": 4,
+   "block": 1,
+   "type": "Theorem: Bases from the SVD",
+   "kind": "tf",
+   "prompt": "A is 3×3 with SVD singular values 4, 1, 0 and v₃ = (2, −1, 2)/3. True or false: (1, 2, 0) lies in Row A.",
+   "answer": true,
+   "why": "Row A = Span{v₁, v₂} = (Nul A)^⊥ = v₃^⊥, and (1,2,0)·(2,−1,2) = 2 − 2 + 0 = 0."
+  },
+  {
+   "sec": 4,
+   "block": 2,
+   "type": "Method: Reading the subspaces off A = UΣVᵀ",
+   "kind": "list",
+   "prompt": "A is 3×3 of rank 2 and its SVD has v₃ = (2, −1, 2)/3. Find the orthogonal projection of y = (3, 0, 0) onto Row A (3 entries).",
+   "answer": [
+    "5/3",
+    "2/3",
+    "-4/3"
+   ],
+   "why": "Row A has two basis vectors but its complement Nul A has one, so proj = y − (y·v₃)v₃ = (3,0,0) − 2·(2,−1,2)/3 = (5/3, 2/3, −4/3)."
+  },
+  {
+   "sec": 5,
+   "block": 2,
+   "type": "Definition: Reduced SVD and pseudoinverse",
+   "kind": "list",
+   "prompt": "A = [1 1; 1 1], b = (2, 0). Every x with x₁ + x₂ = 1 is a least-squares solution. Find x̂ = A⁺b (2 entries).",
+   "answer": [
+    "1/2",
+    "1/2"
+   ],
+   "why": "A = σ₁u₁v₁ᵀ with σ₁ = 2, u₁ = v₁ = (1,1)/√2, so A⁺ = v₁(1/2)u₁ᵀ = (1/4)[1 1; 1 1] and A⁺b = (1/2, 1/2): the least-squares solution of minimum length (it lies in Row A)."
+  }
+ ],
+ "54-12": [
+  {
+   "sec": 0,
+   "block": 1,
+   "type": "Definition: Linear second-order equation",
+   "kind": "mc",
+   "prompt": "Which equation is a <b>linear</b> second-order equation?",
+   "choices": [
+    "y″ + y·y′ = t",
+    "eᵗy″ + ty′ = (sin t)y + t³",
+    "y″ + sin y = 0",
+    "y″ + (y′)² = cos t",
+    "y″ + |y| = 0"
+   ],
+   "answer": 1,
+   "why": "Linear means y, y′, y″ appear only to the first power, multiplied by functions of t alone. eᵗy″ + ty′ − (sin t)y = t³ fits; the others contain y·y′, sin y, (y′)², or |y|."
+  },
+  {
+   "sec": 0,
+   "block": 2,
+   "type": "Theorem: Existence and uniqueness",
+   "kind": "mc",
+   "prompt": "(t − 4)y″ + y′ + y/(t + 1) = ln t, y(2) = 1, y′(2) = 0. On which largest interval is a unique solution guaranteed?",
+   "choices": [
+    "(0, 4)",
+    "(−1, 4)",
+    "(0, ∞)",
+    "(−∞, 4)",
+    "(4, ∞)"
+   ],
+   "answer": 0,
+   "why": "Divide by t − 4: p = 1/(t−4), q = 1/((t+1)(t−4)), g = ln t/(t−4) are continuous for t &gt; 0, t ≠ 4 (and t ≠ −1). The largest such interval containing 2 is (0, 4)."
+  },
+  {
+   "sec": 0,
+   "block": 3,
+   "type": "Theorem: The solution space is 2-dimensional",
+   "kind": "mc",
+   "prompt": "Which set is a fundamental set of solutions for y″ − y = 0?",
+   "choices": [
+    "{eᵗ, e⁻ᵗ, cosh t}",
+    "{cosh t, sinh t}",
+    "{eᵗ, 2eᵗ}",
+    "{eᵗ + e⁻ᵗ, 2 cosh t}",
+    "{eᵗ}"
+   ],
+   "answer": 1,
+   "why": "cosh t and sinh t are independent solutions, and two independent solutions span the 2-dimensional space. Three functions can never be independent there; eᵗ, 2eᵗ and eᵗ + e⁻ᵗ, 2cosh t are dependent pairs; one function is too few."
+  },
+  {
+   "sec": 0,
+   "block": 4,
+   "type": "Definition: Wronskian",
+   "kind": "num",
+   "prompt": "Compute W[t e<sup>2t</sup>, e<sup>2t</sup>] at t = ln 2 (order matters).",
+   "answer": -16,
+   "why": "W = y₁y₂′ − y₁′y₂ = te²ᵗ·2e²ᵗ − (1 + 2t)e²ᵗ·e²ᵗ = −e⁴ᵗ, which is −16 at t = ln 2. Swapping the order flips the sign."
+  },
+  {
+   "sec": 0,
+   "block": 5,
+   "type": "Theorem: Wronskian test",
+   "kind": "tf",
+   "prompt": "y₁ = t² and y₂ = t|t| have W[y₁, y₂] ≡ 0 on (−1, 1). True or false: therefore y₁, y₂ are linearly dependent on (−1, 1).",
+   "answer": false,
+   "why": "They are independent (y₂ = y₁ for t &gt; 0 but y₂ = −y₁ for t &lt; 0). W ≡ 0 implies dependence only for two solutions of one equation y″ + py′ + qy = 0 with p, q continuous, and no such equation has both as solutions."
+  },
+  {
+   "sec": 0,
+   "block": 6,
+   "type": "Method: Superposition and the Wronskian: the quick rules",
+   "kind": "num",
+   "prompt": "y₁, y₂ solve t²y″ + 3ty′ + y = 0 on t &gt; 0 and W[y₁, y₂](1) = 2. Find W[y₁, y₂](2).",
+   "answer": "1/4",
+   "why": "First divide by t²: p = 3/t. Abel gives W(t) = W(1)e^(−∫₁ᵗ 3/s ds) = 2t⁻³, so W(2) = 2/8 = 1/4. Using p = 3t (not dividing) is the common error."
+  },
+  {
+   "sec": 1,
+   "block": 1,
+   "type": "Theorem: Characteristic (auxiliary) equation",
+   "kind": "num",
+   "prompt": "L[y] = y″ − 4y′ + y. Then L[e<sup>3t</sup>] = k·e<sup>3t</sup>. Find k.",
+   "answer": -2,
+   "why": "L[eʳᵗ] = (r² − 4r + 1)eʳᵗ; at r = 3 this is 9 − 12 + 1 = −2. e³ᵗ is not a solution, but P(3) tells exactly what L does to it."
+  },
+  {
+   "sec": 1,
+   "block": 2,
+   "type": "Theorem: Distinct real roots",
+   "kind": "num",
+   "prompt": "y″ − y′ − 6y = 0 with y(0) = 1. Find the value of y′(0) for which y(t) → 0 as t → ∞.",
+   "answer": -2,
+   "why": "Roots 3 and −2: y = c₁e³ᵗ + c₂e⁻²ᵗ. Decay forces c₁ = 0, so y = e⁻²ᵗ and y′(0) = −2."
+  },
+  {
+   "sec": 1,
+   "block": 3,
+   "type": "Method: Solving an IVP",
+   "kind": "num",
+   "prompt": "y″ − 3y′ + 2y = 0, y(ln 2) = 0, y′(ln 2) = 4. Find y(0).",
+   "answer": -1,
+   "why": "y = c₁eᵗ + c₂e²ᵗ. At t = ln 2: 2c₁ + 4c₂ = 0 and 2c₁ + 8c₂ = 4 ⇒ c₂ = 1, c₁ = −2, so y(0) = −2 + 1 = −1. Plugging in t = 0 instead of t₀ = ln 2 is the trap."
+  },
+  {
+   "sec": 2,
+   "block": 1,
+   "type": "Theorem: Repeated root",
+   "kind": "num",
+   "prompt": "y = t·eʳᵗ (with some r) solves y″ + by′ + 16y = 0, where b &gt; 0. Find b.",
+   "answer": 8,
+   "why": "teʳᵗ is a solution only when r is a double root: b² − 64 = 0, so b = 8 (r = −4)."
+  },
+  {
+   "sec": 2,
+   "block": 3,
+   "type": "Method: Repeated root r: constants without a 2×2 system",
+   "kind": "num",
+   "prompt": "y″ − 6y′ + 9y = 0, y(0) = 2, y′(0) = 5. Find the t &gt; 0 where y(t) = 0.",
+   "answer": 2,
+   "why": "r = 3, c₁ = y(0) = 2, c₂ = y′(0) − rc₁ = 5 − 6 = −1, so y = (2 − t)e³ᵗ, zero at t = 2. Taking c₂ = y′(0) = 5 would give no positive zero."
+  },
+  {
+   "sec": 3,
+   "block": 1,
+   "type": "Theorem: Complex roots",
+   "kind": "mc",
+   "prompt": "General solution of y″ + 2y′ + 5y = 0?",
+   "choices": [
+    "e⁻ᵗ(c₁cos 2t + c₂sin 2t)",
+    "e⁻²ᵗ(c₁cos t + c₂sin t)",
+    "eᵗ(c₁cos 2t + c₂sin 2t)",
+    "e⁻ᵗ(c₁cos √5t + c₂sin √5t)",
+    "c₁e⁻ᵗcos 2t"
+   ],
+   "answer": 0,
+   "why": "r² + 2r + 5 = 0 gives r = −1 ± 2i, so α = −1, β = 2. √5 is |r|, not β."
+  },
+  {
+   "sec": 3,
+   "block": 2,
+   "type": "Method: Complex roots fast",
+   "kind": "num",
+   "prompt": "y″ + 2y′ + 5y = 0, y(0) = 1, y′(0) = 3. Write y = e⁻ᵗ(c₁cos 2t + c₂sin 2t). Find c₂.",
+   "answer": 2,
+   "why": "c₁ = 1 and βc₂ = y′(0) − αc₁ = 3 − (−1)(1) = 4, so c₂ = 2. Forgetting the αc₁ term gives 3/2."
+  },
+  {
+   "sec": 4,
+   "block": 1,
+   "type": "Method: Reverse problem",
+   "kind": "list",
+   "prompt": "y = e⁻ᵗ sin 2t solves y″ + by′ + cy = 0. Enter [b, c].",
+   "answer": [
+    2,
+    5
+   ],
+   "why": "The root pair is −1 ± 2i: (r + 1)² + 4 = r² + 2r + 5, so b = 2, c = 5 (not b = −2: roots α ± iβ give the factor (r − α)² + β²)."
+  },
+  {
+   "sec": 5,
+   "block": 1,
+   "type": "Theorem: Reduction of order",
+   "kind": "mc",
+   "prompt": "y₁ = eᵗ solves t y″ − (t + 1)y′ + y = 0 (t &gt; 0). Which is a second, independent solution?",
+   "choices": [
+    "t + 1",
+    "t eᵗ",
+    "e⁻ᵗ",
+    "t² eᵗ",
+    "eᵗ ln t"
+   ],
+   "answer": 0,
+   "why": "Divide by t: p = −1 − 1/t, e^(−∫p) = teᵗ, v′ = teᵗ/e²ᵗ = te⁻ᵗ, v = −(t + 1)e⁻ᵗ, so y₂ = vy₁ = −(t + 1); any multiple, e.g. t + 1, works. Substitution confirms the other options fail."
+  },
+  {
+   "sec": 5,
+   "block": 3,
+   "type": "Method: Reduction of order",
+   "kind": "mc",
+   "prompt": "Fundamental set for the Cauchy–Euler equation t²y″ − 3ty′ + 4y = 0, t &gt; 0?",
+   "choices": [
+    "{e²ᵗ, te²ᵗ}",
+    "{t², t² ln t}",
+    "{t², t⁻²}",
+    "{t², t ln t}",
+    "{t², t³}"
+   ],
+   "answer": 1,
+   "why": "Try tʳ: r(r − 1) − 3r + 4 = r² − 4r + 4 = (r − 2)², a double root, giving t² and t² ln t. Using r² − 3r + 4 (as if constant-coefficient) or e²ᵗ is wrong."
+  },
+  {
+   "sec": 6,
+   "block": 1,
+   "type": "Theorem: Structure",
+   "kind": "mc",
+   "prompt": "y₁, y₂, y₃ all solve the same L[y] = g with g ≠ 0. Which is <b>not</b> necessarily a solution of L[y] = g?",
+   "choices": [
+    "2y₂ − y₁",
+    "y₂ + y₃ − y₁",
+    "y₁ + y₂",
+    "y₃ + 5(y₂ − y₁)",
+    "(y₁ + y₂ + y₃)/3"
+   ],
+   "answer": 2,
+   "why": "L[y₁ + y₂] = 2g ≠ g. Every other option is a combination whose coefficients sum to 1, i.e. one solution plus a difference of solutions (which solves L[y] = 0)."
+  },
+  {
+   "sec": 6,
+   "block": 4,
+   "type": "Theorem: The tˢ rule",
+   "kind": "num",
+   "prompt": "For y″ − 2y′ + y = eᵗcos t, what power s should multiply the trial eᵗ(A cos t + B sin t)?",
+   "answer": 0,
+   "why": "s is the multiplicity of k + iω = 1 + i as a root of r² − 2r + 1 = (r − 1)². 1 + i is not a root, so s = 0. The double root r = 1 matters only for forcing like eᵗ or teᵗ."
+  },
+  {
+   "sec": 6,
+   "block": 6,
+   "type": "Method: Undetermined coefficients with closed forms",
+   "kind": "num",
+   "prompt": "y″ + 4y = 8 sin 2t has a particular solution y<sub>p</sub> = t(A cos 2t + B sin 2t). Find A.",
+   "answer": -2,
+   "why": "Resonant case with α = 0, β = 2, c = 0, d = 8: A = −d/(2β) = −2, B = c/(2β) = 0. Check: (−2t cos 2t)″ + 4(−2t cos 2t) = 8 sin 2t."
+  },
+  {
+   "sec": 7,
+   "block": 1,
+   "type": "Theorem: Superposition principle",
+   "kind": "list",
+   "prompt": "L[y] = y″ − y. A particular solution of L[y] = 3e<sup>2t</sup> − 2t has the form a·e<sup>2t</sup> + b·t. Enter [a, b].",
+   "answer": [
+    1,
+    2
+   ],
+   "why": "L[e²ᵗ] = 3e²ᵗ and L[t] = −t. So L[e²ᵗ + 2t] = 3e²ᵗ − 2t: a = 1, b = 2 (b = −2 is the sign trap)."
+  },
+  {
+   "sec": 7,
+   "block": 2,
+   "type": "Method: Full IVP with forcing",
+   "kind": "num",
+   "prompt": "y″ − y = 2, y(0) = 0, y′(0) = 0. Find y(ln 2).",
+   "answer": "1/2",
+   "why": "y = c₁eᵗ + c₂e⁻ᵗ − 2; the conditions on the FULL y give c₁ + c₂ = 2, c₁ − c₂ = 0, so y = eᵗ + e⁻ᵗ − 2 and y(ln 2) = 2 + 1/2 − 2 = 1/2. Fitting the conditions to yₕ first gives y = −2, which fails y(0) = 0."
+  }
+ ],
+ "54-13": [
+  {
+   "sec": 0,
+   "block": 1,
+   "type": "Definition: Normal form",
+   "kind": "mc",
+   "prompt": "Which of these is a <i>homogeneous linear</i> system in normal form?",
+   "choices": [
+    "x′ = Ax + (t, 0) with A constant",
+    "x₁′ = x₁x₂, x₂′ = x₁",
+    "x′ = A(t)x with A(t) = [t 1; 0 eᵗ]",
+    "x″ = Ax with A constant",
+    "x₁′ + x₂′ = x₁, x₂′ = x₂"
+   ],
+   "answer": 2,
+   "why": "Normal form means x′ = A(t)x + f(t) with the derivative solved for; A may depend on t, and homogeneous means f = 0. The others are non-homogeneous, nonlinear (x₁x₂), second order, or not solved for x′."
+  },
+  {
+   "sec": 0,
+   "block": 2,
+   "type": "Method: Convert an n-th order equation to a system",
+   "kind": "list",
+   "prompt": "Convert 2y‴ + 4y″ − 6y = 0 to x′ = Ax with x₁ = y, x₂ = y′, x₃ = y″. Enter the bottom row of A as [a₃₁, a₃₂, a₃₃].",
+   "answer": [
+    3,
+    0,
+    -2
+   ],
+   "why": "Solve for the highest derivative first: y‴ = 3y − 2y″, so x₃′ = 3x₁ + 0x₂ − 2x₃. Forgetting to divide by 2 gives [6, 0, −4]."
+  },
+  {
+   "sec": 1,
+   "block": 1,
+   "type": "Theorem: Existence, uniqueness, dimension",
+   "kind": "mc",
+   "prompt": "Consider x′ = A(t)x with A(t) = [1/(t − 3) 0; 0 1] and x(0) = (1, 1). On which largest interval does the theorem guarantee exactly one solution?",
+   "choices": [
+    "(−∞, ∞)",
+    "(−∞, 3)",
+    "(3, ∞)",
+    "(−3, 3)",
+    "Only some small interval around t = 0"
+   ],
+   "answer": 1,
+   "why": "A(t) is continuous on (−∞, 3), the largest interval containing t₀ = 0 that avoids t = 3; the theorem then gives a unique solution on all of that interval, not just near 0."
+  },
+  {
+   "sec": 1,
+   "block": 1,
+   "type": "Theorem: Existence, uniqueness, dimension",
+   "kind": "tf",
+   "prompt": "True or false: for a 2×2 system x′ = Ax, there can be three solutions x₁, x₂, x₃, none of which is a scalar multiple of another.",
+   "answer": true,
+   "why": "The solution space is 2-dimensional, so any three solutions are linearly dependent, but pairwise non-parallel is still possible: for A = I take eᵗ(1,0), eᵗ(0,1), eᵗ(1,1). Dependent ≠ some pair is parallel."
+  },
+  {
+   "sec": 1,
+   "block": 2,
+   "type": "Definition: Wronskian, fundamental set, fundamental matrix",
+   "kind": "num",
+   "prompt": "x₁ = e^(3t)(1, 2) and x₂ = e^(−t)(1, −1) form a fundamental set for x′ = Ax. For the solution with x(0) = (4, −1), find the first component of x(ln 2).",
+   "answer": "19/2",
+   "why": "Solve X(0)c = x₀: c₁ + c₂ = 4, 2c₁ − c₂ = −1, so c = (1, 3). Then x₁-component at ln 2 is 1·e^(3 ln 2) + 3·e^(−ln 2) = 8 + 3/2."
+  },
+  {
+   "sec": 1,
+   "block": 3,
+   "type": "Theorem: All-or-nothing",
+   "kind": "mc",
+   "prompt": "Let x₁(t) = (t, 1) and x₂(t) = (t², 2t). What can you conclude?",
+   "choices": [
+    "They are linearly dependent functions, since W(0) = 0",
+    "They form a fundamental set for some system on ℝ",
+    "They cannot both solve one system x′ = A(t)x with A continuous on an interval containing 0",
+    "The all-or-nothing theorem fails here, so solutions may have isolated Wronskian zeros",
+    "They solve x′ = Ax for some constant matrix A"
+   ],
+   "answer": 2,
+   "why": "W(t) = 2t² − t² = t², which is zero at t = 0 but not identically zero. Solutions of one system x′ = A(t)x with A continuous have W never zero or identically zero, so these cannot both be solutions of such a system on an interval containing 0 (they are still independent as functions)."
+  },
+  {
+   "sec": 1,
+   "block": 4,
+   "type": "Method: Verify solutions and the Wronskian",
+   "kind": "num",
+   "prompt": "x₁, x₂ are solutions of x′ = Ax with A = [4 −1; 3 −2], and their Wronskian satisfies W(0) = −2. Find W(ln 3).",
+   "answer": -18,
+   "why": "Abel–Liouville: W(t) = W(0)e^((tr A)t) with tr A = 2, so W(ln 3) = −2·3² = −18. The determinant (−5) and the eigenvalues individually play no role."
+  },
+  {
+   "sec": 2,
+   "block": 1,
+   "type": "Theorem: Eigen-solutions",
+   "kind": "mc",
+   "prompt": "A = [1 2; 2 1] has eigenvalues 3 (eigenvector (1,1)) and −1 (eigenvector (1,−1)). Which is <b>not</b> a solution of x′ = Ax?",
+   "choices": [
+    "5e^(3t)(1, 1)",
+    "e^(−t)(−3, 3)",
+    "e^(3t)(1, 1) − 2e^(−t)(1, −1)",
+    "e^(3t)(1, −1)",
+    "x(t) = 0"
+   ],
+   "answer": 3,
+   "why": "e^(λt)v solves the system only if Av = λv with the same λ; (1,−1) belongs to −1, not 3. Scalar multiples, combinations of solutions, and the zero solution all work."
+  },
+  {
+   "sec": 2,
+   "block": 2,
+   "type": "Theorem: General solution",
+   "kind": "mc",
+   "prompt": "A = [2 1 0; 0 2 0; 0 0 5]. Which statement about x′ = Ax is correct?",
+   "choices": [
+    "The general solution is c₁e^(2t)e₁ + c₂e^(2t)e₂ + c₃e^(5t)e₃",
+    "There are only two independent eigenvectors, so eigen-solutions alone do not give the general solution",
+    "c₁e^(2t)e₁ + c₂e^(2t)(2e₁) + c₃e^(5t)e₃ is the general solution",
+    "Three eigenvalues counted with multiplicity guarantee the theorem applies",
+    "Every solution tends to 0"
+   ],
+   "answer": 1,
+   "why": "λ = 2 has multiplicity 2 but A − 2I has rank 2, so its eigenspace is only Span{e₁}. With just two independent eigenvectors the hypothesis (n independent eigenvectors) fails; e₂ is not an eigenvector."
+  },
+  {
+   "sec": 2,
+   "block": 3,
+   "type": "Method: Recipe",
+   "kind": "num",
+   "prompt": "Solve x′ = Ax with A = [2 3; 2 1] and x(0) = (5, 0). Find the second component x₂(ln 2).",
+   "answer": 31,
+   "why": "λ² − 3λ − 4 = 0 gives λ = 4 (v = (3,2)) and λ = −1 (v = (1,−1)). From c₁(3,2) + c₂(1,−1) = (5,0): c = (1, 2), so x₂(t) = 2e^(4t) − 2e^(−t), and x₂(ln 2) = 32 − 1 = 31."
+  },
+  {
+   "sec": 3,
+   "block": 1,
+   "type": "Method: Repeated λ with a full eigenspace (one other eigenvalue μ)",
+   "kind": "num",
+   "prompt": "A = [3 1 1; 1 3 1; 1 1 3] has eigenvalues 2, 2, 5. Solve x′ = Ax, x(0) = (3, 0, 0), and find x₁(ln 2).",
+   "answer": 40,
+   "why": "rank(A − 2I) = 1 = 3 − 2, so the eigenspace is full and there are no t·e^(2t) terms. w = (A − 2I)x₀/(5 − 2) = (1,1,1), u = x₀ − w = (2,−1,−1); x₁(t) = 2e^(2t) + e^(5t) = 8 + 32 at t = ln 2."
+  },
+  {
+   "sec": 4,
+   "block": 1,
+   "type": "Theorem: Second solution in the defective case",
+   "kind": "mc",
+   "prompt": "A = [3 1; 0 3], with eigenvector v = (1, 0) for λ = 3. Which is a solution of x′ = Ax?",
+   "choices": [
+    "te^(3t)(1, 0)",
+    "e^(3t)[t(1, 0) + (5, 1)]",
+    "e^(3t)[t(1, 0) + (1, 5)]",
+    "e^(3t)[t(0, 1) + (1, 0)]",
+    "te^(3t)(1, 0) + e^(3t)(0, 2)"
+   ],
+   "answer": 1,
+   "why": "x = e^(λt)(tv + u) works exactly when (A − 3I)u = v, i.e. u₂ = 1 with u₁ arbitrary, so u = (5, 1) is fine. te^(3t)v alone misses the e^(3t)v term from the product rule; the other u give (A − 3I)u ≠ v."
+  },
+  {
+   "sec": 4,
+   "block": 3,
+   "type": "Method: Recipe (2×2, double eigenvalue λ, one eigenvector)",
+   "kind": "list",
+   "prompt": "Solve x′ = Ax, A = [1 −1; 1 3], x(0) = (3, 1). The solution has the form x(t) = e^(2t)(p + tq). Enter q = [q₁, q₂].",
+   "answer": [
+    -4,
+    4
+   ],
+   "why": "λ = 2 is double with rank(A − 2I) = 1; v = (1,−1), and (A − 2I)u = v gives u = (−1, 0). x(0) = c₁v + c₂u gives c₁ = −1, c₂ = −4, so q = c₂v = (−4, 4) (check: q = (A − 2I)x₀)."
+  },
+  {
+   "sec": 5,
+   "block": 1,
+   "type": "Theorem: Real solutions from a complex pair",
+   "kind": "mc",
+   "prompt": "A = [1 −2; 1 3] has eigenvalue 2 + i with eigenvector v = (−2, 1 + i) = a + ib. Which is a real solution of x′ = Ax?",
+   "choices": [
+    "e^(2t)(−2 cos t, cos t − sin t)",
+    "e^(2t)(−2 cos t, cos t + sin t)",
+    "eᵗ(−2 cos 2t, cos 2t − sin 2t)",
+    "e^(2t)(−2 sin t, sin t − cos t)",
+    "e^(2t)(2 cos t, −cos t − sin t)"
+   ],
+   "answer": 0,
+   "why": "x₁ = e^(αt)(a cos βt − b sin βt) with a = (−2, 1), b = (0, 1), α = 2, β = 1 gives e^(2t)(−2cos t, cos t − sin t). The sign of the b-term matters, α and β must not be swapped, and x₂ is e^(2t)(−2 sin t, sin t + cos t)."
+  },
+  {
+   "sec": 5,
+   "block": 3,
+   "type": "Method: Complex eigenvalues: real solution in one product",
+   "kind": "list",
+   "prompt": "For x′ = Ax, A = [1 −5; 1 3], x(0) = (1, 0), write x(t) = e^(αt)[cos(βt)·x₀ + sin(βt)·q]. Enter [α, β, q₁, q₂].",
+   "answer": [
+    2,
+    2,
+    "-1/2",
+    "1/2"
+   ],
+   "why": "α = tr A/2 = 2, β = √(det A − α²) = √(8 − 4) = 2, and q = (A − αI)x₀/β = (−1, 1)/2. Forgetting to divide by β is the usual error."
+  },
+  {
+   "sec": 6,
+   "block": 3,
+   "type": "Method: Which initial vectors decay?",
+   "kind": "num",
+   "prompt": "A = [−1 2 0; 0 1 3; 0 0 −2]. For which h does the solution of x′ = Ax with x(0) = (1, h, 2) tend to 0 as t → ∞?",
+   "answer": -2,
+   "why": "Eigenvalues −1, 1, −2; only μ = 1 is not negative. Its <i>left</i> eigenvector solves wᵀ(A − I) = 0, giving w = (0, 1, 1), so we need h + 2 = 0. Using the right eigenvector (1, 1, 0) instead would wrongly give h = −1."
+  },
+  {
+   "sec": 7,
+   "block": 3,
+   "type": "Method: Classify the origin from τ = tr A and Δ = det A",
+   "kind": "mc",
+   "prompt": "Write y″ + 4y′ + 4y = 0 as x′ = Ax with x = (y, y′). How is the origin classified?",
+   "choices": [
+    "Stable spiral",
+    "Stable degenerate node",
+    "Center",
+    "Saddle",
+    "Unstable node"
+   ],
+   "answer": 1,
+   "why": "A = [0 1; −4 −4], τ = −4, Δ = 4, so τ² = 16 = 4Δ: the borderline case, a degenerate node (double eigenvalue −2), stable since τ &lt; 0. It is not a spiral, because τ² &lt; 4Δ fails."
+  }
+ ],
+ "54-14": [
+  {
+   "sec": 0,
+   "block": 1,
+   "type": "Theorem: Orthogonality integrals",
+   "kind": "num",
+   "prompt": "Compute ∫₋₂² (1 + cos(πx/2) + 3 sin(πx))² dx.",
+   "answer": 24,
+   "why": "Here L = 2 and sin(πx) = sin(2πx/2). Cross terms vanish by orthogonality; ∫1² = 2L = 4, ∫cos² = L = 2, 9∫sin² = 9·2 = 18, total 24."
+  },
+  {
+   "sec": 0,
+   "block": 2,
+   "type": "Method: Orthogonality integrals without integrating",
+   "kind": "num",
+   "prompt": "∫₋π^π sin(3x) cos(x) sin(2x) dx = kπ. Find k.",
+   "answer": "1/2",
+   "why": "“Any sin·cos integrates to 0” applies to a product of two factors only. sin 3x cos x = ½(sin 4x + sin 2x), so the integral is ½∫sin²2x = ½π."
+  },
+  {
+   "sec": 1,
+   "block": 1,
+   "type": "Definition: Fourier series",
+   "kind": "num",
+   "prompt": "f(x) = x² on (−3, 3), extended with period 6. What is the constant term of its Fourier series?",
+   "answer": 3,
+   "why": "The constant term is a₀/2 with a₀ = (1/L)∫₋ₗᴸ f = (1/3)·18 = 6, so it is 3, the average value of f. Answering a₀ = 6 is the common slip."
+  },
+  {
+   "sec": 1,
+   "block": 2,
+   "type": "Theorem: Where the formulas come from",
+   "kind": "list",
+   "prompt": "f(x) = 5 + 2 cos 3x − 4 sin x on (−π, π). Using aₙ = (1/π)∫f cos nx and bₙ = (1/π)∫f sin nx, enter [a₀, a₃, b₁].",
+   "answer": [
+    10,
+    2,
+    -4
+   ],
+   "why": "Multiplying by cos 3x or sin x and integrating isolates one term (times L = π). For n = 0, ∫5·1 = 10π, so a₀ = 10: the series writes the constant as a₀/2 = 5."
+  },
+  {
+   "sec": 1,
+   "block": 8,
+   "type": "Method: Template for computing a Fourier series",
+   "kind": "mc",
+   "prompt": "f(x) = 0 on (−1, 0), f(x) = x on (0, 1), period 2. Which statement is correct?",
+   "choices": [
+    "a₀ = 1/2 and aₙ = 0 exactly for even n ≥ 2",
+    "a₀ = 0 (put n = 0 in ((−1)ⁿ − 1)/(n²π²)) and aₙ = 0 for even n",
+    "a₀ = 1/4 and aₙ = 0 for odd n",
+    "a₀ = 1/2 and every bₙ = 0",
+    "a₀ = 1/4 and aₙ = 0 for even n ≥ 2"
+   ],
+   "answer": 0,
+   "why": "a₀ = ∫₀¹ x dx = 1/2, computed separately; aₙ = ((−1)ⁿ − 1)/(n²π²) vanishes for even n ≥ 2. Plugging n = 0 into the aₙ formula is invalid, and f is not even, so the bₙ = (−1)ⁿ⁺¹/(nπ) are nonzero."
+  },
+  {
+   "sec": 2,
+   "block": 1,
+   "type": "Definition: Even / odd",
+   "kind": "mc",
+   "prompt": "Which function is odd?",
+   "choices": [
+    "x sin x",
+    "sin(x)·sin(x³)",
+    "x² sin(x) cos(x)",
+    "|x| cos x",
+    "cos(sin x)"
+   ],
+   "answer": 2,
+   "why": "x² is even, sin x odd, cos x even, so the product is odd. x sin x and sin x·sin(x³) are odd·odd = even; |x| cos x and cos(sin x) are even."
+  },
+  {
+   "sec": 2,
+   "block": 2,
+   "type": "Theorem: Symmetry kills half the coefficients",
+   "kind": "tf",
+   "prompt": "True or false: if every aₙ with n ≥ 1 of f on (−L, L) is zero, then f is odd.",
+   "answer": false,
+   "why": "The theorem's converse fails because of a₀: f(x) = 1 + x has aₙ = 0 for all n ≥ 1 but a₀ = 2, so it is not odd. f odd forces a₀ = 0 as well."
+  },
+  {
+   "sec": 2,
+   "block": 3,
+   "type": "Method: Symmetry first",
+   "kind": "mc",
+   "prompt": "f(x) = (x + 1)² on (−1, 1). Its sine coefficients bₙ are exactly those of which function?",
+   "choices": [
+    "(x + 1)²",
+    "2x",
+    "x²",
+    "x² + 1",
+    "the zero function"
+   ],
+   "answer": 1,
+   "why": "Split f = (x² + 1) + 2x into even and odd parts. Only the odd part 2x contributes to the bₙ; f itself is neither even nor odd, so its bₙ are not 0."
+  },
+  {
+   "sec": 3,
+   "block": 1,
+   "type": "Theorem: Fourier convergence theorem",
+   "kind": "num",
+   "prompt": "f(x) = 3 on (−1, 0), f(x) = x² on (0, 1), extended with period 2. To what does its Fourier series converge at x = 1?",
+   "answer": 2,
+   "why": "x = 1 is an endpoint: the series gives ½[f(−1⁺) + f(1⁻)] = ½(3 + 1) = 2, not f(1) = 1."
+  },
+  {
+   "sec": 3,
+   "block": 1,
+   "type": "Theorem: Fourier convergence theorem",
+   "kind": "tf",
+   "prompt": "True or false: if f is continuous on [−L, L] (and f′ piecewise continuous), its Fourier series converges to f(x) at every x in [−L, L].",
+   "answer": false,
+   "why": "Continuity must hold for the 2L-periodic extension. For f(x) = x on [−1, 1] the extension jumps at x = ±1, and the series converges to ½(−1 + 1) = 0 there, not ±1."
+  },
+  {
+   "sec": 3,
+   "block": 3,
+   "type": "Method: What does the series converge to at x = c?",
+   "kind": "num",
+   "prompt": "f(x) = −1 on (−2, 0), f(x) = x² on (0, 2), period 4. To what does the Fourier series converge at x = 10?",
+   "answer": "3/2",
+   "why": "10 − 8 = 2, the endpoint L, so wrap around: ½[f(2⁻) + f(−2⁺)] = ½(4 − 1) = 3/2. Answering f(2⁻) = 4 ignores the jump in the periodic extension."
+  },
+  {
+   "sec": 6,
+   "block": 0,
+   "type": "Method: Recipe",
+   "kind": "num",
+   "prompt": "Using the Fourier series of f(x) = |x| on (−π, π), evaluate Σ over odd n ≥ 1 of 1/n² = kπ². Find k.",
+   "answer": "1/8",
+   "why": "|x| = π/2 + Σ (2((−1)ⁿ − 1)/(πn²)) cos nx = π/2 − (4/π)Σ_odd cos(nx)/n². At x = 0 (continuous, value 0): Σ_odd 1/n² = π²/8. The full sum Σ1/n² = π²/6 is a different series."
+  }
+ ]
+}
