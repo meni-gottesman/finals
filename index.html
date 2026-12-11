@@ -440,6 +440,7 @@ function hashFor(){ if(VIEW==='home') return '#/';
   if(VIEW==='mist') return '#/mistakes';
   if(VIEW==='ready') return '#/readiness';
   if(VIEW==='repair') return '#/repair/'+(S.course||'54');
+  if(VIEW==='run') return '#/run/'+(S.course||'54');
   if(VIEW==='drill'&&S.drill) return '#/drill/'+encodeURIComponent(S.drill.u)+'/'+encodeURIComponent(S.drill.ty);
   if(VIEW==='review') return '#/review/'+encodeURIComponent(S.review||'')+(S.review&&S.review[0]==='L'?'/'+((S.reviewSec||0)+1):'');
   if(VIEW==='task'){ const k=S.open&&byKey[S.open]?S.open:(nextTask(S.course).t||{}).key; if(!k) return '#/course/'+(S.course||'54');
@@ -450,6 +451,7 @@ function applyHash(){ const h=decodeURIComponent(location.hash||'#/'); let m;
   else if(h==='#/mistakes') VIEW='mist';
   else if(h==='#/readiness') VIEW='ready';
   else if((m=h.match(/^#\/repair\/(54|55|B)$/))){ S.course=m[1]; VIEW='repair'; }
+  else if((m=h.match(/^#\/run\/(54|55|B)$/))){ S.course=m[1]; VIEW='run'; }
   else if((m=h.match(/^#\/drill\/([^/]+)\/(.+)$/))){ S.drill={u:m[1],ty:m[2]}; VIEW='drill'; }
   else if((m=h.match(/^#\/review\/([^/]+)(?:\/(\d+))?$/))&&byKey[m[1]]){ S.review=m[1]; S.reviewSec=m[2]?(+m[2])-1:0; S.course=byKey[m[1]].c; VIEW='review'; }
   else if((m=h.match(/^#\/task\/([^/]+)(?:\/(\d+))?$/))&&byKey[m[1]]){ const t=byKey[m[1]]; S.course=t.c; if(isDone(t)){ S.review=t.key; VIEW='review'; } else { S.open=t.key; VIEW='task'; if(m[2]&&t.t==='L'){ leaveCheck(t.key); S.stage[t.key]='lesson'; S.sec[t.key]=(+m[2])-1; } } }
@@ -462,7 +464,7 @@ function render(){ { const h=hashFor(); if(!ROUTING&&h!==location.hash){ if(loca
       $('main').innerHTML=`<div class="narrow"><div class="card"><h1>Exam in progress</h1><p>${esc(xt.title)} is still open. Lessons, reviews, mistakes and drills are closed until you submit it — exams are closed-book.</p><button class="btn go" id="bx">Back to the exam</button></div></div>`;
       $('bx').onclick=()=>{ S.open=xt.key; S.course=xt.c; save(); go('task'); }; return; } }
   if(VIEW==='review') return reviewPassed();
-  if(VIEW==='home') home(); else if(VIEW==='plan'||VIEW==='course') courseView(); else if(VIEW==='mist') mistakes(); else if(VIEW==='ready') readiness(); else if(VIEW==='repair') repair(S.course||'54'); else if(VIEW==='drill') drill(S.drill.u,S.drill.ty); else task(); }
+  if(VIEW==='home') home(); else if(VIEW==='plan'||VIEW==='course') courseView(); else if(VIEW==='mist') mistakes(); else if(VIEW==='ready') readiness(); else if(VIEW==='repair') repair(S.course||'54'); else if(VIEW==='run') runView(S.course||'54'); else if(VIEW==='drill') drill(S.drill.u,S.drill.ty); else task(); }
 
 // ----- home -----
 function stats(){ const all=TASKS.filter(real), o={};
@@ -486,12 +488,14 @@ function home(){ chrome('',false); const td=today(), fin={}; exams.forEach(k=>fi
       return `<section class="tile c${c}"><div><div class="kicker">${k?fmt(k.d)+' · '+esc(k.title.replace(/^.*FINAL · /,'')):''}</div><h2>${CN[c]}</h2></div>
         <div class="ringrow"><div class="ring" style="--p:${st.pct}"><b>${st.pct}%</b></div><div class="stats"><b>${subStats(c).k}/${subStats(c).n}</b> sub-chapters passed<br><b>${d.H}/${d.us}</b> practice sets passed<br><b>${d.E}/${d.ex}</b> exams & reviews${days!=null?`<br><b>${days}</b> day${days===1?'':'s'} to the final`:''}</div></div>
         ${t?`<button class="cta" data-c="${c}">${S.start[t.key]?'Continue':'Start'} →<small>${esc(ctaLabel(t))}</small></button>`:`<div class="note ok"><b>Course complete ✓</b></div>`}
+        <button class="btn ghost" data-run="${c}" style="width:100%;margin-top:8px">The Run: test me from the start${(S.gx||{})[c]?` · ${Math.round(100*Math.min(S.gx[c].i,runFlat(c).length)/Math.max(1,runFlat(c).length))}%`:''}</button>
         <button class="ghostlink" data-open="${c}">See every sub-chapter</button></section>`; }).join('')}</div>
     <div class="narrow"><button class="btn ghost" id="rdy">See where you’re short (Readiness) →</button><p class="small muted" id="bkline" style="margin-top:10px">${bkStatus()}</p></div>
     <div class="narrow"><details class="fold"><summary><b>Use another device</b> <span class="small muted">· your progress is saved in this browser</span></summary><p class="small muted">Copy your progress code here and paste it on the other device.</p><div class="row"><button class="btn ghost" id="ex">Copy progress code</button><button class="btn ghost" id="im">Paste a code</button></div></details></div>`;
   document.querySelectorAll('.cta[data-c]').forEach(b=>b.onclick=()=>{ const c=b.dataset.c; if(!(S.open&&byKey[S.open]&&byKey[S.open].c===c)) S.open=null; S.course=c; save(); go('task'); });
   document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{ S.course=b.dataset.open; save(); go('course'); });
   if($('rdy')) $('rdy').onclick=()=>go('ready');
+  document.querySelectorAll('[data-run]').forEach(b=>b.onclick=()=>{ S.course=b.dataset.run; save(); go('run'); });
   $('ex').onclick=async()=>{ const ss=JSON.stringify(S), code=btoa(unescape(encodeURIComponent(JSON.stringify({s:ss,sig:sig(ss)})))); try{ await navigator.clipboard.writeText(code); alert('Copied. Open the app on the other device and use “Paste a code”.'); }catch(e){ prompt('Copy this code:',code); } };
   $('im').onclick=()=>{ const c=prompt('Paste your progress code:'); if(!c) return; try{ const w=JSON.parse(decodeURIComponent(escape(atob(c.trim())))); if(!w||!w.s||w.sig!==sig(w.s)) throw 0; const o=JSON.parse(w.s); if(!o||!o.done) throw 0; if(!confirm('Replace the progress on this device with the pasted progress?')) return; S=o; save(); location.reload(); }catch(e){ alert('That code didn’t work.'); } };
   focusMain(); }
@@ -503,6 +507,7 @@ async function courseView(){ const c=S.course||'54'; VIEW='course'; chrome('',fa
   $('main').innerHTML=`<div class="narrow c${c}"><div class="card"><div class="kicker">${k?fmt(k.d)+' · '+esc(k.title.replace(/^.*FINAL · /,''))+' · '+Math.max(0,daysBetween(td,k.d))+' days':''}</div>
       <div class="ringrow"><div class="ring" style="--p:${st.pct}"><b>${st.pct}%</b></div><div><h1 style="margin:0">${CN[c]}</h1><div class="stats"><b>${subStats(c).k}/${subStats(c).n}</b> sub-chapters · <b>${d.H}/${d.us}</b> practice sets · <b>${d.E}/${d.ex}</b> exams & reviews</div></div></div>
       ${cur?`<button class="cta" id="cc" style="margin-top:14px">${S.start[cur.key]?'Continue':'Start'} →<small>${esc(ctaLabel(cur))}</small></button>`:'<div class="note ok"><b>Course complete ✓</b></div>'}
+       <button class="btn ghost" id="runb" style="margin-top:10px;width:100%">The Run: everything from the start until your first miss${(S.gx||{})[c]?` · best streak ${S.gx[c].best}`:''}</button>
        ${dueErr(c).length||dueHard(c).length?`<button class="btn" id="fixm" style="margin-top:10px;width:100%;background:var(--bad);color:#fff">Fix ${dueErr(c).length+dueHard(c).length} due mistake${dueErr(c).length+dueHard(c).length>1?'s':''} first →</button>`:''}</div>
     <div class="card"><div class="kicker">The course, sub-chapter by sub-chapter · tap anything to jump; only what you pass counts</div>
       ${(()=>{ let g=0; const curSub=cur&&cur.t==='L'?(S.sec[cur.key]!=null?S.sec[cur.key]:0):-1; return us.map(u=>{ const L=byKey['L:'+u], H=byKey['H:'+u], D=CONTENT[u]||{lesson:[]};
@@ -514,6 +519,7 @@ async function courseView(){ const c=S.course||'54'; VIEW='course'; chrome('',fa
   document.querySelectorAll('.srow.prac').forEach(b=>b.onclick=()=>{ const t=byKey[b.dataset.k]; S.course=t.c; if(isDone(t)){ S.review=t.key; save(); go('review'); } else { S.open=t.key; save(); go('task'); } });
   document.querySelectorAll('.step2[data-k]').forEach(b=>b.onclick=()=>{ const t=byKey[b.dataset.k]; S.course=t.c; if(isDone(t)){ S.review=t.key; save(); go('review'); } else { S.open=t.key; save(); go('task'); } });
   if($('cc')) $('cc').onclick=()=>{ S.open=cur.key; save(); go('task'); };
+  if($('runb')) $('runb').onclick=()=>go('run');
   if($('fixm')) $('fixm').onclick=()=>{ if(dueErr(c).length) return go('repair'); redoHard(dueHard(c)[0]); };
   document.querySelectorAll('button.sub2').forEach(x=>x.onclick=()=>{ const key='L:'+x.dataset.u, t=byKey[key]; S.course=t.c; if(isDone(t)){ S.review=key; S.reviewSec=+x.dataset.k; save(); return go('review'); } leaveCheck(key); S.open=key; S.stage[key]='lesson'; S.sec[key]=+x.dataset.k; S.ss=S.ss||{}; save(); go('task'); });
   focusMain(); }
@@ -586,6 +592,74 @@ function repair(c){ chrome('',false); const due=dueErr(c);
   focusMain(); }
 function redoHard(h){ const t=byKey['H:'+h.unit]; if(!t) return; const k=t.key+'|'+h.idx; delete S.hrev[k]; delete S.hans[k]; h.redo=true;
   if(S.done[t.key]){ S.redoH=S.redoH||{}; S.redoH[t.key]=1; } S.stage[t.key]='work'; S.hp[t.key]=h.idx; S.open=t.key; S.course=t.c; save(); VIEW='task'; render(); }
+function subReqsFor(u,i){ const D=CONTENT[u]; if(!D||!D.lesson[i]||/not on the final/i.test(D.lesson[i].title)) return []; const types=secTypes(u,i);
+  if(types.length) return types.map(ty=>({unit:u,type:ty,need:2})).concat((G[u]||[]).filter(g=>g.level==='hard'&&types.includes(g.type)).map(g=>({unit:u,type:g.type,need:1,gid:g.id}))).concat(types.filter(ty=>((FASTD[u+'|'+ty]||{}).quiz||[]).length).map(ty=>({unit:u,type:MQP+ty,need:1,mq:ty})));
+  const pool=synPool(u,i); return makeRng(hashStr('L:'+u+i)).sample(pool.map((p,j)=>j),Math.min(8,pool.length)).map(j=>({unit:u,type:pool[j].t==='tf'?'True/False traps':(pool[j].t==='def'?'Definitions':'Recall'),need:1,syn:true,k:i,j,gid:'syn'+i+'.'+j})); }
+function specFor(r){ return r.syn?{syn:1,u:r.unit,k:r.k,j:r.j,s1:seed()}:r.mq?mqSpec(r.unit,r.mq):(makeSpec(r.unit,r.type,r.gid)||makeSpec(r.unit,r.type)); }
+// ===== The Run: every sub-chapter from the very start, in order, cumulative; it stops at your first miss =====
+function runFlat(c){ const out=[]; unitsOf(c).forEach(u=>{ for(let k=0;k<nSubs(u);k++) out.push({u,k}); }); return out; }
+function runState(c){ S.gx=S.gx||{}; return S.gx[c]=S.gx[c]||{i:0,reqs:null,streak:{},q:null,n:0,run:0,best:0,stop:null,redo:[],cleared:0}; }
+async function runView(c){ VIEW='run'; chrome('',false); const g=runState(c), flat=runFlat(c);
+  $('main').innerHTML='<div class="narrow"><div class="card"><p class="muted">Loading…</p></div></div>';
+  await Promise.all(unitsOf(c).map(u=>content(u))); if(VIEW!=='run') return;
+  const segI=()=>g.redo.length?g.redo[0]:g.i;
+  if(g.stop) return runStop(c,g,flat);
+  // pick / restore the current question
+  if(!g.q){ let seg=segI();
+    while(seg<flat.length){ if(!g.reqs){ g.reqs=subReqsFor(flat[seg].u,flat[seg].k).map(x=>Object.assign({},x,{need:x.mq||x.syn?x.need:(x.gid?2:3)})); g.streak={}; } if(g.reqs.length) break; if(g.redo.length) g.redo.shift(); else g.i++; g.reqs=null; seg=segI(); }
+    const allDone=seg>=flat.length, earlier=flat.slice(0,Math.min(seg,flat.length)).filter(x=>subReqsFor(x.u,x.k).length);
+    let r=null, review=null;
+    if(earlier.length&&(allDone||g.n%3===2)){ const R=makeRng(seed()), okU=new Set(earlier.map(x=>x.u));
+      const weak=Object.entries(S.stat||{}).map(([k2,e])=>({u:k2.split('|')[0],type:k2.slice(k2.indexOf('|')+1),acc:e.recent.length?e.recent.reduce((a,b)=>a+b,0)/e.recent.length:1})).filter(w=>okU.has(w.u)&&w.acc<1)
+        .concat(S.err.filter(e=>!e.cleared&&okU.has(e.unit)).map(e=>({u:e.unit,type:e.type,acc:0}))).filter(w=>w.type&&earlier.some(x=>x.u===w.u&&(secTypes(x.u,x.k).includes(w.type)||(w.type.startsWith(MQP)&&secTypes(x.u,x.k).includes(w.type.slice(MQP.length))))));
+      if(weak.length&&R.float()<0.6){ weak.sort((a,b)=>a.acc-b.acc); const w=weak[Math.floor(R.float()*Math.min(5,weak.length))]; const x=earlier.find(y=>y.u===w.u&&(secTypes(y.u,y.k).includes(w.type)||secTypes(y.u,y.k).includes(w.type.replace(MQP,''))));
+        r=w.type.startsWith(MQP)?{unit:w.u,type:w.type,mq:w.type.slice(MQP.length)}:{unit:w.u,type:w.type}; review=x; }
+      else { const x=R.pick(earlier); const rs=subReqsFor(x.u,x.k), hard=rs.filter(y=>y.gid&&!y.syn); r=hard.length&&R.float()<0.5?R.pick(hard):R.pick(rs); review=x; } }
+    else if(!allDone){ const rk2=x=>x.unit+'|'+x.type+'|'+(x.gid||''); const open=g.reqs.filter(x=>(g.streak[rk2(x)]||0)<x.need); r=makeRng(seed()).pick(open); }
+    if(!r){ $('main').innerHTML=`<div class="narrow"><div class="card"><h1>${CN[c]}: nothing to ask yet</h1><button class="btn" onclick="go('course')">Back</button></div></div>`; return; }
+    const sp=specFor(r); if(!sp){ g.n++; save(); return runView(c); }
+    g.q={sp,rk:r.unit+'|'+r.type+'|'+(r.gid||''),review,seg,answered:false}; save(); }
+  const Q=qFrom(g.q.sp); if(!Q){ g.q=null; g.n++; save(); return runView(c); }
+  const seg=g.q.seg, here=flat[Math.min(seg,flat.length-1)], D=CONTENT[here.u], subT=D.lesson[here.k]?D.lesson[here.k].title:'';
+  const where=g.q.review?CONTENT[g.q.review.u].lesson[g.q.review.k].title:subT;
+  const pct=Math.round(100*Math.min(g.i,flat.length)/flat.length);
+  $('main').innerHTML=`<div class="narrow c${c}"><div class="card"><div class="crumb"><a href="#/course/${c}">${CN[c]}</a> › The Run</div>
+    <div class="kicker">${g.i>=flat.length?'Whole course cleared · endless mixed review':`Sub-chapter ${Math.min(g.i,flat.length-1)+1} of ${flat.length}`} · ${g.run} right in a row (best ${g.best})${g.redo.length?' · re-clearing a sub-chapter you missed':''}</div>
+    <div class="crow" style="grid-template-columns:1fr auto"><span class="meter"><i style="width:${pct}%;background:var(--ok)"></i></span><span class="small"><b>${pct}%</b></span></div>
+    <p class="small muted" style="margin-top:8px">${g.q.review?'<b>Review from earlier:</b> ':''}${esc(uname(g.q.review?g.q.review.u:here.u))} · ${esc(plain(where))} · <b>${esc(Q.type||'')}</b></p>
+    <form id="gf"><div class="q">${Q.prompt}</div>${inputHTML(Q,'ga',g.q.answered?g.q.v:g.q.draft)}<button class="btn" id="gsub" type="submit">Submit</button></form><div id="gfb"></div>
+    <details class="fold"><summary><b>Scratch work</b></summary><textarea class="in" id="gscr" style="min-height:120px">${esc(g.q.scr||'')}</textarea></details></div></div>`;
+  if(c==='B') codeEditor($('gscr')); $('gscr').oninput=()=>{ g.q.scr=$('gscr').value; save(); };
+  const inp=$('ga'); if(inp&&!g.q.answered){ inp.oninput=()=>{ g.q.draft=inp.value; save(); }; inp.focus(); }
+  const after=ok=>{ document.querySelectorAll('#gf input,#gf button,#gf select,#gf textarea').forEach(x=>x.disabled=true);
+    if(!ok) return runView(c);
+    $('gfb').innerHTML=`<div class="fb ok"><b>Correct ✓</b><div style="margin-top:8px"><b>Solution:</b> ${Q.solution||''}</div></div>${fastHTML(Q)}<button class="btn go" id="gn">Next →</button>`;
+    $('gn').onclick=()=>{ g.q=null; save(); runView(c); window.scrollTo(0,0); }; $('gn').focus(); };
+  if(g.q.answered) return after(g.q.ok);
+  $('gf').onsubmit=e=>{ e.preventDefault(); const v=readInput(Q,'ga'); if(v==null||g.q.answered) return; const ok=grade(Q,v); track(Q,ok,v,'run'); g.q.answered=true; g.q.v=v; g.q.ok=ok; g.n++;
+    if(ok){ g.run++; g.best=Math.max(g.best,g.run);
+      if(!g.q.review){ g.streak[g.q.rk]=(g.streak[g.q.rk]||0)+(guessable(Q)?0.5:1);
+        const rk2=x=>x.unit+'|'+x.type+'|'+(x.gid||'');
+        if(g.reqs&&g.reqs.every(x=>(g.streak[rk2(x)]||0)>=x.need)){ const x=flat[g.q.seg]; S.subok=S.subok||{}; S.subok['L:'+x.u+'|'+x.k]=1; g.cleared++;
+          if(D&&CARDSEC[x.u]&&Array.from({length:nSubs(x.u)},(_,k)=>S.subok['L:'+x.u+'|'+k]).every(Boolean)&&byKey['L:'+x.u]&&!isDone(byKey['L:'+x.u])) markDone(byKey['L:'+x.u]);
+          if(g.redo.length&&g.redo[0]===g.q.seg) g.redo.shift(); else g.i=Math.max(g.i,g.q.seg+1); g.reqs=null; g.streak={}; } } }
+    else { logMiss(Q); g.run=0; const x=g.q.review||flat[g.q.seg];
+      g.stop={u:x.u,k:x.k,review:!!g.q.review,sp:g.q.sp,v};
+      if(g.q.review){ delete (S.subok||{})['L:'+x.u+'|'+x.k]; if(S.done['L:'+x.u]){ delete S.done['L:'+x.u]; } const fi=flat.findIndex(y=>y.u===x.u&&y.k===x.k); if(fi>=0&&!g.redo.includes(fi)) g.redo.unshift(fi); }
+      g.reqs=null; g.streak={}; }
+    save(); after(ok); };
+  focusMain(); }
+function runStop(c,g,flat){ const st=g.stop, Q=qFrom(st.sp), D=CONTENT[st.u], sub=D&&D.lesson[st.k];
+  $('main').innerHTML=`<div class="narrow c${c}"><div class="card"><div class="crumb"><a href="#/course/${c}">${CN[c]}</a> › The Run</div>
+    <h1 style="color:var(--bad)">Found a shortfall</h1>
+    <p><b>${esc(uname(st.u))} · ${esc(plain(sub?sub.title:''))}</b><br><span class="muted">${esc(Q?Q.type:'')}</span>${st.review?'<br><b>This was review of a sub-chapter you had cleared, so it is un-passed and comes back next in the run.</b>':''}</p>
+    ${Q?`<div class="q">${Q.prompt}</div><div class="fb bad"><b>Your answer was wrong.</b><div style="margin-top:8px"><b>Solution:</b> ${Q.solution||''}</div></div>${fastHTML(Q)}`:''}
+    <div id="sfix">${Q&&!st.fixed?`<p class="small"><b>Enter the correct answer</b> (from the solution) to continue:</p>${inputHTML(Q,'sx',null)}<button class="btn ghost" id="sfx" type="button">Confirm</button><p class="small muted" id="sfm" role="status"></p>`:'<p class="small">✓ Corrected.</p>'}</div>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn go" id="sst" ${st.fixed||!Q?'':'disabled'}>Learn this sub-chapter now</button><button class="btn ghost" id="sgo" ${st.fixed||!Q?'':'disabled'}>Continue the run (fresh questions here)</button></div></div></div>`;
+  if($('sfx')) $('sfx').onclick=()=>{ const v=readInput(Q,'sx'); if(v!=null&&grade(Q,v)){ st.fixed=true; save(); runStop(c,g,flat); } else $('sfm').textContent='Not yet — read the solution again.'; };
+  $('sst').onclick=()=>{ g.stop=null; g.q=null; const key='L:'+st.u; S.open=key; S.course=c; S.stage[key]='lesson'; S.sec[key]=st.k; save(); go('task'); };
+  $('sgo').onclick=()=>{ g.stop=null; g.q=null; save(); runView(c); };
+  focusMain(); }
 function mistakes(){ chrome('',false); const open=S.err.filter(e=>!e.cleared&&e.id[0]==='e'), by={};
   open.forEach(e=>{ (by[e.unit]=by[e.unit]||[]).push(e); });
   const hm=S.hmiss.filter(h=>!h.cleared);
@@ -655,7 +729,7 @@ async function learnView(t,nx){ const D=await loadOr(t,t.u); if(!D||VIEW!=='task
   let i=Math.min(S.sec[key]||0,n-1); const s=D.lesson[i], types=secTypes(t.u,i), cards=cardsOf(i);
   let ss=S.ss[key+'|'+i]||'read'; if(ss==='cards'&&!cards.length) ss='read';
   const offFinal=/not on the final/i.test(s.title);
-  const subReqs=()=>{ if(offFinal) return []; if(types.length) return types.map(ty=>({unit:t.u,type:ty,need:2})).concat((G[t.u]||[]).filter(g=>g.level==='hard'&&types.includes(g.type)).map(g=>({unit:t.u,type:g.type,need:1,gid:g.id}))).concat(types.filter(ty=>(FASTD[t.u+'|'+ty]||{}).quiz&&FASTD[t.u+'|'+ty].quiz.length).map(ty=>({unit:t.u,type:MQP+ty,need:1,mq:ty})));
+  const subReqs=()=>subReqsFor(t.u,i); const subReqsOld=()=>{ if(offFinal) return []; if(types.length) return types.map(ty=>({unit:t.u,type:ty,need:2})).concat((G[t.u]||[]).filter(g=>g.level==='hard'&&types.includes(g.type)).map(g=>({unit:t.u,type:g.type,need:1,gid:g.id}))).concat(types.filter(ty=>(FASTD[t.u+'|'+ty]||{}).quiz&&FASTD[t.u+'|'+ty].quiz.length).map(ty=>({unit:t.u,type:MQP+ty,need:1,mq:ty})));
     const pool=synPool(t.u,i); return makeRng(hashStr(key+i)).sample(pool.map((p,j)=>j),Math.min(8,pool.length)).map(j=>({unit:t.u,type:pool[j].t==='tf'?'True/False traps':(pool[j].t==='def'?'Definitions':'Recall'),need:1,syn:true,k:i,j,gid:'syn'+i+'.'+j})); };
   const hasCheck=subReqs().length>0;
   const steps=['Read'].concat(cards.length?['Flashcards']:[]).concat(hasCheck?['Check']:[]);
