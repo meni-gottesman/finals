@@ -685,8 +685,8 @@ function redoHard(h){ const t=byKey['H:'+h.unit]; if(!t) return; const k=t.key+'
   if(S.done[t.key]){ S.redoH=S.redoH||{}; S.redoH[t.key]=1; } S.stage[t.key]='work'; S.hp[t.key]=h.idx; S.open=t.key; S.course=t.c; save(); VIEW='task'; render(); }
 function extraReqs(u,i){ const here=u+'#'+i;
   const hp=Object.entries(PARTS).filter(([k,P])=>(P.parts||[]).length&&(P.at?P.at===here:(k.split('#')[0]===u&&P.sec===i))).map(([k,P])=>{ const ou=k.split('#')[0], hi=+k.split('#')[1], h=CONTENT[ou]&&CONTENT[ou].hard[hi]; return h?{unit:ou,type:'Exam problem: '+plain(h.title),hp:true,hi,gid:'hp'+hi,need:1}:null; }).filter(Boolean);
-  const pf=(PROOFS[u]||[]).map((it,pi)=>({it,pi})).filter(x=>x.it.sec===i).map(x=>({unit:u,type:(x.it.type||'Proof')+' #'+(x.pi+1),pf:true,pi:x.pi,gid:'pf'+x.pi,need:1}));
-  const gp=(GAPS[u]||[]).map((it,gi)=>({it,gi})).filter(x=>x.it.sec===i).map(x=>({unit:u,type:(x.it.type||'Exam skill')+' #'+(x.gi+1),gp:true,gi:x.gi,gid:'gp'+x.gi,need:1}));
+  const pf=[].concat(...Object.keys(PROOFS).map(ou=>(PROOFS[ou]||[]).map((it,pi)=>({ou,it,pi})))).filter(x=>x.it.at?x.it.at===here:(x.ou===u&&x.it.sec===i)).map(x=>({unit:x.ou,type:(x.it.type||'Proof')+' #'+(x.pi+1),pf:true,pi:x.pi,gid:'pf'+x.pi,need:1}));
+  const gp=[].concat(...Object.keys(GAPS).map(ou=>(GAPS[ou]||[]).map((it,gi)=>({ou,it,gi})))).filter(x=>x.it.at?x.it.at===here:(x.ou===u&&x.it.sec===i)).map(x=>({unit:x.ou,type:(x.it.type||'Exam skill')+' #'+(x.gi+1),gp:true,gi:x.gi,gid:'gp'+x.gi,need:1}));
   const xt=(XSEC[here]||[]).map(x=>{ const [ou,...rest]=x.split('|'), ty=rest.join('|'); return (G[ou]||[]).some(g=>g.type===ty)?{unit:ou,type:ty,need:2}:null; }).filter(Boolean);
   return hp.concat(pf,gp,xt).map(r=>Object.assign(r,{at:here})); }
 function subReqsFor(u,i){ const base=subReqsBase(u,i).map(r=>Object.assign(r,{at:u+'#'+i})).filter(r=>r.syn||r.mq||(G[r.unit]||[]).some(g=>(r.gid?g.id===r.gid:g.type===r.type)&&genOK(g.id,r.at))); if(!base.length&&!(CONTENT[u]&&CONTENT[u].lesson[i]&&!/not on the final/i.test(CONTENT[u].lesson[i].title))) return base; return base.concat(extraReqs(u,i)); }
