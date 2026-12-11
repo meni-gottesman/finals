@@ -602,7 +602,7 @@
    "blocks": [
     {
      "type": "p",
-     "text": "Two ideas share this section. Birthday problems ask for the chance that random choices collide; the complement “all different” is a simple product. The probabilistic method proves that an object with some property <b>exists</b>: pick an object at random and show the property has positive probability, or that the expected value of some count is at least a number (then some object reaches it)."
+     "text": "Two ideas share this section. Birthday problems ask for the chance that random choices collide; the complement “all different” is a simple product. The probabilistic method proves that an object with some property <b>exists</b>: pick an object at random and show the property has positive probability."
     },
     {
      "type": "example",
@@ -643,21 +643,20 @@
      "title": "Birthday and probabilistic-method problems",
      "items": [
       "Collision: p(some two equal) = 1 − d(d − 1)⋯(d − n + 1)/dⁿ for n picks from d values.",
-      "Existence: define a random object; show p(bad) &lt; 1 (often by the union bound), so a good object exists.",
-      "Or compute E(X) for a count X; some outcome has X ≥ E(X) (and some has X ≤ E(X))."
+      "Existence: define a random object; show p(bad) &lt; 1 (often by the union bound), so a good object exists."
      ]
     },
     {
      "type": "example",
-     "title": "a small birthday problem and an expectation argument",
-     "prompt": "(a) 5 people each pick one of 10 days uniformly. p(some two share a day)? (b) Show every graph with m edges has a 2-colouring of its vertices in which at least m/2 edges join different colours.",
+     "title": "a small birthday problem and an averaging argument",
+     "prompt": "(a) 5 people each pick one of 10 days uniformly. p(some two share a day)? (b) Among some people, m pairs are “rivals”. Show the people can be split into two teams so that at least m/2 rival pairs end up on different teams.",
      "steps": [
       "(a) All different: (10·9·8·7·6)/10⁵ = 30240/100000 = 189/625. So p(collision) = 1 − 189/625 = 436/625 ≈ 0.70.",
-      "(b) Colour each vertex red/blue independently with probability 1/2. An edge gets two different colours with probability 1/2.",
-      "Let X = number of such edges. By linearity, E(X) = m/2.",
-      "A random variable is not always below its mean, so some colouring has X ≥ m/2. □"
+      "(b) Consider all 2ᵛ ways to give each of the v people a team (red or blue). A fixed rival pair is split in exactly half of them (flip one person’s team).",
+      "Count pairs (team assignment, split rival pair): m·2ᵛ⁻¹. Averaged over the 2ᵛ assignments, that is m/2 split pairs per assignment.",
+      "Not every assignment can be below the average, so some assignment splits at least m/2 rival pairs. □"
      ],
-     "answer": "(a) 436/625; (b) by E(X) = m/2"
+     "answer": "(a) 436/625; (b) by averaging: m/2 split pairs per assignment"
     },
     {
      "type": "warn",

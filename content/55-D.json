@@ -10,7 +10,7 @@
    "blocks": [
     {
      "type": "tip",
-     "text": "a | b means b is a multiple of a. a mod m is the remainder. a ≡ b (mod m) means same remainder, and congruences can be added and multiplied like equations."
+     "text": "a | b means b is a multiple of a: b = ak for some integer k. Every divisibility proof unpacks “|” into such an equation and factors the divisor back out."
     },
     {
      "type": "def",
@@ -47,10 +47,9 @@
      "items": [
       "<b>Write what you assume</b>, e.g. “Suppose 5 | a and 5 | b.”",
       "<b>Unpack every “|”</b> into an equation with a <b>new letter</b> each time: a = 5s and b = 5t for integers s, t.",
-      "<b>Unpack every “≡” too:</b> a ≡ b (mod m) becomes a − b = mk (same as a = b + mk).",
       "<b>Write the target expression</b> (say 2a + 7b) and substitute: 2(5s) + 7(5t).",
       "<b>Factor the divisor out front:</b> = 5(2s + 7t).",
-      "<b>Finish with one sentence:</b> “2s + 7t is an integer, so 5 | 2a + 7b.” □ If the goal was a congruence, repack it: m | a − b means a ≡ b (mod m).",
+      "<b>Finish with one sentence:</b> “2s + 7t is an integer, so 5 | 2a + 7b.” □",
       "<b>Asked “is it always true?” and you think no?</b> One counterexample settles it. Give specific numbers and show the claim fails.",
       "<b>Check:</b> you never plugged in specific numbers in a “prove” question, and the thing in parentheses is built from integers using only +, −, ×."
      ]
@@ -70,7 +69,7 @@
      "steps": [
       "Factor: n³ − n = (n − 1)n(n + 1), a product of three consecutive integers.",
       "Among two consecutive integers one is even, so 2 | n³ − n.",
-      "Among three consecutive integers one is a multiple of 3 (they have remainders 0, 1, 2 mod 3 in some order), so 3 | n³ − n.",
+      "Among three consecutive integers one is a multiple of 3 (they leave remainders 0, 1, 2 on division by 3 in some order), so 3 | n³ − n.",
       "So n³ − n = 2a = 3b. Then 3b is even, and since 3 is odd, b is even: b = 2c, and n³ − n = 6c. So 6 | n³ − n. □",
       "The last step is needed: 2 | x and 3 | x give 6 | x only because 2 and 3 share no factor (4 | 12 and 6 | 12, but 24 ∤ 12)."
      ],
@@ -85,18 +84,18 @@
       "(a) 3x − 2y: an integer combination. Yes.",
       "(b) x + y + 5: x + y is a multiple of 5 and so is 5. Yes.",
       "(c) x² − 7y = x·x − 7y: combination with coefficients x and −7. Yes.",
-      "(d) 2x + y + 1 ≡ 1 (mod 5). Never divisible. No. — the leftover constant decides"
+      "(d) With x = 5s, y = 5t: 2x + y + 1 = 5(2s + t) + 1, one more than a multiple of 5. Never divisible. No. — the leftover constant decides"
      ],
      "answer": "(a), (b), (c)"
     },
     {
      "type": "example",
-     "title": "count n with a divisibility condition by residues",
+     "title": "count n with a divisibility condition by remainders",
      "prompt": "How many integers n with 1 ≤ n ≤ 200 satisfy 6 | n² + 2n − 3?",
      "steps": [
-      "n² + 2n − 3 mod 6 depends only on n mod 6, so test r = 0, …, 5. — one period is enough",
-      "r = 0: −3 ≡ 3; r = 1: 0 ✓; r = 2: 5; r = 3: 12 ≡ 0 ✓; r = 4: 21 ≡ 3; r = 5: 32 ≡ 2.",
-      "So n ≡ 1 or 3 (mod 6). n ≡ 1: 1, 7, …, 199, that is (199 − 1)/6 + 1 = 34 numbers. n ≡ 3: 3, 9, …, 195, that is 33 numbers. — count each residue class separately at the end of the range",
+      "Write n = 6k + r. Then n² + 2n − 3 = 6(6k² + 2kr + 2k) + (r² + 2r − 3), so only r = 0, …, 5 matters. — one period is enough",
+      "r² + 2r − 3 for r = 0, …, 5: −3, 0 ✓, 5, 12 ✓, 21, 32. Only 0 and 12 are multiples of 6.",
+      "So n = 6k + 1 or 6k + 3. n = 6k + 1: 1, 7, …, 199, that is (199 − 1)/6 + 1 = 34 numbers. n = 6k + 3: 3, 9, …, 195, that is 33 numbers. — count each remainder class separately at the end of the range",
       "Total 34 + 33."
      ],
      "answer": "67"
@@ -161,12 +160,12 @@
     },
     {
      "type": "example",
-     "title": "edge cases and “select all congruent”",
-     "prompt": "(a) Find −78 div 13 and −78 mod 13. (b) Which of −35, 9, 17, −21, 30 are congruent to −9 modulo 13?",
+     "title": "edge cases and “select all with the same remainder”",
+     "prompt": "(a) Find −78 div 13 and −78 mod 13. (b) Which of −35, 9, 17, −21, 30 leave the same remainder as −9 on division by 13?",
      "steps": [
       "(a) −78/13 = −6 exactly, so q = −6 and r = 0. — a multiple of d has remainder 0; do not round to −7",
       "(b) First find the remainder: −9 = 13·(−1) + 4, so −9 mod 13 = 4. — reduce the target once",
-      "A number is congruent to −9 iff it leaves remainder 4: subtract 4 and test divisibility by 13.",
+      "A number has the same remainder as −9 iff it leaves remainder 4: subtract 4 and test divisibility by 13.",
       "−35 − 4 = −39 = 13·(−3) ✓; 9 − 4 = 5 ✗; 17 − 4 = 13 ✓; −21 − 4 = −25 ✗; 30 − 4 = 26 ✓."
      ],
      "answer": "(a) q = −6, r = 0; (b) −35, 17, 30"
@@ -231,7 +230,7 @@
     },
     {
      "type": "warn",
-     "text": "ac ≡ bc (mod m) does <b>not</b> imply a ≡ b (mod m), even if c ≢ 0. Example: 2·3 ≡ 4·3 (mod 6) (6 ≡ 12) but 2 ≢ 4 (mod 6). Cancellation works when gcd(c, m) = 1."
+     "text": "ac ≡ bc (mod m) does <b>not</b> imply a ≡ b (mod m), even if c ≢ 0. Example: 2·3 ≡ 4·3 (mod 6) (6 ≡ 12) but 2 ≢ 4 (mod 6). Cancellation is safe when c and m have no common factor > 1."
     },
     {
      "type": "thm",
@@ -517,12 +516,12 @@
     },
     {
      "type": "example",
-     "title": "5⁴³ mod 11, with a Fermat check",
+     "title": "5⁴³ mod 11, with a check",
      "prompt": "Compute 5⁴³ mod 11.",
      "steps": [
       "Squares: 5¹ ≡ 5, 5² = 25 ≡ 3, 5⁴ ≡ 9, 5⁸ ≡ 81 ≡ 4, 5¹⁶ ≡ 16 ≡ 5, 5³² ≡ 25 ≡ 3.",
       "43 = 32 + 8 + 2 + 1, so 5⁴³ ≡ 3·4·3·5 = 180 = 16·11 + 4 ≡ 4.",
-      "Check with Fermat’s little theorem: 5¹⁰ ≡ 1 (mod 11), so 5⁴³ ≡ 5³ = 125 = 11·11 + 4 ≡ 4. ✓"
+      "Check by grouping differently: 5⁴³ = (5⁸)⁵·5³ ≡ 4⁵·125 (mod 11). 4⁵ = 1024 = 93·11 + 1 ≡ 1 and 125 = 11·11 + 4 ≡ 4, so 5⁴³ ≡ 4. ✓"
      ],
      "answer": "5⁴³ mod 11 = 4"
     },
@@ -577,7 +576,7 @@
      "title": "a power sum mod 10",
      "prompt": "Find (1¹³ + 2¹³ + ⋯ + 50¹³) mod 10.",
      "steps": [
-      "Fact: k⁵ ≡ k (mod 10) for every k (true mod 2 and mod 5 by Fermat). So k¹³ = k⁵·k⁵·k³ ≡ k·k·k³ = k⁵ ≡ k (mod 10).",
+      "Fact: k⁵ ≡ k (mod 10) for every k (check the last digits: 0⁵, 1⁵, …, 9⁵ end in 0, 1, …, 9). So k¹³ = k⁵·k⁵·k³ ≡ k·k·k³ = k⁵ ≡ k (mod 10).",
       "So the sum ≡ 1 + 2 + ⋯ + 50 = 50·51/2 = 1275 (mod 10).",
       "1275 ≡ 5 (mod 10)."
      ],

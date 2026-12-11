@@ -43,7 +43,7 @@
     },
     {
      "type": "warn",
-     "text": "N(A) is the set of neighbours of A; it may contain vertices of A itself in a general graph. In a bipartite graph with A ⊆ V₁, N(A) ⊆ V₂."
+     "text": "N(A) is the set of neighbours of A; it may contain vertices of A itself in a general graph."
     },
     {
      "type": "formula",
@@ -109,13 +109,12 @@
     {
      "type": "example",
      "title": "Counting labeled graphs",
-     "prompt": "How many different simple graphs have vertex set {1, 2, 3, 4}? How many are there up to isomorphism?",
+     "prompt": "How many different simple graphs have vertex set {1, 2, 3, 4}?",
      "steps": [
       "A simple graph is decided by which of the C(4, 2) = 6 possible edges are present.",
-      "Each edge is in or out: 2⁶ = 64 labeled graphs; in general 2<sup>C(n,2)</sup>.",
-      "Up to isomorphism (ignoring labels) there are only 11; for 3 vertices there are 4 (0, 1, 2 or 3 edges)."
+      "Each edge is in or out: 2⁶ = 64 labeled graphs; in general 2<sup>C(n,2)</sup>."
      ],
-     "answer": "64 labeled; 11 up to isomorphism"
+     "answer": "64 labeled graphs"
     },
     {
      "type": "steps",
@@ -139,7 +138,7 @@
     },
     {
      "type": "tip",
-     "text": "N(A) is a union, so |N(A)| ≤ Σ deg(v) over v ∈ A, with equality only when the neighbour lists are disjoint. Hall’s condition compares |N(A)| with |A|."
+     "text": "N(A) is a union, so |N(A)| ≤ Σ deg(v) over v ∈ A, with equality only when the neighbour lists are disjoint."
     }
    ]
   },
@@ -311,7 +310,7 @@
    "blocks": [
     {
      "type": "p",
-     "text": "A handful of named graphs appear everywhere, and exams ask for their vertex and edge counts, degrees and whether they are bipartite. Learn them by their construction: Kₙ (all pairs), Cₙ (a cycle), Wₙ (a cycle plus a hub), Qₙ (bit strings differing in one bit), Kₘ,ₙ (every left–right pair)."
+     "text": "A handful of named graphs appear everywhere, and exams ask for their vertex and edge counts and degrees. Learn them by their construction: Kₙ (all pairs), Cₙ (a cycle), Wₙ (a cycle plus a hub), Qₙ (bit strings differing in one bit), Kₘ,ₙ (every left–right pair)."
     },
     {
      "type": "table",
@@ -382,22 +381,21 @@
     },
     {
      "type": "steps",
-     "title": "Edge counts and bipartiteness of special graphs",
+     "title": "Edge counts of special graphs",
      "items": [
       "Kₙ: C(n, 2) edges. Cₙ: n. Wₙ: 2n (n rim + n spokes, n + 1 vertices). Qₙ: n·2ⁿ⁻¹ (2ⁿ vertices of degree n). Kₘ,ₙ: mn.",
-      "Complement of G on n vertices: C(n, 2) − |E(G)|.",
-      "Bipartite: Cₙ iff n even; Qₙ always (split by parity of the number of 1s); Kₘ,ₙ always; Kₙ iff n ≤ 2; Wₙ never (the hub with two adjacent rim vertices is a triangle)."
+      "Complement of G on n vertices: C(n, 2) − |E(G)|."
      ]
     },
     {
      "type": "example",
-     "title": "complement of a cube, and which are bipartite",
-     "prompt": "(a) How many edges does the complement of Q₄ have? (b) Which of K₂, K₃,₅, C₇, W₄, Q₃ are bipartite?",
+     "title": "complement of a cube, and which contain a triangle",
+     "prompt": "(a) How many edges does the complement of Q₄ have? (b) Which of K₂, K₃,₅, C₇, W₄, Q₃ contain a triangle?",
      "steps": [
       "(a) Q₄ has 2⁴ = 16 vertices and 4·2³ = 32 edges. K₁₆ has C(16, 2) = 120. Complement: 120 − 32 = 88.",
-      "(b) K₂: yes (one edge). K₃,₅: yes by definition. C₇: no, odd cycle. W₄: no, it contains triangles. Q₃: yes, even vs odd number of 1s."
+      "(b) K₂: no (one edge). K₃,₅: no, edges only join the two sides. C₇: no, its only cycle has length 7. W₄: yes, the hub with two adjacent rim vertices. Q₃: no, two neighbours of a vertex differ from each other in two bits, so they are never adjacent."
      ],
-     "answer": "(a) 88; (b) K₂, K₃,₅, Q₃"
+     "answer": "(a) 88; (b) only W₄"
     },
     {
      "type": "tip",
@@ -435,7 +433,7 @@
       },
       {
        "type": "p",
-       "text": "<b>(⇐)</b> Work in one connected component and fix a vertex v. Colour u red if its distance from v is even, blue if odd. If an edge xy joined two vertices of the same colour, then a shortest path v→x, the edge xy, and a shortest path y→v would form a closed walk of odd length d(v,x) + 1 + d(v,y), which contains an odd cycle by the lemma. Contradiction, so the colouring is proper. ∎"
+       "text": "<b>(⇐)</b> Colour each piece of the graph separately (a piece = all vertices reachable by paths from one vertex v), starting from such a v. Colour u red if its distance from v is even, blue if odd. If an edge xy joined two vertices of the same colour, then a shortest path v→x, the edge xy, and a shortest path y→v would form a closed walk of odd length d(v,x) + 1 + d(v,y), which contains an odd cycle by the lemma. Contradiction, so the colouring is proper. ∎"
       }
      ]
     },
@@ -484,7 +482,7 @@
      "steps": [
       "Colour 1 red. Its neighbours 2, 3, 4 blue. 4’s neighbours 5, 6 red. 6’s neighbour 7 blue.",
       "Check every edge joins red to blue: 12, 13, 14, 45, 46, 67 ✓. Bipartite.",
-      "Red = {1, 5, 6}, blue = {2, 3, 4, 7}. For a connected graph this split is unique, so the larger part has 4 vertices."
+      "Red = {1, 5, 6}, blue = {2, 3, 4, 7}. Every vertex is reachable from 1, so this split is forced, so the larger part has 4 vertices."
      ],
      "answer": "Bipartite; larger part 4"
     },
@@ -761,11 +759,11 @@
     {
      "type": "example",
      "title": "complements of a cycle",
-     "prompt": "How many edges does the complement of C₈ have? What are its degrees? Is the complement of C₅ isomorphic to C₅?",
+     "prompt": "How many edges does the complement of C₈ have? What are its degrees? Is the complement of C₅ again a 5-cycle?",
      "steps": [
       "C₈ has 8 edges; K₈ has 28. Complement: 28 − 8 = 20 edges.",
       "Each vertex has degree 2 in C₈, so 7 − 2 = 5 in the complement (8·5/2 = 20 ✓).",
-      "Complement of C₅: C(5, 2) − 5 = 5 edges, all degrees 2, and it is connected (1–3–5–2–4–1), so it is a 5-cycle: yes, C₅ is self-complementary."
+      "Complement of C₅: C(5, 2) − 5 = 5 edges, all degrees 2, and following them gives the single cycle 1–3–5–2–4–1: the complement of C₅ is again a 5-cycle."
      ],
      "answer": "20 edges, 5-regular; yes"
     },
@@ -938,7 +936,7 @@
    "blocks": [
     {
      "type": "p",
-     "text": "Two graphs are isomorphic when they are the same graph with the vertices renamed. To prove it, give the renaming (a bijection that maps edges exactly to edges). To disprove it, find an invariant that differs: number of vertices or edges, degree sequence, number of triangles, bipartite or not, connected or not, the degrees of a vertex’s neighbours."
+     "text": "Two graphs are isomorphic when they are the same graph with the vertices renamed. To prove it, give the renaming (a bijection that maps edges exactly to edges). To disprove it, find an invariant that differs: number of vertices or edges, degree sequence, number of triangles, bipartite or not, the degrees of a vertex’s neighbours."
     },
     {
      "type": "formula",
@@ -1014,10 +1012,6 @@
        "a cycle maps to a cycle of the same length"
       ],
       [
-       "connected? number of components",
-       "paths map to paths"
-      ],
-      [
        "bipartite?",
        "a 2-coloring transfers through f"
       ],
@@ -1043,7 +1037,7 @@
      "title": "Same degrees, different graphs",
      "prompt": "Are C₆ and two disjoint triangles isomorphic? Are H₁ = hexagon 1–2–3–4–5–6–1 plus the long diagonal 1–4 and H₂ = the same hexagon plus the short diagonal 1–3 isomorphic?",
      "steps": [
-      "C₆ vs 2K₃: both have 6 vertices, 6 edges, all degrees 2. But C₆ is connected and 2K₃ has two components. Not isomorphic.",
+      "C₆ vs 2K₃: both have 6 vertices, 6 edges, all degrees 2. But 2K₃ contains triangles and C₆ has none. Not isomorphic.",
       "H₁, H₂: both have 6 vertices, 7 edges, degrees 3, 3, 2, 2, 2, 2.",
       "H₂ contains the triangle 1–2–3. H₁ has none (its cycles are the hexagon and two 4-cycles), and in fact H₁ is bipartite.",
       "Triangle counts differ, so H₁ ≇ H₂."

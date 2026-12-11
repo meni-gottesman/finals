@@ -289,7 +289,7 @@
       "Symmetric: 1R3 (difference −2, 1 ≤ 3) but not 3R1 (3 ≰ 1). No.",
       "Antisymmetric: aRb and bRa give a ≤ b ≤ a, so a = b. Yes.",
       "Transitive: aRb, bRc give a − c = (a − b) + (b − c) even and a ≤ b ≤ c. Yes.",
-      "So R is a partial order."
+      "So R has three of the four properties."
      ],
      "answer": "Reflexive, antisymmetric, transitive; not symmetric"
     },
@@ -303,11 +303,11 @@
       "Antisymmetric: off the diagonal, never both (a, b) and (b, a). Off-diagonal pairs: (1, 2), (3, 1), (3, 2); none of their reverses is present. ✓",
       "Transitive: check each chain a → b → c. 3 → 1 → 2 needs (3, 2): present. 1 → 2 → 2 and loops are trivially fine. No chain fails. ✓"
      ],
-     "answer": "Reflexive, antisymmetric, transitive (a partial order); not symmetric"
+     "answer": "Reflexive, antisymmetric, transitive; not symmetric"
     },
     {
      "type": "tip",
-     "text": "Matrix reading: reflexive = all 1s on the diagonal; irreflexive = all 0s; symmetric = mirror image across the diagonal; antisymmetric = no mirrored pair of 1s off the diagonal; transitive = M² has no 1 where M has 0 (Boolean product)."
+     "text": "Matrix reading: reflexive = all 1s on the diagonal; irreflexive = all 0s; symmetric = mirror image across the diagonal; antisymmetric = no mirrored pair of 1s off the diagonal; transitive = whenever row a has a 1 in column b, row a also has a 1 everywhere row b does."
     }
    ]
   },
@@ -677,7 +677,7 @@
     },
     {
      "type": "warn",
-     "text": "Taking a symmetric closure can destroy transitivity. R = {(1,2), (3,2)} is transitive (no two-step chains). Its symmetric closure has 1→2→3 but not (1, 3). To get the smallest <b>equivalence relation</b> containing R, close in the order reflexive, symmetric, <b>then</b> transitive."
+     "text": "Taking a symmetric closure can destroy transitivity. R = {(1,2), (3,2)} is transitive (no two-step chains). Its symmetric closure has 1→2→3 but not (1, 3). To get the smallest relation containing R that is reflexive, symmetric <b>and</b> transitive, close in the order reflexive, symmetric, <b>then</b> transitive."
     },
     {
      "type": "p",
@@ -734,25 +734,25 @@
     },
     {
      "type": "example",
-     "title": "Smallest equivalence relation containing R",
-     "prompt": "R = {(1,2), (2,3), (3,1), (3,4), (5,4)} on {1, …, 5}. Find the transitive closure and the smallest equivalence relation containing R.",
+     "title": "Transitive closure and the full closure",
+     "prompt": "R = {(1,2), (2,3), (3,1), (3,4), (5,4)} on {1, …, 5}. Find the transitive closure and the smallest reflexive, symmetric and transitive relation containing R.",
      "steps": [
       "Transitive closure: 1, 2, 3 lie on the circuit 1→2→3→1, so each reaches 1, 2, 3 and also 4 (via 3). 5 reaches 4. 4 reaches nothing.",
       "t(R) = {1,2,3} × {1,2,3,4} ∪ {(5,4)}: 13 pairs.",
-      "Equivalence closure: close reflexively, then symmetrically, then transitively. Ignoring directions, everything is connected through 4."
+      "Full closure: close reflexively, then symmetrically, then transitively. Ignoring directions, every element is linked to 4, so everything ends up related to everything."
      ],
-     "answer": "t(R) has 13 pairs; the equivalence closure is all 25 pairs (one class)"
+     "answer": "t(R) has 13 pairs; the full closure is all 25 pairs"
     },
     {
      "type": "example",
-     "title": "smallest equivalence relation containing R",
-     "prompt": "R = {(1, 4), (4, 6), (2, 5)} on {1, …, 7}. How many classes and how many ordered pairs does the smallest equivalence relation containing R have?",
+     "title": "smallest reflexive, symmetric and transitive relation containing R",
+     "prompt": "R = {(1, 4), (4, 6), (2, 5)} on {1, …, 7}. How many ordered pairs does the smallest reflexive, symmetric and transitive relation containing R have, and into how many groups of mutually related elements does it split {1, …, 7}?",
      "steps": [
-      "Take reflexive, symmetric and transitive closures: the classes are the connected components of R viewed as an undirected graph. — equivalence closure = components",
-      "Components: {1, 4, 6}, {2, 5}, {3}, {7}. So 4 classes.",
-      "Pairs: a class of size k gives k² ordered pairs: 9 + 4 + 1 + 1 = 15."
+      "Take reflexive, symmetric and transitive closures: two elements end up related exactly when a chain of pairs of R (used in either direction) links them. — follow chains",
+      "Groups: {1, 4, 6}, {2, 5}, {3}, {7}. So 4 groups.",
+      "Pairs: a group of size k gives k² ordered pairs: 9 + 4 + 1 + 1 = 15."
      ],
-     "answer": "4 classes, 15 pairs"
+     "answer": "4 groups, 15 pairs"
     }
    ]
   },

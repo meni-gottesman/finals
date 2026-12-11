@@ -378,16 +378,16 @@
  },
  "55-B|Direct proof": {
   "steps": [
-   "Substitute n = 2k (or 2k + 1) or n ≡ r (mod m).",
-   "Reduce mod 2 (or mod m) BEFORE expanding: replace n by its residue.",
+   "Substitute n = 2k (or 2k + 1), or n = mk + r when n leaves remainder r on division by m.",
+   "Only remainders matter: replace n by its remainder r and reduce every intermediate result to its remainder on division by m (or 2) BEFORE expanding.",
    "If coefficients are asked for, expand and pull out a 2: e.g. 5(2k+1)² = 20k² + 20k + 5."
   ],
-  "shortcut": "Work mod m with the residue directly: n ≡ 8 (mod 12) ⇒ n³ − n − 2 ≡ 8³ − 8 − 2; reduce 8² = 64 ≡ 4 first, so 8³ ≡ 32 ≡ 8. Never expand (12k + 8)³.",
-  "check": "Test the smallest value of n in the class (e.g. n = 8): compute the expression and reduce; must match.",
+  "shortcut": "Work with remainders directly: if n leaves remainder 8 on division by 12, then n³ − n − 2 leaves the same remainder as 8³ − 8 − 2; reduce 8² = 64 = 5·12 + 4 to 4 first, so 8³ → 4·8 = 32 → 8. Never expand (12k + 8)³.",
+  "check": "Test the smallest value of n in the class (e.g. n = 8): compute the expression and take its remainder; must match.",
   "methods": [
    {
-    "name": "Residue substitution",
-    "how": "Replace n by r and reduce powers step by step mod m.",
+    "name": "Remainder substitution",
+    "how": "Replace n by r and reduce powers step by step to their remainders on division by m.",
     "when": "Fastest for ‘find r’ items."
    },
    {
@@ -402,10 +402,10 @@
    }
   ],
   "best": 0,
-  "why": "Residue substitution needs a few small multiplications mod m; expanding (mk + r)³ creates many terms. When the question asks for the expanded coefficients, expansion is the only way.",
+  "why": "Remainder substitution needs a few small multiplications; expanding (mk + r)³ creates many terms. When the question asks for the expanded coefficients, expansion is the only way.",
   "quiz": [
    {
-    "q": "n ≡ 9 (mod 13). n³ − 2n + 3 ≡ ? (mod 13)",
+    "q": "n leaves remainder 9 on division by 13. Which remainder does n³ − 2n + 3 leave?",
     "choices": [
      "12",
      "3",
@@ -413,33 +413,33 @@
      "9"
     ],
     "answer": 0,
-    "why": "9² = 81 ≡ 3, 9³ ≡ 27 ≡ 1; 1 − 18 + 3 = −14 ≡ 12."
+    "why": "9² = 81 = 6·13 + 3 → 3, 9³ → 3·9 = 27 → 1; 1 − 18 + 3 = −14 = −2·13 + 12 → 12."
    },
    {
     "q": "Fastest way to see 4n² + 4n + 3 is odd for every n?",
     "choices": [
      "Cases n even / n odd",
-     "Reduce mod 2: 0 + 0 + 1",
-     "Induction",
+     "Look at remainders on division by 2: 0 + 0 + 1",
+     "Check n = 1, 2, 3",
      "Expand with n = 2k"
     ],
     "answer": 1,
-    "why": "Every term except 3 has an even coefficient, so it is ≡ 1 (mod 2) for all n."
+    "why": "Every term except 3 has an even coefficient, so the expression is (even) + 3 and leaves remainder 1 on division by 2 for all n."
    }
   ]
  },
  "55-B|Proof by cases (parity, mod 3)": {
   "steps": [
-   "Reduce the coefficients mod m first (4 ≡ 1 mod 3, etc.).",
-   "Evaluate at each residue 0, 1, …, m − 1 (use r and m − r ≡ −r pairs: even powers agree).",
-   "For x⁴ + y⁴ ≡ c type: list the set of possible x⁴ residues, then all pairwise sums."
+   "Reduce the coefficients to their remainders on division by m first (4 → 1 when m = 3, etc.).",
+   "Evaluate at each remainder r = 0, 1, …, m − 1 (r and m − r give the same result for even powers, since m − r acts like −r).",
+   "For x⁴ + y⁴ with a given remainder c: list the possible remainders of x⁴, then all pairwise sums (reduced)."
   ],
-  "shortcut": "Use symmetry r ↔ −r: for even powers only residues 0…⌊m/2⌋ are needed, halving the work. For ‘largest k dividing f(n) for all n’: gcd(f(2), f(3)) is an <b>upper bound</b> (k must divide every value); then prove each prime-power factor divides f(n) for all n: a prime p works iff (p − 1) | (a − b) when b ≥ 1 (Fermat), and powers like 4, 8, 9 are checked by residues mod that power.",
-  "check": "Count: the cases must cover all m residues; recheck the largest residue numerically.",
+  "shortcut": "Use symmetry r ↔ m − r: for even powers only remainders 0…⌊m/2⌋ are needed, halving the work. For ‘largest k dividing f(n) for all n’: k must divide both f(2) and f(3), so their largest common divisor is an <b>upper bound</b>; then check that each prime-power factor of it divides f(n) for all n with a remainder table for that prime power.",
+  "check": "Count: the cases must cover all m remainders; recheck the largest remainder numerically.",
   "methods": [
    {
-    "name": "Residue table",
-    "how": "Plug each residue class into the expression mod m.",
+    "name": "Remainder table",
+    "how": "Plug each remainder r = 0, …, m − 1 into the expression and reduce.",
     "when": "Standard; cost m evaluations."
    },
    {
@@ -448,9 +448,9 @@
     "when": "Halves the table for x², x⁴ problems."
    },
    {
-    "name": "Fermat / Euler structure",
-    "how": "nᵖ ≡ n (mod p) etc. to read off residues without computing.",
-    "when": "Fastest for nᵃ − nᵇ divisibility questions."
+    "name": "Bound from small values",
+    "how": "k divides f(2) and f(3); test only the prime-power factors of their largest common divisor, each with a remainder table.",
+    "when": "Fastest for ‘largest k dividing f(n) for all n’ questions."
    },
    {
     "name": "Expand mk + r",
@@ -459,10 +459,10 @@
    }
   ],
   "best": 1,
-  "why": "With symmetry you evaluate about half as many residues, and each is a small power mod m. For divisibility-by-all-n questions, Fermat's criterion skips residue tables entirely.",
+  "why": "With symmetry you evaluate about half as many remainders, and each is a small power. For divisibility-by-all-n questions, the small-value bound cuts the candidates to a few prime powers.",
   "quiz": [
    {
-    "q": "Possible values of x² mod 8?",
+    "q": "Possible remainders of x² on division by 8?",
     "choices": [
      "0,1,4",
      "0,1,2,4",
@@ -481,7 +481,7 @@
      "8"
     ],
     "answer": 1,
-    "why": "gcd(f(2), f(3)) = 264 = 8·3·11; primes p with (p−1) | 10 are 2, 3, 11."
+    "why": "f(2) = 8184 and f(3) = 1594296 have largest common divisor 264 = 8·3·11 (an upper bound), and remainder tables for 8, 3 and 11 show each divides n¹³ − n³ for every n."
    }
   ]
  },
@@ -500,13 +500,13 @@
     "when": "Always."
    },
    {
-    "name": "Proof by contradiction instead",
-    "how": "Assume P and ¬Q, derive a contradiction.",
-    "when": "Equivalent but longer to write; use only if ¬Q → ¬P is awkward."
+    "name": "Direct proof instead",
+    "how": "Assume P and try to derive Q directly.",
+    "when": "Fine when P gives a usable form; awkward when P is a negative statement like ‘n² is odd’."
    }
   ],
   "best": 0,
-  "why": "Swap-and-negate is one mechanical rewrite; contradiction carries an extra assumption and is easier to botch.",
+  "why": "Swap-and-negate is one mechanical rewrite; a direct attempt often starts from a hypothesis you cannot plug in.",
   "quiz": [
    {
     "q": "Contrapositive of “If x + y > 6 then x > 3 or y > 3”:",
@@ -525,7 +525,7 @@
      "Contrapositive starts from n even, a concrete form",
      "It is shorter to state",
      "The direct proof is false",
-     "Contradiction is not allowed"
+     "Direct proofs are not allowed"
     ],
     "answer": 0,
     "why": "n = 2k ⇒ n² = 4k² is even: the hypothesis gives a usable form."
@@ -536,10 +536,10 @@
   "steps": [
    "Irrational test: √a is rational iff a is a perfect square (of a rational); sums/products of a nonzero rational and an irrational are irrational.",
    "log<sub>b</sub> a rational ⇔ a and b are powers of a common base.",
-   "Euclid's N = ∏pᵢ + 1: test primes NOT in the product, smallest first, by reducing N mod p."
+   "Euclid's N = ∏pᵢ + 1: test primes NOT in the product, smallest first, by finding the remainder of N on division by p."
   ],
-  "shortcut": "For N = p₁⋯pₖ + 1, reduce mod a candidate prime using the factors (product mod p step by step) rather than dividing the large N.",
-  "check": "A factor found must not be any pᵢ (N ≡ 1 mod each pᵢ).",
+  "shortcut": "For N = p₁⋯pₖ + 1, find its remainder on division by a candidate prime p by multiplying the factors one at a time and keeping only remainders, rather than dividing the large N.",
+  "check": "A factor found must not be any pᵢ (N leaves remainder 1 on division by each pᵢ).",
   "methods": [
    {
     "name": "Known-classification rules",
@@ -553,12 +553,12 @@
    },
    {
     "name": "Trial division of N",
-    "how": "Divide N by primes in order using modular product.",
-    "when": "Standard for the Euclid item; use the product mod p."
+    "how": "Divide N by primes in order, using the product of remainders.",
+    "when": "Standard for the Euclid item; multiply remainders step by step."
    }
   ],
   "best": 0,
-  "why": "Classification rules decide each number in one step; a contradiction proof per item is many lines. For Euclid's N, reducing the product mod p avoids long division.",
+  "why": "Classification rules decide each number in one step; a contradiction proof per item is many lines. For Euclid's N, multiplying remainders step by step avoids long division.",
   "quiz": [
    {
     "q": "Which is irrational?",
@@ -575,12 +575,12 @@
     "q": "N = 2·3·5·7·11·13 + 1 = 30031. Fastest test for 59 | N?",
     "choices": [
      "Long-divide 30031",
-     "Reduce the product mod 59 factor by factor",
+     "Multiply the factors, keeping only remainders on division by 59",
      "Check all primes below 173",
-     "Fermat test"
+     "Check whether N is even"
     ],
     "answer": 1,
-    "why": "2·3·5·7 = 210 ≡ 33, ·11 = 363 ≡ 9, ·13 = 117 ≡ −1, so N ≡ 0: 59 divides it."
+    "why": "2·3·5·7 = 210 → remainder 33, 33·11 = 363 → 9, 9·13 = 117 → 58, so N leaves remainder 58 + 1 = 59 → 0: 59 divides it."
    }
   ]
  },
@@ -639,10 +639,10 @@
  "55-B|Existence (constructive / non-constructive) & uniqueness; disprove by counterexample; find the flaw": {
   "steps": [
    "Counterexample search: try values that make terms share a factor (n = constant term, or n making it a multiple of a small prime).",
-   "Uniqueness ‘ax ≡ b (mod m)’: solutions repeat every m/gcd(a,m), so count them in the interval.",
+   "Uniqueness in an interval: list every value in the interval that works (or show none does); exactly one ⇒ unique, two or more ⇒ not unique.",
    "Find the flaw: look for division by zero, multiplying an inequality by a negative, or taking square roots (x² = y² ⇏ x = y)."
   ],
-  "shortcut": "For n² + bn + c to be composite: try n = c (then c divides it) or n making it ≡ 0 mod a small prime. For ‘find the flaw’, scan for the three classic illegal steps first.",
+  "shortcut": "For n² + bn + c to be composite: try n = c (then c divides it) or n making it a multiple of a small prime. For ‘find the flaw’, scan for the three classic illegal steps first.",
   "check": "Factor or reduce your counterexample value to confirm it is composite.",
   "methods": [
    {
@@ -653,7 +653,7 @@
    {
     "name": "Sequential search",
     "how": "Evaluate n = 1, 2, 3 … until composite.",
-    "when": "Required for ‘smallest’ answers; use mod-small-prime tests to speed each check."
+    "when": "Required for ‘smallest’ answers; use quick divisibility tests by 3, 5, 7 to speed each check."
    },
    {
     "name": "Classic-flaw scan",
@@ -662,7 +662,7 @@
    }
   ],
   "best": 1,
-  "why": "When the smallest counterexample is asked, you must certify every smaller n anyway, so a sequential scan with quick mod-3/5/7 tests is the efficient complete method; targeted choices only give an upper bound.",
+  "why": "When the smallest counterexample is asked, you must certify every smaller n anyway, so a sequential scan with quick divisibility tests by 3, 5, 7 is the efficient complete method; targeted choices only give an upper bound.",
   "quiz": [
    {
     "q": "Smallest n ≥ 1 making n² + n + 41 composite?",
@@ -752,18 +752,18 @@
    "X ⊆ Y: each element is in neither, Y only, or both → 3ⁿ.",
    "|(A × B) − (B × A)| = |A||B| − |A ∩ B|²."
   ],
-  "shortcut": "Element-wise state counting: per element, count allowed membership patterns (e.g. |A ∩ B| = 1, |A ∪ B| = k: choose the 1 shared, choose the rest of the union, each gets 2 states).",
+  "shortcut": "Element-wise state counting: per element, count allowed membership patterns (e.g. |A ∩ B| = 1, |A ∪ B| = k: pick the shared element, pick the rest of the union, each of those gets 2 states).",
   "check": "Small case: n = 1 or 2 by listing.",
   "methods": [
    {
     "name": "Per-element states",
-    "how": "Multiply the number of allowed patterns per element (with binomials for fixed sizes).",
+    "how": "Multiply the number of allowed patterns per element.",
     "when": "Fastest for pair/triple counts."
    },
    {
     "name": "Sum over sizes",
-    "how": "Σ C(n,k)·(…) over |Y| = k etc.",
-    "when": "Correct but needs the binomial theorem to collapse."
+    "how": "Add up the counts for each possible size of Y.",
+    "when": "Correct but long; needs a formula to collapse the sum."
    },
    {
     "name": "List",
@@ -772,7 +772,7 @@
    }
   ],
   "best": 0,
-  "why": "Per-element counting is one product; summing over sizes gives the same answer only after an extra binomial-theorem step.",
+  "why": "Per-element counting is one product; summing over sizes gives the same answer only after extra algebra.",
   "quiz": [
    {
     "q": "|S| = 5. Number of pairs (X, Y) with X ∩ Y = ∅?",
@@ -802,10 +802,10 @@
   "steps": [
    "Injective: no repeated value in the table (or f(a) = f(b) ⇒ a = b).",
    "Surjective: every codomain value appears; if |domain| &lt; |codomain| it cannot be onto; if > , not one-to-one.",
-   "Affine maps on ℤₘ: f⁻¹(y) solves az + b ≡ y; compute (f⁻¹ ∘ g)(x) by solving f(z) = g(x).",
-   "Counting f with f∘f∘f = id: sum over number k of 3-cycles: n!/(k!·3ᵏ·(n − 3k)!)."
+   "Maps f(x) = (ax + b) mod m (the remainder on division by m): f⁻¹(y) is the z in 0…m − 1 with f(z) = y; compute (f⁻¹ ∘ g)(x) by finding the z with f(z) = g(x).",
+   "Counting f with f∘f∘f = id: f is a bijection made of fixed points and 3-element rotations a → b → c → a; count by the number of rotations."
   ],
-  "shortcut": "For f⁻¹(y) on ℤₘ, don't find a⁻¹ formally: solve az ≡ y − b by trying y − b + jm until divisible by a.",
+  "shortcut": "For f⁻¹(y) when f(x) = (ax + b) mod m: find z with az = y − b + jm by trying j = 0, 1, 2, … until y − b + jm is divisible by a.",
   "check": "Apply f to your f⁻¹ value: must return the input.",
   "methods": [
    {
@@ -824,8 +824,8 @@
     "when": "Formulas, ℤₘ maps."
    },
    {
-    "name": "Cycle-type counting",
-    "how": "Count permutations by cycle structure.",
+    "name": "Orbit structure",
+    "how": "Split the domain into fixed points and 3-element rotations.",
     "when": "For f∘f∘f = id type counts."
    }
   ],
@@ -844,15 +844,15 @@
     "why": "5 inputs into 4 outputs force a repeat."
    },
    {
-    "q": "On ℤ₁₄, f(x) = 5x + 1. Fastest way to get f⁻¹(9)?",
+    "q": "f(x) = (5x + 1) mod 14 on {0, …, 13}. Fastest way to get f⁻¹(9)?",
     "choices": [
-     "Find 5⁻¹ mod 14 by extended Euclid",
-     "Solve 5z ≡ 8 by scanning 8, 22, 36, 50 for a multiple of 5 → z = 10",
+     "Derive a general formula for f⁻¹",
+     "Find z with 5z = 8 + 14j by scanning 8, 22, 36, 50 for a multiple of 5 → z = 10",
      "Tabulate f on all 14 inputs",
      "Guess and check z = 0, 1, 2, …"
     ],
     "answer": 1,
-    "why": "Adding 14 until divisible by 5 takes at most 5 tries: 50 = 5·10, and f(10) = 51 ≡ 9."
+    "why": "Adding 14 until divisible by 5 takes at most 5 tries: 50 = 5·10, and f(10) = 51 = 3·14 + 9."
    }
   ]
  },
@@ -911,16 +911,16 @@
  },
  "55-C|Countability: explicit listing/bijection, countable unions": {
   "steps": [
-   "Rationals listed by p + q (lowest terms): diagonal s has φ(s) entries.",
-   "Position of p/q = ∑<sub>s=2</sub><sup>p+q−1</sup> φ(s) + (rank of p among numbers coprime to p + q).",
+   "Rationals listed by p + q (lowest terms): diagonal s has c(s) entries, where c(s) = the number of p in 1…s − 1 sharing no factor > 1 with s.",
+   "Position of p/q = (c(2) + ⋯ + c(p + q − 1)) + (rank of p among the numbers sharing no factor with p + q).",
    "ℤ ↔ ℕ: g(z) = 2z (z ≥ 0), −2z − 1 (z &lt; 0); invert by parity."
   ],
-  "shortcut": "Use φ(s) per diagonal instead of listing fractions: φ(2..10) = 1,2,2,4,2,6,4,6,4 (running sums 1,3,5,9,11,17,21,27,31).",
+  "shortcut": "Use c(s) per diagonal instead of listing fractions: c(2..10) = 1,2,2,4,2,6,4,6,4 (running sums 1,3,5,9,11,17,21,27,31).",
   "check": "Verify with the given start of the list (1/1, 1/2, 2/1, 1/3, …).",
   "methods": [
    {
-    "name": "φ-sum per diagonal",
-    "how": "Add φ(s) for earlier diagonals, then rank inside.",
+    "name": "Per-diagonal counts",
+    "how": "Add c(s) for earlier diagonals, then rank inside.",
     "when": "Fastest for positions."
    },
    {
@@ -935,7 +935,7 @@
    }
   ],
   "best": 0,
-  "why": "Each earlier diagonal costs one φ value instead of s − 1 gcd checks.",
+  "why": "Each earlier diagonal costs one small count c(s) instead of listing its s − 1 fractions.",
   "quiz": [
    {
     "q": "Position of 6/5 in the reduced p+q listing?",
@@ -946,7 +946,7 @@
      "35"
     ],
     "answer": 0,
-    "why": "∑<sub>s=2</sub><sup>10</sup> φ(s) = 31; on s = 11 all p are coprime, p = 6 is 6th: 37."
+    "why": "c(2) + ⋯ + c(10) = 31; on s = 11 (prime) every p works, and p = 6 is 6th: 37."
    },
    {
     "q": "g(z) = 2z (z ≥ 0), −2z − 1 (z &lt; 0). g⁻¹(13)?",
@@ -1121,7 +1121,7 @@
   "steps": [
    "Reduce every factor mod m before multiplying.",
    "Last digit (mod 10): last digit of the base, exponent mod 4 (use 4 if ≡ 0).",
-   "Powers mod small m: find the cycle of a, a², a³ … mod m, or use Fermat/Euler to cut the exponent.",
+   "Powers mod small m: find the cycle of a, a², a³ … mod m.",
    "Use negative residues (e.g. 25 ≡ −1 mod 26) to shrink numbers."
   ],
   "shortcut": "Last digits cycle with period dividing 4: only the last digit of the base and the exponent mod 4 matter. Negative residues ±1 make powers trivial.",
@@ -1163,7 +1163,7 @@
      "Multiply the numbers",
      "Reduce each factor mod 26",
      "Factor both",
-     "Euclid on both"
+     "Divide both by 26 first"
     ],
     "answer": 1,
     "why": "82941 ≡ 1, 69460 ≡ 14 (mod 26), so the product ≡ 14."
@@ -1175,9 +1175,9 @@
    "Write the exponent in binary.",
    "Square repeatedly: a, a², a⁴, a⁸ … mod m (reduce each, use negatives when near m).",
    "Multiply the squares for the 1-bits, reducing after each product.",
-   "If m is prime / φ(m) known and gcd(a, m) = 1, first cut the exponent mod φ(m)."
+   "If a power aᵏ ≡ 1 (mod m) shows up in your table, first cut the exponent mod k."
   ],
-  "shortcut": "Cut the exponent with Fermat/Euler first when gcd(a, m) = 1 (e.g. mod a prime p, exponent mod p − 1), then square-and-multiply. Use residues in −m/2…m/2 to keep products small.",
+  "shortcut": "If you spot aᵏ ≡ 1 (mod m) for a small k, cut the exponent mod k first, then square-and-multiply. Use residues in −m/2…m/2 to keep products small.",
   "check": "The number of squarings = bit length − 1; the last listed square should be a<sup>2<sup>k</sup></sup> with 2<sup>k</sup> ≤ exponent.",
   "methods": [
    {
@@ -1186,14 +1186,14 @@
     "when": "Standard; about 2·log₂(e) multiplications."
    },
    {
-    "name": "Euler/Fermat exponent cut",
-    "how": "Reduce e mod φ(m) first.",
-    "when": "Only when gcd(a, m) = 1 and φ(m) known; big savings."
+    "name": "Cycle cut",
+    "how": "If aᵏ ≡ 1 (mod m) for a small k, reduce the exponent mod k first.",
+    "when": "Only when such a short cycle is visible; big savings."
    },
    {
-    "name": "CRT split",
-    "how": "Compute mod each prime factor, recombine.",
-    "when": "When m = pq is factored; smaller numbers."
+    "name": "Split the exponent",
+    "how": "Write aᵉ = (aᵈ)^q·aʳ with a convenient d.",
+    "when": "When aᵈ mod m is especially simple (e.g. ±1)."
    },
    {
     "name": "Naive repeated multiplication",
@@ -1202,7 +1202,7 @@
    }
   ],
   "best": 0,
-  "why": "Square-and-multiply needs about 2·log₂ e reductions (e.g. ~20 for e ≈ 1400) versus e for naive multiplication; combine with an exponent cut when φ(m) is easy.",
+  "why": "Square-and-multiply needs about 2·log₂ e reductions (e.g. ~20 for e ≈ 1400) versus e for naive multiplication; combine with a cycle cut when a short cycle shows up.",
   "quiz": [
    {
     "q": "To compute 663¹³⁹⁹ mod 801, how many squarings?",
@@ -1219,12 +1219,12 @@
     "q": "Fastest for 5¹⁰⁰⁰ mod 7?",
     "choices": [
      "Square-and-multiply on 1000",
-     "1000 mod 6 = 4, then 5⁴ mod 7",
+     "List 5, 5², … mod 7 until 1 appears (5⁶ ≡ 1), then 1000 mod 6 = 4, so 5⁴ mod 7",
      "Multiply 1000 times",
-     "CRT"
+     "Write 1000 in base 10"
     ],
     "answer": 1,
-    "why": "Fermat: exponent mod 6 → 5⁴ = 625 ≡ 2."
+    "why": "Powers of 5 mod 7: 5, 4, 6, 2, 3, 1, so 5⁶ ≡ 1 and only the exponent mod 6 matters: 1000 = 6·166 + 4, 5⁴ = 625 ≡ 2."
    }
   ]
  },
@@ -1499,7 +1499,7 @@
   "steps": [
    "Inverse exists iff gcd(a, m) = 1.",
    "Small a: solve a·x = 1 + km by scanning k (add m to 1 until divisible by a).",
-   "Otherwise extended Euclid; for prime m Fermat x = a<sup>m−2</sup> is slower by hand."
+   "Otherwise use extended Euclid."
   ],
   "shortcut": "Scan 1, 1 + m, 1 + 2m … for a multiple of a: at most a tries, and with a small a it is the fastest. For large a, use the Euclid table.",
   "check": "a·x mod m = 1.",
@@ -1515,9 +1515,9 @@
     "when": "General; best for large a and m."
    },
    {
-    "name": "Fermat a<sup>p−2</sup>",
-    "how": "Exponentiation mod prime.",
-    "when": "Rarely faster; only if told to."
+    "name": "Trial multiplication",
+    "how": "Compute a·1, a·2, … mod m until you hit 1.",
+    "when": "Only for tiny m."
    },
    {
     "name": "Coprimality test only",
@@ -1526,7 +1526,7 @@
    }
   ],
   "best": 1,
-  "why": "Euclid's table needs about log(m) lines for any size; scanning is faster only when a is small. Fermat needs ~2·log₂ m modular multiplications.",
+  "why": "Euclid's table needs about log(m) lines for any size; scanning is faster only when a is small, and trial multiplication can take up to m tries.",
   "quiz": [
    {
     "q": "Inverse of 7 mod 26?",
@@ -1886,7 +1886,7 @@
    "Number of passing bases for n = ∏ pᵢ<sup>kᵢ</sup> (odd): ∏ gcd(n − 1, pᵢ − 1) (pᵢ never divides n − 1)."
   ],
   "shortcut": "Work mod each prime factor: b<sup>n−1</sup> ≡ 1 mod p iff ord<sub>p</sub>(b) | n − 1; reduce n − 1 mod p − 1 first. Liar count = ∏ gcd(n − 1, pᵢ − 1).",
-  "check": "Liar count must include b = 1 and n − 1 (since n − 1 even); it divides φ(n).",
+  "check": "Liar count must include b = 1 and n − 1 (since n − 1 is even).",
   "methods": [
    {
     "name": "CRT on factors",
@@ -2830,7 +2830,7 @@
    "Subtract lower bounds: n′ = n − ∑ lower bounds.",
    "Count nonnegative solutions: C(n′ + k − 1, k − 1).",
    "Parity condition (x even): substitute x = 2y and sum over y, or split cases.",
-   "Upper bounds: inclusion–exclusion (subtract u + 1 for each violated bound)."
+   "One upper bound xᵢ ≤ u: total minus the solutions with xᵢ ≥ u + 1 (a lower-bound count)."
   ],
   "shortcut": "Shift away all lower bounds in one subtraction; then a single binomial.",
   "check": "Tiny case: k = 2 has n′ + 1 solutions.",
@@ -2841,14 +2841,14 @@
     "when": "Lower bounds only."
    },
    {
-    "name": "Inclusion–exclusion on upper bounds",
-    "how": "Subtract violations.",
-    "when": "Upper bounds present."
+    "name": "Complement for an upper bound",
+    "how": "Total minus the solutions violating the bound.",
+    "when": "One upper bound present."
    },
    {
-    "name": "Generating functions",
-    "how": "Coefficient extraction.",
-    "when": "Mixed parity/bounds; slower by hand."
+    "name": "Sum over one variable",
+    "how": "Fix the restricted variable and add the stars-and-bars counts.",
+    "when": "Parity or a small range on one variable."
    },
    {
     "name": "Listing",
@@ -3062,7 +3062,7 @@
    },
    {
     "name": "Sequential multiplication",
-    "how": "Multiply conditional probabilities.",
+    "how": "Multiply the step-by-step fractions (product rule over the draws).",
     "when": "Without-replacement draws."
    }
   ],
@@ -3105,7 +3105,7 @@
    {
     "name": "Inclusion–exclusion",
     "how": "Add/subtract.",
-    "when": "Independent-looking events with easy intersections."
+    "when": "Events with easy intersections."
    },
    {
     "name": "Complement 1 − P(none)",
@@ -3307,11 +3307,11 @@
   "steps": [
    "P(no match among k from n) = n(n−1)⋯(n−k+1)/nᵏ.",
    "‘Someone matches person 1’: 1 − ((n − 1)/n)<sup>k−1</sup>.",
-   "Expected bichromatic edges with c colours: m(1 − 1/c); monochromatic: m/c.",
-   "Probabilistic method: if expectation > t, some outcome exceeds t."
+   "Monochromatic edges with c colours: each edge is monochromatic with probability 1/c (bichromatic: 1 − 1/c).",
+   "Probabilistic method: if the probabilities of the bad events add up to less than 1 (union bound), some outcome avoids them all."
   ],
-  "shortcut": "Linearity: expected counts = (#objects) × (probability per object), no distribution needed.",
-  "check": "Expected value within [0, number of objects].",
+  "shortcut": "Union bound: p(some bad event) ≤ (number of bad events) × (probability of each); below 1 means a good object exists, no exact distribution needed.",
+  "check": "Every probability must lie in [0, 1]; a union-bound sum above 1 proves nothing.",
   "methods": [
    {
     "name": "Complement product",
@@ -3319,9 +3319,9 @@
     "when": "Matches."
    },
    {
-    "name": "Linearity of expectation",
-    "how": "Per-edge probability.",
-    "when": "Expected counts / existence."
+    "name": "Union bound",
+    "how": "Add the bad-event probabilities.",
+    "when": "Existence proofs (sum &lt; 1)."
    },
    {
     "name": "Full enumeration",
@@ -3330,18 +3330,18 @@
    }
   ],
   "best": 1,
-  "why": "Linearity is one multiplication; enumeration is cⁿ colourings.",
+  "why": "The union bound is one multiplication; enumeration is cⁿ colourings.",
   "quiz": [
    {
-    "q": "Graph with 11 edges, 3 colours; expected monochromatic edges?",
+    "q": "Each of 6 bad events has probability 1/8. What does the union bound give for p(at least one bad event)?",
     "choices": [
-     "11/3",
-     "22/3",
-     "11",
-     "1"
+     "≤ 3/4, so some outcome avoids all of them",
+     "= 3/4 exactly",
+     "≥ 3/4",
+     "≤ 1/8"
     ],
     "answer": 0,
-    "why": "Each edge monochromatic with probability 1/3."
+    "why": "p(E₁ ∪ ⋯ ∪ E₆) ≤ 6·(1/8) = 3/4 &lt; 1, so with positive probability no bad event happens: a good outcome exists."
    },
    {
     "q": "5 people, 13 days; P(someone matches person 1)?",
@@ -3786,8 +3786,8 @@
    },
    {
     "name": "Closed form",
-    "how": "Solve characteristic equation.",
-    "when": "Huge n or asked for formula."
+    "how": "Guess a formula from the table and prove it by induction.",
+    "when": "Only when a formula is asked; slower."
    },
    {
     "name": "Direct enumeration",
@@ -3796,7 +3796,7 @@
    }
   ],
   "best": 0,
-  "why": "Table iteration is n additions; a closed form requires roots and constants first.",
+  "why": "Table iteration is n additions; a closed form must first be guessed and then proved.",
   "quiz": [
    {
     "q": "Stairs of 11 with steps 1 or 3. Ways?",
@@ -4452,7 +4452,7 @@
    "Reflexive closure: add all (a, a). Symmetric closure: add all reverses.",
    "Transitive closure: for each vertex, all vertices reachable by a path (BFS/DFS).",
    "Warshall Wₖ: for each row i with a 1 in column k, OR row k into row i.",
-   "Equivalence closure: connected components of the undirected graph; pairs = ∑(size)²."
+   "Equivalence closure: group elements linked by chains of pairs (in either direction); pairs = ∑(group size)²."
   ],
   "shortcut": "Reachability per vertex beats repeated squaring; for Warshall's Wₖ just do k passes of the row-OR rule.",
   "check": "Closure contains R; transitive closure is closed under paths of length 2.",
@@ -4610,10 +4610,10 @@
   "steps": [
    "Equivalence relation: reflexive, symmetric and transitive.",
    "Equivalence class [a] = {b : a R b}.",
-   "Partial order: reflexive, antisymmetric, transitive."
+   "Symmetric: a R b ⇒ b R a (not antisymmetric)."
   ],
-  "shortcut": "The trap is swapping symmetric and antisymmetric between equivalence relations and partial orders.",
-  "check": "Test with = (both an equivalence relation and a partial order).",
+  "shortcut": "The trap is swapping symmetric with antisymmetric, or dropping reflexive.",
+  "check": "Test with = and with ‘same parity’ (both are equivalence relations).",
   "methods": [
    {
     "name": "Recall",
@@ -4622,7 +4622,7 @@
    },
    {
     "name": "Example test",
-    "how": "Check with =, ≤, ≡ mod m.",
+    "how": "Check with =, ≡ mod m, ‘same parity’.",
     "when": "Resolve doubt."
    }
   ],
@@ -4762,7 +4762,7 @@
    "2-colour by BFS from any vertex; alternate colours along edges.",
    "A conflict (edge inside a colour) ⇔ an odd cycle ⇒ not bipartite.",
    "Quick rejection: spot a triangle or any odd cycle.",
-   "Part sizes: count colours in each connected component (swap per component to maximize if asked)."
+   "Part sizes: count colours in each separate piece of the graph (swap colours inside a piece to maximize if asked)."
   ],
   "shortcut": "BFS colouring decides and gives the bipartition at once; a visible triangle ends it immediately.",
   "check": "Every edge joins different colours.",

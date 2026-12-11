@@ -302,9 +302,9 @@ G['55-B']=[
      solution:`<p>${odd?`(2k+1)² = 4k² + 4k + 1`:`(2k)² = 4k²`}, so ${quad(a,b,c,'n')} = ${lin([[4*a,'k²'],[odd?4*a+2*b:2*b,'k'],[c0,'']])} = 2(${lin([[A,'k²'],[B,'k'],[Cc,'']])}) + ${D}.</p><p>A = ${A}, B = ${B}, C = ${Cc}, D = ${D}: the expression is always <b>${D?'odd':'even'}</b> when n is ${odd?'odd':'even'}.</p>`,meta:{a,b,c,odd}});}),
  gen('55-B-direct-mod3',TB[3],r=>{const a=r.int(1,4),b=r.int(-5,5),c=r.int(-6,6);const m=3;const rs=[0,1,2].map(s=>mod(a*s*s+b*s+c,m));
    if(new Set(rs).size===1&&r.float()<0.7)return null;
-   return Q(`<p>Proof by cases mod 3. For n = 3k, 3k + 1, 3k + 2, compute the remainder of ${quad(a,b,c,'n')} on division by 3 in each case. Enter the three remainders in that order.</p>`,'list',rs,{
-     hint:'Write n = 3k + s, expand: everything with a k has a factor 3, so only a·s² + b·s + c matters mod 3.',
-     solution:`<p>With n = 3k + s: ${quad(a,b,c,'n')} = 3(…) + (${a}s² ${b<0?'−':'+'} ${Math.abs(b)}s ${c<0?'−':'+'} ${Math.abs(c)}).</p>${ul([0,1,2].map(s=>`s = ${s}: ${a*s*s+b*s+c} ≡ <b>${rs[s]}</b> (mod 3)`))}${new Set(rs).size===1?`<p>So 3 | n-expression − ${rs[0]} for every n.</p>`:''}`,meta:{a,b,c}});}),
+   return Q(`<p>Proof by cases. For n = 3k, 3k + 1, 3k + 2, compute the remainder of ${quad(a,b,c,'n')} on division by 3 in each case. Enter the three remainders in that order.</p>`,'list',rs,{
+     hint:'Write n = 3k + s, expand: everything with a k has a factor 3, so only the remainder of a·s² + b·s + c on division by 3 matters.',
+     solution:`<p>With n = 3k + s: ${quad(a,b,c,'n')} = 3(…) + (${a}s² ${b<0?'−':'+'} ${Math.abs(b)}s ${c<0?'−':'+'} ${Math.abs(c)}).</p>${ul([0,1,2].map(s=>`s = ${s}: ${a*s*s+b*s+c} has remainder <b>${rs[s]}</b> on division by 3`))}${new Set(rs).size===1?`<p>So 3 | n-expression − ${rs[0]} for every n.</p>`:''}`,meta:{a,b,c}});}),
  gen('55-B-cases-residues',TB[3],r=>{const m=r.pick([5,7,8,9,10,12,13,16]);const e=r.int(2,4);const b=r.int(0,3);
    const vals=[...new Set(range(0,m-1).map(n=>mod(powmod(n,e,m)+b*n,m)))].sort((x,y)=>x-y);if(vals.length===m)return null;
    const ex=b?`n${sup(e)} + ${b===1?'':b}n`:`n${sup(e)}`;

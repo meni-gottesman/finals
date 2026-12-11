@@ -253,14 +253,14 @@
     },
     {
      "type": "example",
-     "title": "Read off a simpler equivalent formula",
+     "title": "Read off a simpler formula with the same column",
      "prompt": "Build the truth table of (p ∧ q) ∨ ¬p and find a simpler formula with the same column.",
      "steps": [
       "2 letters → 4 rows. Columns: p ∧ q, then ¬p, then their ∨.",
       "The final column is T, F, T, T (rows TT, TF, FT, FF).",
       "The only F is at p = T, q = F, which is exactly the column of p → q."
      ],
-     "answer": "(p ∧ q) ∨ ¬p ≡ p → q (see the table below)"
+     "answer": "(p ∧ q) ∨ ¬p has the same column as p → q (see the table below)"
     },
     {
      "type": "table",
@@ -365,7 +365,7 @@
       "converse: c → ¬(u ∧ r) — <i>swap the two sides</i>",
       "inverse: (u ∧ r) → ¬c — <i>negate both sides, ¬¬ cancels</i>",
       "contrapositive: ¬c → (u ∧ r) — <i>swap and negate, ¬¬ cancels</i>",
-      "Read the contrapositive back: “If the app didn't crash, then you updated it and restarted it.” That says the same thing as the original. The translation could also be written (¬u ∨ ¬r) → c by De Morgan."
+      "Read the contrapositive back: “If the app didn't crash, then you updated it and restarted it.” That says the same thing as the original."
      ],
      "answer": "contrapositive: ¬c → (u ∧ r)"
     },
@@ -389,7 +389,7 @@
       "An “and” is false when either part is false, so count the false rows; they are easier to force. — fewer cases",
       "p ∨ q false ⇔ p = q = F: then r, s are free, 4 rows.",
       "r → s false ⇔ r = T, s = F: then p, q are free, 4 rows.",
-      "Both at once: p = q = F, r = T, s = F: 1 row, counted twice. False rows: 4 + 4 − 1 = 7. — inclusion–exclusion on rows",
+      "Both at once: p = q = F, r = T, s = F: 1 row, counted twice. False rows: 4 + 4 − 1 = 7. — subtract the row that was counted twice",
       "True rows: 16 − 7 = 9."
      ],
      "answer": "9"
@@ -397,9 +397,9 @@
     {
      "type": "example",
      "title": "how many formulas fit between two others?",
-     "prompt": "There are 2⁸ = 256 truth tables in p, q, r. Let H = p ∧ q and F = p ∨ r. For how many truth tables φ are both H → φ and φ → F tautologies?",
+     "prompt": "There are 2⁸ = 256 truth tables in p, q, r. Let H = p ∧ q and F = p ∨ r. For how many truth tables φ are both H → φ and φ → F true in every row?",
      "steps": [
-      "H → φ is a tautology ⇔ φ is true in every row where H is true. φ → F is a tautology ⇔ φ is false in every row where F is false. — read each condition row by row",
+      "H → φ is true in every row ⇔ φ is true in every row where H is true. φ → F is true in every row ⇔ φ is false in every row where F is false. — read each condition row by row",
       "H true: p = q = T (r free): 2 rows, φ forced T. In both, F is true, so there is no conflict.",
       "F false: p = F and r = F (q free): 2 rows, φ forced F.",
       "The other 8 − 2 − 2 = 4 rows are free: 2⁴ = 16 choices."
@@ -617,7 +617,7 @@
     },
     {
      "type": "tip",
-     "text": "<b>De Morgan:</b> “Not (rich and famous)” means “not rich, or not famous.” To negate, <b>flip every ∧ ↔ ∨ and push the ¬ inside.</b> The same move works for quantifiers: ∀ ↔ ∃.<br><b>¬(p → q) ≡ p ∧ ¬q:</b> the only way a promise is broken is if p happened and q didn't. This one shows up constantly when setting up proofs by contradiction."
+     "text": "<b>De Morgan:</b> “Not (rich and famous)” means “not rich, or not famous.” To negate, <b>flip every ∧ ↔ ∨ and push the ¬ inside.</b><br><b>¬(p → q) ≡ p ∧ ¬q:</b> the only way a promise is broken is if p happened and q didn't."
     },
     {
      "type": "example",
@@ -718,7 +718,7 @@
       "need q → r = T, but q = T, r = F gives F — <i>the left side must be T; it isn't</i>",
       "no false row exists — <i>every attempt to make it false breaks</i>"
      ],
-     "answer": "tautology. (This is exactly why the hypothetical syllogism rule is allowed.) This took 4 lines instead of an 8-row table."
+     "answer": "tautology. This took 4 lines instead of an 8-row table."
     },
     {
      "type": "warn",
@@ -1008,25 +1008,26 @@
     {
      "type": "example",
      "title": "Truth values over a finite domain",
-     "prompt": "Domain {1, 2, 3, 4}. Decide (a) ∀x (x² ≤ 10), (b) ∃x (x² = 2x), (c) ∀x ∃y (x + y = 5), (d) ∃y ∀x (x ≤ y), (e) ∀x ∃y (y = x + 1).",
+     "prompt": "Domain {1, 2, 3, 4}. Decide (a) ∀x (x² ≤ 10), (b) ∃x (x² = 2x), (c) ∀x (5 − x ≥ 1), (d) ∃x (x ≥ 4), (e) ∀x (x + 1 ≤ 4).",
      "steps": [
       "(a) A ∀ claim needs every value: x = 4 gives 16 > 10, a counterexample. False.",
       "(b) An ∃ claim needs one witness: x = 2 gives 4 = 4. True.",
-      "(c) For each x, take y = 5 − x, which is 4, 3, 2, 1, all in the domain. True.",
-      "(d) One fixed y must beat every x: y = 4 works. True.",
-      "(e) x = 4 would need y = 5, which is not in the domain. False.",
+      "(c) 5 − x is 4, 3, 2, 1, all ≥ 1. True.",
+      "(d) One witness is enough: x = 4. True.",
+      "(e) x = 4 gives 5 > 4, a counterexample. False.",
       "Over a finite domain you can always just expand: ∀ is a long ∧, ∃ is a long ∨."
      ],
      "answer": "F, T, T, T, F"
     },
     {
      "type": "example",
-     "title": "a three-variable statement, solved for x",
-     "prompt": "Domain D = {−2, −1, 0, 1, 2} for all variables. List every x ∈ D for which ∀z ∃y (x·y ≥ z) is true.",
+     "title": "a predicate with a free variable, solved for x",
+     "prompt": "Domain D = {−2, −1, 0, 1, 2} for all variables. List every x ∈ D for which ∃y (x·y = 2) is true.",
      "steps": [
-      "Fix x. The statement says: for every z there is a y with x·y ≥ z. The hardest z is the largest, z = 2. — a ∀ is only as strong as its worst case",
-      "x = 0: x·y = 0 for every y, and 0 ≥ 2 fails. False.",
-      "x ≠ 0: pick y = 2 if x > 0, y = −2 if x &lt; 0. Then x·y = 2|x| ≥ 2 ≥ z for every z in D. True.",
+      "Fix x. The statement says: some y in D has x·y = 2. — an ∃ needs just one witness",
+      "x = 0: x·y = 0 for every y, never 2. False.",
+      "x = ±1: y = ±2 (same sign) gives x·y = 2. True.",
+      "x = ±2: y = ±1 (same sign) gives x·y = 2. True.",
       "So the statement is true for x = −2, −1, 1, 2."
      ],
      "answer": "{−2, −1, 1, 2}"
