@@ -772,7 +772,7 @@ async function runView(c){ VIEW='run'; chrome('',false); const g=runState(c), fl
       const sb=document.querySelector('#gf button[type=submit]'); g.q.running=true; sb.disabled=true; sb.textContent='Compiling and running… (first run takes ~10 s)';
       let r; try{ r=await runJava(guardLoops(Q.harness.replace('//@@STUDENT@@',code))+GUARD); if(/__TIMEOUT__/.test(r.out)) r.status='TIMEOUT'; }catch(x){ r={status:'ERROR',out:String(x&&x.message||x)}; }
       g.q.running=false; sb.disabled=false; sb.textContent='Run the hidden tests';
-      if(r.status==='ERROR'){ $('gwo').innerHTML=`<div class="fb bad">Java couldn’t start in this browser (${esc(r.out)}). Reload and try again; nothing was counted.</div>`; return; }
+      if(r.status==='ERROR'){ $('gwo').innerHTML=`<div class="fb bad">${esc(r.out)}</div>`; return; }
       const ok=r.status==='OUTPUT'&&normOut(r.out)===normOut(Q.expected);
       $('gwo').innerHTML=ok?'':(r.status==='COMPILE_ERROR'?`<div class="fb bad"><b>Doesn’t compile.</b><pre class="code">${esc(r.out.slice(0,1200))}</pre></div>`:(r.status==='TIMEOUT'?'<div class="fb bad"><b>Timed out</b> (infinite loop?).</div>':`<div class="fb bad"><b>A hidden test fails.</b> Your program printed:<pre class="code">${esc(normOut(r.out).slice(0,800)||'(nothing)')}</pre></div>`));
       logAns({ctx:'run'+(g.q.tries?' retry':''),...qData(Q),a:code.slice(0,4000),ok,status:r.status});
@@ -983,7 +983,11 @@ let CJREADY=null;
 function loadScript(src){ return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src=src; s.onload=res; s.onerror=()=>rej(new Error('Could not load '+src)); document.head.appendChild(s); }); }
 function cjBoot(){ if(!CJREADY) CJREADY=(async()=>{ await loadScript('https://cjrtnc.leaningtech.com/3.1/cj3loader.js'); await cheerpjInit({version:8,status:'none'}); })().catch(e=>{ CJREADY=null; throw e; }); return CJREADY; }
 const BASE=location.pathname.replace(/[^/]*$/,'');
-async function runJava(program){ program=program.replace(/\bpublic\s+(final\s+)?class\s+Main\b/,'class Main'); await cjBoot(); const id=Date.now()+''+Math.floor(Math.random()*1e4);
+var CJ_STUCK=false;
+async function runJava(program){ if(CJ_STUCK) throw new Error('Java stopped responding in this tab. Reload the page (your progress is saved); nothing was counted.');
+  let timer; const res=await Promise.race([runJava0(program),new Promise(r=>{ timer=setTimeout(()=>r(null),45000); })]); clearTimeout(timer);
+  if(!res){ CJ_STUCK=true; throw new Error('Java stopped responding in this tab. Reload the page (your progress is saved); nothing was counted.'); } return res; }
+async function runJava0(program){ program=program.replace(/\bpublic\s+(final\s+)?class\s+Main\b/,'class Main'); await cjBoot(); const id=Date.now()+''+Math.floor(Math.random()*1e4);
   cheerpOSAddStringFile('/str/S'+id+'.java',program);
   await cheerpjRunMain('Grader','/app'+BASE+'cj/grader.jar:/app'+BASE+'cj/ecj.jar','/str/S'+id+'.java','/files/g'+id,'/files/r'+id+'.txt');
   const txt=await (await cjFileBlob('/files/r'+id+'.txt')).text(); const nl=txt.indexOf('\n'); return {status:txt.slice(0,nl<0?txt.length:nl).trim(),out:nl<0?'':txt.slice(nl+1)}; }
