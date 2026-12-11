@@ -714,10 +714,12 @@ async function runView(c){ VIEW='run'; chrome('',false); const g=runState(c), fl
       if(weak.length&&R.float()<0.6){ weak.sort((a,b)=>a.acc-b.acc); const w=weak[Math.floor(R.float()*Math.min(5,weak.length))]; const x=earlier.find(y=>y.u===w.u&&(secTypes(y.u,y.k).includes(w.type)||secTypes(y.u,y.k).includes(w.type.replace(MQP,''))));
         r=w.type.startsWith(MQP)?{unit:w.u,type:w.type,mq:w.type.slice(MQP.length)}:{unit:w.u,type:w.type}; review=x; }
       else { const x=R.pick(earlier); const rs=subReqsFor(x.u,x.k), hard=rs.filter(y=>y.gid&&!y.syn); r=hard.length&&R.float()<0.5?R.pick(hard):R.pick(rs); review=x; } }
-    else if(!allDone){ const rk2=x=>x.unit+'|'+x.type+'|'+(x.gid||''); const open=g.reqs.filter(x=>(g.streak[rk2(x)]||0)<x.need); r=makeRng(seed()).pick(open); }
+    if(!r&&!allDone){ const rk2=x=>x.unit+'|'+x.type+'|'+(x.gid||''); const open=g.reqs.filter(x=>(g.streak[rk2(x)]||0)<x.need); r=makeRng(seed()).pick(open); review=null; }
     if(!r){ $('main').innerHTML=`<div class="narrow"><div class="card"><h1>${CN[c]}: nothing to ask yet</h1><button class="btn" onclick="go('course')">Back</button></div></div>`; return; }
     const sp=specFor(r); if(!sp){ if(g.focus&&r===g.focus.r) g.focus=null; else if(!review&&r.need){ g.streak[r.unit+'|'+r.type+'|'+(r.gid||'')]=r.need; } g.nullTries=(g.nullTries||0)+1; g.n++; save(); if(g.nullTries>50){ g.nullTries=0; $('main').innerHTML='<div class="narrow"><div class="card"><p>Couldn’t build a question here. Reload the page; nothing was lost.</p></div></div>'; return; } return runView(c); } g.nullTries=0;
-    g.q={sp,rk:r.unit+'|'+r.type+'|'+(r.gid||''),review,seg,answered:false,focus:!!(g.focus&&r===g.focus.r)}; save(); }
+    const isFocus=!!(g.focus&&r&&g.focus.r&&r.unit===g.focus.r.unit&&r.type===g.focus.r.type&&(r.gid||'')===(g.focus.r.gid||'')&&(r===g.focus.r||review===g.focus.review));
+    g.q={sp,rk:r.unit+'|'+r.type+'|'+(r.gid||''),review,seg,answered:false,focus:isFocus}; save(); }
+  if(g.q&&!g.q.focus&&g.q.review&&flat[g.q.seg]&&g.q.review.u===flat[g.q.seg].u&&g.q.review.k===flat[g.q.seg].k){ g.q.review=null; save(); }
   const Q=qFrom(g.q.sp); if(!Q){ g.q=null; g.n++; save(); return runView(c); }
   const seg=g.q.seg, here=flat[Math.min(seg,flat.length-1)], D=CONTENT[here.u], subT=D.lesson[here.k]?D.lesson[here.k].title:'';
   const where=g.q.review?CONTENT[g.q.review.u].lesson[g.q.review.k].title:subT;
