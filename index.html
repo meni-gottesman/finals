@@ -189,6 +189,7 @@ function goDead(){ if(DEAD) return; DEAD=true; CUR=null; document.body.innerHTML
 try{ const bc=new BroadcastChannel('finals-prep-'+KEY); bc.onmessage=e=>{ if(e.data&&e.data.hello&&e.data.tab!==TAB) goDead(); }; bc.postMessage({hello:1,tab:TAB}); }catch(e){}
 addEventListener('storage',e=>{ if(e.key!==KEY||!e.newValue) return; try{ const o=JSON.parse(e.newValue); if(o.tab!==TAB0&&o.savedAt>LOADED+1000) goDead(); }catch(x){} });
 const $=id=>document.getElementById(id);
+const unent=x=>String(x).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&');
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const CN={'54':'Math 54','55':'Math 55','B':'CS 61B','A':'All courses'};
 const tag=c=>`<span class="tag t${c}">${CN[c]}</span>`;
@@ -603,7 +604,7 @@ async function runJava(program){ await cjBoot(); const id=Date.now()+''+Math.flo
   await cheerpjRunMain('Grader','/app'+BASE+'cj/grader.jar:/app'+BASE+'cj/ecj.jar','/str/S'+id+'.java','/files/g'+id,'/files/r'+id+'.txt');
   const txt=await (await cjFileBlob('/files/r'+id+'.txt')).text(); const nl=txt.indexOf('\n'); return {status:txt.slice(0,nl<0?txt.length:nl).trim(),out:nl<0?'':txt.slice(nl+1)}; }
 const normOut=x=>String(x).replace(/\r/g,'').split('\n').map(l=>l.replace(/\s+$/,'')).join('\n').replace(/\n+$/,'');
-function writeIt(t,nx,PZ,stages,on,done,P,p){ const K=t.key+'|w'+P.i; S.ws=S.ws||{}; if(S.ws[K]==null) S.ws[K]=p.test.starter;
+function writeIt(t,nx,PZ,stages,on,done,P,p){ const K=t.key+'|w'+P.i; S.ws=S.ws||{}; if(S.ws[K]==null) S.ws[K]=unent(p.test.starter);
   $('main').innerHTML=`<div class="card">${head(t,nx,stages,on)}<div class="kicker">Write ${P.i+1} of ${PZ.length} · graded by compiling and running hidden tests</div><h2>${p.title}</h2><p>${p.goal}</p>
     <textarea class="in" id="code" style="min-height:260px">${esc(S.ws[K])}</textarea>
     <div class="row"><button class="btn" id="run">Run the tests</button><button class="btn ghost" id="lm">Build from lines instead</button></div>
@@ -611,7 +612,7 @@ function writeIt(t,nx,PZ,stages,on,done,P,p){ const K=t.key+'|w'+P.i; S.ws=S.ws|
   codeEditor($('code')); $('code').oninput=()=>{ S.ws[K]=$('code').value; save(); };
   $('lm').onclick=()=>{ P.mode='lines'; save(); parsonsRun(t,nx,PZ,stages,on,done); };
   $('run').onclick=async()=>{ const b=$('run'); b.disabled=true; b.textContent=CJREADY?'Compiling and running…':'Loading Java (first time can take ~30 s)…';
-    let r; try{ r=await runJava(p.test.harness.replace('//@@STUDENT@@',$('code').value)); }catch(e){ $('ro').innerHTML=`<div class="fb bad">Couldn’t start Java in this browser (${esc(e.message||e)}). Use “Build from lines” for now.</div>`; b.disabled=false; b.textContent='Run the tests'; return; }
+    let r; try{ r=await runJava(unent(p.test.harness).replace('//@@STUDENT@@',$('code').value)); }catch(e){ $('ro').innerHTML=`<div class="fb bad">Couldn’t start Java in this browser (${esc(e.message||e)}). Use “Build from lines” for now.</div>`; b.disabled=false; b.textContent='Run the tests'; return; }
     b.disabled=false; b.textContent='Run the tests';
     const pass=r.status==='OUTPUT'&&normOut(r.out)===normOut(p.test.expected);
     if(pass){ P.i++; P.order=null; P.miss=false; P.mode=null; save(); $('ro').innerHTML=`<div class="fb ok"><b>All tests pass ✓</b></div><button class="btn go" id="pn">Next →</button>`; $('pn').onclick=()=>parsonsRun(t,nx,PZ,stages,on,done); return; }
@@ -626,8 +627,8 @@ function parsonsRun(t,nx,PZ,stages,on,done){ const P=S.pz[t.key]=S.pz[t.key]||{i
   if(code&&p.test&&P.mode!=='lines') return writeIt(t,nx,PZ,stages,on,done,P,p);
   const draw=()=>{ $('main').innerHTML=`<div class="card">${head(t,nx,stages,on)}<div class="kicker">Build ${P.i+1} of ${PZ.length}</div><h2>${p.title}</h2><p>${p.goal}</p>${code&&p.test?'<button class="ghostlink" id="wm">Write it yourself instead (graded by running it) →</button>':''}
     <p class="small muted">Tap lines in the correct order. ${p.distractors.length} line${p.distractors.length>1?'s are':' is'} wrong and must be left out. Tap a chosen line to remove it.</p>
-    <div class="kicker">Your ${code?'method':'proof'}</div><div class="pz ans ${code?'code':''}" id="pa">${P.pick.map((k,j)=>`<button data-j="${j}">${code?esc(all[k]):all[k]}</button>`).join('')||'<span class="small muted" style="padding:8px">Nothing yet.</span>'}</div>
-    <div class="kicker">Lines</div><div class="pz ${code?'code':''}" id="pl">${P.order.filter(k=>!P.pick.includes(k)).map(k=>`<button data-k="${k}">${code?esc(all[k]):all[k]}</button>`).join('')}</div>
+    <div class="kicker">Your ${code?'method':'proof'}</div><div class="pz ans ${code?'code':''}" id="pa">${P.pick.map((k,j)=>`<button data-j="${j}">${code?esc(unent(all[k])):all[k]}</button>`).join('')||'<span class="small muted" style="padding:8px">Nothing yet.</span>'}</div>
+    <div class="kicker">Lines</div><div class="pz ${code?'code':''}" id="pl">${P.order.filter(k=>!P.pick.includes(k)).map(k=>`<button data-k="${k}">${code?esc(unent(all[k])):all[k]}</button>`).join('')}</div>
     <button class="btn" id="pc" ${P.pick.length?'':'disabled'}>Check it</button><div id="pf" role="status"></div></div>`;
     if($('wm')) $('wm').onclick=()=>{ P.mode='write'; save(); parsonsRun(t,nx,PZ,stages,on,done); };
     document.querySelectorAll('#pl button').forEach(b=>b.onclick=()=>{ P.pick.push(+b.dataset.k); save(); draw(); });
@@ -636,7 +637,7 @@ function parsonsRun(t,nx,PZ,stages,on,done){ const P=S.pz[t.key]=S.pz[t.key]||{i
       if(good&&P.miss&&!P.again){ P.again=true; P.order=null; save(); $('pf').innerHTML='<div class="fb ok"><b>Correct ✓</b> You missed this one earlier, so build it once more from a fresh shuffle.</div><button class="btn" id="pn">Again →</button>'; $('pn').onclick=()=>parsonsRun(t,nx,PZ,stages,on,done); return; }
       if(good){ P.i++; P.order=null; P.miss=false; P.again=false; save(); $('pf').innerHTML=`<div class="fb ok"><b>Correct ✓</b></div><button class="btn go" id="pn">Next →</button>`; $('pn').onclick=()=>parsonsRun(t,nx,PZ,stages,on,done); }
       else { P.order=makeRng(seed()).shuffle(all.map((x,k)=>k)); P.pick=[]; if(!P.miss){ S.hmiss.push({unit:t.u,title:'Build: '+p.title.replace(/<[^>]+>/g,''),pz:P.i,due:addDays(today(),2),cleared:false,hits:0}); P.miss=true; } save();
-        $('pf').innerHTML=`<div class="fb bad"><b>Not right.</b> The correct ${code?'method':'proof'}:<ol>${p.lines.map(x=>`<li>${code?'<code>'+esc(x)+'</code>':x}</li>`).join('')}</ol>Left out: ${p.distractors.map(x=>code?'<code>'+esc(x)+'</code>':x).join(' · ')}</div><button class="btn" id="pr">Now build it yourself (shuffled again)</button>`;
+        $('pf').innerHTML=`<div class="fb bad"><b>Not right.</b> The correct ${code?'method':'proof'}:<ol>${p.lines.map(x=>`<li>${code?'<code>'+esc(unent(x))+'</code>':x}</li>`).join('')}</ol>Left out: ${p.distractors.map(x=>code?'<code>'+esc(unent(x))+'</code>':x).join(' · ')}</div><button class="btn" id="pr">Now build it yourself (shuffled again)</button>`;
         $('pr').onclick=draw; } }; };
   draw(); }
 // Review / repair / sweep / note sheet: recall from memory → check
@@ -759,7 +760,7 @@ async function buildExam(t){ const pool=examPool(t), n=examN(t), r=makeRng(seed(
   pz.forEach(x=>qs.push({pz:1,u:x.unit,pi:x.pi,s1:seed()}));
   return r.shuffle(qs); }
 function pzFrom(sp){ const D=CONTENT[sp.u]; if(!D||!D.parsons||!D.parsons[sp.pi]) return null; const p=D.parsons[sp.pi], all=p.lines.concat(p.distractors), code=sp.u.startsWith('B-');
-  return {kind:'pz',unit:sp.u,prompt:`<b>${p.title}</b><p>${p.goal}</p>`,lines:p.lines,all,order:makeRng(sp.s1).shuffle(all.map((a,k)=>k)),code,solution:'<ol>'+p.lines.map(l=>`<li>${code?'<code>'+esc(l)+'</code>':l}</li>`).join('')+'</ol>'}; }
+  return {kind:'pz',unit:sp.u,prompt:`<b>${p.title}</b><p>${p.goal}</p>`,lines:p.lines,all,order:makeRng(sp.s1).shuffle(all.map((a,k)=>k)),code,solution:'<ol>'+p.lines.map(l=>`<li>${code?'<code>'+esc(unent(l))+'</code>':l}</li>`).join('')+'</ol>'}; }
 async function exam(t,nx){ let C=S.check[t.key];
   if(C&&C.qs){ for(const u of [...new Set(C.qs.filter(q=>q.pz).map(q=>q.u))]){ try{ await content(u); }catch(e){} } }
   const CH=t.t==='H';
@@ -784,7 +785,7 @@ async function exam(t,nx){ let C=S.check[t.key];
     focusMain(); return; }
   CUR=t.key; const j=Math.min(C.i,C.qs.length-1), Q=qFrom(C.qs[j]);
   if(!Q){ $('main').innerHTML=`<div class="card">${head(t,nx)}<div class="note bad">This question didn’t load. Reload the page; your answers are saved.</div></div>`; return; }
-  const body=Q.kind==='pz'?(()=>{ const pick=C.ans[j]||[]; return `<p class="small muted">Tap lines in order; leave the wrong ones out.</p><div class="pz ans ${Q.code?'code':''}" id="pa">${pick.map((k,i)=>`<button type="button" data-j="${i}">${Q.code?esc(Q.all[k]):Q.all[k]}</button>`).join('')||'<span class="small muted" style="padding:8px">Nothing yet.</span>'}</div><div class="pz ${Q.code?'code':''}" id="pl">${Q.order.filter(k=>!pick.includes(k)).map(k=>`<button type="button" data-k="${k}">${Q.code?esc(Q.all[k]):Q.all[k]}</button>`).join('')}</div>`; })():inputHTML(Q,'ea'+j,C.ans[j]);
+  const body=Q.kind==='pz'?(()=>{ const pick=C.ans[j]||[]; return `<p class="small muted">Tap lines in order; leave the wrong ones out.</p><div class="pz ans ${Q.code?'code':''}" id="pa">${pick.map((k,i)=>`<button type="button" data-j="${i}">${Q.code?esc(unent(Q.all[k])):Q.all[k]}</button>`).join('')||'<span class="small muted" style="padding:8px">Nothing yet.</span>'}</div><div class="pz ${Q.code?'code':''}" id="pl">${Q.order.filter(k=>!pick.includes(k)).map(k=>`<button type="button" data-k="${k}">${Q.code?esc(unent(Q.all[k])):Q.all[k]}</button>`).join('')}</div>`; })():inputHTML(Q,'ea'+j,C.ans[j]);
   $('main').innerHTML=`<div class="card">${head(t,nx)}<div class="kicker">Question ${j+1} of ${C.qs.length} · answers save as you go</div>
     <div class="q"><div class="small muted">${esc(uname(Q.unit))}</div>${Q.prompt}</div>${body}
     <div class="row"><button class="btn ghost" id="pv" ${j===0?'disabled':''}>← Previous</button><button class="btn" id="nx">${j<C.qs.length-1?'Next →':'Review'}</button></div>
