@@ -182,7 +182,46 @@ for(const [k,v] of Object.entries(DEF)) if(S[k]==null) S[k]=JSON.parse(JSON.stri
 if(!S.imported&&!TEST){ try{ const o=JSON.parse(localStorage.getItem('finals-app-v2')||'{}'); for(const k in (o.done||{})) if(/^[LH]:/.test(k)){ S.done[k]=o.done[k]; } if(Array.isArray(o.err)) S.err=o.err.filter(e=>e&&e.gen); }catch(e){} S.imported=1; }
 let DEAD=false; const TAB0=Date.now()+Math.random();
 const LOADED=Date.now();
-const save=()=>{ if(DEAD) return; S.tab=TAB0; S.savedAt=Date.now(); try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} };
+const save=()=>{ if(DEAD) return; S.tab=TAB0; S.savedAt=Date.now(); try{ localStorage.setItem(KEY,JSON.stringify(S)); saveFailed(false); }catch(e){ saveFailed(true); } scheduleBackup(); };
+// ===== Never lose progress: browser copy + IndexedDB copy + daily/safety snapshots + optional auto-saved file =====
+var BKT=null, BKP=null, BKLAST=0, BKERR='', FH=null, FHOK=false, FHNAME='';
+function saveFailed(on){ let b=document.getElementById('savefail'); if(!on){ if(b) b.remove(); return; } if(b) return; b=document.createElement('div'); b.id='savefail';
+  b.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99;background:#b42318;color:#fff;padding:10px 16px;font:14px system-ui;text-align:center';
+  b.innerHTML='Browser storage refused the save. Your progress is still kept in the backup copy, but download a backup now: <a href="#/readiness" style="color:#fff;font-weight:700">Backup</a>'; document.body.appendChild(b); }
+function idb(){ return BKP||(BKP=new Promise((res,rej)=>{ try{ const r=indexedDB.open('finals-backup',1); r.onupgradeneeded=()=>r.result.createObjectStore('kv'); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); }catch(e){ rej(e); } })); }
+async function idbOp(mode,fn){ const db=await idb(); return new Promise((res,rej)=>{ const tx=db.transaction('kv',mode), st=tx.objectStore('kv'); let out; const q=fn(st); if(q) q.onsuccess=()=>{ out=q.result; }; tx.oncomplete=()=>res(out); tx.onerror=()=>rej(tx.error); }); }
+const idbGet=k=>idbOp('readonly',st=>st.get(k)), idbSet=(k,v)=>idbOp('readwrite',st=>st.put(v,k)), idbDel=k=>idbOp('readwrite',st=>st.delete(k)), idbKeys=()=>idbOp('readonly',st=>st.getAllKeys());
+const nDone=o=>Object.keys((o&&o.done)||{}).length+Object.values((o&&o.subok)||{}).length;
+function backupRec(){ return {kind:'finals-prep-backup',v:3,key:KEY,savedAt:S.savedAt||Date.now(),done:nDone(S),s:JSON.stringify(S),log:JSON.stringify(typeof LOG!=='undefined'?LOG:[])}; }
+function scheduleBackup(){ if(DEAD) return; clearTimeout(BKT); BKT=setTimeout(backupNow,700); }
+async function backupNow(){ clearTimeout(BKT); if(DEAD) return; try{ const rec=backupRec(), P=KEY+'|';
+    const cur=await idbGet(P+'cur');
+    // safety snapshot whenever the amount of passed work goes DOWN (bug, demotion, restore): the previous state is kept
+    if(cur&&cur.done>rec.done) await idbSet(P+'safe|'+new Date().toISOString(),cur);
+    await idbSet(P+'cur',rec); await idbSet(P+'day|'+today(),rec);
+    const keys=(await idbKeys()).filter(k=>typeof k==='string'&&k.startsWith(P));
+    const days=keys.filter(k=>k.startsWith(P+'day|')).sort(), safes=keys.filter(k=>k.startsWith(P+'safe|')).sort();
+    for(const k of days.slice(0,Math.max(0,days.length-21))) await idbDel(k); for(const k of safes.slice(0,Math.max(0,safes.length-15))) await idbDel(k);
+    BKLAST=Date.now(); BKERR='';
+    if(FH&&FHOK){ try{ const w=await FH.createWritable(); await w.write(JSON.stringify(rec)); await w.close(); S.fileAt=Date.now(); }catch(e){ FHOK=false; } }
+  }catch(e){ BKERR=String(e&&e.message||e); } bkPaint(); }
+function bkPaint(){ const el=document.getElementById('bkline'); if(el) el.innerHTML=bkStatus(); }
+function bkStatus(){ const parts=['✓ Saved in this browser'+(BKLAST?' + backup copy':'')]; if(FH) parts.push(FHOK?'auto-saving to file “'+esc(FHNAME)+'”':'<a href="#/readiness">resume file auto-save</a>'); else parts.push(S.dlAt?'last backup download '+fmt(new Date(S.dlAt).toISOString().slice(0,10)):'<a href="#/readiness">no off-browser backup yet</a>'); return parts.join(' · ')+(BKERR?' · <b style="color:var(--bad)">backup copy failed: '+esc(BKERR)+'</b>':''); }
+// restore the newest copy at boot if the browser copy is missing, older, or emptier (cleared site data, eviction, failed writes)
+async function recoverAtBoot(){ try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+    const cur=await idbGet(KEY+'|cur'); FH=await idbGet(KEY+'|fh')||null; if(FH){ FHNAME=FH.name; try{ FHOK=(await FH.queryPermission({mode:'readwrite'}))==='granted'; }catch(e){ FHOK=false; } }
+    if(cur&&cur.s&&((cur.savedAt||0)>(S.savedAt||0)+1500||nDone(S)===0&&cur.done>0)){ applyBackup(cur,false); }
+    else scheduleBackup();
+  }catch(e){ BKERR=String(e&&e.message||e); } }
+function applyBackup(rec,keepOld){ const o=JSON.parse(rec.s); Object.keys(S).forEach(k=>delete S[k]); Object.assign(S,o);
+  for(const [k,v] of Object.entries(DEF)) if(S[k]==null) S[k]=JSON.parse(JSON.stringify(v));
+  try{ const l=JSON.parse(rec.log||'[]'); if(Array.isArray(l)&&typeof LOG!=='undefined'){ LOG.splice(0,LOG.length,...l); localStorage.setItem(LOGKEY,JSON.stringify(LOG)); } }catch(e){}
+  save(); }
+async function restoreRec(rec){ try{ await idbSet(KEY+'|safe|'+new Date().toISOString(),backupRec()); }catch(e){} applyBackup(rec); await backupNow(); render(); }
+function downloadBackup(){ const rec=backupRec(); const blob=new Blob([JSON.stringify(rec)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='finals-prep-backup-'+today()+'.json'; document.body.appendChild(a); a.click(); a.remove(); S.dlAt=Date.now(); save(); }
+async function linkFile(){ try{ const h=await window.showSaveFilePicker({suggestedName:'finals-prep-backup.json',types:[{description:'Backup',accept:{'application/json':['.json']}}]}); FH=h; FHNAME=h.name; FHOK=true; await idbSet(KEY+'|fh',h); await backupNow(); render(); }catch(e){} }
+async function resumeFile(){ try{ FHOK=(await FH.requestPermission({mode:'readwrite'}))==='granted'; }catch(e){} await backupNow(); render(); }
+async function unlinkFile(){ FH=null; FHOK=false; try{ await idbDel(KEY+'|fh'); }catch(e){} render(); }
 // Only one tab may run the app: a newer tab takes over and older tabs stop (no answer-peeking across tabs).
 const TAB=TAB0;
 function goDead(){ if(DEAD) return; DEAD=true; CUR=null; document.body.innerHTML='<main style="max-width:520px;margin:20vh auto;padding:16px;font-family:system-ui;text-align:center"><h1>Open in another tab</h1><p>Finals Prep runs in one tab at a time so nothing gets lost. Use the other tab, or reload this one to continue here.</p><button onclick="location.reload()" style="min-height:48px;padding:0 18px;border-radius:12px;border:0;background:#1f4cc9;color:#fff;font-weight:700">Use this tab instead</button></main>'; }
@@ -226,6 +265,7 @@ function cstats(c){ const us=courseTasks(c).filter(t=>t.t==='L').map(t=>t.u); le
 
 // ---------- content: one uniform format, rendered natively ----------
 let BOOTED=false; const CONTENT={}; let SECMAP={}; const MAPS_READY=[]; MAPS_READY[0]=fetch('content/sections.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{ SECMAP=j||{}; if(!BOOTED) return; if(VIEW==='home'||VIEW==='course') render(); if(VIEW==='task'&&!(S.check[S.open||'']&&S.check[S.open||''].phase)) render(); }).catch(()=>{});
+MAPS_READY[2]=new Promise(r=>setTimeout(r,0)).then(recoverAtBoot);
 let CARDSEC={}; MAPS_READY[1]=fetch('content/cardsec.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{ CARDSEC=j||{}; }).catch(()=>{});
 const secTypes=(u,k)=>((SECMAP[u]||[])[k]||[]).filter(t=>typesOf(u).includes(t));
 async function content(u){ if(CONTENT[u]) return CONTENT[u];
@@ -247,7 +287,7 @@ function blocks(arr){ return (arr||[]).map(b=>{ switch(b.type){
   default: return ''; } }).join(''); }
 
 let CUR=null, SUB=null; let tickUI=()=>{};
-addEventListener('pagehide',save); document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden') save(); });
+addEventListener('pagehide',()=>{ save(); backupNow(); }); document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='hidden'){ save(); backupNow(); } });
 
 // ---------- question engine ----------
 function makeRng(seed){ let a=seed>>>0||1; const f=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
@@ -422,7 +462,7 @@ function home(){ chrome('',false); const td=today(), fin={}; exams.forEach(k=>fi
         <div class="ringrow"><div class="ring" style="--p:${st.pct}"><b>${st.pct}%</b></div><div class="stats"><b>${subStats(c).k}/${subStats(c).n}</b> sub-chapters passed<br><b>${d.H}/${d.us}</b> practice sets passed<br><b>${d.E}/${d.ex}</b> exams & reviews${days!=null?`<br><b>${days}</b> day${days===1?'':'s'} to the final`:''}</div></div>
         ${t?`<button class="cta" data-c="${c}">${S.start[t.key]?'Continue':'Start'} →<small>${esc(ctaLabel(t))}</small></button>`:`<div class="note ok"><b>Course complete ✓</b></div>`}
         <button class="ghostlink" data-open="${c}">See every sub-chapter</button></section>`; }).join('')}</div>
-    <div class="narrow"><button class="btn ghost" id="rdy">See where you’re short (Readiness) →</button></div>
+    <div class="narrow"><button class="btn ghost" id="rdy">See where you’re short (Readiness) →</button><p class="small muted" id="bkline" style="margin-top:10px">${bkStatus()}</p></div>
     <div class="narrow"><details class="fold"><summary><b>Use another device</b> <span class="small muted">· your progress is saved in this browser</span></summary><p class="small muted">Copy your progress code here and paste it on the other device.</p><div class="row"><button class="btn ghost" id="ex">Copy progress code</button><button class="btn ghost" id="im">Paste a code</button></div></details></div>`;
   document.querySelectorAll('.cta[data-c]').forEach(b=>b.onclick=()=>{ const c=b.dataset.c; if(!(S.open&&byKey[S.open]&&byKey[S.open].c===c)) S.open=null; S.course=c; save(); go('task'); });
   document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{ S.course=b.dataset.open; save(); go('course'); });
@@ -469,10 +509,25 @@ function readiness(){ chrome('',false); const td=today(); const fin={}; exams.fo
       ${notPassedPractice.length?`<details class="fold"><summary><b>Not passed yet</b> <span class="small muted">· ${notPassedPractice.length} practice sets</span></summary>${notPassedPractice.map(u=>`<div class="trow"><span class="ic">○</span><span>${esc(uname(u))} <small class="muted">· ${subsDone(u)}/${nSubs(u)} sub-chapters</small></span></div>`).join('')}</details>`:''}
       ${exNotes.length?`<h3>Exam scores</h3>${exNotes.slice(-5).map(n=>`<div class="trow"><span>${fmt(n.d)}</span><span style="margin-left:auto"><b style="color:${n.pts/n.tot>=0.95?'var(--ok)':'var(--bad)'}">${Math.round(100*n.pts/n.tot)}%</b></span></div>`).join('')}`:''}</section>`; };
   $('main').innerHTML=`<div class="narrow"><div class="card"><h1>Readiness</h1><p class="muted">Measured only from what you’ve answered in the app. A course is “A+ ready” only when every sub-chapter and practice set is passed at full difficulty, no question type is below 90% recently, there are no open mistakes or un-passed chapters, and your last full exam was at least 95%.</p>
-    <p class="small">Every answer you give is recorded (${LOG.length} so far${LOG.length?', since '+fmt(LOG[0].day):''}): question, what you entered, right or wrong, when.</p><button class="btn ghost" id="exp">Download all my answers (JSON)</button></div>${COURSES.map(card).join('')}</div>`;
-  $('exp').onclick=exportAnswers;
+    <p class="small">Every answer you give is recorded (${LOG.length} so far${LOG.length?', since '+fmt(LOG[0].day):''}): question, what you entered, right or wrong, when.</p><button class="btn ghost" id="exp">Download all my answers (JSON)</button></div>
+    <div class="card" id="bk"><h2>Backup</h2><p class="small" id="bkline">${bkStatus()}</p>
+      <p class="small muted">Progress is saved after every action in two places in this browser (normal storage + a separate backup database), with a snapshot each day and an extra snapshot any time passed work goes down. If browser storage is ever cleared or fails, the app restores the newest copy automatically on the next load. For protection against losing the browser or the device, keep a copy outside it:</p>
+      <div class="row" style="flex-wrap:wrap;gap:8px">
+        ${'showSaveFilePicker' in window?(FH?(FHOK?`<button class="btn ghost" id="fhun">Stop auto-saving to “${esc(FHNAME)}”</button>`:`<button class="btn go" id="fhres">Resume auto-save to “${esc(FHNAME)}”</button>`):`<button class="btn go" id="fhlink">Auto-save to a file (pick one in iCloud Drive / Google Drive)</button>`):''}
+        <button class="btn ghost" id="dlb">Download a backup now</button>
+        <label class="btn ghost" style="cursor:pointer">Restore from a backup file<input type="file" id="rsf" accept=".json,application/json" hidden></label></div>
+      <div id="rsmsg"></div>
+      <details class="fold"><summary><b>Snapshots in this browser</b></summary><div id="snaps" class="small muted">Loading…</div></details></div>${COURSES.map(card).join('')}</div>`;
+  $('exp').onclick=exportAnswers; wireBackup();
   document.querySelectorAll('[data-drill]').forEach(b=>b.onclick=()=>{ const [u,ty]=b.dataset.drill.split('|'); S.drill={u,ty}; go('drill'); });
   focusMain(); }
+function wireBackup(){ if($('fhlink')) $('fhlink').onclick=linkFile; if($('fhres')) $('fhres').onclick=resumeFile; if($('fhun')) $('fhun').onclick=unlinkFile; $('dlb').onclick=downloadBackup;
+  const confirmRestore=(rec,label)=>{ $('rsmsg').innerHTML=`<div class="note info"><b>Restore ${esc(label)}?</b> It has ${rec.done} passed items (you have ${nDone(S)} now) and was saved ${new Date(rec.savedAt).toLocaleString()}. Your current progress is snapshotted first, so this can be undone.<div class="row" style="margin-top:8px;gap:8px"><button class="btn go" id="rsyes">Restore it</button><button class="btn ghost" id="rsno">Cancel</button></div></div>`;
+    $('rsyes').onclick=()=>restoreRec(rec); $('rsno').onclick=()=>{ $('rsmsg').innerHTML=''; }; };
+  $('rsf').onchange=async e=>{ const f=e.target.files[0]; if(!f) return; try{ const rec=JSON.parse(await f.text()); if(rec.kind!=='finals-prep-backup'||!rec.s) throw 0; confirmRestore(rec,'the file “'+f.name+'”'); }catch(x){ $('rsmsg').innerHTML='<div class="fb bad">That isn’t a Finals Prep backup file.</div>'; } };
+  (async()=>{ try{ const P=KEY+'|'; const keys=(await idbKeys()).filter(k=>typeof k==='string'&&(k.startsWith(P+'day|')||k.startsWith(P+'safe|'))).sort().reverse(); const recs=[]; for(const k of keys) recs.push([k,await idbGet(k)]);
+      $('snaps').innerHTML=recs.length?recs.map(([k,r],i)=>`<div class="trow"><span>${k.includes('|day|')?'End of '+fmt(k.split('|day|')[1]):'Safety copy '+new Date(k.split('|safe|')[1]).toLocaleString()}</span><span style="margin-left:auto">${r.done} passed</span><button class="step2" data-snap="${i}">Restore</button></div>`).join(''):'None yet.';
+      document.querySelectorAll('[data-snap]').forEach(b=>b.onclick=()=>{ const [k,r]=recs[+b.dataset.snap]; confirmRestore(r,k.includes('|day|')?'the snapshot from '+fmt(k.split('|day|')[1]):'the safety copy'); window.scrollTo(0,$('bk').offsetTop); }); }catch(e){ $('snaps').textContent='Unavailable: '+e; } })(); }
 // Drill: an untracked-gate practice round on one weak question type (counts toward accuracy stats, nothing else)
 function drill(u,ty){ chrome('',false); let q=null; try{ q=makeQ(u,ty); }catch(e){} let streak=0;
   if(!q){ $('main').innerHTML=`<div class="narrow"><div class="card"><h1>Drill unavailable</h1><p>That question type no longer exists.</p><button class="btn" onclick="go('ready')">Back to Readiness</button></div></div>`; return; }
