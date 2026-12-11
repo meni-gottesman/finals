@@ -153,7 +153,7 @@ aside.toc .trow{font-size:.84rem;min-height:34px}
 <body>
 <div class="bar"><div class="in">
   <button class="brand" id="brand">Finals Prep</button>
-  <nav id="nav"><button data-v="home">Home</button><button data-v="c54"><span class="dot d54"></span><span class="lg">Math 54</span><span class="sh">54</span></button><button data-v="c55"><span class="dot d55"></span><span class="lg">Math 55</span><span class="sh">55</span></button><button data-v="cB"><span class="dot dB"></span><span class="lg">CS 61B</span><span class="sh">61B</span></button><button data-v="mist">Mistakes</button></nav>
+  <nav id="nav"><button data-v="home">Home</button><button data-v="c54"><span class="dot d54"></span><span class="lg">Math 54</span><span class="sh">54</span></button><button data-v="c55"><span class="dot d55"></span><span class="lg">Math 55</span><span class="sh">55</span></button><button data-v="cB"><span class="dot dB"></span><span class="lg">CS 61B</span><span class="sh">61B</span></button><button data-v="ready">Readiness</button><button data-v="mist">Mistakes</button></nav>
   <div class="sub" id="sub" hidden><span class="ctx" id="ctx"></span><span class="clock" id="clock" hidden></span></div>
 </div></div>
 <main id="main" tabindex="-1"></main>
@@ -304,6 +304,7 @@ function qFrom(sp){ if(!sp) return null; if(sp.pz) return pzFrom(sp); if(sp.syn)
 function makeSpec(u,type,gid){ let gs=(G[u]||[]).filter(g=>gid?g.id===gid:(!type||g.type===type)); if(!gs.length) gs=(G[u]||[]).filter(g=>!type||g.type===type); if(!gs.length) return null;
   for(let i=0;i<25;i++){ const g=makeRng(seed()).pick(gs), sp={u,g:g.id,s1:seed(),s2:seed()}; if(qFrom(sp)) return sp; } return null; }
 function makeQ(u,type,gid){ return qFrom(makeSpec(u,type,gid)); }
+function track(Q,ok){ if(!Q||!Q.unit) return; S.stat=S.stat||{}; const k=Q.unit+'|'+(Q.type||''); const e=S.stat[k]=S.stat[k]||{a:0,c:0,recent:[]}; e.a++; if(ok) e.c++; e.recent.push(ok?1:0); if(e.recent.length>8) e.recent.shift(); e.last=today(); }
 function logMiss(Q){ const d=today(); S.err.push({id:'e'+Date.now()+Math.random(),unit:Q.unit,gen:Q.gen,type:Q.type,d,due:addDays(d,2),cleared:false,hits:0});
   S.err.push({id:'f'+Date.now()+Math.random(),unit:Q.unit,gen:Q.gen,type:Q.type,d,due:addDays(d,7),cleared:false,hits:0}); }
 function inputHTML(Q,name,v){
@@ -372,6 +373,7 @@ function leaveCheck(key){ const C=S.check[key]; if(C&&C.phase==='check'&&byKey[k
 function hashFor(){ if(VIEW==='home') return '#/';
   if(VIEW==='course'||VIEW==='plan') return '#/course/'+(S.course||'54');
   if(VIEW==='mist') return '#/mistakes';
+  if(VIEW==='ready') return '#/readiness';
   if(VIEW==='review') return '#/review/'+encodeURIComponent(S.review||'')+(S.review&&S.review[0]==='L'?'/'+((S.reviewSec||0)+1):'');
   if(VIEW==='task'){ const k=S.open&&byKey[S.open]?S.open:(nextTask(S.course).t||{}).key; if(!k) return '#/course/'+(S.course||'54');
     const t=byKey[k]; let h='#/task/'+encodeURIComponent(k); if(t.t==='L'&&(S.stage[k]||'lesson')==='lesson') h+='/'+((S.sec[k]||0)+1); return h; }
@@ -379,6 +381,7 @@ function hashFor(){ if(VIEW==='home') return '#/';
 function applyHash(){ const h=decodeURIComponent(location.hash||'#/'); let m;
   if((m=h.match(/^#\/course\/(54|55|B)$/))){ S.course=m[1]; VIEW='course'; }
   else if(h==='#/mistakes') VIEW='mist';
+  else if(h==='#/readiness') VIEW='ready';
   else if((m=h.match(/^#\/review\/([^/]+)(?:\/(\d+))?$/))&&byKey[m[1]]){ S.review=m[1]; S.reviewSec=m[2]?(+m[2])-1:0; S.course=byKey[m[1]].c; VIEW='review'; }
   else if((m=h.match(/^#\/task\/([^/]+)(?:\/(\d+))?$/))&&byKey[m[1]]){ const t=byKey[m[1]]; S.course=t.c; if(isDone(t)){ S.review=t.key; VIEW='review'; } else { S.open=t.key; VIEW='task'; if(m[2]&&t.t==='L'){ leaveCheck(t.key); S.stage[t.key]='lesson'; S.sec[t.key]=(+m[2])-1; } } }
   else VIEW='home'; }
@@ -386,7 +389,7 @@ addEventListener('popstate',()=>{ ROUTING=true; applyHash(); render(); ROUTING=f
 function render(){ { const h=hashFor(); if(!ROUTING&&h!==location.hash){ if(location.hash) history.pushState(null,'',h); else history.replaceState(null,'',h); } }
   document.getElementById('main').classList.toggle('narrowmain',VIEW==='task'||VIEW==='review'||VIEW==='mist'); clearInterval(TICK); CUR=null; SUB=null; tickUI=()=>{};
   if(VIEW==='review') return reviewPassed();
-  if(VIEW==='home') home(); else if(VIEW==='plan'||VIEW==='course') courseView(); else if(VIEW==='mist') mistakes(); else task(); }
+  if(VIEW==='home') home(); else if(VIEW==='plan'||VIEW==='course') courseView(); else if(VIEW==='mist') mistakes(); else if(VIEW==='ready') readiness(); else task(); }
 
 // ----- home -----
 function stats(){ const all=TASKS.filter(real), o={};
@@ -411,9 +414,11 @@ function home(){ chrome('',false); const td=today(), fin={}; exams.forEach(k=>fi
         <div class="ringrow"><div class="ring" style="--p:${st.pct}"><b>${st.pct}%</b></div><div class="stats"><b>${subStats(c).k}/${subStats(c).n}</b> sub-chapters passed<br><b>${d.H}/${d.us}</b> practice sets passed<br><b>${d.E}/${d.ex}</b> exams & reviews${days!=null?`<br><b>${days}</b> day${days===1?'':'s'} to the final`:''}</div></div>
         ${t?`<button class="cta" data-c="${c}">${S.start[t.key]?'Continue':'Start'} →<small>${esc(ctaLabel(t))}</small></button>`:`<div class="note ok"><b>Course complete ✓</b></div>`}
         <button class="ghostlink" data-open="${c}">See every sub-chapter</button></section>`; }).join('')}</div>
+    <div class="narrow"><button class="btn ghost" id="rdy">See where you’re short (Readiness) →</button></div>
     <div class="narrow"><details class="fold"><summary><b>Use another device</b> <span class="small muted">· your progress is saved in this browser</span></summary><p class="small muted">Copy your progress code here and paste it on the other device.</p><div class="row"><button class="btn ghost" id="ex">Copy progress code</button><button class="btn ghost" id="im">Paste a code</button></div></details></div>`;
   document.querySelectorAll('.cta[data-c]').forEach(b=>b.onclick=()=>{ const c=b.dataset.c; if(!(S.open&&byKey[S.open]&&byKey[S.open].c===c)) S.open=null; S.course=c; save(); go('task'); });
   document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{ S.course=b.dataset.open; save(); go('course'); });
+  if($('rdy')) $('rdy').onclick=()=>go('ready');
   $('ex').onclick=async()=>{ const code=btoa(unescape(encodeURIComponent(JSON.stringify(S)))); try{ await navigator.clipboard.writeText(code); alert('Copied. Open the app on the other device and use “Paste a code”.'); }catch(e){ prompt('Copy this code:',code); } };
   $('im').onclick=()=>{ const c=prompt('Paste your progress code:'); if(!c) return; try{ const o=JSON.parse(decodeURIComponent(escape(atob(c.trim())))); if(!o||!o.done) throw 0; if(!confirm('Replace the progress on this device with the pasted progress?')) return; S=o; save(); location.reload(); }catch(e){ alert('That code didn’t work.'); } };
   focusMain(); }
@@ -437,6 +442,36 @@ async function courseView(){ const c=S.course||'54'; VIEW='course'; chrome('',fa
   if($('cc')) $('cc').onclick=()=>{ S.open=cur.key; save(); go('task'); };
   document.querySelectorAll('button.sub2').forEach(x=>x.onclick=()=>{ const key='L:'+x.dataset.u, t=byKey[key]; S.course=t.c; if(isDone(t)){ S.review=key; S.reviewSec=+x.dataset.k; save(); return go('review'); } leaveCheck(key); S.open=key; S.stage[key]='lesson'; S.sec[key]=+x.dataset.k; S.ss=S.ss||{}; save(); go('task'); });
   focusMain(); }
+// ----- Readiness: where you are short, measured -----
+function readiness(){ chrome('',false); const td=today(); const fin={}; exams.forEach(k=>fin[k.c]=k);
+  const card=c=>{ const ts=courseTasks(c), us=unitsOf(c), ss=subStats(c), st=cstats(c), k=fin[c], days=k?Math.max(0,daysBetween(td,k.d)):0;
+    const leftMin=ts.filter(t=>!isDone(t)).reduce((s,t)=>s+(t.t==='L'?t.min*(1-subsDone(t.u)/Math.max(1,nSubs(t.u))):t.min),0);
+    const weak=Object.entries(S.stat||{}).filter(([k2,e])=>inCourse(c,k2.split('|')[0])&&e.a>=3).map(([k2,e])=>{ const r=e.recent.length?e.recent.reduce((a,b)=>a+b,0)/e.recent.length:e.c/e.a; return {u:k2.split('|')[0],type:k2.split('|')[1],acc:e.c/e.a,recent:r,n:e.a}; }).filter(x=>x.recent<0.9||x.acc<0.85).sort((a,b)=>a.recent-b.recent).slice(0,12);
+    const openErr=S.err.filter(e=>!e.cleared&&e.id[0]==='e'&&inCourse(c,e.unit));
+    const dem=us.filter(u=>(S.demoted||{})[u]&&!S.done['H:'+u]);
+    const exNotes=S.notes.filter(n=>n.tot&&byKey[n.key]&&byKey[n.key].c===c&&byKey[n.key].t==='M'); const lastEx=exNotes[exNotes.length-1];
+    const notPassedPractice=us.filter(u=>!S.done['H:'+u]);
+    const reasons=[]; if(ss.k<ss.n) reasons.push(`${ss.n-ss.k} sub-chapters not passed yet`); if(notPassedPractice.length) reasons.push(`${notPassedPractice.length} practice sets not passed`); if(weak.length) reasons.push(`${weak.length} weak question types (below 90% recently)`); if(openErr.length) reasons.push(`${openErr.length} open mistakes`); if(dem.length) reasons.push(`${dem.length} chapters un-passed by later misses`); if(!lastEx) reasons.push('no full exam taken yet'); else if(lastEx.pts/lastEx.tot<0.95) reasons.push(`last exam ${Math.round(100*lastEx.pts/lastEx.tot)}% (< 95%)`);
+    const ready=!reasons.length;
+    return `<section class="card c${c}"><div class="kicker">${k?fmt(k.d)+' · '+days+' days left':''}</div><h2>${CN[c]}: ${ready?'<span style="color:var(--ok)">A+ ready ✓</span>':'<span style="color:var(--bad)">not A+-ready yet</span>'}</h2>
+      ${ready?'<p>Everything passed at full difficulty, no weak spots, last exam ≥ 95%. Keep it warm with the final sweep and an exam.</p>':`<ul class="b-list">${reasons.map(r=>`<li>${r}</li>`).join('')}</ul>`}
+      <p class="small muted">Work left: about <b>${fm(leftMin)}</b> → <b>${days?fm(leftMin/days):fm(leftMin)}</b> a day until the final.</p>
+      ${weak.length?`<h3>Weakest question types</h3>${weak.map(w=>`<div class="trow"><span class="ic" style="color:var(--bad)">●</span><span>${esc(w.type)}<small class="muted" style="display:block">${esc(uname(w.u))}</small></span><span class="small" style="margin-left:auto;white-space:nowrap"><b>${Math.round(100*w.recent)}%</b> recent · ${w.n} tries</span><button class="step2" data-drill="${w.u}|${esc(w.type)}">Drill</button></div>`).join('')}`:'<p class="small muted">No weak question types measured yet (needs at least 3 answers per type).</p>'}
+      ${dem.length?`<h3>Un-passed chapters</h3>${dem.map(u=>`<div class="trow"><span class="ic">⚠</span><span>${esc(uname(u))}</span></div>`).join('')}`:''}
+      ${notPassedPractice.length?`<details class="fold"><summary><b>Not passed yet</b> <span class="small muted">· ${notPassedPractice.length} practice sets</span></summary>${notPassedPractice.map(u=>`<div class="trow"><span class="ic">○</span><span>${esc(uname(u))} <small class="muted">· ${subsDone(u)}/${nSubs(u)} sub-chapters</small></span></div>`).join('')}</details>`:''}
+      ${exNotes.length?`<h3>Exam scores</h3>${exNotes.slice(-5).map(n=>`<div class="trow"><span>${fmt(n.d)}</span><span style="margin-left:auto"><b style="color:${n.pts/n.tot>=0.95?'var(--ok)':'var(--bad)'}">${Math.round(100*n.pts/n.tot)}%</b></span></div>`).join('')}`:''}</section>`; };
+  $('main').innerHTML=`<div class="narrow"><div class="card"><h1>Readiness</h1><p class="muted">Measured only from what you’ve answered in the app. A course is “A+ ready” only when every sub-chapter and practice set is passed at full difficulty, no question type is below 90% recently, there are no open mistakes or un-passed chapters, and your last full exam was at least 95%.</p></div>${COURSES.map(card).join('')}</div>`;
+  document.querySelectorAll('[data-drill]').forEach(b=>b.onclick=()=>{ const [u,ty]=b.dataset.drill.split('|'); drill(u,ty); });
+  focusMain(); }
+// Drill: an untracked-gate practice round on one weak question type (counts toward accuracy stats, nothing else)
+function drill(u,ty){ VIEW='drill'; chrome('',false); let q=makeQ(u,ty), streak=0;
+  const draw=()=>{ $('main').innerHTML=`<div class="narrow"><div class="card"><div class="crumb"><a href="#" onclick="event.preventDefault();go('ready')">Readiness</a> › Drill</div><h1>${esc(ty)}</h1><p class="small muted">${esc(uname(u))} · fresh questions until you get 5 in a row · streak ${streak}/5</p>
+    <form id="df"><div class="q">${q.prompt}</div>${inputHTML(q,'da',null)}<button class="btn" type="submit">Submit</button></form><div id="dfb"></div></div></div>`;
+    $('df').onsubmit=e=>{ e.preventDefault(); const v=readInput(q,'da'); if(v==null) return; const ok=grade(q,v); track(q,ok); if(!ok) logMiss(q); streak=ok?streak+1:0; save();
+      $('dfb').innerHTML=`<div class="fb ${ok?'ok':'bad'}"><b>${ok?'Correct ✓':'Not quite ✗'}</b><div style="margin-top:8px"><b>Solution:</b> ${q.solution||''}</div></div><button class="btn ${ok?'go':''}" id="dn">${streak>=5?'Done: 5 in a row ✓':'Next question'}</button>`;
+      document.querySelectorAll('#df input,#df button').forEach(x=>x.disabled=true);
+      $('dn').onclick=()=>{ if(streak>=5) return go('ready'); q=makeQ(u,ty); draw(); window.scrollTo(0,0); }; }; };
+  draw(); }
 function mistakes(){ chrome('',false); const open=S.err.filter(e=>!e.cleared&&e.id[0]==='e'), by={};
   open.forEach(e=>{ (by[e.unit]=by[e.unit]||[]).push(e); });
   const hm=S.hmiss.filter(h=>!h.cleared);
@@ -725,7 +760,7 @@ function checkView(t,nx){ const C=S.check[t.key], reqs=C.reqs||[];
   if(S.q.answered){ showFb(); return; }
   const inp=$('qa'); if(inp){ inp.oninput=()=>{ S.q.draft=inp.value; save(); }; inp.focus(); }
   $('qf').onsubmit=e=>{ e.preventDefault(); const v=readInput(Q,'qa'); if(v==null||S.q.answered) return;
-    const ok=grade(Q,v); S.q.answered=true; S.q.v=v; S.q.ok=ok; S.q.at=Date.now(); C.asked++; C.ra++; const key=S.q.req;
+    const ok=grade(Q,v); track(Q,ok); S.q.answered=true; S.q.v=v; S.q.ok=ok; S.q.at=Date.now(); C.asked++; C.ra++; const key=S.q.req;
     if(ok){ C.streak[key]=(C.streak[key]||0)+(guessable(Q)?0.5:1); const r=reqs.find(x=>rk(x)===key); if(r&&r.err){ const e=S.err.find(x=>x.id===r.err); if(e&&(!e.lastHit||daysBetween(e.lastHit,today())>=2)){ e.hits++; e.lastHit=today(); if(e.hits>=2) e.cleared=true; else e.due=addDays(today(),5); } } }
     else { C.streak[key]=0; C.wrong++; C.rw++; logMiss(Q); if(C.testout) C.failedOut=true; C.missedTypes=[...new Set([...(C.missedTypes||[]),Q.type])]; }
     save(); showFb(); }; }
@@ -804,7 +839,7 @@ function gradeExam(t){ const C=S.check[t.key]; let ok=0; const miss=new Set();
   C.res=C.qs.map((sp,j)=>{ const Q=qFrom(sp), v=C.ans[j]; let g=false;
     if(Q&&Q.kind==='pz') g=Array.isArray(v)&&v.length===Q.lines.length&&v.every((k,i)=>k===i);
     else if(Q) g=v!=null&&grade(Q,v);
-    if(g) ok++; else { miss.add(sp.u); if(Q&&Q.kind!=='pz') logMiss(Q); } return g; });
+    if(Q&&Q.kind!=='pz') track(Q,g); if(g) ok++; else { miss.add(sp.u); if(Q&&Q.kind!=='pz') logMiss(Q); } return g; });
   // a miss on an earlier chapter un-passes that chapter's Practice: it must be re-proved
   C.demoted=[]; miss.forEach(u=>{ if(u!==t.u&&S.done['H:'+u]){ delete S.done['H:'+u]; delete (S.doneDay||{})['H:'+u]; S.stage['H:'+u]='check'; delete S.check['H:'+u]; S.demoted=S.demoted||{}; S.demoted[u]=today(); C.demoted.push(u); } });
   C.score=ok; C.missed=[...miss]; C.phase='result'; S.notes.push({d:today(),key:t.key,title:t.title,pts:ok,tot:C.qs.length}); save(); }
