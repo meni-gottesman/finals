@@ -780,7 +780,7 @@ async function runView(c){ VIEW='run'; chrome('',false); const g=runState(c), fl
     else { if(Q.gen&&!["pz","hp","wr"].includes(Q.kind)) logMiss(Q); g.run=0; const x=g.q.review||flat[g.q.seg];
       const rq=g.q.focus&&g.focus?g.focus.r:(g.q.r?g.q.r:(g.q.review?{unit:x.u,type:Q.type,mq:Q.mq?Q.type.slice(MQP.length):undefined,at:x.u+'#'+x.k}:((g.reqs||[]).find(y=>y.unit+'|'+y.type+'|'+(y.gid||'')===g.q.rk)||{unit:x.u,type:Q.type})));
       const nf={r:rq,review:g.q.review,got:0,need:Q.kind==='hp'||Q.kind==='wr'?1:2,unpassOnMiss:!!g.q.review&&!g.practice};
-      const fixedItem=!!(g.q.sp&&(g.q.sp.gp||g.q.sp.pf||g.q.sp.hp||g.q.sp.syn||g.q.sp.pz||g.q.sp.wr));
+      const fixedItem=!!(g.q.sp&&(g.q.sp.gp||g.q.sp.pf||g.q.sp.hp||g.q.sp.syn||g.q.sp.pz||g.q.sp.wr||g.q.sp.mq));
       if(g.q.focus&&g.focus) g.focus.got=0; else if(!fixedItem){ if(g.focus){ g.focusQ=(g.focusQ||[]).concat([g.focus]); } g.focus=nf; }
       if(!g.practice&&g.q.review&&(unpass||(g.q.focus&&g.focus&&g.focus.unpassOnMiss))){ delete (S.subok||{})['L:'+x.u+'|'+x.k]; delete (S.tok||{})[x.u+'|'+x.k]; if(S.done['L:'+x.u]){ delete S.done['L:'+x.u]; } const fi=flat.findIndex(y=>y.u===x.u&&y.k===x.k); if(fi>=0&&!g.redo.includes(fi)){ if(!g.redo.length&&g.reqs&&!g.stash) g.stash={reqs:g.reqs,streak:g.streak,seg:g.i}; g.redo.unshift(fi); g.reqs=null; g.streak={}; g.reqsSeg=null; } }
       if(!g.q.review&&g.streak[g.q.rk]) g.streak[g.q.rk]=0; }
