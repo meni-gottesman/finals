@@ -217,6 +217,210 @@
    "prompt": "Six pages contain these keywords: P1 {A, C}, P2 {B}, P3 {A, B}, P4 {C}, P5 {A, B, C}, P6 {} (none). How many pages match the query (A OR B) AND NOT C?",
    "answer": 2,
    "why": "A page matches when it has A or B and does not have C. P1, P5 have C; P4 has C; P6 has neither A nor B. Only P2 and P3 match."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Precedence of logical operators",
+   "kind": "mc",
+   "prompt": "Using the standard precedence (¬ first, then ∧, ∨, →, ↔), how is p ∨ ¬q ∧ r → s read?",
+   "choices": [
+    "((p ∨ ¬q) ∧ r) → s",
+    "p ∨ ((¬q ∧ r) → s)",
+    "(p ∨ (¬q ∧ r)) → s",
+    "p ∨ (¬(q ∧ r) → s)"
+   ],
+   "answer": 2,
+   "why": "¬ binds tightest (¬q), then ∧ (¬q ∧ r), then ∨ (p ∨ (¬q ∧ r)), and → is applied last."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Precedence of logical operators",
+   "kind": "tf",
+   "prompt": "Let p = T, q = F, r = F. True or false: the proposition p ∨ q ∧ r (written without parentheses) is true.",
+   "answer": true,
+   "why": "∧ comes before ∨, so it means p ∨ (q ∧ r) = T ∨ F = T. (Reading it as (p ∨ q) ∧ r would give F, which is why precedence matters.)"
+  },
+  {
+   "sec": 2,
+   "type": "Book: Precedence of logical operators",
+   "kind": "mc",
+   "prompt": "Quantifiers bind more tightly than every logical connective. So ∀x P(x) ∨ Q(x) means:",
+   "choices": [
+    "∀x (P(x) ∨ Q(x))",
+    "(∀x P(x)) ∨ Q(x), where the x in Q(x) is free",
+    "∀x P(x) ∨ ∀x Q(x)",
+    "∃x (P(x) ∨ Q(x))"
+   ],
+   "answer": 1,
+   "why": "The ∀x applies only to P(x). The x in Q(x) is outside its scope, so it is free."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Bound and free variables",
+   "kind": "tf",
+   "prompt": "Domain ℤ. True or false: ∃x (x > 0) ∧ x &lt; 0 is a proposition (it has a definite truth value).",
+   "answer": false,
+   "why": "By precedence, ∃x applies only to (x > 0). The x in “x &lt; 0” is free, so the whole thing is a predicate in x, not a proposition."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Bound and free variables",
+   "kind": "list",
+   "prompt": "In ∃x (x + y = z) ∧ ∀z (z > w), which variables have at least one free occurrence? Code: x = 1, y = 2, z = 3, w = 4.",
+   "answer": [
+    2,
+    3,
+    4
+   ],
+   "unordered": true,
+   "why": "x is bound by ∃x. y and w are never quantified. The z in x + y = z is outside the scope of ∀z (that scope is only z > w), so that z is free."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Bound and free variables",
+   "kind": "mc",
+   "prompt": "In ∀x (P(x) → ∃y Q(x, y)) ∨ R(y), the occurrence of y in R(y) is:",
+   "choices": [
+    "bound by ∃y",
+    "bound by ∀x",
+    "bound by both quantifiers",
+    "free"
+   ],
+   "answer": 3,
+   "why": "The scope of ∃y is only Q(x, y), and the scope of ∀x ends at the closing bracket. R(y) is outside both, so its y is free."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Inclusive vs exclusive or",
+   "kind": "mc",
+   "prompt": "A menu says “The meal comes with fries or a salad” and you may choose one of them but not both. With f = “you get fries” and s = “you get a salad”, the best translation is:",
+   "choices": [
+    "f ∨ s",
+    "f ∧ s",
+    "f ⊕ s",
+    "f → s"
+   ],
+   "answer": 2,
+   "why": "“One or the other but not both” is exclusive or, which is true exactly when one of f, s is true."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Inclusive vs exclusive or",
+   "kind": "tf",
+   "prompt": "True or false: “Applicants must have a degree or five years of experience” is best translated with exclusive or (⊕).",
+   "answer": false,
+   "why": "Someone with both a degree and the experience clearly qualifies, so the or is inclusive: d ∨ e."
+  },
+  {
+   "sec": 1,
+   "type": "Book: Equivalences with biconditionals",
+   "kind": "tf",
+   "prompt": "True or false: ¬(p ↔ q) ≡ p ↔ ¬q.",
+   "answer": true,
+   "why": "Both are true exactly when p and q have different truth values (rows TF and FT). So both also equal p ⊕ q."
+  },
+  {
+   "sec": 1,
+   "type": "Book: Equivalences with biconditionals",
+   "kind": "mc",
+   "prompt": "Which of these is NOT logically equivalent to ¬(p ↔ q)?",
+   "choices": [
+    "p ⊕ q",
+    "¬p ↔ q",
+    "p ↔ ¬q",
+    "¬p ↔ ¬q",
+    "(p ∧ ¬q) ∨ (¬p ∧ q)"
+   ],
+   "answer": 3,
+   "why": "¬p ↔ ¬q is true when p and q agree, so it is equivalent to p ↔ q itself, not to its negation. The other four are all true exactly when p, q differ."
+  },
+  {
+   "sec": 1,
+   "type": "Book: Conditional equivalences (Table 7)",
+   "kind": "tf",
+   "prompt": "True or false: (p → q) ∨ (p → r) ≡ p → (q ∨ r).",
+   "answer": true,
+   "why": "(¬p ∨ q) ∨ (¬p ∨ r) ≡ ¬p ∨ (q ∨ r) by idempotent, commutative and associative laws, which is p → (q ∨ r)."
+  },
+  {
+   "sec": 1,
+   "type": "Book: Satisfiability encodings (big ∧ / big ∨)",
+   "kind": "mc",
+   "prompt": "On an n × n chessboard let p(i, j) mean “there is a queen in row i, column j”. What does ⋀<sub>i=1</sub><sup>n</sup> ⋁<sub>j=1</sub><sup>n</sup> p(i, j) say?",
+   "choices": [
+    "Every row contains at least one queen",
+    "Every row contains at most one queen",
+    "Some row has a queen in every column",
+    "There is at least one queen somewhere on the board"
+   ],
+   "answer": 0,
+   "why": "For a fixed row i, the inner ⋁ over j says “row i has a queen in some column”. The outer ⋀ over i says this holds for every row."
+  },
+  {
+   "sec": 1,
+   "type": "Book: Satisfiability encodings (big ∧ / big ∨)",
+   "kind": "num",
+   "prompt": "On a 5 × 5 board, “each row has at most one queen” is written as the conjunction of the clauses ¬p(i, j) ∨ ¬p(i, k), one for every row i and every pair of columns j &lt; k. How many clauses are there?",
+   "answer": 50,
+   "why": "Each row has C(5, 2) = 10 column pairs, and there are 5 rows: 5 · 10 = 50. (Each clause says “not both of these squares”, by De Morgan.)"
+  },
+  {
+   "sec": 4,
+   "type": "Book: Resolution and clauses",
+   "kind": "mc",
+   "prompt": "From the clauses ¬p ∨ q ∨ r and p ∨ s, resolution on p gives which resolvent?",
+   "choices": [
+    "q ∨ r",
+    "q ∨ r ∨ s",
+    "¬p ∨ s",
+    "s"
+   ],
+   "answer": 1,
+   "why": "Resolution cancels the complementary pair p, ¬p and joins what is left: (q ∨ r) ∨ s."
+  },
+  {
+   "sec": 4,
+   "type": "Book: Resolution and clauses",
+   "kind": "mc",
+   "prompt": "Premises: p ∨ (q ∧ r) and ¬q ∨ s. Rewrite the first premise as clauses, then use one resolution step. Which conclusion follows?",
+   "choices": [
+    "q ∨ s",
+    "r ∨ s",
+    "p ∧ s",
+    "p ∨ s"
+   ],
+   "answer": 3,
+   "why": "p ∨ (q ∧ r) ≡ (p ∨ q) ∧ (p ∨ r) (distributive), giving clauses p ∨ q and p ∨ r. Resolving p ∨ q with ¬q ∨ s on q gives p ∨ s. The others fail, e.g. p = T, q = r = s = F makes both premises true but q ∨ s, r ∨ s and p ∧ s false."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Muddy children puzzle",
+   "kind": "tf",
+   "prompt": "Two honest children; only the son has mud on his forehead. Each sees the other's forehead but not their own. The father announces “at least one of you is muddy” and asks “do you know whether you are muddy?” True or false: the son answers “yes” the first time he is asked.",
+   "answer": true,
+   "why": "The son sees that his sister is clean. Since at least one child is muddy (s ∨ d with d false), he concludes s at once."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Muddy children puzzle",
+   "kind": "mc",
+   "prompt": "Same setup, but now both children are muddy. The father asks the question twice, and they answer at the same time. What does each child answer?",
+   "choices": [
+    "Yes, then yes",
+    "No, then no",
+    "No, then yes",
+    "Yes, then no"
+   ],
+   "answer": 2,
+   "why": "First round: each sees mud on the other, so the announcement tells them nothing new: “no”. Second round: the daughter reasons that if she were clean the son would have known he was muddy and said yes; he said no, so she is muddy (the son reasons the same way): “yes”."
+  },
+  {
+   "sec": 1,
+   "type": "Book: Conditional equivalences (Table 7)",
+   "kind": "tf",
+   "prompt": "True or false: (p → r) ∨ (q → r) ≡ (p ∨ q) → r.",
+   "answer": false,
+   "why": "Take p = T, q = F, r = F: the left side is F ∨ T = T but the right side is T → F = F. In fact (p → r) ∨ (q → r) ≡ ¬p ∨ ¬q ∨ r ≡ (p ∧ q) → r; it is (p → r) ∧ (q → r) that equals (p ∨ q) → r."
   }
  ],
  "55-B": [
@@ -362,6 +566,196 @@
    ],
    "answer": 1,
    "why": "A corollary is a result that follows easily from a theorem already proved. A lemma is a helper proved in order to prove a bigger theorem; here the new fact comes after, as a consequence."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Vacuous and trivial proofs",
+   "kind": "mc",
+   "prompt": "Domain: integers. P(n) is “if n² &lt; 0, then n is prime.” Which is the right way to prove ∀n P(n)?",
+   "choices": [
+    "A vacuous proof: the hypothesis n² &lt; 0 is false for every n",
+    "A trivial proof: the conclusion is always true",
+    "Proof by contraposition",
+    "It cannot be proved: n = 4 is a counterexample"
+   ],
+   "answer": 0,
+   "why": "n² ≥ 0 for every integer, so the hypothesis is always false and p → q is automatically true. n = 4 is not a counterexample because it does not satisfy the hypothesis."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Vacuous and trivial proofs",
+   "kind": "mc",
+   "prompt": "Domain: positive integers. P(n) is “if n is prime, then n⁰ = 1.” A proof that just notes n⁰ = 1 for every positive n is called:",
+   "choices": [
+    "a vacuous proof",
+    "a trivial proof",
+    "a proof by contradiction",
+    "a nonconstructive proof"
+   ],
+   "answer": 1,
+   "why": "It shows p → q by showing the conclusion q is always true, without using the hypothesis. That is a trivial proof."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Vacuous and trivial proofs",
+   "kind": "tf",
+   "prompt": "Let P(n) be “if n ≥ 5, then 2ⁿ > n².” True or false: P(1) is true.",
+   "answer": true,
+   "why": "For n = 1 the hypothesis 1 ≥ 5 is false, so the conditional is vacuously true. It does not matter that 2¹ > 1² happens to hold as well."
+  },
+  {
+   "sec": 1,
+   "type": "Book: If n = ab then a ≤ √n or b ≤ √n",
+   "kind": "mc",
+   "prompt": "To prove “if n = ab with a, b positive integers, then a ≤ √n or b ≤ √n” by contraposition, what do you assume?",
+   "choices": [
+    "a ≤ √n and b ≤ √n",
+    "a > √n or b > √n",
+    "n ≠ ab",
+    "a > √n and b > √n"
+   ],
+   "answer": 3,
+   "why": "The negation of “a ≤ √n or b ≤ √n” is “a > √n and b > √n” (De Morgan). Multiplying gives ab > n, so n ≠ ab, which is the negated hypothesis."
+  },
+  {
+   "sec": 1,
+   "type": "Book: If n = ab then a ≤ √n or b ≤ √n",
+   "kind": "num",
+   "prompt": "Suppose 391 = ab with positive integers a ≤ b. By the theorem “a ≤ √n or b ≤ √n”, what is the largest integer value a could possibly have?",
+   "answer": 19,
+   "why": "Since a ≤ b, the theorem gives a ≤ √391 ≈ 19.77, so a ≤ 19 (19² = 361, 20² = 400). Indeed 391 = 17 · 23."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Counting argument by contradiction (days of the week)",
+   "kind": "num",
+   "prompt": "30 days are chosen. What is the largest number k such that at least k of them must fall on the same day of the week?",
+   "answer": 5,
+   "why": "If at most 4 fell on each weekday, at most 4 · 7 = 28 days could be chosen, a contradiction. So some weekday gets 5. With 4, 4, 4, 4, 4, 5, 5 that is the best guarantee."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Counting argument by contradiction (days of the week)",
+   "kind": "num",
+   "prompt": "What is the smallest number of days you must choose to guarantee that at least 6 of them fall on the same day of the week?",
+   "answer": 36,
+   "why": "35 days can be split 5 per weekday, so 35 is not enough. With 36, assuming at most 5 per weekday allows only 35 days, a contradiction."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Proof by exhaustion, perfect powers",
+   "kind": "list",
+   "prompt": "An integer n is a perfect power if n = mᵃ for integers m and a with a ≥ 2. List every perfect power n with 20 ≤ n ≤ 70.",
+   "answer": [
+    25,
+    27,
+    32,
+    36,
+    49,
+    64
+   ],
+   "unordered": true,
+   "why": "Check each kind: squares 25, 36, 49, 64; cubes 27, 64; fifth power 32; fourth and sixth powers (16, 81, 64) add nothing new in range."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Proof by exhaustion, perfect powers",
+   "kind": "mc",
+   "prompt": "A proof that checks a claim separately for n = 1, 2, 3 and 4, because those are the only values the claim is about, is called:",
+   "choices": [
+    "a vacuous proof",
+    "a nonconstructive proof",
+    "a proof by exhaustion",
+    "a proof by contraposition"
+   ],
+   "answer": 2,
+   "why": "An exhaustive proof (proof by exhaustion) is a proof by cases where each case is a single example and the cases cover every possibility."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Reducing to finitely many cases",
+   "kind": "num",
+   "prompt": "How many integer pairs (x, y) satisfy x² + 2y² = 11?",
+   "answer": 4,
+   "why": "|y| ≥ 3 makes 2y² > 11 and |x| ≥ 4 makes x² > 11, so only finitely many cases. y = 0: x² = 11, no. y = ±1: x² = 9, x = ±3. y = ±2: x² = 3, no. So (±3, ±1): 4 pairs."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Reducing to finitely many cases",
+   "kind": "tf",
+   "prompt": "True or false: x² + 5y² = 12 has an integer solution.",
+   "answer": false,
+   "why": "|y| ≥ 2 gives 5y² ≥ 20 > 12, so y ∈ {−1, 0, 1}. Then x² = 12 or 7, and neither is a perfect square. No solutions."
+  },
+  {
+   "sec": 5,
+   "type": "Book: Searching for counterexamples (sums of squares)",
+   "kind": "num",
+   "prompt": "7 is the smallest positive integer that is not a sum of three squares of integers. What is the next one?",
+   "answer": 15,
+   "why": "8 = 4+4+0, 9 = 9+0+0, 10 = 9+1+0, 11 = 9+1+1, 12 = 4+4+4, 13 = 9+4+0, 14 = 9+4+1. For 15: 15 − 9 = 6, 15 − 4 = 11, 15 − 1 = 14, 15 − 0 = 15 would need to be a sum of two squares, and none is (two squares ≤ 15 give 0, 1, 2, 4, 5, 8, 9, 10, 13)."
+  },
+  {
+   "sec": 5,
+   "type": "Book: Searching for counterexamples (sums of squares)",
+   "kind": "tf",
+   "prompt": "True or false: 28 is the sum of the squares of three integers.",
+   "answer": false,
+   "why": "Squares ≤ 28 are 0, 1, 4, 9, 16, 25, so 28 − (one square) = 28, 27, 24, 19, 12 or 3 would have to be a sum of two squares. The sums of two squares up to 28 are 0, 1, 2, 4, 5, 8, 9, 10, 13, 16, 17, 18, 20, 25, 26, and none of those six numbers is on the list. (28 = 25 + 1 + 1 + 1 is a sum of four squares.)"
+  },
+  {
+   "sec": 5,
+   "type": "Book: Tiling with straight triominoes (colouring)",
+   "kind": "num",
+   "prompt": "Number the rows and columns of a 5 × 5 board 0 to 4 and colour square (i, j) with colour (i + j) mod 3. How many squares get colour 1?",
+   "answer": 9,
+   "why": "Counting the 25 squares gives 8 of colour 0, 9 of colour 1 and 8 of colour 2. A straight triomino (1 × 3) always covers one square of each colour."
+  },
+  {
+   "sec": 5,
+   "type": "Book: Tiling with straight triominoes (colouring)",
+   "kind": "tf",
+   "prompt": "True or false: a 5 × 5 board with one corner square removed can be tiled by straight triominoes (1 × 3 pieces).",
+   "answer": false,
+   "why": "24 squares would need 8 triominoes covering 8 squares of each colour (colour (i + j) mod 3). The corner (0, 0) has colour 0, so the board has 7, 9, 8 squares of the three colours. Contradiction."
+  },
+  {
+   "sec": 5,
+   "type": "Book: The 3x + 1 conjecture",
+   "kind": "num",
+   "prompt": "T sends an even x to x/2 and an odd x to 3x + 1. Starting at x = 6, how many applications of T does it take to reach 1?",
+   "answer": 8,
+   "why": "6 → 3 → 10 → 5 → 16 → 8 → 4 → 2 → 1: 8 steps."
+  },
+  {
+   "sec": 5,
+   "type": "Book: The 3x + 1 conjecture",
+   "kind": "num",
+   "prompt": "With the same T, start at x = 7. What is the largest number reached before arriving at 1?",
+   "answer": 52,
+   "why": "7 → 22 → 11 → 34 → 17 → 52 → 26 → 13 → 40 → 20 → 10 → 5 → 16 → 8 → 4 → 2 → 1. The maximum is 52."
+  },
+  {
+   "sec": 5,
+   "type": "Book: Open problems and Fermat's Last Theorem",
+   "kind": "tf",
+   "prompt": "True or false: Fermat's Last Theorem says xⁿ + yⁿ = zⁿ has no solution in integers with xyz ≠ 0 for every integer n ≥ 2.",
+   "answer": false,
+   "why": "It is for n > 2. For n = 2 there are infinitely many solutions (Pythagorean triples such as 3² + 4² = 5²)."
+  },
+  {
+   "sec": 5,
+   "type": "Book: Open problems and Fermat's Last Theorem",
+   "kind": "mc",
+   "prompt": "Which of these is still an open problem (unproved)?",
+   "choices": [
+    "Fermat's Last Theorem",
+    "There are infinitely many primes",
+    "The 3x + 1 (Collatz) conjecture",
+    "√2 is irrational"
+   ],
+   "answer": 2,
+   "why": "Fermat's Last Theorem was proved by Wiles in the 1990s, and the other two are classical theorems. The 3x + 1 conjecture has only been checked by computer for very large ranges."
   }
  ],
  "55-C": [
@@ -770,6 +1164,202 @@
    "prompt": "True or false: Gödel (1938) and Cohen (1963) showed that the usual axioms of set theory (ZFC) can neither prove nor disprove the continuum hypothesis.",
    "answer": true,
    "why": "There are models of ZFC where |ℝ| is the next infinity after |ℕ| and others with sizes in between, so ZFC settles neither way."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Sum and product of functions",
+   "kind": "num",
+   "prompt": "f₁, f₂ : ℝ → ℝ with f₁(x) = x² + 3x and f₂(x) = 2 − 3x. Compute (f₁ + f₂)(5).",
+   "answer": 27,
+   "why": "(f₁ + f₂)(x) = f₁(x) + f₂(x) = x² + 2, so (f₁ + f₂)(5) = 25 + 2 = 27."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Sum and product of functions",
+   "kind": "mc",
+   "prompt": "f₁, f₂ : ℝ → ℝ with f₁(x) = x + 1 and f₂(x) = x − 1. Which is the product function f₁f₂?",
+   "choices": [
+    "(f₁f₂)(x) = 2x",
+    "(f₁f₂)(x) = x² + 1",
+    "(f₁f₂)(x) = x² − 1",
+    "(f₁f₂)(x) = f₁(f₂(x)) = x"
+   ],
+   "answer": 2,
+   "why": "(f₁f₂)(x) = f₁(x)·f₂(x) = (x + 1)(x − 1) = x² − 1. The product multiplies values; it is not the composition."
+  },
+  {
+   "sec": 2,
+   "type": "Book: When two functions are equal",
+   "kind": "tf",
+   "prompt": "f : ℤ → ℤ and g : ℤ → ℕ are both given by the rule x ↦ x². True or false: f and g are the same function.",
+   "answer": false,
+   "why": "Equal functions need the same domain, the same codomain and the same values. The codomains ℤ and ℕ differ, so these are different functions."
+  },
+  {
+   "sec": 2,
+   "type": "Book: When two functions are equal",
+   "kind": "mc",
+   "prompt": "Which pair f, g is a pair of EQUAL functions?",
+   "choices": [
+    "f : ℤ → ℤ, f(x) = x + 1 and g : ℕ → ℤ, g(x) = x + 1",
+    "f : ℝ → ℝ, f(x) = x² and g : ℝ → [0, ∞), g(x) = x²",
+    "f : {0, 1, 2} → ℤ, f(x) = x² and g : {0, 1, 2} → ℤ, g(x) = x",
+    "f : ℝ → ℝ, f(x) = |x| and g : ℝ → ℝ, g(x) = √(x²)"
+   ],
+   "answer": 3,
+   "why": "√(x²) = |x| for every real x, and domain and codomain agree. The first pair differ in domain, the second in codomain, and the third differ at x = 2 (4 vs 2)."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Partial functions",
+   "kind": "num",
+   "prompt": "f : ℤ → ℝ, f(n) = 1/(n² − 9), is a partial function. How many integers n with −5 ≤ n ≤ 5 lie OUTSIDE its domain of definition?",
+   "answer": 2,
+   "why": "f(n) is undefined exactly when n² − 9 = 0, i.e. n = 3 or n = −3. Everything else in ℤ is in the domain of definition."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Partial functions",
+   "kind": "mc",
+   "prompt": "f : ℤ → ℝ, f(n) = √(4 − n), viewed as a partial function. What is its domain of definition?",
+   "choices": [
+    "{n ∈ ℤ | n ≤ 4}",
+    "{n ∈ ℤ | n ≥ 4}",
+    "ℤ (so f is a total function)",
+    "{n ∈ ℤ | −2 ≤ n ≤ 2}"
+   ],
+   "answer": 0,
+   "why": "√(4 − n) is a real number exactly when 4 − n ≥ 0, i.e. n ≤ 4. Since this is not all of ℤ, f is a partial (not total) function."
+  },
+  {
+   "sec": 3,
+   "type": "Book: The identity function",
+   "kind": "mc",
+   "prompt": "f : {1, 2, 3} → {a, b, c} has f(1) = c, f(2) = a, f(3) = b. Which composition equals the identity function ι on {a, b, c}?",
+   "choices": [
+    "f⁻¹ ∘ f",
+    "f ∘ f⁻¹",
+    "f ∘ f",
+    "f⁻¹ ∘ f⁻¹"
+   ],
+   "answer": 1,
+   "why": "f ∘ f⁻¹ goes {a, b, c} → {1, 2, 3} → {a, b, c} and sends each letter back to itself. f⁻¹ ∘ f is the identity on {1, 2, 3}, a different set. f ∘ f and f⁻¹ ∘ f⁻¹ are not even defined (range not inside the domain)."
+  },
+  {
+   "sec": 3,
+   "type": "Book: The identity function",
+   "kind": "num",
+   "prompt": "f : ℝ → ℝ, f(x) = (x − 4)/3, is a bijection. Compute (f⁻¹ ∘ f)(7.5) + (f⁻¹)⁻¹(10).",
+   "answer": 9.5,
+   "why": "f⁻¹ ∘ f is the identity ι_ℝ, so the first term is 7.5. (f⁻¹)⁻¹ = f, so the second term is f(10) = 6/3 = 2. Total 9.5."
+  },
+  {
+   "sec": 3,
+   "type": "Book: When a composition is defined",
+   "kind": "mc",
+   "prompt": "g : {1, 2, 3} → {1, 2, 3} has g(1) = 2, g(2) = 3, g(3) = 1, and f : {1, 2, 3} → {10, 20, 30} has f(1) = 30, f(2) = 10, f(3) = 20. Which of f ∘ g and g ∘ f are defined?",
+   "choices": [
+    "g ∘ f only",
+    "both f ∘ g and g ∘ f",
+    "f ∘ g only",
+    "neither"
+   ],
+   "answer": 2,
+   "why": "f ∘ g needs ran(g) ⊆ dom(f) = {1, 2, 3}: true. g ∘ f needs ran(f) = {10, 20, 30} ⊆ dom(g) = {1, 2, 3}: false."
+  },
+  {
+   "sec": 3,
+   "type": "Book: When a composition is defined",
+   "kind": "list",
+   "prompt": "With g(1) = 2, g(2) = 3, g(3) = 1 and f(1) = 30, f(2) = 10, f(3) = 20, list (f ∘ g)(1), (f ∘ g)(2), (f ∘ g)(3) in that order.",
+   "answer": [
+    10,
+    20,
+    30
+   ],
+   "why": "(f ∘ g)(1) = f(2) = 10, (f ∘ g)(2) = f(3) = 20, (f ∘ g)(3) = f(1) = 30. Note ran(f ∘ g) = f(ran g)."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Quantifiers over a set",
+   "kind": "mc",
+   "prompt": "The restricted statement ∃x ∈ S (P(x)) is shorthand for which formula?",
+   "choices": [
+    "∃x (x ∈ S → P(x))",
+    "∃x (x ∈ S ∧ P(x))",
+    "∀x (x ∈ S → P(x))",
+    "∀x (x ∈ S ∧ P(x))"
+   ],
+   "answer": 1,
+   "why": "∃x ∈ S P(x) means some element of S has P, i.e. ∃x (x ∈ S ∧ P(x)). With → the statement would be true as soon as any x lies outside S. (∀x ∈ S P(x) is ∀x (x ∈ S → P(x)).)"
+  },
+  {
+   "sec": 0,
+   "type": "Book: Quantifiers over a set",
+   "kind": "tf",
+   "prompt": "True or false: ∀x ∈ ℤ (x² ≥ x).",
+   "answer": true,
+   "why": "x² − x = x(x − 1). For integers, x and x − 1 are both ≥ 0 or both ≤ 0, so the product is ≥ 0. (Over ℝ it fails: x = ½.)"
+  },
+  {
+   "sec": 1,
+   "type": "Book: Multiset sum and cardinality",
+   "kind": "num",
+   "prompt": "Multisets P = {4·a, 1·b, 3·c} and Q = {2·a, 5·b, 1·d}. The sum P + Q adds multiplicities, and the cardinality of a multiset is the sum of its multiplicities. Find |P + Q|.",
+   "answer": 16,
+   "why": "P + Q = {6·a, 6·b, 3·c, 1·d}, so |P + Q| = 6 + 6 + 3 + 1 = 16 (= |P| + |Q| = 8 + 8)."
+  },
+  {
+   "sec": 1,
+   "type": "Book: Multiset sum and cardinality",
+   "kind": "num",
+   "prompt": "Multisets P = {4·a, 1·b, 3·c} and Q = {2·a, 5·b, 1·d}. Find |P ∪ Q| − |P ∩ Q| (multiset union = max multiplicity, intersection = min).",
+   "answer": 10,
+   "why": "P ∪ Q = {4·a, 5·b, 3·c, 1·d}, size 13. P ∩ Q = {2·a, 1·b}, size 3. Difference 10. (Check: max + min = sum, so 13 + 3 = |P + Q| = 16.)"
+  },
+  {
+   "sec": 6,
+   "type": "Book: Uncomputable functions",
+   "kind": "mc",
+   "prompt": "Why must some functions ℤ⁺ → ℤ⁺ be uncomputable (no program in a fixed language computes them)?",
+   "choices": [
+    "Programs can run forever, so some outputs are never produced",
+    "There are countably many programs (finite strings over a finite alphabet) but uncountably many functions ℤ⁺ → ℤ⁺",
+    "There are uncountably many programs but only countably many functions",
+    "Every function ℤ⁺ → ℤ⁺ is computable given unlimited memory"
+   ],
+   "answer": 1,
+   "why": "Each program is a finite string, so the set of programs is countable. The set of functions ℤ⁺ → ℤ⁺ is uncountable (diagonal argument). So most functions have no program."
+  },
+  {
+   "sec": 6,
+   "type": "Book: Uncomputable functions",
+   "kind": "tf",
+   "prompt": "True or false: the set of all functions from ℤ⁺ to {0, 1} is countable, so each of them is computed by some computer program.",
+   "answer": false,
+   "why": "Such functions are infinite bit strings f(1)f(2)…, an uncountable set by the diagonal argument. Programs form a countable set, so uncountably many of these functions are uncomputable."
+  },
+  {
+   "sec": 6,
+   "type": "Book: |𝒫(ℕ)| = |ℝ| and the continuum",
+   "kind": "mc",
+   "prompt": "Which set has the same cardinality 𝔠 as ℝ?",
+   "choices": [
+    "ℚ",
+    "ℤ × ℤ",
+    "𝒫(ℕ)",
+    "𝒫(𝒫(ℕ))"
+   ],
+   "answer": 2,
+   "why": "|𝒫(ℕ)| = |ℝ| = 𝔠, i.e. 2^ℵ₀ = 𝔠. ℚ and ℤ × ℤ have cardinality ℵ₀ &lt; 𝔠, and |𝒫(𝒫(ℕ))| > |𝒫(ℕ)| by Cantor's theorem."
+  },
+  {
+   "sec": 6,
+   "type": "Book: |𝒫(ℕ)| = |ℝ| and the continuum",
+   "kind": "tf",
+   "prompt": "True or false: ℵ₀ &lt; 2^ℵ₀ (writing 2^|S| for |𝒫(S)|), and the continuum hypothesis is the claim that no set has cardinality strictly between ℵ₀ and 2^ℵ₀.",
+   "answer": true,
+   "why": "Cantor: |ℤ⁺| &lt; |𝒫(ℤ⁺)|, i.e. ℵ₀ &lt; 2^ℵ₀ = 𝔠. The continuum hypothesis says nothing lies strictly between, i.e. 𝔠 = ℵ₁."
   }
  ],
  "55-D": [
@@ -832,6 +1422,85 @@
    "prompt": "n = (345621)₇ in base 7. Find n mod 6 without converting n to decimal.",
    "answer": 3,
    "why": "7 ≡ 1 (mod 6), so every power of 7 is ≡ 1 and n ≡ the sum of its digits = 3 + 4 + 5 + 6 + 2 + 1 = 21 ≡ 3 (mod 6). In decimal n = 62049, and 62049 mod 6 = 3 checks."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Arithmetic in ℤₘ",
+   "kind": "list",
+   "prompt": "In ℤ₁₃, compute 9 +₁₃ 8 and 9 ·₁₃ 8 (in that order).",
+   "answer": [
+    4,
+    7
+   ],
+   "why": "9 + 8 = 17 and 17 mod 13 = 4. 9 · 8 = 72 = 5·13 + 7, so 72 mod 13 = 7."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Arithmetic in ℤₘ",
+   "kind": "num",
+   "prompt": "In ℤ₁₄, find the element x with 9 +₁₄ x = 3.",
+   "answer": 8,
+   "why": "Add the additive inverse of 9, which is 14 − 9 = 5: x = 3 +₁₄ 5 = 8. Check 9 + 8 = 17 ≡ 3 (mod 14)."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Arithmetic in ℤₘ",
+   "kind": "num",
+   "prompt": "How many a ∈ ℤ₁₂ have a multiplicative inverse in ℤ₁₂, i.e. some y ∈ ℤ₁₂ with a ·₁₂ y = 1?",
+   "answer": 4,
+   "why": "Trying all products: only 1, 5, 7, 11 work (1·1, 5·5 = 25, 7·7 = 49, 11·11 = 121 are all ≡ 1 mod 12). Every element has an additive inverse in ℤₘ, but multiplicative inverses can fail."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Arithmetic in ℤₘ",
+   "kind": "tf",
+   "prompt": "True or false: in ℤ₆ the equation 2 ·₆ y = 1 has a solution y.",
+   "answer": false,
+   "why": "2y is even, and an even number minus 1 is odd, so 6 never divides 2y − 1. The products 2·0, …, 2·5 mod 6 are 0, 2, 4, 0, 2, 4."
+  },
+  {
+   "sec": 1,
+   "type": "Book: mod vs a programming language's %",
+   "kind": "num",
+   "prompt": "In C and Java, integer division truncates toward 0, so -23 % 5 evaluates to −3. What is −23 mod 5 in the sense of the division algorithm?",
+   "answer": 2,
+   "why": "−23 = 5·(−5) + 2 with 0 ≤ 2 &lt; 5, so −23 mod 5 = 2. Truncation gives −23 = 5·(−4) − 3, whose remainder −3 is negative and therefore not a mod value."
+  },
+  {
+   "sec": 1,
+   "type": "Book: mod vs a programming language's %",
+   "kind": "num",
+   "prompt": "Some languages return a − m⌈a/m⌉ instead of a mod m = a − m⌊a/m⌋. Compute a − m⌈a/m⌉ for a = −17, m = 6.",
+   "answer": -5,
+   "why": "−17/6 ≈ −2.83, so ⌈−17/6⌉ = −2 and −17 − 6(−2) = −5. The true value is −17 mod 6 = −17 − 6⌊−17/6⌋ = −17 + 18 = 1."
+  },
+  {
+   "sec": 4,
+   "type": "Book: Cost of binary and modular arithmetic",
+   "kind": "mc",
+   "prompt": "Computing bⁿ mod m by repeated squaring (using the binary expansion of n) needs how many multiplications mod m, as n grows?",
+   "choices": [
+    "O(n)",
+    "O(√n)",
+    "O(n log n)",
+    "O(log n)"
+   ],
+   "answer": 3,
+   "why": "n has about log₂ n bits. The algorithm does one squaring per bit and at most one extra multiplication per 1 bit, so O(log n) multiplications, versus n − 1 for multiplying b in one factor at a time."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Cost of binary and modular arithmetic",
+   "kind": "mc",
+   "prompt": "With the usual column (carry) algorithm and the shift-and-add algorithm, how many bit operations do adding and multiplying two n-bit integers take?",
+   "choices": [
+    "Adding O(n), multiplying O(n²)",
+    "Adding O(log n), multiplying O(n)",
+    "Adding O(n²), multiplying O(n²)",
+    "Adding O(n), multiplying O(2ⁿ)"
+   ],
+   "answer": 0,
+   "why": "Addition handles each of the n bit positions once (bits plus carry), so O(n). Multiplication adds up to n shifted partial products, each addition O(n), so O(n²)."
   }
  ],
  "55-E": [
@@ -938,6 +1607,104 @@
    "prompt": "True or false: Bertrand’s postulate (for every n ≥ 2 there is a prime p with n &lt; p &lt; 2n) by itself implies there are infinitely many primes.",
    "answer": true,
    "why": "Given any prime q, apply it with n = q to get a prime strictly larger than q. So there is no largest prime."
+  },
+  {
+   "sec": 0,
+   "type": "Book: No polynomial gives only primes",
+   "kind": "num",
+   "prompt": "f(n) = n² + n + 17 is prime for n = 0, 1, …, 15. What is the smallest positive integer n for which f(n) is composite?",
+   "answer": 16,
+   "why": "f(16) = 256 + 16 + 17 = 289 = 17². (Same trick as n² − n + 41 at n = 41: plugging in the constant term makes it a factor.)"
+  },
+  {
+   "sec": 0,
+   "type": "Book: No polynomial gives only primes",
+   "kind": "tf",
+   "prompt": "True or false: there is a nonconstant polynomial f with integer coefficients such that f(n) is prime for every positive integer n.",
+   "answer": false,
+   "why": "No such polynomial exists: every nonconstant integer polynomial takes a composite value at some positive integer. n² − n + 41 is prime for n = 1, …, 40 but f(41) = 41²."
+  },
+  {
+   "sec": 0,
+   "type": "Book: How likely is a random number to be prime?",
+   "kind": "mc",
+   "prompt": "By the prime number theorem, the chance that a randomly chosen integer near 10¹⁰⁰ is prime is about…",
+   "choices": [
+    "1/100",
+    "1/23",
+    "1/230",
+    "1/2300"
+   ],
+   "answer": 2,
+   "why": "The probability is about 1/ln n, and ln(10¹⁰⁰) = 100 ln 10 ≈ 230.3. So about 1/230."
+  },
+  {
+   "sec": 0,
+   "type": "Book: How likely is a random number to be prime?",
+   "kind": "mc",
+   "prompt": "If you pick only ODD integers near 10¹⁰⁰, about how many must you test, on average, before finding a prime?",
+   "choices": [
+    "about 230",
+    "about 115",
+    "about 460",
+    "about 50"
+   ],
+   "answer": 1,
+   "why": "Near n about 1 in ln n ≈ 230 integers is prime. All of them except 2 are odd, so among odd numbers the rate doubles: about 1 in 115."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Dirichlet's theorem on primes in progressions",
+   "kind": "mc",
+   "prompt": "For which arithmetic progression ak + b (k = 1, 2, 3, …) does Dirichlet's theorem guarantee infinitely many primes?",
+   "choices": [
+    "6k + 4",
+    "15k + 10",
+    "10k + 7",
+    "9k + 6"
+   ],
+   "answer": 2,
+   "why": "Dirichlet: infinitely many primes when gcd(a, b) = 1. gcd(10, 7) = 1. The others have gcd 2, 5, 3, so every term is divisible by that number and only finitely many (here none) are prime."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Dirichlet's theorem on primes in progressions",
+   "kind": "tf",
+   "prompt": "True or false: there are infinitely many primes whose last decimal digit is 3.",
+   "answer": true,
+   "why": "These are the primes in the progression 10k + 3, and gcd(10, 3) = 1, so Dirichlet's theorem gives infinitely many."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Goldbach's conjecture",
+   "kind": "num",
+   "prompt": "Goldbach's conjecture says every even integer greater than 2 is a sum of two primes. In how many ways can 60 be written as p + q with primes p ≤ q?",
+   "answer": 6,
+   "why": "7 + 53, 13 + 47, 17 + 43, 19 + 41, 23 + 37, 29 + 31. (2, 3, 5, 11 fail: 58, 57, 55, 49 are composite.)"
+  },
+  {
+   "sec": 0,
+   "type": "Book: Goldbach's conjecture",
+   "kind": "tf",
+   "prompt": "True or false: Goldbach's conjecture (every even integer n > 2 is a sum of two primes) has been proved.",
+   "answer": false,
+   "why": "It is still open. It has been checked by computer for all even numbers up to about 4·10¹⁸, and weaker results are proved, but there is no proof. The twin prime conjecture is also open."
+  },
+  {
+   "sec": 1,
+   "type": "Book: gcd(2ᵃ − 1, 2ᵇ − 1)",
+   "kind": "num",
+   "prompt": "Use gcd(2ᵃ − 1, 2ᵇ − 1) = 2^gcd(a, b) − 1 to compute gcd(2¹² − 1, 2¹⁸ − 1).",
+   "answer": 63,
+   "why": "gcd(12, 18) = 6, so the gcd is 2⁶ − 1 = 63. (Check: 4095 = 63·65 and 262143 = 63·4161.)"
+  },
+  {
+   "sec": 1,
+   "type": "Book: gcd(2ᵃ − 1, 2ᵇ − 1)",
+   "kind": "num",
+   "prompt": "Compute gcd(2³⁵ − 1, 2²¹ − 1).",
+   "answer": 127,
+   "why": "gcd(35, 21) = 7, so the gcd is 2⁷ − 1 = 127. This is why numbers 2ᵏ − 1 with pairwise coprime exponents k are pairwise relatively prime moduli."
   }
  ],
  "55-F": [
@@ -1022,6 +1789,104 @@
    ],
    "answer": 3,
    "why": "Only Alice knows d, so only she can produce S = M^d. Everyone has her public (n, e) and can check S^e ≡ M^{de} ≡ M (mod n). Encrypting with the receiver’s public key gives secrecy, not authentication."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Affine ciphers must be bijections",
+   "kind": "num",
+   "prompt": "For how many a ∈ {0, 1, …, 25} is the affine map f(p) = (ap + b) mod 26 a bijection of ℤ₂₆ (for any fixed b)?",
+   "answer": 12,
+   "why": "f is a bijection iff gcd(a, 26) = 1. The a in 0…25 coprime to 26 = 2·13 are the odd numbers other than 13: 12 values."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Affine ciphers must be bijections",
+   "kind": "tf",
+   "prompt": "True or false: f(p) = (13p + 1) mod 26 is a usable affine cipher on letters A = 0, …, Z = 25.",
+   "answer": false,
+   "why": "gcd(13, 26) = 13 ≠ 1, so f is not one-to-one: 13p + 1 mod 26 is 1 for even p and 14 for odd p. Only 2 ciphertext letters occur, and decryption is impossible."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Breaking a shift cipher by frequency",
+   "kind": "num",
+   "prompt": "A long message was encrypted with a shift cipher c = (p + k) mod 26 (A = 0, …, Z = 25). The most frequent ciphertext letter is X. Guessing that X is the encryption of E (the most common English letter), what is k?",
+   "answer": 19,
+   "why": "X = 23 and E = 4, so 23 ≡ 4 + k (mod 26) and k = 19."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Breaking a shift cipher by frequency",
+   "kind": "mc",
+   "prompt": "With the shift k = 19 found by frequency analysis, decrypt the ciphertext word MAX (p = (c − 19) mod 26).",
+   "choices": [
+    "FTQ",
+    "THE",
+    "TOP",
+    "SHE"
+   ],
+   "answer": 1,
+   "why": "M = 12 → 12 − 19 = −7 ≡ 19 = T; A = 0 → −19 ≡ 7 = H; X = 23 → 4 = E. Plaintext THE, which makes sense, so the guess k = 19 is confirmed."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Transposition ciphers",
+   "kind": "mc",
+   "prompt": "A transposition cipher uses the permutation σ of {1, 2, 3} with σ(1) = 2, σ(2) = 3, σ(3) = 1, encrypting each block p₁p₂p₃ as p_σ(1)p_σ(2)p_σ(3). Encrypt CATDOG.",
+   "choices": [
+    "TCAGDO",
+    "ATCOGD",
+    "CTAODG",
+    "GODTAC"
+   ],
+   "answer": 1,
+   "why": "Blocks CAT and DOG. Each block becomes p₂p₃p₁: CAT → ATC, DOG → OGD."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Transposition ciphers",
+   "kind": "mc",
+   "prompt": "Same cipher (block p₁p₂p₃ ↦ p₂p₃p₁). The ciphertext block is ENT. What was the plaintext block?",
+   "choices": [
+    "NTE",
+    "ETN",
+    "TEN",
+    "TNE"
+   ],
+   "answer": 2,
+   "why": "c₁c₂c₃ = p₂p₃p₁, so p₁ = c₃ = T, p₂ = c₁ = E, p₃ = c₂ = N: TEN. (Decrypting applies σ⁻¹.) Check: TEN → p₂p₃p₁ = ENT."
+  },
+  {
+   "sec": 3,
+   "type": "Book: RSA is multiplicatively homomorphic",
+   "kind": "num",
+   "prompt": "RSA public key (n, e) = (55, 3), E(M) = M³ mod 55. You are given E(4) = 9 and E(7) = 13. Without knowing any secret, compute E(28).",
+   "answer": 7,
+   "why": "E(M₁)E(M₂) ≡ M₁³M₂³ = (M₁M₂)³ ≡ E(M₁M₂) (mod n). So E(28) = 9·13 mod 55 = 117 mod 55 = 7. Check: 28³ = 21952 = 399·55 + 7."
+  },
+  {
+   "sec": 3,
+   "type": "Book: RSA is multiplicatively homomorphic",
+   "kind": "tf",
+   "prompt": "True or false: for RSA, E(M₁) + E(M₂) ≡ E(M₁ + M₂) (mod n) for all messages M₁, M₂.",
+   "answer": false,
+   "why": "RSA is multiplicative, not additive. With (n, e) = (55, 3): E(2) + E(3) = 8 + 27 = 35 but E(5) = 125 mod 55 = 15."
+  },
+  {
+   "sec": 3,
+   "type": "Book: RSA message blocks",
+   "kind": "num",
+   "prompt": "Letters become two-digit numbers 00–25 and are grouped into blocks of 2N digits, where 2N is the largest even number with 2525…25 (2N digits) ≤ n. How many digits per block for n = 252000?",
+   "answer": 4,
+   "why": "2525 ≤ 252000 but 252525 > 252000, so 2N = 4. A block of 6 digits could exceed n, and RSA needs every block M &lt; n."
+  },
+  {
+   "sec": 3,
+   "type": "Book: RSA message blocks",
+   "kind": "num",
+   "prompt": "Same rule. How many digits per block for n = 30 000 000?",
+   "answer": 8,
+   "why": "25252525 ≤ 30 000 000 but 2525252525 is far bigger, so 2N = 8 (four letters per block)."
   }
  ],
  "55-G": [
@@ -1216,6 +2081,58 @@
    "prompt": "True or false: with an even number of people (all distances different), it is possible that everyone is hit by a pie.",
    "answer": true,
    "why": "True. For example, 4 people at positions 0, 1, 10 and 12 on a line: 0 and 1 throw at each other, and 10 and 12 throw at each other. This is why the theorem needs n odd."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Two-pile game (strong induction)",
+   "kind": "mc",
+   "prompt": "Two piles each hold 9 matches. Players alternate; a move removes any positive number of matches from <b>one</b> pile, and whoever takes the last match wins. Who can force a win?",
+   "choices": [
+    "The first player, by emptying one pile at once",
+    "The second player, by always copying the first player's move on the other pile",
+    "The first player, by taking one match each turn",
+    "Nobody: it depends on the first move"
+   ],
+   "answer": 1,
+   "why": "Strong induction on n (matches per pile): after the first player takes r from one pile, the second player takes r from the other, leaving two equal piles of n − r &lt; n; by the IH the second player wins from there (if r = n, the second player just takes the other whole pile)."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Two-pile game (strong induction)",
+   "kind": "num",
+   "prompt": "Same game (take any positive number from one pile; last match wins), but the piles hold 7 and 4 matches and you move first. How many matches should you remove from the 7-pile to guarantee a win?",
+   "answer": 3,
+   "why": "Make the piles equal (4 and 4). Now you are the 'second player' in an equal-piles position and win by copying every move; equal piles is the only winning target."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Triangulating a polygon",
+   "kind": "num",
+   "prompt": "A simple (not necessarily convex) polygon has 11 sides. Every triangulation of it by non-crossing interior diagonals uses how many triangles?",
+   "answer": 9,
+   "why": "Strong induction: an n-gon splits along an interior diagonal into an s-gon and a t-gon with s + t = n + 2, giving (s − 2) + (t − 2) = n − 2 triangles. 11 − 2 = 9."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Triangulating a polygon",
+   "kind": "num",
+   "prompt": "How many diagonals are drawn in any triangulation of a simple polygon with 14 sides?",
+   "answer": 11,
+   "why": "n − 2 = 12 triangles have 3·12 = 36 sides in total; each of the 14 polygon sides is used once and each diagonal twice: 36 = 14 + 2d, so d = 11 = n − 3."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Triangulating a polygon",
+   "kind": "mc",
+   "prompt": "In the strong-induction proof that a simple n-gon can be triangulated into n − 2 triangles, an interior diagonal splits it into an s-gon and a t-gon. Which relation holds, and why is strong induction needed?",
+   "choices": [
+    "s + t = n, and P(n − 1) is enough",
+    "s + t = n + 1, and only P(s) is needed",
+    "s + t = n + 2 with 3 ≤ s, t ≤ n − 1, so the IH must cover all sizes from 3 to n − 1",
+    "s = t = n/2, so the IH is used at n/2 only"
+   ],
+   "answer": 2,
+   "why": "The two endpoints of the diagonal are vertices of both pieces, so s + t = n + 2; s and t can be any sizes below n, so we assume the result for every j with 3 ≤ j ≤ k."
   }
  ],
  "55-H": [
@@ -1310,6 +2227,104 @@
    "prompt": "A fish population triples each year, and then 50 fish are removed: p<sub>n</sub> = 3p<sub>n−1</sub> − 50, with p<sub>0</sub> = 40. Find p<sub>3</sub>.",
    "answer": 430,
    "why": "p₁ = 120 − 50 = 70, p₂ = 210 − 50 = 160, p₃ = 480 − 50 = 430."
+  },
+  {
+   "sec": 4,
+   "type": "Book: Lamé's theorem",
+   "kind": "num",
+   "prompt": "Lamé's theorem: for a ≥ b > 0, the Euclidean algorithm uses at most 5 times as many divisions as b has decimal digits. What upper bound does it give for gcd(a, 7385) with a ≥ 7385?",
+   "answer": 20,
+   "why": "7385 has 4 decimal digits, so at most 5·4 = 20 divisions."
+  },
+  {
+   "sec": 4,
+   "type": "Book: Lamé's theorem",
+   "kind": "num",
+   "prompt": "How many divisions does the Euclidean algorithm use to compute gcd(144, 89) (count every division, including the last one with remainder 0)?",
+   "answer": 10,
+   "why": "144 = 1·89 + 55, 89 = 1·55 + 34, 55 = 34 + 21, 34 = 21 + 13, 21 = 13 + 8, 13 = 8 + 5, 8 = 5 + 3, 5 = 3 + 2, 3 = 2 + 1, 2 = 2·1 + 0: 10 divisions. Consecutive Fibonacci numbers are the worst case (all quotients 1), which is the idea behind Lamé's bound (here 5·2 = 10 is met exactly)."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Extended binary trees",
+   "kind": "mc",
+   "prompt": "Extended binary trees are defined recursively just like full binary trees, except for one step. What is the basis step?",
+   "choices": [
+    "A single vertex is an extended binary tree",
+    "A root with two leaves is an extended binary tree",
+    "The empty set (empty tree) is an extended binary tree",
+    "Every path is an extended binary tree"
+   ],
+   "answer": 2,
+   "why": "Basis: ∅ is an extended binary tree. Recursive step: T₁·T₂ (new root joined to the roots of the nonempty ones among T₁, T₂). So a subtree may be empty, unlike full binary trees."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Extended binary trees",
+   "kind": "num",
+   "prompt": "How many different extended binary trees have exactly 3 vertices? (Left and right subtrees are distinguished.)",
+   "answer": 5,
+   "why": "Root plus left/right subtrees with i and 2 − i vertices: E(3) = E(0)E(2) + E(1)E(1) + E(2)E(0), with E(0) = E(1) = 1, E(2) = 2. So 2 + 1 + 2 = 5."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Generalized induction on ℕ × ℕ",
+   "kind": "num",
+   "prompt": "Define a(0, 0) = 1, a(m, 0) = a(m − 1, 0) + 2 for m > 0, and a(m, n) = a(m, n − 1) + 2n − 1 for n > 0. Compute a(3, 4).",
+   "answer": 23,
+   "why": "a(m, 0) = 1 + 2m, then adding 1 + 3 + ⋯ + (2n − 1) = n² gives a(m, n) = 1 + 2m + n² (provable by induction over the lexicographic order). a(3, 4) = 1 + 6 + 16 = 23."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Generalized induction on ℕ × ℕ",
+   "kind": "mc",
+   "prompt": "To prove a formula for a(m, n) from the recursion above by induction on ℕ × ℕ with the lexicographic order, the step for (m, n) with n > 0 applies the hypothesis to which pair?",
+   "choices": [
+    "(m − 1, n)",
+    "(m, n − 1)",
+    "(m + 1, n − 1)",
+    "(m − 1, n − 1)"
+   ],
+   "answer": 1,
+   "why": "The rule a(m, n) = a(m, n − 1) + 2n − 1 uses (m, n − 1), which is lexicographically smaller than (m, n) (for n = 0 the rule uses (m − 1, 0)). ℕ × ℕ is well-ordered lexicographically, so assuming the claim for all smaller pairs is valid."
+  },
+  {
+   "sec": 4,
+   "type": "Book: Recursion vs iteration",
+   "kind": "num",
+   "prompt": "With f₀ = f₁ = 1, an iterative loop starts from x = 1, y = 1 and repeats z := x + y; x := y; y := z until y = fₙ. How many additions does it use to compute f₂₀?",
+   "answer": 19,
+   "why": "Each pass makes one addition and moves up one index: from f₁ to f₂₀ takes 19 passes, so n − 1 = 19 additions."
+  },
+  {
+   "sec": 4,
+   "type": "Book: Recursion vs iteration",
+   "kind": "num",
+   "prompt": "The recursive procedure fib(n): if n ≤ 1 return 1, else return fib(n − 1) + fib(n − 2) computes f₂₀ = 10946 (with f₀ = f₁ = 1). How many MORE additions does it use than the 19 of the iterative loop?",
+   "answer": 10926,
+   "why": "Additions A(n) = A(n − 1) + A(n − 2) + 1 with A(0) = A(1) = 0, so A(n) + 1 = fₙ and A(20) = 10945. 10945 − 19 = 10926: recursion recomputes the same values over and over."
+  },
+  {
+   "sec": 4,
+   "type": "Book: Merge sort complexity",
+   "kind": "num",
+   "prompt": "For n = 2ᵐ, merge sort uses at most n·log₂n − n + 1 comparisons (each merge of lists of sizes a and b takes at most a + b − 1). Evaluate this bound for n = 32.",
+   "answer": 129,
+   "why": "32·5 − 32 + 1 = 129. (Level by level: Σₖ 2ᵏ⁻¹(2ᵐ⁻ᵏ⁺¹ − 1) = m·2ᵐ − (2ᵐ − 1).)"
+  },
+  {
+   "sec": 4,
+   "type": "Book: Merge sort complexity",
+   "kind": "mc",
+   "prompt": "What is the worst-case number of comparisons of merge sort on a list of n elements?",
+   "choices": [
+    "O(n log n)",
+    "O(n)",
+    "O(n²)",
+    "O(log n)"
+   ],
+   "answer": 0,
+   "why": "About log₂n levels of merging, each level costing at most n comparisons: O(n log n), the best possible for comparison sorts."
   }
  ],
  "55-I": [
@@ -1436,6 +2451,102 @@
    "prompt": "True or false: (n/2)ⁿ ≤ n! for every n ≥ 1.",
    "answer": false,
    "why": "False. At n = 6: (6/2)⁶ = 729 but 6! = 720. The lecture’s lower bound uses n/3 instead."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Counting functions",
+   "kind": "num",
+   "prompt": "How many functions are there from a 4-element set to a 6-element set?",
+   "answer": 1296,
+   "why": "Each of the 4 domain elements independently picks one of 6 images: 6⁴ = 1296 (product rule)."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Counting functions",
+   "kind": "num",
+   "prompt": "How many functions from a 3-element set to a 5-element set are NOT one-to-one?",
+   "answer": 65,
+   "why": "All functions: 5³ = 125. One-to-one: 5·4·3 = 60. Not one-to-one: 125 − 60 = 65."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Counting loop iterations",
+   "kind": "num",
+   "prompt": "k := 0; for i := 1 to 4: for j := 1 to 5: for l := 1 to 7: k := k + 1. What is k at the end?",
+   "answer": 140,
+   "why": "Nested loops: the innermost line runs once per triple (i, j, l), so by the product rule k = 4·5·7 = 140."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Counting loop iterations",
+   "kind": "num",
+   "prompt": "k := 0; for i := 1 to 4: k := k + 1; then for j := 1 to 5: k := k + 1; then for l := 1 to 7: k := k + 1 (three separate, non-nested loops). What is k at the end?",
+   "answer": 16,
+   "why": "The loops run one after another, never together: sum rule, 4 + 5 + 7 = 16."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Workstations and servers (pigeonhole)",
+   "kind": "num",
+   "prompt": "A lab has 12 workstations and 8 servers; a cable links one workstation to one server and each server serves one workstation at a time. What is the minimum number of cables so that ANY 8 or fewer workstations can use different servers at the same time?",
+   "answer": 40,
+   "why": "Upper: link Wᵢ–Sᵢ for i ≤ 8 and link each of the other 4 workstations to all 8 servers: 8 + 32 = 40. Lower: with ≤ 39 cables some server has ≤ ⌊39/8⌋ = 4 cables, so 8 workstations avoid it and share only 7 servers."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Workstations and servers (pigeonhole)",
+   "kind": "num",
+   "prompt": "Same question with 9 workstations and 6 servers (any 6 or fewer workstations must be able to use different servers simultaneously). Minimum number of cables?",
+   "answer": 24,
+   "why": "6 + 3·6 = 24 works. With 23 or fewer, some server has at most ⌊23/6⌋ = 3 cables, leaving 6 workstations not linked to it that would need 6 of only 5 servers. In general s(w − s + 1) = 6·4."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Consecutive days with exactly k games",
+   "kind": "num",
+   "prompt": "Over 25 days a team plays at least 1 game a day and at most 36 games in total. Let aⱼ = games played on days 1..j. The 50 numbers a₁, …, a₂₅, a₁ + k, …, a₂₅ + k all lie in 1..36 + k. What is the largest k for which pigeonhole forces some aᵢ = aⱼ + k (a run of consecutive days with exactly k games)?",
+   "answer": 13,
+   "why": "The aᵢ are distinct and so are the aⱼ + k, so a repeat must be aᵢ = aⱼ + k. Pigeonhole needs 50 > 36 + k, i.e. k ≤ 13."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Consecutive days with exactly k games",
+   "kind": "tf",
+   "prompt": "True or false: in the 'exactly k games on consecutive days' argument, aᵢ = aⱼ + k with i > j means exactly k games were played on days j + 1 through i.",
+   "answer": true,
+   "why": "aᵢ − aⱼ counts the games on days j + 1, …, i, and it equals k."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Monotone subsequences (Erdős–Szekeres)",
+   "kind": "num",
+   "prompt": "What is the smallest N such that every sequence of N distinct real numbers has a strictly increasing or a strictly decreasing subsequence of length 5?",
+   "answer": 17,
+   "why": "n² + 1 distinct numbers force a monotone subsequence of length n + 1; with n = 4 that is 17. 16 is not enough: 4,3,2,1, 8,7,6,5, 12,11,10,9, 16,15,14,13 has none of length 5."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Monotone subsequences (Erdős–Szekeres)",
+   "kind": "num",
+   "prompt": "The sequence 5, 9, 2, 7, 1, 8, 3, 6, 4, 10 has 10 = 3² + 1 distinct terms. What is the length of its longest strictly increasing subsequence?",
+   "answer": 4,
+   "why": "For example 5, 7, 8, 10 or 2, 3, 6, 10. None has length 5 (checked by the longest-subsequence recursion). The theorem promises a monotone subsequence of length 4."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Ramsey numbers R(m, n)",
+   "kind": "num",
+   "prompt": "R(m, n) is the least number of people guaranteeing m mutual friends or n mutual enemies. What is R(2, 9)?",
+   "answer": 9,
+   "why": "Among 9 people, either some pair are friends (2 mutual friends) or all 9 are mutual enemies. With 8 people who are all enemies, neither happens. So R(2, n) = n."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Ramsey numbers R(m, n)",
+   "kind": "tf",
+   "prompt": "True or false: R(4, 3) = R(3, 4).",
+   "answer": true,
+   "why": "Swap the words 'friends' and 'enemies': a party with no 4 mutual friends and no 3 mutual enemies becomes one with no 3 mutual friends and no 4 mutual enemies. So R(m, n) = R(n, m)."
   }
  ],
  "55-J": [
@@ -1486,6 +2597,22 @@
    "prompt": "How many strings of 5 decimal digits have digit sum 6?",
    "answer": 210,
    "why": "d₁ + ⋯ + d₅ = 6 with dᵢ ≥ 0. Since 6 ≤ 9, the upper bound is automatic. C(6 + 4, 4) = C(10, 4) = 210."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Nested loops and repetition",
+   "kind": "num",
+   "prompt": "k := 0; for i := 1 to 6: for j := 1 to i: for l := 1 to j: k := k + 1. What is k at the end?",
+   "answer": 56,
+   "why": "One increment per triple with 1 ≤ l ≤ j ≤ i ≤ 6, i.e. per choice of 3 numbers from {1..6} with repetition allowed: C(6 + 3 − 1, 3) = C(8, 3) = 56."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Nested loops and repetition",
+   "kind": "num",
+   "prompt": "k := 0; for i := 1 to 10: for j := 1 to i: k := k + 1. What is k at the end?",
+   "answer": 55,
+   "why": "Pairs 1 ≤ j ≤ i ≤ 10 are 2-combinations of {1..10} with repetition: C(10 + 2 − 1, 2) = C(11, 2) = 55 (also 1 + 2 + ⋯ + 10)."
   }
  ],
  "55-K": [
@@ -1666,6 +2793,22 @@
    "prompt": "How many of the integers 1, 2, …, 100 are squarefree?",
    "answer": 61,
    "why": "Non-squarefree numbers ≤ 100 are divisible by 4, 9, 25 or 49: 25 + 11 + 4 + 2 = 42, minus overlaps 36 (2), 100 (1): 42 − 3 = 39. So 100 − 39 = <b>61</b>."
+  },
+  {
+   "sec": 4,
+   "type": "Book: Monte Carlo algorithms",
+   "kind": "num",
+   "prompt": "A Monte Carlo test decides whether a shipment of chips was never inspected. It picks chips at random and tests each one; it answers “not inspected” as soon as it finds a bad chip, and answers “inspected” if all k tested chips are good. In an uninspected shipment each chip is bad with probability 0.05, independently. What is the smallest k for which the probability of wrongly answering “inspected” for an uninspected shipment is below 0.01?",
+   "answer": 90,
+   "why": "A wrong answer needs all k chips good: 0.95<sup>k</sup> &lt; 0.01 ⇔ k &gt; ln 0.01 / ln 0.95 ≈ 89.8. So k = 90 (0.95<sup>89</sup> ≈ 0.0104, 0.95<sup>90</sup> ≈ 0.0099)."
+  },
+  {
+   "sec": 4,
+   "type": "Book: Monte Carlo algorithms",
+   "kind": "num",
+   "prompt": "A probabilistic primality test picks a random base in each round. A composite n passes a single round with probability less than 1/4, and rounds are independent; n is declared prime only if it passes every round. What is the smallest number of rounds that guarantees the probability of declaring a composite number prime is below 10<sup>−6</sup>?",
+   "answer": 10,
+   "why": "Error probability &lt; (1/4)<sup>k</sup>. Need 4<sup>k</sup> ≥ 10<sup>6</sup>: 4<sup>9</sup> = 262144 is too small, 4<sup>10</sup> = 1048576 works. So 10 rounds."
   }
  ],
  "55-L": [
@@ -1740,6 +2883,28 @@
    "prompt": "True or false: the Chebyshev bound for a random poll of n people needs a larger n when the whole population is larger (say a country instead of a city), even if the sample is chosen at random.",
    "answer": false,
    "why": "The bound V(X)/r² = np(1 − p)/r² ≤ n/(4r²) involves only n, p and the error r, never the population size. A random sample of the same size gives the same guarantee for a city or a country."
+  },
+  {
+   "sec": 2,
+   "type": "Book: average-case cost of insertion sort",
+   "kind": "num",
+   "prompt": "Insertion sort is run on a list of 6 distinct numbers in random order. Model: when the i-th element is inserted into the already-sorted first i − 1 elements, it lands in each of the i possible positions with probability 1/i, and landing in position k costs k comparisons. What is the expected total number of comparisons? (a/b)",
+   "answer": "25/2",
+   "why": "X = X<sub>2</sub> + ⋯ + X<sub>6</sub> with E(X<sub>i</sub>) = (1 + ⋯ + i)/i = (i + 1)/2. By linearity E(X) = (3 + 4 + 5 + 6 + 7)/2 = 25/2. (General formula (n² + 3n − 4)/4.)"
+  },
+  {
+   "sec": 2,
+   "type": "Book: average-case cost of insertion sort",
+   "kind": "mc",
+   "prompt": "Same model of insertion sort (inserting the i-th element costs k comparisons, k uniform on 1..i). Which is the expected number of comparisons to sort n distinct elements?",
+   "choices": [
+    "n(n − 1)/4",
+    "(n² + 3n − 4)/4",
+    "n(n + 1)/2",
+    "(n + 1)/2"
+   ],
+   "answer": 1,
+   "why": "E = Σ<sub>i=2..n</sub> (i + 1)/2 = (1/2)(Σ<sub>j=3..n+1</sub> j) = (1/2)((n + 1)(n + 2)/2 − 3) = (n² + 3n − 4)/4, which is Θ(n²). n(n − 1)/4 is the expected number of inversions; (n + 1)/2 is one step."
   }
  ],
  "55-M": [
@@ -1887,6 +3052,67 @@
    ],
    "answer": 3,
    "why": "A root r of multiplicity m contributes rⁿ, n·rⁿ, …, nᵐ⁻¹·rⁿ. For 3 (m = 3): 3ⁿ, n3ⁿ, n²3ⁿ; for −2: (−2)ⁿ, n(−2)ⁿ; for 1: 1ⁿ = 1. The power n³ would need multiplicity 4."
+  },
+  {
+   "sec": 1,
+   "type": "Book: recurrence via “all minus valid”",
+   "kind": "num",
+   "prompt": "Let a<sub>n</sub> be the number of strings of length n over {0, 1, 2} that contain an even number of 2s (zero counts as even). Using a<sub>n</sub> = 2a<sub>n−1</sub> + (3<sup>n−1</sup> − a<sub>n−1</sub>) with a<sub>1</sub> = 2, find a<sub>5</sub>.",
+   "answer": 122,
+   "why": "Append 0 or 1 to a valid string (2a<sub>n−1</sub>), or append 2 to an invalid one (3<sup>n−1</sup> − a<sub>n−1</sub>). So a<sub>n</sub> = a<sub>n−1</sub> + 3<sup>n−1</sup>: 2, 5, 14, 41, 122. Check: (3<sup>5</sup> + 1)/2 = 122."
+  },
+  {
+   "sec": 1,
+   "type": "Book: recurrence via “all minus valid”",
+   "kind": "mc",
+   "prompt": "Let a<sub>n</sub> be the number of strings of n octal digits (0–7) that contain an even number of 7s. Which recurrence holds for n ≥ 2?",
+   "choices": [
+    "a<sub>n</sub> = 7a<sub>n−1</sub> + 8<sup>n−1</sup>",
+    "a<sub>n</sub> = 7a<sub>n−1</sub>",
+    "a<sub>n</sub> = 6a<sub>n−1</sub> + 8<sup>n−1</sup>",
+    "a<sub>n</sub> = 8a<sub>n−1</sub> − 7<sup>n−1</sup>"
+   ],
+   "answer": 2,
+   "why": "Last digit not 7 (7 ways) after a valid string: 7a<sub>n−1</sub>. Last digit 7 after an invalid string: 8<sup>n−1</sup> − a<sub>n−1</sub>. Total 6a<sub>n−1</sub> + 8<sup>n−1</sup> (a<sub>1</sub> = 7, a<sub>2</sub> = 50)."
+  },
+  {
+   "sec": 1,
+   "type": "Book: dynamic programming recurrence",
+   "kind": "num",
+   "prompt": "Talks (start–end, attendance), already sorted by end time: 1: 9–11, 40; 2: 10–12, 30; 3: 11–13, 50; 4: 9–14, 100; 5: 12–15, 45; 6: 13–16, 35. Two talks are compatible if they do not overlap (one may start exactly when the other ends). Let p(j) be the largest i &lt; j with talk i ending by the start of talk j (0 if none). Using T(0) = 0 and T(j) = max(w<sub>j</sub> + T(p(j)), T(j − 1)), find T(6), the largest total attendance of a compatible set of talks.",
+   "answer": 125,
+   "why": "p = 0, 0, 1, 0, 2, 3. T(1) = 40, T(2) = max(30, 40) = 40, T(3) = max(50 + 40, 40) = 90, T(4) = max(100, 90) = 100, T(5) = max(45 + 40, 100) = 100, T(6) = max(35 + 90, 100) = 125 (talks 1, 3, 6)."
+  },
+  {
+   "sec": 1,
+   "type": "Book: dynamic programming recurrence",
+   "kind": "num",
+   "prompt": "Same six talks (1: 9–11, 2: 10–12, 3: 11–13, 4: 9–14, 5: 12–15, 6: 13–16, sorted by end time). What is p(6), the largest index i &lt; 6 such that talk i ends no later than talk 6 starts?",
+   "answer": 3,
+   "why": "Talk 6 starts at 13. Talks 1, 2, 3 end at 11, 12, 13 ≤ 13; talks 4, 5 end at 14, 15. So p(6) = 3."
+  },
+  {
+   "sec": 6,
+   "type": "Book: particular-solution form",
+   "kind": "mc",
+   "prompt": "For a<sub>n</sub> = 4a<sub>n−1</sub> − 4a<sub>n−2</sub> + n·2<sup>n</sup>, which form is guaranteed to contain a particular solution?",
+   "choices": [
+    "(An + B)·2<sup>n</sup>",
+    "An·2<sup>n</sup>",
+    "n(An + B)·2<sup>n</sup>",
+    "n²(An + B)·2<sup>n</sup>",
+    "A·2<sup>n</sup> + Bn"
+   ],
+   "answer": 3,
+   "why": "Characteristic equation r² − 4r + 4 = (r − 2)²: s = 2 is a root of multiplicity m = 2. F(n) = (polynomial of degree 1)·2<sup>n</sup>, so try n<sup>2</sup>(An + B)2<sup>n</sup>."
+  },
+  {
+   "sec": 6,
+   "type": "Book: particular-solution form",
+   "kind": "num",
+   "prompt": "Solve a<sub>n</sub> = a<sub>n−1</sub> + 4n − 1 with a<sub>0</sub> = 2 (note F(n) = (4n − 1)·1<sup>n</sup> and 1 is a characteristic root). Find a<sub>10</sub>.",
+   "answer": 212,
+   "why": "Since 1 is a root (multiplicity 1), try n(An + B): A n² + Bn − A(n−1)² − B(n−1) = 2An − A + B = 4n − 1, so A = 2, B = 1. a<sub>n</sub> = c + 2n² + n, c = a<sub>0</sub> = 2. a<sub>10</sub> = 2 + 200 + 10 = 212."
   }
  ],
  "55-N": [
@@ -1991,6 +3217,38 @@
    ],
    "answer": 1,
    "why": "The rotation permutes the regions lying in exactly r sets in cycles of length n, so n must divide C(n, r) for 1 ≤ r ≤ n − 1. For n = 6, C(6, 2) = 15 is not divisible by 6. (The same argument shows n must be prime.) C(6, 1) = 6 being divisible is no obstruction."
+  },
+  {
+   "sec": 4,
+   "type": "Book: hatcheck probability",
+   "kind": "num",
+   "prompt": "Five people check their hats, and the hats are handed back in a uniformly random order. What is the probability that nobody gets their own hat? (a/b)",
+   "answer": "11/30",
+   "why": "D<sub>5</sub> = 5!(1 − 1 + 1/2 − 1/6 + 1/24 − 1/120) = 60 − 20 + 5 − 1 = 44. Probability 44/120 = 11/30 ≈ 0.367 (close to 1/e)."
+  },
+  {
+   "sec": 4,
+   "type": "Book: hatcheck probability",
+   "kind": "num",
+   "prompt": "Six hats are returned to their six owners in a uniformly random order. What is the probability that exactly one person gets their own hat? (a/b)",
+   "answer": "11/30",
+   "why": "Choose the lucky person (6 ways); the other 5 hats form a derangement: D<sub>5</sub> = 44. Count 6·44 = 264, probability 264/720 = 11/30."
+  },
+  {
+   "sec": 5,
+   "type": "Book: onto functions and identical boxes",
+   "kind": "num",
+   "prompt": "In how many ways can 6 different books be put into 3 identical boxes so that no box is empty?",
+   "answer": 90,
+   "why": "Onto functions to 3 labeled boxes: 3<sup>6</sup> − 3·2<sup>6</sup> + 3·1<sup>6</sup> = 729 − 192 + 3 = 540. The boxes are identical, so divide by 3! = 6: 90 (= S(6, 3))."
+  },
+  {
+   "sec": 5,
+   "type": "Book: onto functions and identical boxes",
+   "kind": "num",
+   "prompt": "In how many ways can 7 different people be split into 4 unlabeled nonempty groups?",
+   "answer": 350,
+   "why": "Onto maps to 4 labeled groups: 4<sup>7</sup> − 4·3<sup>7</sup> + 6·2<sup>7</sup> − 4·1<sup>7</sup> = 16384 − 8748 + 768 − 4 = 8400. Divide by 4! = 24: 350 (= S(7, 4))."
   }
  ],
  "55-O": [
@@ -2106,6 +3364,114 @@
    "prompt": "True or false: every finite totally ordered set is well-ordered.",
    "answer": true,
    "why": "Each nonempty subset is finite, and in a total order a finite nonempty set has a least element (compare elements one at a time)."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Combining relations (∪, ∩, −, ⊕)",
+   "kind": "num",
+   "prompt": "On A = {1, 2, 3, 4} let R₁ = {(a, b) : a &lt; b} and R₂ = {(a, b) : a divides b}. How many ordered pairs are in R₁ ⊕ R₂ (pairs in exactly one of the two relations)?",
+   "answer": 6,
+   "why": "R₁ has C(4,2) = 6 pairs. R₂ = {(1,1),(1,2),(1,3),(1,4),(2,2),(2,4),(3,3),(4,4)} has 8. Common pairs (a &lt; b and a | b): (1,2),(1,3),(1,4),(2,4), so |R₁ ∩ R₂| = 4. |R₁ ⊕ R₂| = 6 + 8 − 2·4 = 6."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Combining relations (∪, ∩, −, ⊕)",
+   "kind": "mc",
+   "prompt": "On ℝ let R₁ = {(x, y) : x ≤ y} and R₂ = {(x, y) : x ≥ y}. Which relation is R₁ ⊕ R₂ (symmetric difference)?",
+   "choices": [
+    "{(x, y) : x = y}",
+    "∅",
+    "{(x, y) : x &lt; y}",
+    "{(x, y) : x ≠ y}",
+    "ℝ × ℝ"
+   ],
+   "answer": 3,
+   "why": "R₁ ∪ R₂ = ℝ × ℝ (any two reals compare), R₁ ∩ R₂ = {(x, y) : x = y}. The symmetric difference is the union minus the intersection: all pairs with x ≠ y."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Combining relations (∪, ∩, −, ⊕)",
+   "kind": "tf",
+   "prompt": "True or false: if R and S are antisymmetric relations on A, then R ∪ S is antisymmetric.",
+   "answer": false,
+   "why": "Counterexample on {1, 2}: R = {(1, 2)} and S = {(2, 1)} are each antisymmetric, but R ∪ S contains both (1, 2) and (2, 1) with 1 ≠ 2. (Intersections of antisymmetric relations, by contrast, stay antisymmetric.)"
+  },
+  {
+   "sec": 4,
+   "type": "Book: Strings equal in their first n characters (Rₙ)",
+   "kind": "num",
+   "prompt": "On the set of ALL bit strings (any length, including the empty string) define s R₄ t iff s = t, or both s and t have length ≥ 4 and agree in their first 4 bits. This is an equivalence relation. How many equivalence classes does it have?",
+   "answer": 31,
+   "why": "A string of length &lt; 4 is related only to itself: 1 + 2 + 4 + 8 = 15 singleton classes (lengths 0–3). Every string of length ≥ 4 lies in the class of its first 4 bits: 2⁴ = 16 classes. Total 15 + 16 = 31."
+  },
+  {
+   "sec": 4,
+   "type": "Book: Strings equal in their first n characters (Rₙ)",
+   "kind": "num",
+   "prompt": "On the bit strings of length at most 6, let s R₃ t iff s = t, or both have length ≥ 3 and agree in their first 3 bits. How many strings are in the equivalence class of 0110?",
+   "answer": 15,
+   "why": "[0110] = all strings of length 3 to 6 that begin with 011. A string of length L has L − 3 free bits: 1 + 2 + 4 + 8 = 15."
+  },
+  {
+   "sec": 6,
+   "type": "Book: Principle of well-ordered induction",
+   "kind": "tf",
+   "prompt": "True or false: a proof by well-ordered induction on a well-ordered set (S, ≼) needs a separate basis step, in addition to the step “if P(x) holds for all x ≺ y, then P(y) holds”.",
+   "answer": false,
+   "why": "No basis step is needed. For the least element x₀ there is no x ≺ x₀, so the hypothesis “P(x) for all x ≺ x₀” is vacuously true and the inductive step itself gives P(x₀)."
+  },
+  {
+   "sec": 6,
+   "type": "Book: Principle of well-ordered induction",
+   "kind": "mc",
+   "prompt": "Proof of the principle of well-ordered induction: suppose P(y) is false for some y ∈ S and let A = {x ∈ S : P(x) is false}. Which step finishes the proof?",
+   "choices": [
+    "A is finite, so it has a maximal element, which contradicts the inductive step",
+    "A has a least element a; P(x) holds for every x ≺ a, so the inductive step gives P(a), a contradiction",
+    "S has a least element x₀, and P(x₀) is false, a contradiction",
+    "A is a chain, so it is totally ordered, which contradicts antisymmetry"
+   ],
+   "answer": 1,
+   "why": "Because S is well-ordered, the nonempty set A has a least element a. Every x ≺ a is outside A, so P(x) is true for all x ≺ a; the inductive step then forces P(a) true, contradicting a ∈ A."
+  },
+  {
+   "sec": 7,
+   "type": "Book: Covering relation (poset from its Hasse diagram)",
+   "kind": "num",
+   "prompt": "A poset on {a, b, c, d, e} has Hasse diagram with edges a–b, a–c, b–d, c–d, d–e (in each edge the first element is the lower one). The partial order is the reflexive transitive closure of these covers. How many ordered pairs (x, y) satisfy x ≼ y?",
+   "answer": 14,
+   "why": "5 pairs (x, x). Strictly above a: b, c, d, e (4). Above b: d, e (2). Above c: d, e (2). Above d: e (1). b and c are incomparable. Total 5 + 4 + 2 + 2 + 1 = 14."
+  },
+  {
+   "sec": 7,
+   "type": "Book: Covering relation (poset from its Hasse diagram)",
+   "kind": "num",
+   "prompt": "How many ordered pairs (A, B) belong to the partial order ⊆ on P({1, 2, 3, 4}) (that is, A ⊆ B)? (Its Hasse diagram has only 32 edges, but the relation has many more pairs.)",
+   "answer": 81,
+   "why": "Each of the 4 elements is in neither set, in B only, or in both (it cannot be in A but not B): 3⁴ = 81 pairs. The 32 Hasse edges are only the covers (B has exactly one more element than A); transitivity and reflexivity supply the rest."
+  },
+  {
+   "sec": 7,
+   "type": "Book: Product order and the lattice model of information flow",
+   "kind": "num",
+   "prompt": "Security classes are pairs (A, C) with authority level A ∈ {0, 1, 2, 3} and category C ⊆ {x, y, z}, ordered by (A₁, C₁) ≼ (A₂, C₂) iff A₁ ≤ A₂ and C₁ ⊆ C₂. Information may flow from one class to another iff the first is ≼ the second. Into how many classes (including itself) may information flow from (1, {x})?",
+   "answer": 12,
+   "why": "We need A ≥ 1 (3 choices: 1, 2, 3) and C ⊇ {x} (C = {x} ∪ any subset of {y, z}: 4 choices). 3 · 4 = 12."
+  },
+  {
+   "sec": 7,
+   "type": "Book: Product order and the lattice model of information flow",
+   "kind": "mc",
+   "prompt": "In the security-class poset (A₁, C₁) ≼ (A₂, C₂) iff A₁ ≤ A₂ and C₁ ⊆ C₂ (levels 0–3, categories ⊆ {x, y, z}), what is the least upper bound of (2, {x, y}) and (3, {y, z})?",
+   "choices": [
+    "(3, {y})",
+    "(2, {x, y, z})",
+    "(3, {x, y, z})",
+    "There is none: the two classes are incomparable",
+    "(2, {y})"
+   ],
+   "answer": 2,
+   "why": "An upper bound needs level ≥ max(2, 3) = 3 and category ⊇ {x, y} ∪ {y, z} = {x, y, z}; the smallest such is (3, {x, y, z}). Incomparable elements can still have a lub; this is why the poset is a lattice (glb here is (2, {y}))."
   }
  ],
  "55-P": [
@@ -2196,6 +3562,176 @@
    "prompt": "True or false: K₃,₅ has a Hamilton circuit.",
    "answer": false,
    "why": "A circuit in a bipartite graph alternates sides, so it uses equally many vertices from each side. A Hamilton circuit would need 3 = 5."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Graph models (mixed graphs, tournaments)",
+   "kind": "mc",
+   "prompt": "A town’s street map has some one-way streets and some two-way streets, with at most one street between any two intersections. Following Rosen’s Table 1, which kind of graph models it?",
+   "choices": [
+    "Simple graph",
+    "Directed multigraph",
+    "Pseudograph",
+    "Mixed graph"
+   ],
+   "answer": 3,
+   "why": "Two-way streets need undirected edges and one-way streets need directed edges. A graph with both kinds of edges is a mixed graph."
+  },
+  {
+   "sec": 1,
+   "type": "Book: Graph models (mixed graphs, tournaments)",
+   "kind": "num",
+   "prompt": "A round-robin tournament (every pair of teams plays once, no ties) is modelled by a simple directed graph with an edge a → b when a beats b. With 6 teams, five of the teams have 5, 3, 3, 2 and 1 wins. How many wins does the sixth team have?",
+   "answer": 1,
+   "why": "Each game is one directed edge, so there are C(6, 2) = 15 edges, and the out-degrees (wins) sum to 15. 15 − (5 + 3 + 3 + 2 + 1) = 1."
+  },
+  {
+   "sec": 1,
+   "type": "Book: Graph models (mixed graphs, tournaments)",
+   "kind": "num",
+   "prompt": "How many directed edges does the graph of a round-robin tournament with 9 teams have?",
+   "answer": 36,
+   "why": "One edge per game, and every pair of teams plays exactly once: C(9, 2) = 36."
+  },
+  {
+   "sec": 1,
+   "type": "Book: Degree and neighbourhood with loops and multiple edges",
+   "kind": "num",
+   "prompt": "A pseudograph on {a, b, c} has two loops at a, three parallel edges between a and b, one edge between b and c, and one loop at c. What is deg(a)?",
+   "answer": 7,
+   "why": "Each loop adds 2 to the degree: 2 · 2 = 4. Each of the three a–b edges adds 1: total 4 + 3 = 7."
+  },
+  {
+   "sec": 1,
+   "type": "Book: Degree and neighbourhood with loops and multiple edges",
+   "kind": "tf",
+   "prompt": "True or false: in a pseudograph, a vertex v belongs to its own neighbourhood N(v) exactly when there is a loop at v.",
+   "answer": true,
+   "why": "N(v) is the set of vertices adjacent to v, and v is adjacent to itself exactly when some edge (a loop) has v as both endpoints. In a simple graph this never happens."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Mesh networks",
+   "kind": "num",
+   "prompt": "A mesh network of 25 processors P(i, j), 0 ≤ i, j ≤ 4, links P(i, j) to P(i ± 1, j) and P(i, j ± 1) when these exist. How many links (edges) does it have?",
+   "answer": 40,
+   "why": "Each of the 5 rows has 4 horizontal links and each of the 5 columns has 4 vertical links: 5·4 + 5·4 = 40. (For an m × m mesh: 2m(m − 1).)"
+  },
+  {
+   "sec": 2,
+   "type": "Book: Mesh networks",
+   "kind": "num",
+   "prompt": "In the 6 × 6 mesh network (36 processors, each linked to its horizontal and vertical neighbours), how many processors have exactly 3 neighbours?",
+   "answer": 16,
+   "why": "Corner processors have 2 neighbours, interior ones 4, and boundary non-corner processors 3. Each side has 6 − 2 = 4 such processors: 4 · 4 = 16."
+  },
+  {
+   "sec": 4,
+   "type": "Book: Proof of Hall’s theorem (⇐ by strong induction)",
+   "kind": "mc",
+   "prompt": "In the strong-induction proof that Hall’s condition gives a complete matching from V₁, the inductive step splits into two cases. Case 2: some nonempty proper subset A ⊊ V₁ has exactly |N(A)| = |A|. What does the proof do?",
+   "choices": [
+    "Match one vertex of A arbitrarily, delete it and its partner, and apply induction to the rest",
+    "Use induction to match A into N(A), check that Hall’s condition still holds for V₁ − A in the graph with V₂ − N(A), and match that part by induction too",
+    "Conclude that Hall’s condition fails, so no complete matching exists",
+    "Add a new vertex to V₂ so that the case reduces to Case 1"
+   ],
+   "answer": 1,
+   "why": "A is smaller than V₁, so by induction it matches into N(A). For B ⊆ V₁ − A, |N(A ∪ B)| ≥ |A| + |B| and |N(A)| = |A| give |N(B) − N(A)| ≥ |B|, so the remaining graph satisfies Hall’s condition and matches by induction. The two matchings combine."
+  },
+  {
+   "sec": 4,
+   "type": "Book: Proof of Hall’s theorem (⇐ by strong induction)",
+   "kind": "mc",
+   "prompt": "Case 1 of the proof: every nonempty proper subset A ⊊ V₁ has |N(A)| ≥ |A| + 1. The proof matches any u ∈ V₁ to a neighbour v and deletes u and v. Why does the smaller graph still satisfy Hall’s condition?",
+   "choices": [
+    "Because removing v lowers each |N(A)| by at most 1, and |N(A)| ≥ |A| + 1 held before",
+    "Because u had degree at least 2",
+    "Because the smaller graph is regular",
+    "Because every vertex of V₂ has degree at most 1"
+   ],
+   "answer": 0,
+   "why": "For A ⊆ V₁ − {u}, its new neighbourhood is N(A) − {v}, which has at least |N(A)| − 1 ≥ |A| elements. So induction applies and gives a complete matching, to which the edge uv is added."
+  },
+  {
+   "sec": 6,
+   "type": "Book: Edge contraction",
+   "kind": "num",
+   "prompt": "Contract one rim edge {u, v} of the wheel W₅ (merge u and v into one vertex w, keeping a single edge from w to each former neighbour of u or v). How many edges does the resulting simple graph have?",
+   "answer": 8,
+   "why": "W₅ has 10 edges. The contracted edge disappears, and the hub is a common neighbour of u and v, so its two spokes merge into one: 10 − 1 − 1 = 8. In general |E′| = |E| − 1 − |N(u) ∩ N(v)|."
+  },
+  {
+   "sec": 6,
+   "type": "Book: Edge contraction",
+   "kind": "num",
+   "prompt": "Contract one edge of the complete graph K₅. How many edges does the result have?",
+   "answer": 6,
+   "why": "The endpoints u, v have 3 common neighbours, so 10 − 1 − 3 = 6 edges remain. The result is K₄ (4 vertices, all adjacent)."
+  },
+  {
+   "sec": 7,
+   "type": "Book: Adjacency matrix of a pseudograph",
+   "kind": "num",
+   "prompt": "An undirected pseudograph on v₁, v₂, v₃ has adjacency matrix with rows (1, 2, 0), (2, 0, 1), (0, 1, 2) (entry (i, j) = number of edges between vᵢ and vⱼ; a loop counts 1 on the diagonal). How many edges does it have?",
+   "answer": 6,
+   "why": "Diagonal entries count loops: 1 + 0 + 2 = 3. Each non-loop edge appears twice (entries (i, j) and (j, i)), so count only above the diagonal: 2 + 0 + 1 = 3. Total 6."
+  },
+  {
+   "sec": 7,
+   "type": "Book: Adjacency matrix of a pseudograph",
+   "kind": "num",
+   "prompt": "For the pseudograph with adjacency matrix rows (1, 2, 0), (2, 0, 1), (0, 1, 2), what is deg(v₃)?",
+   "answer": 5,
+   "why": "v₃ has 2 loops (each adds 2 to the degree) and 1 edge to v₂: 2·2 + 1 = 5. Note the row sum (3) is NOT the degree when there are loops."
+  },
+  {
+   "sec": 9,
+   "type": "Book: Distance (shortest path length)",
+   "kind": "num",
+   "prompt": "In the 4-cube Q₄, what is the length of a shortest path from 0000 to 1011?",
+   "answer": 3,
+   "why": "Each edge flips one bit, and 0000 and 1011 differ in 3 bits, so at least 3 steps are needed; flipping those bits one at a time gives a path of length 3."
+  },
+  {
+   "sec": 10,
+   "type": "Book: Distance (shortest path length)",
+   "kind": "num",
+   "prompt": "A directed graph on {1, …, 5} has edges 1→2, 2→3, 3→1, 3→4, 4→5, 5→2, with adjacency matrix A. What is the smallest r ≥ 1 with (Aʳ)₅₁ > 0, i.e. the length of a shortest path from 5 to 1?",
+   "answer": 3,
+   "why": "(Aʳ)₅₁ counts paths of length r from 5 to 1. From 5 the only edge goes to 2, then 3, then 1: 5→2→3→1 has length 3, and no shorter path exists (after 1 step only 2 is reached, after 2 steps only 3)."
+  },
+  {
+   "sec": 9,
+   "type": "Book: k-connected graphs, vertex and edge cuts",
+   "kind": "num",
+   "prompt": "A graph is k-connected if κ(G) ≥ k. What is the largest k for which the complete bipartite graph K₃,₅ is k-connected?",
+   "answer": 3,
+   "why": "Removing the 3 vertices of the small side leaves 5 isolated vertices, so that set is a vertex cut: κ ≤ 3. Removing any 2 vertices leaves at least one vertex on the small side joined to every remaining vertex on the big side, so the rest stays connected. κ(K₃,₅) = 3."
+  },
+  {
+   "sec": 9,
+   "type": "Book: k-connected graphs, vertex and edge cuts",
+   "kind": "tf",
+   "prompt": "True or false: K₂ (a single edge) is 2-connected.",
+   "answer": false,
+   "why": "κ(K₂) = 1: removing one vertex leaves a single vertex. 2-connected needs κ ≥ 2 (nonseparable with at least 3 vertices); K₂ is only 1-connected."
+  },
+  {
+   "sec": 11,
+   "type": "Book: Hamilton circuits: degree-2 vertices force edges",
+   "kind": "tf",
+   "prompt": "G has vertices x, y, a, b, c, d and edges xa, ay, xb, by, xc, cd, dy, xy. G has no cut vertex and is not bipartite (x, y, a is a triangle). True or false: G has a Hamilton circuit.",
+   "answer": false,
+   "why": "a, b, c, d have degree 2, so both edges at each of them must be in any Hamilton circuit. That forces xa, xb and xc, three circuit edges at x, but a Hamilton circuit uses exactly 2 edges at each vertex. So there is none."
+  },
+  {
+   "sec": 11,
+   "type": "Book: Hamilton circuits: degree-2 vertices force edges",
+   "kind": "tf",
+   "prompt": "Same graph: vertices x, y, a, b, c, d and edges xa, ay, xb, by, xc, cd, dy, xy. True or false: G has a Hamilton path.",
+   "answer": true,
+   "why": "a, x, b, y, d, c uses edges ax, xb, by, yd, dc and visits all 6 vertices once. The degree-2 forcing rule only applies to circuits; a path may end at a degree-2 vertex."
   }
  ]
 }
