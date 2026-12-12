@@ -110,6 +110,467 @@
    ],
    "answer": 0,
    "why": "<code>new int[4][]</code> creates only the outer array; its four slots are references that default to null. Printing m[0] prints null, and m[0][0] dereferences null: NullPointerException at runtime. (Verified by running.)"
+  },
+  {
+   "sec": 0,
+   "type": "Book: Java 25 compact main and IO.print",
+   "kind": "text",
+   "prompt": "In Java 25 a source file may contain just a <code>void main()</code> with no enclosing class, and <code>IO.print</code> prints <i>without</i> a newline while <code>IO.println</code> adds one. What does this whole file print?<br><code>void main() {<br>  int k = 3;<br>  while (k &lt; 9) {<br>    IO.print(k + \" \");<br>    k = k + 2;<br>  }<br>  IO.println(\"end\");<br>}</code>",
+   "answer": [
+    "3 5 7 end",
+    "3 5 7  end"
+   ],
+   "why": "k takes the values 3, 5, 7 (9 fails k &lt; 9). Each <code>IO.print(k + \" \")</code> prints the number and a space on the same line, so the line reads 3 5 7 and then <code>IO.println(\"end\")</code> finishes it: <code>3 5 7 end</code>. (Verified by running.)"
+  },
+  {
+   "sec": 0,
+   "type": "Book: Java 25 compact main and IO.print",
+   "kind": "mc",
+   "prompt": "Which file is a complete, valid Java 25 program (no class declared) that prints hi?",
+   "choices": [
+    "<code>void main() { IO.println(\"hi\"); }</code>",
+    "<code>main() { IO.println(\"hi\"); }</code>",
+    "<code>void main() { IO.println(\"hi\") }</code>",
+    "<code>void main() IO.println(\"hi\");</code>"
+   ],
+   "answer": 0,
+   "why": "Java 25 allows a bare <code>void main()</code>, but the usual rules still apply: every method needs a return type (<code>main()</code> alone gives “return type required”), every statement ends in a semicolon (“';' expected”), and a method body needs curly braces. Only <code>void main() { IO.println(\"hi\"); }</code> compiles and prints hi. (Verified by running.)"
+  },
+  {
+   "sec": 0,
+   "type": "Book: Static typing trade-offs",
+   "kind": "mc",
+   "prompt": "Which of these is <b>not</b> one of the advantages of static typing?",
+   "choices": [
+    "Code is shorter and one method automatically works for every type",
+    "Type errors are caught by the compiler before the program runs",
+    "People running your compiled program never hit a type error",
+    "Declared types make code easier to read and reason about"
+   ],
+   "answer": 0,
+   "why": "Static typing catches type errors at compile time, protects end users from type errors, documents what each variable holds, and avoids runtime type checks. Its costs are the opposite of “shorter and works for every type”: code is <i>more</i> verbose and <i>less</i> general (a method written for ints does not work for Strings)."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Static typing trade-offs",
+   "kind": "mc",
+   "prompt": "You wrote <code>static int bigger(int a, int b)</code>. Now you also want the bigger of two Strings (by <code>compareTo</code>). With only what we know so far (no generics), what do you have to do?",
+   "choices": [
+    "Nothing: Java figures out parameter types at runtime",
+    "Call <code>bigger</code> and ignore the compile warning",
+    "Nothing: <code>bigger(\"ox\", \"yak\")</code> works because Java converts the Strings",
+    "Write a second method whose parameters and return type are <code>String</code>"
+   ],
+   "answer": 3,
+   "why": "Every parameter has a fixed declared type, so <code>bigger(\"ox\", \"yak\")</code> is a compile error. Without generics you must write another copy of the method for Strings. This is the “less generalizable / more verbose” cost of static typing."
+  },
+  {
+   "sec": 0,
+   "type": "Book: + with a String and compile-time types",
+   "kind": "text",
+   "prompt": "What two lines does this print? Answer as <i>line1, line2</i>.<br><code>System.out.println(4 + \"6\");<br>System.out.println(4 + 6);</code>",
+   "answer": [
+    "46, 10",
+    "46,10",
+    "46 10"
+   ],
+   "why": "In <code>4 + \"6\"</code> one operand is a String, so + means concatenation: \"46\". In <code>4 + 6</code> both are ints, so it is addition: 10. (Verified by running.)"
+  },
+  {
+   "sec": 0,
+   "type": "Book: + with a String and compile-time types",
+   "kind": "mc",
+   "prompt": "Exactly one of these lines fails to compile. Which?",
+   "choices": [
+    "<code>int h = 4 + \"cat\";</code>",
+    "<code>String t = \"cat\" + 4.5;</code>",
+    "<code>System.out.println(4 + \"cat\");</code>",
+    "<code>String s = 4 + \"cat\";</code>"
+   ],
+   "answer": 0,
+   "why": "<code>4 + \"cat\"</code> is the String \"4cat\". Storing a String into an <code>int</code> variable is a type error found by the compiler: “incompatible types: String cannot be converted to int”. The other lines store or print a String, which is fine (\"cat\" + 4.5 is \"cat4.5\"). (Verified by running.)"
+  },
+  {
+   "sec": 0,
+   "type": "Book: Method declarations",
+   "kind": "mc",
+   "prompt": "What happens when this class is compiled?<br><code>public class M {<br>  static larger(int x, int y) {<br>    if (x > y) { return x; }<br>    return y;<br>  }<br>}</code>",
+   "choices": [
+    "It compiles; the return type defaults to int",
+    "Compile error: return type required",
+    "It compiles, but calling larger throws an exception",
+    "It compiles; the method is treated as void"
+   ],
+   "answer": 1,
+   "why": "Every Java method (other than a constructor) must declare its return type. javac reports “invalid method declaration; return type required”. There is no default. (Verified by running.)"
+  },
+  {
+   "sec": 0,
+   "type": "Book: Method declarations",
+   "kind": "mc",
+   "prompt": "Python's <code>def lo_hi(a, b): return min(a, b), max(a, b)</code> returns two values. Which statement about Java methods is correct?",
+   "choices": [
+    "A <code>void</code> method returns the value of its last expression",
+    "A Java method returns at most one value; to hand back two numbers you return one object or array that holds them",
+    "<code>return a, b;</code> returns two values if the return type is <code>int, int</code>",
+    "Parameter types may be left out as long as the return type is given"
+   ],
+   "answer": 1,
+   "why": "Java methods have exactly one declared return type and return a single value (or nothing, for <code>void</code>). Every parameter needs a type. To return two numbers you package them, e.g. in an <code>int[]</code> of length 2."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Comments and Javadoc",
+   "kind": "text",
+   "prompt": "A Javadoc comment (the kind the javadoc tool turns into HTML documentation) is a block comment that begins with which three characters?",
+   "answer": [
+    "/**"
+   ],
+   "why": "Line comments start with <code>//</code>, block comments use <code>/* … */</code>, and a Javadoc comment is a block comment with an extra asterisk: <code>/** … */</code>, placed right before a method or class."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Comments and Javadoc",
+   "kind": "mc",
+   "prompt": "Which of these is <b>not</b> a legal comment in Java?",
+   "choices": [
+    "<code>/** note */</code>",
+    "<code># note</code>",
+    "<code>// note</code>",
+    "<code>/* note */</code>"
+   ],
+   "answer": 1,
+   "why": "Java comments are <code>//</code> (to end of line), <code>/* … */</code> (block) and <code>/** … */</code> (Javadoc block). <code>#</code> is Python's comment; javac reports “illegal character: '#'”. (Verified by running.)"
+  },
+  {
+   "sec": 0,
+   "type": "Book: javac and java workflow",
+   "kind": "text",
+   "prompt": "Robot.java contains a class Robot with a main method. Type the terminal command that compiles it.",
+   "answer": [
+    "javac Robot.java",
+    "$ javac Robot.java"
+   ],
+   "why": "Compilation is done by <code>javac</code> on the source file: <code>javac Robot.java</code>. This creates Robot.class; running is a separate step, <code>java Robot</code>."
+  },
+  {
+   "sec": 0,
+   "type": "Book: javac and java workflow",
+   "kind": "mc",
+   "prompt": "After <code>javac Robot.java</code> succeeds, which file appears, and which command runs the program?",
+   "choices": [
+    "Robot.exe; <code>./Robot.exe</code>",
+    "Robot.class; <code>javac Robot</code>",
+    "Robot.o; <code>java Robot.o</code>",
+    "Robot.class; <code>java Robot</code>"
+   ],
+   "answer": 3,
+   "why": "Java has two steps: <code>javac</code> compiles Robot.java into the bytecode file Robot.class, and the <code>java</code> command (the interpreter) runs it, given the class name without an extension: <code>java Robot</code>."
+  },
+  {
+   "sec": 0,
+   "type": "Book: javac and java workflow",
+   "kind": "mc",
+   "prompt": "Which is <b>not</b> a reason for distributing compiled .class files rather than .java files?",
+   "choices": [
+    ".class files have already passed the compiler's type checks",
+    ".class files are more efficient to execute",
+    "Shipping .class files does not hand out the readable source code",
+    "Users can open .class files and edit the code to fix bugs"
+   ],
+   "answer": 3,
+   "why": ".class files are type-checked (so users never meet type errors), efficient to run, and hide the source (protecting intellectual property). They are compiled bytecode, not meant to be edited by users."
+  },
+  {
+   "sec": 0,
+   "type": "Book: main method and client classes",
+   "kind": "mc",
+   "prompt": "Cat.java is <code>public class Cat { public static void meow() { System.out.println(\"meow\"); } }</code>. You run <code>javac Cat.java</code> and then <code>java Cat</code>. What happens?",
+   "choices": [
+    "It compiles and runs, printing nothing",
+    "javac reports a compile error because there is no main",
+    "It compiles, but <code>java Cat</code> stops with “Main method not found in class Cat”",
+    "It prints meow"
+   ],
+   "answer": 2,
+   "why": "A class without main is perfectly legal and compiles; it just describes what a Cat can do. Running it needs an entry point, so <code>java Cat</code> reports “Error: Main method not found in class Cat”. To run meow you add a main to Cat or write another class whose main calls <code>Cat.meow()</code>. (Verified by running.)"
+  },
+  {
+   "sec": 0,
+   "type": "Book: main method and client classes",
+   "kind": "text",
+   "prompt": "CatLauncher has a main that calls <code>Cat.meow()</code>. A class that uses another class like this is called a ______ of that class (one word).",
+   "answer": [
+    "client",
+    "a client"
+   ],
+   "why": "A class that uses another class is a <i>client</i> of it: CatLauncher is a client of Cat. Putting main in Cat itself or in a separate client class are both fine designs."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Command-line arguments",
+   "kind": "text",
+   "prompt": "<code>public class ArgsDemo {<br>  public static void main(String[] args) {<br>    System.out.println(args.length + \" \" + args[1]);<br>  }<br>}</code><br>What does <code>java ArgsDemo red green blue</code> print?",
+   "answer": [
+    "3 green"
+   ],
+   "why": "The words after the class name become the String array <code>args</code> = {\"red\", \"green\", \"blue\"}. Its length is 3 and args[1] is \"green\" (index 0 is \"red\"). Printed: 3 green. (Verified by running.)"
+  },
+  {
+   "sec": 3,
+   "type": "Book: Command-line arguments",
+   "kind": "mc",
+   "prompt": "Same ArgsDemo. What happens with <code>java ArgsDemo</code> (no words after the class name)?",
+   "choices": [
+    "NullPointerException",
+    "It does not compile",
+    "It prints <code>0 null</code>",
+    "ArrayIndexOutOfBoundsException"
+   ],
+   "answer": 3,
+   "why": "With no command-line words, args is an empty array (length 0), not null. Reading args[1] is out of bounds, so the program throws ArrayIndexOutOfBoundsException. It compiles fine: bounds are only checked at runtime. (Verified by running.)"
+  },
+  {
+   "sec": 0,
+   "type": "Book: List is abstract: pick an implementation",
+   "kind": "mc",
+   "prompt": "What happens when this is compiled?<br><code>import java.util.List;<br>public class L1 {<br>  public static void main(String[] a) {<br>    List lst = new List();<br>  }<br>}</code>",
+   "choices": [
+    "Compile error: List is abstract; cannot be instantiated",
+    "Compile error: cannot find symbol List",
+    "It compiles but throws NullPointerException",
+    "It compiles and makes an empty list"
+   ],
+   "answer": 0,
+   "why": "<code>java.util.List</code> is an abstract data type: it only promises operations. You cannot <code>new</code> it; you must pick a concrete implementation such as <code>new ArrayList()</code> or <code>new LinkedList()</code>. (Without the import you would get “cannot find symbol” instead.) (Verified by running.)"
+  },
+  {
+   "sec": 0,
+   "type": "Book: List is abstract: pick an implementation",
+   "kind": "mc",
+   "prompt": "The file has <b>no import statements</b>. Which declaration compiles?",
+   "choices": [
+    "<code>List&lt;String> L = new ArrayList&lt;>();</code>",
+    "<code>java.util.List&lt;String> L = new java.util.ArrayList&lt;>();</code>",
+    "<code>java.util.List&lt;String> L = new ArrayList&lt;>();</code>",
+    "<code>List&lt;String> L = new java.util.ArrayList&lt;>();</code>"
+   ],
+   "answer": 1,
+   "why": "An import only lets you use a short name. Without one, every use must be the full canonical name, <code>java.util.List</code> and <code>java.util.ArrayList</code>. Any short name left over is “cannot find symbol”. (Verified by running.)"
+  },
+  {
+   "sec": 0,
+   "type": "Book: Generic type arguments on lists",
+   "kind": "mc",
+   "prompt": "Old-style code (no angle brackets):<br><code>List lst = new ArrayList();<br>lst.add(\"a\");<br>String x = lst.get(0);</code><br>What happens?",
+   "choices": [
+    "NullPointerException at runtime",
+    "x is \"a\"",
+    "Compile error: Object cannot be converted to String",
+    "ClassCastException at runtime"
+   ],
+   "answer": 2,
+   "why": "A list without a type argument stores <code>Object</code>s, so <code>get</code> has static type Object. Assigning an Object to a String variable is a compile error. Declaring <code>List&lt;String> lst = new ArrayList&lt;>();</code> fixes it. (Verified by running.)"
+  },
+  {
+   "sec": 0,
+   "type": "Book: Generic type arguments on lists",
+   "kind": "mc",
+   "prompt": "<code>List&lt;String> lst = new ArrayList&lt;>();<br>lst.add(\"a\");<br>lst.add(7);</code><br>What happens?",
+   "choices": [
+    "Compile error on <code>lst.add(7)</code>",
+    "Exception at runtime on <code>lst.add(7)</code>",
+    "The list holds a and 7",
+    "7 is converted, the list holds a and \"7\""
+   ],
+   "answer": 0,
+   "why": "A <code>List&lt;String></code> may hold only Strings, and the compiler enforces it: adding an int is “incompatible types: int cannot be converted to String”. Rule of thumb: give the type when declaring (<code>List&lt;String></code>) and use empty <code>&lt;></code> when instantiating. (Verified by running.)"
+  },
+  {
+   "sec": 5,
+   "type": "Book: Abstract data type vs implementation",
+   "kind": "mc",
+   "prompt": "In <code>List&lt;Integer> L = new LinkedList&lt;>();</code>, which is the abstract data type and which is the concrete implementation?",
+   "choices": [
+    "LinkedList is the abstract data type; List is a concrete implementation",
+    "Both are abstract data types",
+    "Both are concrete implementations",
+    "List is the abstract data type; LinkedList is a concrete implementation"
+   ],
+   "answer": 3,
+   "why": "List only promises a set of operations (add, get, size, …). LinkedList and ArrayList are concrete implementations that provide them, with different inner workings but the same behavior seen from above the abstraction barrier."
+  },
+  {
+   "sec": 5,
+   "type": "Book: Abstract data type vs implementation",
+   "kind": "mc",
+   "prompt": "Why does Java provide both ArrayList and LinkedList, if both behave the same as a List?",
+   "choices": [
+    "They differ in speed: e.g. removing the front item is fast in a LinkedList and slow in an ArrayList",
+    "ArrayList can only hold Strings",
+    "Only LinkedList supports get(i)",
+    "The same sequence of List calls gives different contents in the two"
+   ],
+   "answer": 0,
+   "why": "The two reasons for multiple implementations are performance (each is fast at different operations; removing the front of an array-based list shifts every item) and extra operations beyond the basic List ones (e.g. Stack adds push and pop). The contents after any sequence of List calls are identical."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Array creation syntax",
+   "kind": "mc",
+   "prompt": "Exactly one line fails to compile. Which?",
+   "choices": [
+    "<code>int[] d; d = {1, 2};</code>",
+    "<code>int[] a = new int[3];</code>",
+    "<code>int[] b = new int[]{1, 2};</code>",
+    "<code>int[] c = {1, 2};</code>"
+   ],
+   "answer": 0,
+   "why": "The short form <code>{1, 2}</code> without <code>new int[]</code> is only allowed in the same statement that declares the variable. Assigning it later needs <code>d = new int[]{1, 2};</code>. (Verified by running.)"
+  },
+  {
+   "sec": 3,
+   "type": "Book: Array creation syntax",
+   "kind": "num",
+   "prompt": "What does this print?<br><code>int[] y;<br>y = new int[]{4, 5, 6};<br>int[] z = {7, 8};<br>int[] x = new int[3];<br>System.out.println(x[2] + y.length + z.length);</code>",
+   "answer": 5,
+   "why": "<code>new int[3]</code> fills every box with the default 0, so x[2] = 0. y has length 3 and z has length 2. All ints, so 0 + 3 + 2 = 5. (Verified by running.)"
+  },
+  {
+   "sec": 3,
+   "type": "Book: Array creation syntax",
+   "kind": "mc",
+   "prompt": "<code>int[] z = {1, 2};<br>System.out.println(z.length());</code><br>What happens?",
+   "choices": [
+    "Prints 1",
+    "ArrayIndexOutOfBoundsException",
+    "Prints 2",
+    "Compile error"
+   ],
+   "answer": 3,
+   "why": "Arrays have no methods; <code>length</code> is a field, written without parentheses (<code>z.length</code>). <code>z.length()</code> is “cannot find symbol”. (Verified by running.)"
+  },
+  {
+   "sec": 0,
+   "type": "Book: char and int share bits",
+   "kind": "text",
+   "prompt": "('A' has code 65, 'B' 66, and so on.) What do the two println calls print? Answer as <i>line1, line2</i>.<br><code>char c = 'K';<br>int x = c;<br>System.out.println(c);<br>System.out.println(x);</code>",
+   "answer": [
+    "K, 75",
+    "K,75",
+    "K 75"
+   ],
+   "why": "x and c hold the same bits; the type decides how they are printed. A char prints as a letter: K. Copied into an int it is the number 65 + 10 = 75. (Verified by running.)"
+  },
+  {
+   "sec": 0,
+   "type": "Book: char and int share bits",
+   "kind": "num",
+   "prompt": "('a' has code 97.) What does this print?<br><code>char d = 'c';<br>int y = d;<br>System.out.println(y + 1);</code>",
+   "answer": 100,
+   "why": "'c' is 97 + 2 = 99. Stored in an int it is just the number 99, so y + 1 = 100 (int addition, no letters)."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Primitive vs reference types",
+   "kind": "mc",
+   "prompt": "Which of these is <b>not</b> one of Java's 8 primitive types?",
+   "choices": [
+    "char",
+    "boolean",
+    "String",
+    "byte"
+   ],
+   "answer": 2,
+   "why": "The 8 primitives are byte, short, int, long, float, double, boolean and char. String (like every class and every array) is a reference type: its variable holds an arrow to an object."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Primitive vs reference types",
+   "kind": "num",
+   "prompt": "How many of these types are primitive?<br><code>int, Integer, double, String, char, int[], boolean, long</code>",
+   "answer": 5,
+   "why": "Primitive: int, double, char, boolean, long (5). Reference types: Integer (a class wrapping an int), String, and int[] (every array is an object, even an array of ints)."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Memory box sizes",
+   "kind": "num",
+   "prompt": "Count bits the simplified way (ignore object overhead): an int box is 32 bits, a double box 64, a byte box 8. How many bits in total do these declarations reserve?<br><code>int x;<br>double y;<br>byte b;</code>",
+   "answer": 104,
+   "why": "Declaring a variable reserves a box of exactly the size of its type: 32 + 64 + 8 = 104 bits. Nothing is written into them yet."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Memory box sizes",
+   "kind": "num",
+   "prompt": "<code>class Walrus { int weight; double tuskSize; … }</code>. Ignoring object overhead, how many bits in total does <code>Walrus w = new Walrus(30, 5.6);</code> use (the variable plus the object)?",
+   "answer": 160,
+   "why": "The variable w is a reference: a 64-bit box holding an address, whatever the class. The object has one box per field: int 32 + double 64 = 96. Total 64 + 96 = 160 bits."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Memory box sizes",
+   "kind": "mc",
+   "prompt": "How big is the box created by each of <code>Dog d;</code>, <code>int[] a;</code> and <code>Walrus w;</code>?",
+   "choices": [
+    "64 bits each, whatever the type: they hold an address",
+    "As big as one object of that type",
+    "32 bits each",
+    "It depends on how many fields the class has"
+   ],
+   "answer": 0,
+   "why": "All three are reference variables. A reference variable always gets a 64-bit box holding an address (or null), whatever the type of the object. The object itself, built later by <code>new</code>, lives elsewhere."
+  },
+  {
+   "sec": 5,
+   "type": "Book: this in IntList methods",
+   "kind": "mc",
+   "prompt": "Why can't IntList's size() handle the empty list by starting with <code>if (this == null) return 0;</code>?",
+   "choices": [
+    "It causes infinite recursion",
+    "Calling <code>L.size()</code> when L is null throws NullPointerException before the method body runs",
+    "Comparing this with null is a compile error",
+    "It works; that is the standard base case"
+   ],
+   "answer": 1,
+   "why": "The empty IntList is null, and you cannot call a method on null: <code>L.size()</code> with L == null throws NullPointerException at the call. Inside any instance method, this is never null. That is why size uses <code>rest == null</code> as its base case (a list of size 1). (Verified by running.)"
+  },
+  {
+   "sec": 5,
+   "type": "Book: this in IntList methods",
+   "kind": "mc",
+   "prompt": "Inside IntList you write <code>public void advance() { this = this.rest; }</code>. What happens?",
+   "choices": [
+    "NullPointerException at the end of the list",
+    "It compiles, but the assignment has no effect",
+    "The list now starts one node later",
+    "Compile error: you cannot assign to this"
+   ],
+   "answer": 3,
+   "why": "<code>this</code> cannot be reassigned in Java (“cannot assign to 'this'”). That is why iterative methods like iterativeSize copy it into a pointer variable first: <code>IntList p = this;</code> and then move p. (Verified by running.)"
+  },
+  {
+   "sec": 5,
+   "type": "Book: IntList get is linear",
+   "kind": "num",
+   "prompt": "With the recursive <code>get(i)</code> (<code>if (i == 0) return first; return rest.get(i - 1);</code>), how many times in total is a <code>.rest</code> arrow followed by the ten calls get(0), get(1), …, get(9) on a 20-item IntList?",
+   "answer": 45,
+   "why": "get(i) follows exactly i rest arrows to reach node i. Total: 0 + 1 + … + 9 = 45."
+  },
+  {
+   "sec": 5,
+   "type": "Book: IntList get is linear",
+   "kind": "mc",
+   "prompt": "An IntList holds 1,000,000 items. Compared with <code>L.get(10)</code>, how much work does <code>L.get(900000)</code> take?",
+   "choices": [
+    "About 90,000 times as many arrow-follows: get(i) is linear in i",
+    "About twice as much",
+    "About log(900000) times as much",
+    "About the same: get is constant time"
+   ],
+   "answer": 0,
+   "why": "There is no shortcut to node i in a linked list: get(i) walks i arrows, so it is Θ(i). 900,000 / 10 = 90,000 times as many steps. An array, by contrast, finds index i in constant time."
   }
  ],
  "B-2": [
@@ -200,6 +661,407 @@
    ],
    "answer": 0,
    "why": "Arrays of length 1001, 1002, …, 2000 are created: 1001 + … + 2000 = 1,500,500 ≈ 1.5 million, quadratic in the number of adds. With <code>resize(size * 2)</code> the same adds would create a single array of 2000 boxes. (Simulated.)"
+  },
+  {
+   "sec": 0,
+   "type": "Book: Comparing Strings",
+   "kind": "mc",
+   "prompt": "<code>static boolean less(String a, String b) { return a &lt; b; }</code>. What happens?",
+   "choices": [
+    "Compiles; compares alphabetically",
+    "Compile error: bad operand types for '&lt;'",
+    "Compiles; compares addresses",
+    "Compiles; throws ClassCastException when called"
+   ],
+   "answer": 1,
+   "why": "&lt; works only on numbers (and chars). For Strings, use <code>a.compareTo(b)</code>, which returns a negative number if a comes first, 0 if equal, positive if a comes later. (Verified by running.)"
+  },
+  {
+   "sec": 0,
+   "type": "Book: Comparing Strings",
+   "kind": "mc",
+   "prompt": "What is <code>\"bee\".compareTo(\"ant\")</code>?",
+   "choices": [
+    "true",
+    "A positive int",
+    "A negative int",
+    "0"
+   ],
+   "answer": 1,
+   "why": "compareTo returns an int: negative if the caller comes first, 0 if equal, positive if it comes later. \"bee\" comes after \"ant\", so the result is positive. Hence the selection-sort test <code>if (x[i].compareTo(x[smallest]) &lt; 0)</code> means “x[i] is smaller”. (Verified by running.)"
+  },
+  {
+   "sec": 0,
+   "type": "Book: Swap without a temporary",
+   "kind": "list",
+   "prompt": "<code>static void swap(int[] x, int a, int b) {<br>  x[a] = x[b];<br>  x[b] = x[a];<br>}</code><br><code>int[] arr = {4, 9, 2, 7, 5};<br>swap(arr, 1, 3);</code><br>What is arr afterward? Enter the 5 numbers in order.",
+   "answer": [
+    4,
+    7,
+    2,
+    7,
+    5
+   ],
+   "why": "The first line overwrites x[1] with x[3] = 7, losing the 9. The second copies x[1] (now 7) back into x[3]. Both slots hold 7: [4, 7, 2, 7, 5]. The fix saves one value first: <code>int t = x[a]; x[a] = x[b]; x[b] = t;</code>. (Verified by running.)"
+  },
+  {
+   "sec": 0,
+   "type": "Book: Swap without a temporary",
+   "kind": "mc",
+   "prompt": "A test calls the buggy swap above with <code>a == b</code> (swapping a slot with itself) and with <code>a != b</code>. Which tests catch the bug?",
+   "choices": [
+    "Both",
+    "Neither",
+    "Only the a != b test",
+    "Only the a == b test"
+   ],
+   "answer": 2,
+   "why": "If a == b, both lines copy a value into its own slot, which is exactly what a correct swap does, so that test passes. With a != b the value at a is lost, so the test fails. A test only helps if it reaches the case where the buggy code behaves differently."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Running tests from main",
+   "kind": "text",
+   "prompt": "<code>static void testA() { System.out.println(\"A ran\"); }<br>static void testB() { System.out.println(\"B ran\"); throw new AssertionError(\"B failed\"); }<br>static void testC() { System.out.println(\"C ran\"); }<br>public static void main(String[] args) { testA(); testB(); testC(); }</code><br>Which tests print their “ran” line? Give the letters in order (e.g. ABC).",
+   "answer": [
+    "AB",
+    "A B",
+    "A, B",
+    "A,B"
+   ],
+   "why": "testB's failed assertion throws an error that nothing catches, so main stops right there and testC never runs. When main calls the tests by hand, the first failure hides all later tests. JUnit's @Test runner fixes this by running each test separately. (Verified by running.)"
+  },
+  {
+   "sec": 0,
+   "type": "Book: Running tests from main",
+   "kind": "mc",
+   "prompt": "To let JUnit/IntelliJ find and run a test method by itself (green arrows, each test pass/fail on its own), the method should be:",
+   "choices": [
+    "annotated <code>@Test</code> and static",
+    "static and called from main",
+    "private",
+    "annotated <code>@Test</code> and non-static"
+   ],
+   "answer": 3,
+   "why": "Adding <code>@Test</code> and making the method an instance (non-static) method lets the test runner find it; the runner reports each test separately, so one failure does not stop the others."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Recursive helper with a start index",
+   "kind": "list",
+   "prompt": "This selection sort has a bug: <code>findSmallest</code> scans the <b>whole</b> array, not just x[start..].<br><code>static int findSmallest(int[] x) {<br>  int s = 0;<br>  for (int i = 0; i &lt; x.length; i++) if (x[i] &lt; x[s]) s = i;<br>  return s;<br>}<br>static void sort(int[] x, int start) {<br>  if (start == x.length) return;<br>  int m = findSmallest(x);<br>  swap(x, start, m);  // correct swap<br>  sort(x, start + 1);<br>}</code><br>After <code>int[] b = {6, 2, 9, 4}; sort(b, 0);</code>, what is b? Enter the 4 numbers in order.",
+   "answer": [
+    6,
+    9,
+    4,
+    2
+   ],
+   "why": "start 0: smallest overall is 2 (index 1), swap 0↔1: [2, 6, 9, 4]. start 1: smallest overall is now 2 at index 0, swap 1↔0: [6, 2, 9, 4]. start 2: 2 is at index 1, swap 2↔1: [6, 9, 2, 4]. start 3: 2 is at index 2, swap 3↔2: [6, 9, 4, 2]. The fix is <code>findSmallest(x, start)</code> that starts scanning at start. (Verified by running.)"
+  },
+  {
+   "sec": 0,
+   "type": "Book: Recursive helper with a start index",
+   "kind": "mc",
+   "prompt": "<code>static void sort(int[] x, int start) {<br>  int m = findSmallest(x, start);  // correct: scans x[start..]<br>  swap(x, start, m);<br>  sort(x, start + 1);<br>}</code><br>The base case is missing. What happens on <code>sort(new int[]{2, 1, 3}, 0)</code>?",
+   "choices": [
+    "It sorts the array and returns",
+    "ArrayIndexOutOfBoundsException",
+    "StackOverflowError",
+    "An infinite loop with no exception"
+   ],
+   "answer": 1,
+   "why": "After start = 0, 1, 2 the array is sorted, but the call with start = 3 still runs: findSmallest's loop does nothing and returns 3, and swap reads x[3], past the end, so ArrayIndexOutOfBoundsException comes long before the stack could overflow. The fix is <code>if (start == x.length) return;</code>. (Verified by running.)"
+  },
+  {
+   "sec": 0,
+   "type": "Book: Recursive helper with a start index",
+   "kind": "mc",
+   "prompt": "Why does the recursive selection sort use a private helper <code>sort(String[] x, int start)</code> instead of recursing on the rest of the array?",
+   "choices": [
+    "Arrays cannot be passed to recursive methods",
+    "Java has no slice like <code>x[1:]</code>: you cannot pass a reference to part of an array, so an index marks where the unsorted part begins",
+    "Public methods cannot be recursive",
+    "Helper methods run faster than public ones"
+   ],
+   "answer": 1,
+   "why": "There is no reference to a sub-array in Java. The usual fix is a helper with an extra parameter (start) marking the part still to sort; the public <code>sort(x)</code> just calls <code>sort(x, 0)</code>. This pattern is common whenever you recurse over something that isn't itself recursive, like an array."
+  },
+  {
+   "sec": 1,
+   "type": "Book: private access",
+   "kind": "mc",
+   "prompt": "SLList declares <code>private IntNode first;</code>. A different class in Outsider.java does <code>SLList L = new SLList(4); System.out.println(L.first);</code>. What happens?",
+   "choices": [
+    "NullPointerException",
+    "It compiles with a warning",
+    "Compile error: first has private access in SLList",
+    "It prints the node's address"
+   ],
+   "answer": 2,
+   "why": "private members can be used only by code inside the SLList class itself. Any other class gets a compile error. That is the point: users cannot reach the nodes and corrupt the list (e.g. make a cycle). (Verified by running.)"
+  },
+  {
+   "sec": 1,
+   "type": "Book: private access",
+   "kind": "mc",
+   "prompt": "SLList.java contains <code>public class SLList { private IntNode first; … static class Helper { static int peek(SLList L) { return L.first.item; } } }</code> and, <b>after</b> SLList's closing brace in the same file, a second top-level class <code>class Peeker { static int peek(SLList L) { return L.first.item; } }</code>. Which of Helper and Peeker compile?",
+   "choices": [
+    "Both: they are in the same .java file",
+    "Only Peeker",
+    "Neither",
+    "Only Helper"
+   ],
+   "answer": 3,
+   "why": "Java's rule is that a private member can be used anywhere inside the top-level class that declares it, including its nested classes, so Helper is fine. Peeker is a separate top-level class; being in the same file does not help: “first has private access in SLList”. (The book's shorthand “same .java file” really means “inside the same top-level class”.) (Verified by running.)"
+  },
+  {
+   "sec": 1,
+   "type": "Book: Caching the size",
+   "kind": "num",
+   "prompt": "An SLList without a size field computes size() by walking every node. It takes 3 seconds on a list of 2,000 items. About how many seconds will it take on 600,000 items?",
+   "answer": 900,
+   "why": "Walking the list is linear: 600,000 / 2,000 = 300 times as many nodes, so about 3 × 300 = 900 seconds. Caching the size in a field makes size() take the same tiny time at any length."
+  },
+  {
+   "sec": 1,
+   "type": "Book: Caching the size",
+   "kind": "mc",
+   "prompt": "You add a <code>size</code> field to SLList, set it in the constructors, and update it in every add and remove. What is the trade-off?",
+   "choices": [
+    "size() becomes constant time; adds and removes do one extra update and the list uses one more int",
+    "size() is still linear but uses less memory",
+    "addFirst becomes linear time",
+    "Memory use doubles"
+   ],
+   "answer": 0,
+   "why": "This is caching: store a value so you don't recompute it. size() just returns the field. The price is a constant amount of extra work per add or remove and one int of memory, well worth it."
+  },
+  {
+   "sec": 1,
+   "type": "Book: Why SLList wraps the nodes",
+   "kind": "mc",
+   "prompt": "The book calls IntList a “naked recursive” data structure. What does that mean?",
+   "choices": [
+    "It uses recursion for every method internally but hides the nodes",
+    "Users work directly with the recursive nodes (first/rest), so even simple tasks force them to think recursively and they can corrupt the list",
+    "It has no methods at all",
+    "It cannot store null"
+   ],
+   "answer": 1,
+   "why": "With IntList, the user's variables point straight at nodes. SLList is a middleman: users call addFirst, getFirst, size; the nodes (IntNode) are hidden, and the code is simpler and safer."
+  },
+  {
+   "sec": 1,
+   "type": "Book: Why SLList wraps the nodes",
+   "kind": "mc",
+   "prompt": "Suppose SLList's <code>first</code> were public. After <code>SLList L = new SLList(15); L.addFirst(10);</code> (list 10 → 15) a user writes <code>L.first.next.next = L.first.next;</code>. What happens to the list?",
+   "choices": [
+    "The 15 node is removed",
+    "NullPointerException right away",
+    "The 15 node now points to itself, so any walk to the end loops forever",
+    "Compile error"
+   ],
+   "answer": 2,
+   "why": "L.first.next is the 15 node; setting its next to itself makes a cycle 10 → 15 → 15 → …. A loop like <code>while (p.next != null)</code> never ends. Making first private stops this from compiling in user code."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Two-sentinel DLList",
+   "kind": "mc",
+   "prompt": "A DLList has two permanent sentinels: sentFront before the first item and sentBack after the last. For the <b>empty</b> list, which is true?",
+   "choices": [
+    "sentFront.next == sentFront",
+    "sentFront.next and sentBack.prev are both null",
+    "sentFront == sentBack",
+    "sentFront.next == sentBack and sentBack.prev == sentFront"
+   ],
+   "answer": 3,
+   "why": "With two sentinels, every real node lies between them, so the empty list is just the two sentinels linked to each other. Like the circular design (one sentinel whose next and prev are itself when empty), this removes the special cases."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Two-sentinel DLList",
+   "kind": "num",
+   "prompt": "How many node objects does a two-sentinel DLList holding 5 items contain? (Count the sentinels.)",
+   "answer": 7,
+   "why": "5 real nodes + 2 sentinels = 7. The circular-sentinel design would use 5 + 1 = 6."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Two-sentinel DLList",
+   "kind": "mc",
+   "prompt": "A DLList has a front sentinel plus a <code>last</code> pointer (not circular). Why is this design awkward?",
+   "choices": [
+    "last sometimes points at the sentinel (empty list) and sometimes at a real node, so methods need special cases",
+    "removeLast is still linear",
+    "It cannot be generic",
+    "It uses twice the memory"
+   ],
+   "answer": 0,
+   "why": "With prev links, removeLast is fast, but when the list becomes empty last must point back at the sentinel, so add/remove code needs special cases. A second sentinel or a circular single sentinel fixes this."
+  },
+  {
+   "sec": 1,
+   "type": "Book: Generics and wrapper types",
+   "kind": "mc",
+   "prompt": "<code>public class DL&lt;Horse> { … }</code>. Exactly one line fails to compile. Which?",
+   "choices": [
+    "<code>DL&lt;Character> c = new DL&lt;>();</code>",
+    "<code>DL&lt;int> d = new DL&lt;>();</code>",
+    "<code>DL&lt;Integer> d = new DL&lt;>();</code>",
+    "<code>DL&lt;Integer> d = new DL&lt;Integer>();</code>"
+   ],
+   "answer": 1,
+   "why": "Type arguments must be reference types, so <code>&lt;int></code> is an error (“unexpected type”). Use the wrapper Integer. Repeating the type on the right (<code>new DL&lt;Integer>()</code>) is allowed, just redundant. Also, the parameter name (Horse) can be anything. (Verified by running.)"
+  },
+  {
+   "sec": 1,
+   "type": "Book: Generics and wrapper types",
+   "kind": "text",
+   "prompt": "You want a generic list of chars. What type goes in the angle brackets? (The reference version of the primitive char.)",
+   "answer": [
+    "Character"
+   ],
+   "why": "Each primitive has a wrapper class: int → Integer, char → Character, boolean → Boolean, double → Double, long → Long, and so on. Generics need these wrappers, e.g. <code>DL&lt;Character></code>."
+  },
+  {
+   "sec": 3,
+   "type": "Book: System.arraycopy",
+   "kind": "list",
+   "prompt": "<code>System.arraycopy(src, srcPos, dest, destPos, length)</code> copies <code>length</code> items. What is dst afterward? Enter the 6 numbers in order.<br><code>int[] src = {7, 8, 9, 10};<br>int[] dst = {1, 2, 3, 4, 5, 6};<br>System.arraycopy(src, 1, dst, 2, 3);</code>",
+   "answer": [
+    1,
+    2,
+    8,
+    9,
+    10,
+    6
+   ],
+   "why": "Copy 3 items starting at src[1] (8, 9, 10) into dst starting at index 2: dst[2..4] = 8, 9, 10. In Python: <code>dst[2:5] = src[1:4]</code>. Result [1, 2, 8, 9, 10, 6]. (Verified by running.)"
+  },
+  {
+   "sec": 3,
+   "type": "Book: System.arraycopy",
+   "kind": "list",
+   "prompt": "What is q afterward? Enter the 5 numbers in order.<br><code>int[] p = {5, 6, 7};<br>int[] q = new int[5];<br>System.arraycopy(p, 0, q, 3, 2);</code>",
+   "answer": [
+    0,
+    0,
+    0,
+    5,
+    6
+   ],
+   "why": "q starts as five 0s. Copy 2 items from p[0] (5, 6) into q[3] and q[4]: [0, 0, 0, 5, 6]. (Verified by running.)"
+  },
+  {
+   "sec": 3,
+   "type": "Book: Array bounds are checked at runtime",
+   "kind": "mc",
+   "prompt": "<code>int[] x = {3, 4, 5, 6};<br>int[] y = new int[3];<br>int i = 0;<br>while (i &lt; x.length) { y[i] = x[i]; i += 1; }</code><br>What happens?",
+   "choices": [
+    "It copies 3 items and stops quietly",
+    "y grows to length 4",
+    "Compile error: y is too short",
+    "It compiles, then throws ArrayIndexOutOfBoundsException"
+   ],
+   "answer": 3,
+   "why": "The compiler does not know array lengths, so it compiles fine. Java checks each index when the program runs: when i = 3, <code>y[3]</code> is out of bounds and ArrayIndexOutOfBoundsException is thrown. Arrays never grow. (Verified by running.)"
+  },
+  {
+   "sec": 3,
+   "type": "Book: Array bounds are checked at runtime",
+   "kind": "list",
+   "prompt": "Same code. What does y hold at the moment the exception is thrown? Enter the 3 numbers in order.",
+   "answer": [
+    3,
+    4,
+    5
+   ],
+   "why": "Iterations i = 0, 1, 2 copy 3, 4, 5 into y. At i = 3 the write <code>y[3] = …</code> fails before changing anything, so y is [3, 4, 5]. (Verified by running.)"
+  },
+  {
+   "sec": 3,
+   "type": "Book: Arrays vs classes: runtime indexing",
+   "kind": "mc",
+   "prompt": "<code>class Planet { double mass; … }</code><br><code>String f = \"mass\";<br>Planet p = new Planet(3);<br>double m = p[f];</code><br>What happens?",
+   "choices": [
+    "Compile error",
+    "It compiles but throws an exception",
+    "m is 0.0",
+    "m is 3.0"
+   ],
+   "answer": 0,
+   "why": "Bracket notation works only on arrays (“array required, but Planet found”). Array indices can be computed at runtime, but a class's fields are named in the code and fixed at compile time. (Verified by running.)"
+  },
+  {
+   "sec": 3,
+   "type": "Book: Arrays vs classes: runtime indexing",
+   "kind": "mc",
+   "prompt": "Same Planet. <code>String f = \"mass\"; double m = p.f;</code> — what happens?",
+   "choices": [
+    "m is 3.0, since f holds \"mass\"",
+    "Compile error: cannot find symbol f",
+    "NullPointerException",
+    "m is 0.0"
+   ],
+   "answer": 1,
+   "why": "Dot notation takes a field name written in the code, not a String variable. Planet has no field named f, so javac reports “cannot find symbol”. (Choosing fields at runtime is called reflection, which 61B never uses.) (Verified by running.)"
+  },
+  {
+   "sec": 3,
+   "type": "Book: Generic array creation",
+   "kind": "mc",
+   "prompt": "Inside <code>public class AList&lt;Glorp></code>: <code>private Glorp[] items = new Glorp[8];</code>. What happens?",
+   "choices": [
+    "It compiles with only a warning",
+    "It compiles fine",
+    "Compile error: generic array creation",
+    "It compiles; ClassCastException at runtime"
+   ],
+   "answer": 2,
+   "why": "Java does not let you create an array of a type parameter. The standard workaround is <code>(Glorp[]) new Object[8]</code>. (Verified by running.)"
+  },
+  {
+   "sec": 3,
+   "type": "Book: Generic array creation",
+   "kind": "mc",
+   "prompt": "And <code>private Glorp[] items = (Glorp[]) new Object[8];</code>?",
+   "choices": [
+    "Compiles but throws ClassCastException when the AList is created",
+    "Compiles with no warning at all",
+    "Compiles, with an unchecked-cast warning",
+    "Compile error"
+   ],
+   "answer": 2,
+   "why": "The cast is allowed but the compiler cannot check it, so it gives an “unchecked cast” warning, not an error. The program runs normally; this warning is one you have to live with. (Verified by running.)"
+  },
+  {
+   "sec": 3,
+   "type": "Book: Loitering",
+   "kind": "mc",
+   "prompt": "A generic AList's removeLast does <code>size -= 1; return items[size];</code> without setting <code>items[size] = null</code>. What goes wrong?",
+   "choices": [
+    "get(i) returns the wrong items",
+    "size() becomes wrong",
+    "NullPointerException on the next addLast",
+    "The removed object cannot be garbage-collected while the array still points to it, so memory is wasted"
+   ],
+   "answer": 3,
+   "why": "The list behaves correctly, but the old slot still holds an arrow to the removed object. Java frees an object only when no arrows to it are left, so it “loiters” in memory. Setting the slot to null avoids this."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Loitering",
+   "kind": "mc",
+   "prompt": "The int-only AList never set removed slots to anything. Why did that cause no loitering?",
+   "choices": [
+    "An int slot holds a number, not an arrow, so it keeps no object alive",
+    "Java clears int slots automatically",
+    "Ints are always garbage-collected first",
+    "It did loiter; the bug just was not noticed"
+   ],
+   "answer": 0,
+   "why": "Loitering is about references. An int[] slot just holds bits of a number; leaving an old value there keeps no object reachable. With generic items, each slot is a reference, so the item stays alive until the slot is nulled."
   }
  ],
  "B-3": [
@@ -260,6 +1122,120 @@
    ],
    "answer": 0,
    "why": "“implements Shape” is a promise to provide every abstract method of Shape. Sq breaks it, so javac reports “Sq is not abstract and does not override abstract method name() in Shape”, whether or not anyone calls name(). (Verified by compiling.)"
+  },
+  {
+   "sec": 0,
+   "type": "Book: Hypernyms and hyponyms",
+   "kind": "mc",
+   "prompt": "Consider the chain: a sparrow is-a bird, and a bird is-an animal. Which statement uses the words correctly?",
+   "choices": [
+    "Bird is a hyponym of sparrow.",
+    "Bird is a hypernym of sparrow.",
+    "Animal is a hyponym of bird.",
+    "Sparrow is a hypernym of animal."
+   ],
+   "answer": 1,
+   "why": "A <b>hypernym</b> is the more general word and a <b>hyponym</b> the more specific one. Bird is more general than sparrow, so bird is a hypernym of sparrow (equivalently sparrow is a hyponym of bird). Animal is a hypernym of bird, not a hyponym, and sparrow is a hyponym of animal, not a hypernym."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Hypernyms and hyponyms",
+   "kind": "mc",
+   "prompt": "In Java, <code>class Kayak implements Boat { … }</code> where <code>Boat</code> is an interface. Which description is correct?",
+   "choices": [
+    "Boat is a hyponym (subtype) of Kayak, because Kayak supplies Boat’s method bodies.",
+    "Kayak is a hypernym of Boat, because Kayak can add extra methods.",
+    "Kayak is a hyponym (subclass) of Boat, and Boat is its hypernym (superclass).",
+    "Neither: is-a relationships only exist between classes connected by extends."
+   ],
+   "answer": 2,
+   "why": "Java models the is-a hierarchy with subtypes: the specific type (Kayak, the hyponym) is the subclass/subtype, and the general type it implements (Boat, the hypernym) is the supertype. A Kayak can therefore be stored in a Boat variable, but not the other way round."
+  },
+  {
+   "sec": 0,
+   "type": "Book: @Override is optional",
+   "kind": "mc",
+   "prompt": "<code>class Bird { String sound() { return \"tweet\"; } }<br>class Crow extends Bird { String sound() { return \"caw\"; } }   // no @Override<br>// in main:<br>Bird b = new Crow();<br>System.out.println(b.sound());</code><br>What happens?",
+   "choices": [
+    "Prints caw",
+    "Prints tweet, because without @Override the subclass method only hides the parent’s",
+    "Compile error: an overriding method must be marked @Override",
+    "Prints tweet, because b’s static type is Bird"
+   ],
+   "answer": 0,
+   "why": "Crow’s sound() has the same signature as Bird’s, so it overrides it whether or not @Override is written. The tag only asks the compiler to check that an override really happens. Dynamic type Crow → prints caw. (Verified by running.)"
+  },
+  {
+   "sec": 0,
+   "type": "Book: @Override is optional",
+   "kind": "mc",
+   "prompt": "A typo in the subclass:<br><code>class Bird { String sound() { return \"tweet\"; } }<br>class Crow extends Bird { String sonud() { return \"caw\"; } }<br>// in main:<br>Bird b = new Crow();<br>System.out.println(b.sound());</code><br>What happens as written, and what would happen if <code>@Override</code> were placed above <code>sonud</code>?",
+   "choices": [
+    "Prints caw; with @Override it still prints caw",
+    "Compile error either way, since sonud is never called",
+    "Prints tweet; with @Override it prints caw",
+    "Prints tweet; with @Override it is a compile error"
+   ],
+   "answer": 3,
+   "why": "As written, sonud is just a new method; Crow does not override sound, so Bird’s version runs and it prints tweet with no warning. With @Override on sonud, javac reports “method does not override or implement a method from a supertype”, catching the typo before the program runs. (Verified by running.)"
+  },
+  {
+   "sec": 1,
+   "type": "Book: Interface vs implementation inheritance",
+   "kind": "mc",
+   "prompt": "Which of these is an example of <b>implementation</b> inheritance (inheriting how, not just what)?",
+   "choices": [
+    "An interface declares <code>int size();</code> and each implementing class writes its own body",
+    "An interface provides <code>default void print() { … }</code> with a body that implementing classes use without writing it",
+    "A class has <code>add(int x)</code> and <code>add(String s)</code>",
+    "A <code>List61B</code> variable refers to an <code>AList</code> object"
+   ],
+   "answer": 1,
+   "why": "Implementation inheritance passes down actual code: a default method in an interface (or a method body in a superclass) is used by the subclass without writing it. Declaring a signature that every implementer must fill in is interface inheritance (the what). Two methods with the same name and different parameters is overloading; storing an AList in a List61B variable is just is-a assignment."
+  },
+  {
+   "sec": 1,
+   "type": "Book: Interface vs implementation inheritance",
+   "kind": "mc",
+   "prompt": "Fill in: interface inheritance tells subclasses ____; implementation inheritance tells subclasses ____.",
+   "choices": [
+    "what they must be able to do; how to do it (inherited code)",
+    "how to do it; what they must be able to do",
+    "which constructor runs first; which fields they inherit",
+    "their static type; their dynamic type"
+   ],
+   "answer": 0,
+   "why": "Interface inheritance specifies the behaviours a subtype must have (method signatures, the what). Implementation inheritance also hands down the code for a behaviour (default methods, inherited method bodies, the how), which the subtype may still override."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Abstract data types",
+   "kind": "mc",
+   "prompt": "What defines an abstract data type (ADT) such as Deque?",
+   "choices": [
+    "The internal array or linked nodes used to store items",
+    "The single class that implements it",
+    "Its operations, independent of how they are implemented",
+    "The runtime of each of its operations"
+   ],
+   "answer": 2,
+   "why": "An ADT is defined only by its operations (what you can do with it). ArrayDeque and LinkedListDeque are two different implementations of the same Deque ADT; in Java the ADT is naturally expressed as an interface they both implement."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Abstract data types",
+   "kind": "num",
+   "prompt": "A Stack ADT supports <code>push(x)</code> (put x on top) and <code>pop()</code> (remove and return the top item): last in, first out. Starting empty: push 4, push 9, push 2, pop, push 7, pop, pop. What value does the final pop return?",
+   "answer": 9,
+   "why": "Stack after pushes: 4 9 2 (top = 2). pop → 2. push 7: 4 9 7. pop → 7. pop → 9."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Abstract data types",
+   "kind": "num",
+   "prompt": "A Set ADT stores unique elements with no order (add ignores a value that is already present). Starting empty: add 3, add 8, add 3, add 5, add 8, add 3. How many elements does the set contain?",
+   "answer": 3,
+   "why": "Only the distinct values 3, 8 and 5 are kept; the repeated adds change nothing. Size 3."
   }
  ],
  "B-4": [
@@ -317,6 +1293,324 @@
    ],
    "answer": 0,
    "why": "Dog declares that it is a Comparable&lt;Dog>, so DogLauncher’s call to Collections.max type-checks. The broken promise is in Dog: “Dog is not abstract and does not override abstract method compareTo(Dog) in Comparable”. (Verified by compiling both files: only Dog.java errors.)"
+  },
+  {
+   "sec": 4,
+   "type": "Book: Collections.max needs Comparable",
+   "kind": "mc",
+   "prompt": "<code>class Cup { int ml; Cup(int ml) { this.ml = ml; } }<br>// in main:<br>List&lt;Cup> cups = new ArrayList&lt;>();<br>cups.add(new Cup(250)); cups.add(new Cup(400));<br>Cup big = Collections.max(cups);</code><br>What happens?",
+   "choices": [
+    "Returns the Cup with ml 400",
+    "Returns the first Cup (ml 250), since Cups can’t be compared",
+    "Compile error",
+    "Compiles, but throws ClassCastException at runtime"
+   ],
+   "answer": 2,
+   "why": "Collections.max(list) requires the element type to implement Comparable (its type parameter is bounded). Cup does not, so the call does not type-check: javac says “no suitable method found for max(List&lt;Cup>)”. Java has no operator overloading, so there is no way to compare Cups without Comparable or a Comparator. (Verified by running.)"
+  },
+  {
+   "sec": 4,
+   "type": "Book: Collections.max needs Comparable",
+   "kind": "num",
+   "prompt": "<code>class Cup implements Comparable&lt;Cup> {<br>    int ml;<br>    Cup(int ml) { this.ml = ml; }<br>    @Override<br>    public int compareTo(Cup o) { return o.ml - ml; }<br>}<br>// in main:<br>List&lt;Cup> cups = new ArrayList&lt;>();<br>cups.add(new Cup(250)); cups.add(new Cup(400)); cups.add(new Cup(120));<br>System.out.println(Collections.max(cups).ml);</code><br>What is printed?",
+   "answer": 120,
+   "why": "compareTo returns o.ml − this.ml, which is positive when this cup is SMALLER. So the “natural order” is reversed: the smallest cup counts as the largest, and Collections.max returns the Cup with 120. (Verified by running.)"
+  },
+  {
+   "sec": 4,
+   "type": "Book: Comparator objects",
+   "kind": "num",
+   "prompt": "<code>class Pet {<br>    String name; int age;<br>    Pet(String n, int a) { name = n; age = a; }<br>    public static class NameOrder implements Comparator&lt;Pet> {<br>        @Override<br>        public int compare(Pet a, Pet b) { return a.name.compareTo(b.name); }<br>    }<br>}<br>// in main:<br>Comparator&lt;Pet> c = new Pet.NameOrder();<br>System.out.println(c.compare(new Pet(\"Milo\", 3), new Pet(\"Bella\", 9)));</code><br>What number is printed?",
+   "answer": 11,
+   "why": "compare delegates to String.compareTo, which returns the difference of the first differing characters: 'M' − 'B' = 77 − 66 = 11. Positive means Milo comes after Bella in this order. (Verified by running.)"
+  },
+  {
+   "sec": 4,
+   "type": "Book: Comparator objects",
+   "kind": "text",
+   "prompt": "Same Pet class, plus a pre-built comparator stored in a static constant:<br><code>public static final Comparator&lt;Pet> AGE_ORDER = new AgeOrder();<br>// AgeOrder.compare(a, b) returns a.age - b.age<br>// in main:<br>List&lt;Pet> pets = new ArrayList&lt;>();<br>pets.add(new Pet(\"Milo\", 3)); pets.add(new Pet(\"Bella\", 9));<br>pets.add(new Pet(\"Oscar\", 2)); pets.add(new Pet(\"Luna\", 9));<br>System.out.println(Collections.max(pets, new Pet.NameOrder()).name + \" \"<br>    + Collections.max(pets, Pet.AGE_ORDER).name);</code><br>What is printed?",
+   "answer": [
+    "Oscar Bella"
+   ],
+   "why": "Collections.max(list, comparator) uses the comparator instead of a natural order. By name, the alphabetically last is Oscar. By age, Bella and Luna tie at 9; Collections.max keeps the first maximal element in list order, so Bella. Storing a comparator in a static final field just avoids writing new AgeOrder() at every call. (Verified by running.)"
+  },
+  {
+   "sec": 4,
+   "type": "Book: Comparable vs Comparator",
+   "kind": "mc",
+   "prompt": "A Song class should normally be ordered by title, but a playlist screen sometimes sorts by length and sometimes by artist. What is the standard Java design?",
+   "choices": [
+    "Write three compareTo methods in Song with different parameter types",
+    "Have Song implement Comparable&lt;Song> three times, once per order",
+    "Use only Comparators; a class with Comparable cannot also be sorted by a Comparator",
+    "Song implements Comparable&lt;Song> by title; separate Comparator&lt;Song> classes order by length and by artist"
+   ],
+   "answer": 3,
+   "why": "Comparable gives a class exactly one natural order (one compareTo). Every other order is an external Comparator object passed to sort/max. You cannot implement Comparable&lt;Song> several times, and overloading compareTo with other parameter types would not be used by the library."
+  },
+  {
+   "sec": 4,
+   "type": "Book: Comparable vs Comparator",
+   "kind": "mc",
+   "prompt": "Which method does the <code>Comparator&lt;T></code> interface require?",
+   "choices": [
+    "<code>int compareTo(T o)</code>",
+    "<code>int compare(T o1, T o2)</code>",
+    "<code>boolean compare(T o1, T o2)</code>",
+    "<code>int compareTo(T o1, T o2)</code>"
+   ],
+   "answer": 1,
+   "why": "Comparator&lt;T> has int compare(T o1, T o2), called on a separate comparator object. Comparable&lt;T> has int compareTo(T o), called on one of the objects being compared. Both return an int whose sign gives the order."
+  },
+  {
+   "sec": 4,
+   "type": "Book: Generic static methods",
+   "kind": "mc",
+   "prompt": "<code>class Picker&lt;T> {<br>    public static T first(T[] xs) { return xs[0]; }<br>}</code><br>What happens when this class is compiled?",
+   "choices": [
+    "Compile error: the class’s T cannot be used in a static method",
+    "Compiles; call it as Picker.first(words)",
+    "Compiles, but you must call it through an instance like new Picker&lt;String>().first(words)",
+    "Compiles, but throws ClassCastException when called"
+   ],
+   "answer": 0,
+   "why": "A class’s type parameter T belongs to instances (Picker&lt;String>, Picker&lt;Integer>, …), but a static method is not tied to any instance, so it cannot use that T: javac reports “non-static type variable T cannot be referenced from a static context”. The fix is a generic method: public static &lt;T> T first(T[] xs). (Verified by running.)"
+  },
+  {
+   "sec": 4,
+   "type": "Book: Generic static methods",
+   "kind": "mc",
+   "prompt": "Which header lets <code>Util.last(words)</code> compile for a <code>String[] words</code> (returning its last String) without creating a Util object, in a non-generic <code>class Util</code>?",
+   "choices": [
+    "<code>public static T last(T[] xs)</code>",
+    "<code>public &lt;T> static T last(T[] xs)</code>",
+    "<code>public static &lt;T> T last(T[] xs)</code>",
+    "<code>public static T last(&lt;T>[] xs)</code>"
+   ],
+   "answer": 2,
+   "why": "A generic method declares its own type parameter in angle brackets right before the return type: public static &lt;T> T last(T[] xs). Read it as “a public static method for any type T, returning a T, called last, taking an array of T”. Without &lt;T>, T is an unknown symbol; the &lt;T> must come after static, not before it. The call needs no &lt;String>: the type is inferred. (Verified by running.)"
+  },
+  {
+   "sec": 4,
+   "type": "Book: Generic methods and primitive arrays",
+   "kind": "list",
+   "prompt": "With <code>static &lt;T> T last(T[] xs) { return xs[xs.length - 1]; }</code>, which calls compile? List their numbers in increasing order.<br><code>/*1*/ last(new int[]{1, 2})<br>/*2*/ last(new Integer[]{1, 2})<br>/*3*/ last(new String[]{\"a\", \"b\"})<br>/*4*/ last(new double[]{1.0, 2.0})<br>/*5*/ last(new char[]{'p', 'q'})</code>",
+   "answer": [
+    2,
+    3
+   ],
+   "why": "A type parameter can only stand for a reference type, so T[] matches Integer[] and String[] but never int[], double[] or char[] (those are compile errors: “method last cannot be applied to given types”). This is why libraries such as Arrays.sort have a separate overload for each primitive array type. (Verified by running.)"
+  },
+  {
+   "sec": 4,
+   "type": "Book: Generic methods and primitive arrays",
+   "kind": "mc",
+   "prompt": "Same <code>last</code>. What does <code>int[] a = {3, 5}; System.out.println(last(a));</code> do?",
+   "choices": [
+    "Prints 5",
+    "Prints something like [I@1b6d3586",
+    "Throws ClassCastException",
+    "Compile error"
+   ],
+   "answer": 3,
+   "why": "T can’t be int, and int[] is not an array of objects, so no T makes int[] fit T[]: compile error. Autoboxing converts single values, never whole arrays. (An Integer[] would work and print 5.) (Verified by running.)"
+  },
+  {
+   "sec": 4,
+   "type": "Book: Type bounds",
+   "kind": "mc",
+   "prompt": "<code>static &lt;T> T biggest(T[] xs) {<br>    T best = xs[0];<br>    for (T x : xs) if (x.compareTo(best) > 0) best = x;<br>    return best;<br>}</code><br>What happens when this is compiled?",
+   "choices": [
+    "Compiles; it works for any array of objects",
+    "Compile error: compareTo is not known to exist for T",
+    "Compiles, but throws ClassCastException for Integer[]",
+    "Compiles, but always returns xs[0]"
+   ],
+   "answer": 1,
+   "why": "With a plain &lt;T>, the compiler only knows T is some Object, and Object has no compareTo: “cannot find symbol”. Adding a type bound, &lt;T extends Comparable&lt;T>>, promises that every T has compareTo. (Verified by running.)"
+  },
+  {
+   "sec": 4,
+   "type": "Book: Type bounds",
+   "kind": "text",
+   "prompt": "<code>static &lt;T extends Comparable&lt;T>> T biggest(T[] xs) {<br>    T best = xs[0];<br>    for (T x : xs) if (x.compareTo(best) > 0) best = x;<br>    return best;<br>}<br>// in main:<br>System.out.println(biggest(new String[]{\"kiwi\", \"fig\", \"plum\", \"apple\"})<br>    + \" \" + biggest(new Integer[]{4, 11, 7}));</code><br>What is printed?",
+   "answer": [
+    "plum 11"
+   ],
+   "why": "String and Integer both implement Comparable of themselves, so both calls compile. Strings compare alphabetically: plum is last. Integers numerically: 11. (Verified by running.)"
+  },
+  {
+   "sec": 4,
+   "type": "Book: Type bounds",
+   "kind": "mc",
+   "prompt": "Same bounded <code>biggest</code>. <code>class Box { int v; }</code> does not implement Comparable. What does <code>biggest(new Box[]{new Box(), new Box()})</code> do?",
+   "choices": [
+    "Compile error",
+    "Throws ClassCastException at runtime",
+    "Returns the first Box",
+    "Throws NullPointerException"
+   ],
+   "answer": 0,
+   "why": "The bound T extends Comparable&lt;T> is checked at compile time: Box does not satisfy it, so the call is a compile error (“method biggest cannot be applied to given types”). This is the point of the bound: the mistake is caught before running instead of as a runtime crash. (Verified by running.)"
+  },
+  {
+   "sec": 0,
+   "type": "Book: Java List and Set interfaces",
+   "kind": "list",
+   "prompt": "Each line is the whole body of main in a file that starts with <code>import java.util.*;</code>. Which ones compile? List the numbers in increasing order.<br><code>/*1*/ List&lt;Integer> a = new List&lt;>();<br>/*2*/ List&lt;Integer> b = new ArrayList&lt;>();<br>/*3*/ Set&lt;String> s = new HashSet&lt;>(); s.add(\"q\"); System.out.println(s.get(0));<br>/*4*/ java.util.Set&lt;String> t = new java.util.HashSet&lt;>();<br>/*5*/ ArrayList&lt;Integer> c = new List&lt;>();</code>",
+   "answer": [
+    2,
+    4
+   ],
+   "why": "(1), (5): List is an interface, so it can’t be instantiated; you must new an implementation such as ArrayList. (2) is the usual pattern. (3): a Set has no order and no indexing, so Set has no get(int) method. (4): writing the full (canonical) name always works, import or not. (Verified by running.)"
+  },
+  {
+   "sec": 0,
+   "type": "Book: Java List and Set interfaces",
+   "kind": "mc",
+   "prompt": "A file has NO import statements and its main is <code>List&lt;Integer> L = new ArrayList&lt;>(); L.add(3); System.out.println(L);</code> What happens?",
+   "choices": [
+    "Prints [3]",
+    "Prints 3",
+    "Compile error: cannot find symbol List",
+    "Compiles, but throws an exception because List is an interface"
+   ],
+   "answer": 2,
+   "why": "List and ArrayList live in the package java.util. Without import java.util.List; and import java.util.ArrayList; (or the full names java.util.List / java.util.ArrayList) the compiler can’t find them: “cannot find symbol”. (Verified by running.)"
+  },
+  {
+   "sec": 0,
+   "type": "Book: Java List and Set interfaces",
+   "kind": "text",
+   "prompt": "<code>Set&lt;String> s = new HashSet&lt;>();<br>s.add(\"Oslo\"); s.add(\"Lima\"); s.add(\"Oslo\");<br>System.out.println(s.size() + \" \" + s.contains(\"Lima\"));</code><br>What is printed?",
+   "answer": [
+    "2 true"
+   ],
+   "why": "A Set keeps only one copy of each element, so the second \"Oslo\" is ignored: size 2, and \"Lima\" is present. (Verified by running.)"
+  },
+  {
+   "sec": 3,
+   "type": "Book: Null in an array-based set",
+   "kind": "mc",
+   "prompt": "<code>class MiniSet&lt;T> {<br>    private T[] items = (T[]) new Object[10];<br>    private int size = 0;<br>    public boolean contains(T x) {<br>        for (int i = 0; i &lt; size; i += 1)<br>            if (items[i].equals(x)) return true;<br>        return false;<br>    }<br>    public void add(T x) {<br>        if (contains(x)) return;<br>        items[size] = x;<br>        size += 1;<br>    }<br>}<br>// in main:<br>MiniSet&lt;String> s = new MiniSet&lt;>();<br>s.add(\"a\"); s.add(null); s.add(\"b\");</code><br>What happens?",
+   "choices": [
+    "NullPointerException on add(null)",
+    "NullPointerException on add(\"b\")",
+    "IllegalArgumentException on add(null)",
+    "Runs fine; the set holds 3 items"
+   ],
+   "answer": 1,
+   "why": "add(null): contains(null) checks \"a\".equals(null), which is false, so null is stored at index 1. add(\"b\"): contains loops and reaches items[1], which is null; null.equals(\"b\") throws NullPointerException. The bad value got in silently and crashed a later, innocent call. (Verified by running.)"
+  },
+  {
+   "sec": 3,
+   "type": "Book: Null in an array-based set",
+   "kind": "text",
+   "prompt": "MiniSet’s <code>add</code> now starts with <code>if (x == null) throw new IllegalArgumentException(\"no nulls\");</code> (and has a <code>size()</code> method).<br><code>MiniSet&lt;String> s = new MiniSet&lt;>();<br>try {<br>    s.add(\"a\"); s.add(null); s.add(\"b\");<br>} catch (IllegalArgumentException e) {<br>    System.out.println(e.getMessage() + \" \" + s.size());<br>}</code><br>What is printed?",
+   "answer": [
+    "no nulls 1"
+   ],
+   "why": "throw stops normal flow immediately at add(null), so add(\"b\") never runs. Only \"a\" was added, and getMessage() returns the string passed to the exception’s constructor. Throwing our own exception gives a clear type and message at the point of the real mistake. (Verified by running.)"
+  },
+  {
+   "sec": 0,
+   "type": "Book: Calling next() past the end",
+   "kind": "mc",
+   "prompt": "<code>class MiniSet&lt;T> implements Iterable&lt;T> {<br>    private T[] items;<br>    private int size = 0;<br>    MiniSet(int cap) { items = (T[]) new Object[cap]; }<br>    // add as usual …<br>    public Iterator&lt;T> iterator() { return new It(); }<br>    private class It implements Iterator&lt;T> {<br>        private int pos = 0;<br>        public boolean hasNext() { return pos &lt; size; }<br>        public T next() { T r = items[pos]; pos += 1; return r; }<br>    }<br>}<br>// in main:<br>MiniSet&lt;String> s = new MiniSet&lt;>(8);<br>s.add(\"x\"); s.add(\"y\");<br>Iterator&lt;String> it = s.iterator();<br>it.next(); it.next();<br>System.out.println(it.next());</code><br>What happens?",
+   "choices": [
+    "Prints null",
+    "Throws NoSuchElementException",
+    "Throws ArrayIndexOutOfBoundsException",
+    "Prints y again"
+   ],
+   "answer": 0,
+   "why": "Nothing forces a caller to check hasNext() first. This next() never checks, so it reads items[2], an unused slot of the capacity-8 array, and returns null silently. The usual convention is for next() to throw NoSuchElementException when there are no items left (it can call its own hasNext()). (Verified by running.)"
+  },
+  {
+   "sec": 0,
+   "type": "Book: Calling next() past the end",
+   "kind": "mc",
+   "prompt": "Same MiniSet, but constructed as <code>new MiniSet&lt;>(2)</code>, so adding \"x\" and \"y\" fills the array exactly. The same three <code>next()</code> calls are made. What happens on the third call?",
+   "choices": [
+    "Prints null",
+    "Throws NoSuchElementException",
+    "Throws ArrayIndexOutOfBoundsException",
+    "Loops back and prints x"
+   ],
+   "answer": 2,
+   "why": "Now items has length 2, and the third next() reads items[2], which is outside the array: ArrayIndexOutOfBoundsException. Neither this nor silently returning null is good behaviour. A careful next() checks hasNext() and throws NoSuchElementException. (Verified by running.)"
+  },
+  {
+   "sec": 3,
+   "type": "Book: toString built in a loop",
+   "kind": "text",
+   "prompt": "MiniSet (array <code>items</code>, count <code>size</code>, duplicates ignored) gets this method:<br><code>@Override<br>public String toString() {<br>    String r = \"{\";<br>    for (int i = 0; i &lt; size; i += 1) {<br>        r += items[i];<br>        r += \", \";<br>    }<br>    r += \"}\";<br>    return r;<br>}<br>// in main:<br>MiniSet&lt;Integer> s = new MiniSet&lt;>(8);<br>s.add(4); s.add(9); s.add(4);<br>System.out.println(s);</code><br>What is printed exactly?",
+   "answer": [
+    "{4, 9, }"
+   ],
+   "why": "println(s) calls s.toString() automatically. The second 4 is a duplicate and is ignored. The loop adds \", \" after every item, including the last, giving {4, 9, }. (Each += also builds a brand-new String, which is why StringBuilder is preferred for long strings.) (Verified by running.)"
+  },
+  {
+   "sec": 3,
+   "type": "Book: toString built in a loop",
+   "kind": "mc",
+   "prompt": "A StringBuilder version that avoids the trailing comma:<br><code>@Override<br>public String toString() {<br>    StringBuilder sb = new StringBuilder(\"{\");<br>    for (int i = 0; i &lt; size - 1; i += 1) {<br>        sb.append(items[i].toString());<br>        sb.append(\", \");<br>    }<br>    sb.append(items[size - 1]);<br>    sb.append(\"}\");<br>    return sb.toString();<br>}</code><br>It prints {4, 9, 2} for a set holding 4, 9, 2. What does <code>System.out.println(new MiniSet&lt;Integer>(8));</code> (an empty set) do?",
+   "choices": [
+    "Prints {}",
+    "Prints {null}",
+    "Throws NullPointerException",
+    "Throws ArrayIndexOutOfBoundsException"
+   ],
+   "answer": 3,
+   "why": "With size = 0 the loop does nothing, then items[size − 1] = items[−1] is read: ArrayIndexOutOfBoundsException (index −1). The empty case needs its own check (e.g. return \"{}\" when size is 0). (Verified by running.)"
+  },
+  {
+   "sec": 3,
+   "type": "Book: getClass vs instanceof in equals",
+   "kind": "text",
+   "prompt": "<code>class Pt {<br>    int x;<br>    Pt(int x) { this.x = x; }<br>    @Override<br>    public boolean equals(Object o) {<br>        if (this == o) return true;<br>        if (o == null) return false;<br>        if (o.getClass() != this.getClass()) return false;<br>        return x == ((Pt) o).x;<br>    }<br>}<br>class ColorPt extends Pt { ColorPt(int x) { super(x); } }<br>// in main:<br>Pt p = new Pt(1);<br>Pt c = new ColorPt(1);<br>System.out.println(p.equals(c) + \" \" + c.equals(p) + \" \" + c.equals(new ColorPt(1)));</code><br>What is printed?",
+   "answer": [
+    "false false true"
+   ],
+   "why": "getClass() returns the dynamic class. Pt vs ColorPt differ, so the first two are false in both directions (symmetric). Two ColorPts have the same class and same x, so the last is true. (Verified by running.)"
+  },
+  {
+   "sec": 3,
+   "type": "Book: getClass vs instanceof in equals",
+   "kind": "text",
+   "prompt": "Same classes, but Pt’s equals replaces the null and getClass lines with <code>if (!(o instanceof Pt)) return false;</code>. What does the same println print now?",
+   "answer": [
+    "true true true"
+   ],
+   "why": "A ColorPt is an instance of Pt, and ColorPt inherits Pt’s equals, so every comparison reduces to comparing x: all true. instanceof also handles null (null instanceof Pt is false). The getClass version treats subclass objects as never equal; the instanceof version lets them be equal. Either is legal as long as the rules (symmetric, etc.) hold. (Verified by running.)"
+  },
+  {
+   "sec": 3,
+   "type": "Book: Unsafe equals cast",
+   "kind": "mc",
+   "prompt": "<code>class Rock {<br>    int kg;<br>    Rock(int kg) { this.kg = kg; }<br>    public boolean equals(Object o) { return this.kg == ((Rock) o).kg; }<br>}<br>// in main:<br>Rock r = new Rock(5);<br>System.out.println(r.equals(new Rock(5)));<br>System.out.println(r.equals(\"pebble\"));</code><br>What happens?",
+   "choices": [
+    "Prints true, then false",
+    "Prints true, then throws ClassCastException",
+    "Compile error on the second println",
+    "Prints true, then true"
+   ],
+   "answer": 1,
+   "why": "The first call prints true. In the second, the cast (Rock) \"pebble\" compiles (Object to Rock is a legal downcast) but fails at runtime: ClassCastException. A correct equals first checks the type (instanceof or getClass) and returns false for other classes. (Verified by running.)"
+  },
+  {
+   "sec": 3,
+   "type": "Book: Unsafe equals cast",
+   "kind": "mc",
+   "prompt": "Same Rock. What does <code>new Rock(5).equals(null)</code> do, and which rule of equals does that break?",
+   "choices": [
+    "Returns false; no rule is broken",
+    "Throws ClassCastException; breaks symmetry",
+    "Throws NullPointerException; breaks “x.equals(null) must be false”",
+    "Returns true; breaks reflexivity"
+   ],
+   "answer": 2,
+   "why": "Casting null to Rock is fine, but reading .kg on null throws NullPointerException. The rules of equals require x.equals(null) to return false, never throw. Adding if (!(o instanceof Rock)) return false; fixes both this and the ClassCastException case. (Verified by running.)"
   }
  ],
  "B-5": [
@@ -408,6 +1702,204 @@
    ],
    "answer": 1,
    "why": "Each value f(k) is computed once with constant work, and every other call returns immediately: 2N − 1 calls of Θ(1) work each, so Θ(N). The recursion tree collapses from exponential to a path."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Ways to measure cost",
+   "kind": "mc",
+   "prompt": "Why is timing two algorithms with a stopwatch (or the Unix <code>time</code> command) a poor way to compare them in general?",
+   "choices": [
+    "Java programs cannot be timed accurately at all",
+    "Timing always gives a constant factor too large",
+    "Results depend on machine, compiler and input, and big inputs can take very long to run",
+    "Timing only works for recursive methods"
+   ],
+   "answer": 2,
+   "why": "Measured times change with the machine, compiler and input data, and large inputs can take a very long time to run. So timing is simple but neither rigorous nor clearly comparable. Counting operations removes the machine dependence; counting them symbolically in N shows how cost scales."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Ways to measure cost",
+   "kind": "mc",
+   "prompt": "Counting operations for ONE fixed input size (say N = 10000) already removes machine dependence. What does counting them symbolically, as functions of N, add?",
+   "choices": [
+    "It shows how the cost scales with input size instead of depending on one arbitrary N",
+    "It gives the exact running time in seconds",
+    "It makes the counting easier than for a fixed N",
+    "It removes the need to consider the worst case"
+   ],
+   "answer": 0,
+   "why": "A count at one N depends on that arbitrary choice of N. A symbolic count such as (N² − N)/2 shows how the work scales as N grows, which is what lets us compare algorithms. It still does not give a time in seconds, and it is more work to compute."
+  },
+  {
+   "sec": 1,
+   "type": "Book: Exact operation counts",
+   "kind": "num",
+   "prompt": "<code>for (int i = 0; i &lt; N; i += 1) {<br>    for (int j = i + 1; j &lt; N; j += 1) {<br>        if (A[i] == A[j]) return true;<br>    }<br>}<br>return false;</code><br>Worst case (no duplicates) with N = 30: how many times is a <code>&lt;</code> comparison evaluated in total (both loop conditions, including the final failing checks)?",
+   "answer": 496,
+   "why": "Outer condition: N + 1 checks. For each i, the inner condition is checked (N − 1 − i) times true plus once false = N − i. Sum over i = 0…N−1: N(N + 1)/2. Total = (N + 1) + N(N + 1)/2 = (N + 1)(N + 2)/2 = 31·32/2 = 496. (Verified by running.)"
+  },
+  {
+   "sec": 1,
+   "type": "Book: Exact operation counts",
+   "kind": "num",
+   "prompt": "Same loop, worst case, N = 25. How many array accesses (<code>A[i]</code> and <code>A[j]</code> reads) happen in total?",
+   "answer": 600,
+   "why": "Each == reads two array entries. Worst case runs == once per pair i &lt; j: N(N − 1)/2 = 300 times, so 2·300 = N² − N = 600 accesses. Either count is Θ(N²). (Verified by running.)"
+  },
+  {
+   "sec": 0,
+   "type": "Book: Choosing a cost model",
+   "kind": "mc",
+   "prompt": "For the duplicate-finding double loop (outer i, inner j = i + 1 … N − 1, comparing A[i] == A[j]), which operation is a BAD cost model (representative operation) for the runtime?",
+   "choices": [
+    "The == comparisons",
+    "The array accesses",
+    "The j += 1 increments",
+    "The assignment i = 0"
+   ],
+   "answer": 3,
+   "why": "A cost model should be executed about as often as the total work grows. i = 0 runs once no matter what N is, so it says nothing about growth. The == comparisons, array accesses and j += 1 increments all grow like N² in the worst case."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Choosing a cost model",
+   "kind": "mc",
+   "prompt": "Which list is the four simplifications used to turn a table of exact operation counts into an order of growth?",
+   "choices": [
+    "Best case only; count every operation; drop the highest-order term; keep constants",
+    "Worst case only; one representative operation; drop lower-order terms; drop multiplicative constants",
+    "Average case only; time the program; drop constants; keep all terms",
+    "Worst case only; add up all operations; keep lower-order terms; drop the exponent"
+   ],
+   "answer": 1,
+   "why": "Consider only the worst case; pick one representative operation (the cost model); drop lower-order terms; drop multiplicative constants. E.g. a count of &lt; checks equal to (N² + 3N + 2)/2 becomes N²."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Order of growth of unusual terms",
+   "kind": "mc",
+   "prompt": "What is the order of growth of R(N) = 7/N + 12?",
+   "choices": [
+    "Θ(1/N)",
+    "Θ(N)",
+    "Θ(1)",
+    "Θ(12N)"
+   ],
+   "answer": 2,
+   "why": "7/N shrinks toward 0 as N grows, so the constant 12 dominates: R(N) is between 12 and 19 for N ≥ 1, i.e. Θ(1)."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Order of growth of unusual terms",
+   "kind": "mc",
+   "prompt": "What is the order of growth of R(N) = 50·sin(N) + 9N²?",
+   "choices": [
+    "Θ(N²)",
+    "Θ(sin N · N²)",
+    "Θ(1), because sin oscillates",
+    "No order of growth exists, because sin oscillates"
+   ],
+   "answer": 0,
+   "why": "50·sin(N) stays between −50 and 50 forever, so it is a bounded low-order term; 9N² dominates: Θ(N²)."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Order of growth of unusual terms",
+   "kind": "mc",
+   "prompt": "What is the order of growth of R(N) = N·3ᴺ + N⁵?",
+   "choices": [
+    "Θ(3ᴺ)",
+    "Θ(N·3ᴺ)",
+    "Θ(N⁵)",
+    "Θ(N⁶)"
+   ],
+   "answer": 1,
+   "why": "Any exponential with base > 1 eventually beats any polynomial, so N·3ᴺ dominates N⁵. The factor N is not a constant and must be kept: Θ(N·3ᴺ), which is strictly bigger than Θ(3ᴺ)."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Two recursive calls on n − 1",
+   "kind": "num",
+   "prompt": "<code>static int calls = 0;<br>static int f(int n) {<br>    calls++;<br>    if (n &lt;= 1) return 1;<br>    return f(n - 1) + f(n - 1);<br>}</code><br>What value does <code>f(7)</code> return?",
+   "answer": 64,
+   "why": "f(1) = 1 and f(n) = 2·f(n − 1), so f(n) = 2ⁿ⁻¹: f(7) = 2⁶ = 64. (Careful: 2ⁿ − 1 is the number of CALLS, not the return value.) (Verified by running.)"
+  },
+  {
+   "sec": 3,
+   "type": "Book: Two recursive calls on n − 1",
+   "kind": "num",
+   "prompt": "Same f, with <code>calls</code> reset to 0. After <code>f(7)</code>, what is <code>calls</code>?",
+   "answer": 127,
+   "why": "The call tree has 1, 2, 4, …, 2⁶ nodes on levels for n = 7 down to 1, so calls = 1 + 2 + ⋯ + 2⁶ = 2⁷ − 1 = 127. Each call does constant work, so the runtime is Θ(2ⁿ). (Verified by running.)"
+  },
+  {
+   "sec": 3,
+   "type": "Book: Binary search probe count",
+   "kind": "num",
+   "prompt": "<code>static int probes = 0;<br>static int find(int[] a, int x, int lo, int hi) {<br>    if (lo > hi) return -1;<br>    probes++;<br>    int mid = (lo + hi) / 2;<br>    if (a[mid] == x) return mid;<br>    if (a[mid] &lt; x) return find(a, x, mid + 1, hi);<br>    return find(a, x, lo, mid - 1);<br>}</code><br>a is a sorted array of N = 200 distinct ints, and <code>find(a, x, 0, 199)</code> is called. Over all possible x (present or not), what is the largest possible value of <code>probes</code>?",
+   "answer": 8,
+   "why": "Each probe roughly halves the range, and the worst case (often an absent x) needs ⌊log₂ N⌋ + 1 probes: ⌊log₂ 200⌋ + 1 = 7 + 1 = 8. Floors and the log base don’t change the order of growth: Θ(log N). (Verified by running.)"
+  },
+  {
+   "sec": 3,
+   "type": "Book: Binary search probe count",
+   "kind": "num",
+   "prompt": "Same find, on a sorted array of N = 64 distinct ints. Largest possible number of probes?",
+   "answer": 7,
+   "why": "⌊log₂ 64⌋ + 1 = 6 + 1 = 7. (The count goes up by one exactly when N reaches a power of 2: N = 63 needs 6, N = 64 needs 7.) (Verified by running.)"
+  },
+  {
+   "sec": 3,
+   "type": "Book: Selection sort vs merging",
+   "kind": "num",
+   "prompt": "Model: selection-sorting n items costs n²/2 time units, and merging two sorted lists with n items in total costs n units. To sort N = 128 items, split them into two halves of 64, selection-sort each half, then merge. Total units?",
+   "answer": 4224,
+   "why": "2 · (64²/2) + 128 = 2 · 2048 + 128 = 4224, about half of selection-sorting all 128 at once (128²/2 = 8192), but still Θ(N²). (Verified by running.)"
+  },
+  {
+   "sec": 3,
+   "type": "Book: Selection sort vs merging",
+   "kind": "num",
+   "prompt": "Same model, N = 128, but split twice: four quarters of 32 are selection-sorted, merged in pairs into two halves of 64, and then merged into one list. Total units?",
+   "answer": 2304,
+   "why": "Sorting: 4 · (32²/2) = 2048. Merging: two merges of 64 = 128, then one of 128 = 128. Total 2048 + 256 = 2304. Splitting all the way down to size 1 is mergesort: about N units per level × log₂ N levels. (Verified by running.)"
+  },
+  {
+   "sec": 3,
+   "type": "Book: Selection sort vs merging",
+   "kind": "num",
+   "prompt": "Same model, N = 128, split all the way down to lists of size 1 (already sorted, cost 0), then merged back level by level (full mergesort). Total units?",
+   "answer": 896,
+   "why": "Each level of merges touches all 128 items: 128 units per level. There are log₂ 128 = 7 levels: 7 · 128 = 896, i.e. Θ(N log N), compared with 8192 for selection sort. (Verified by running.)"
+  },
+  {
+   "sec": 4,
+   "type": "Book: Most informative bound",
+   "kind": "mc",
+   "prompt": "Linear search scans an unsorted array of N items for a target. All four statements about its worst-case runtime are true. Which is the most informative?",
+   "choices": [
+    "The worst case is O(N²).",
+    "The worst case is Θ(N).",
+    "The worst case is O(N).",
+    "The worst case is Ω(1)."
+   ],
+   "answer": 1,
+   "why": "Θ(N) pins the worst case exactly (upper and lower bound). O(N) and O(N²) only give upper bounds (O(N²) is a loose one), and Ω(1) is a trivial lower bound."
+  },
+  {
+   "sec": 4,
+   "type": "Book: Most informative bound",
+   "kind": "mc",
+   "prompt": "Why is “binary search runs in O(log N)” correct but “binary search runs in Θ(log N)” (stated for all inputs) incorrect?",
+   "choices": [
+    "Big O means worst case and Θ means average case",
+    "Θ cannot be used with logarithms because the base is unknown",
+    "O(log N) is a tighter (more informative) statement than Θ(log N)",
+    "Some inputs finish in constant time, so the runtime over all inputs is not Ω(log N)"
+   ],
+   "answer": 3,
+   "why": "O does not mean “worst case”; it is just an upper bound. Over all inputs the runtime is at most about log N, but it can be Θ(1) when the first middle element is the target, so no single Θ(log N) holds for every input. O lets us make a broad, true statement. Θ(log N) is fine for the worst case specifically."
   }
  ],
  "B-6": [
@@ -429,6 +1921,72 @@
     15
    ],
    "why": "Exactly 15 effective connects happen. The very first one always joins two singletons, so at least 1 matches; after that you can attach singletons to the growing set (sizes k ≥ 2 and 1), so the minimum is 1. The maximum is all 15: pair 8 + 4 + 2 + 1 equal-size merges, tournament style."
+  },
+  {
+   "sec": 0,
+   "type": "Book: List-of-sets representation",
+   "kind": "mc",
+   "prompt": "A first-try disjoint-sets design stores a <code>List&lt;Set&lt;Integer>></code>, starting with N singleton sets. What is the worst-case cost of <code>connect(p, q)</code>?",
+   "choices": [
+    "Θ(1): just merge two sets",
+    "Θ(log N): binary search the list",
+    "Θ(N): you may have to scan through up to N sets to find the ones holding p and q",
+    "Θ(N²): every set must be compared with every other set"
+   ],
+   "answer": 2,
+   "why": "Nothing tells you which set holds p or q, so you scan the list, which can hold up to N sets. That is linear in the worst case (the book writes O(N)). The code is also messy, and that is why 61B switches to a single int array (Quick Find)."
+  },
+  {
+   "sec": 0,
+   "type": "Book: List-of-sets representation",
+   "kind": "mc",
+   "prompt": "Compare the list-of-sets design with Quick Find (array <code>id</code>) on N items. Which statement is correct?",
+   "choices": [
+    "List-of-sets isConnected is Θ(1), just like Quick Find",
+    "Both constructors are Θ(N); list-of-sets isConnected is O(N) but Quick Find isConnected is Θ(1)",
+    "List-of-sets connect is Θ(1) because sets merge in constant time",
+    "Quick Find's constructor is Θ(1) because the array starts zeroed"
+   ],
+   "answer": 1,
+   "why": "Making N singleton sets, or filling id[i] = i, touches all N items, so both constructors are Θ(N). In list-of-sets, isConnected has to locate the set holding each item, which takes up to N steps. Quick Find just compares id[p] == id[q], which is Θ(1). Quick Find's constructor still has to write id[i] = i for every i, so it is Θ(N), not Θ(1)."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Union by size vs by height",
+   "kind": "mc",
+   "prompt": "Weighted Quick Union in 61B links the root of the tree with fewer <i>items</i> under the other root. Why not compare tree <i>heights</i> instead?",
+   "choices": [
+    "Linking by height can produce trees of height Θ(N)",
+    "Linking by height gives the same Θ(log N) height bound but is more complicated to implement, so size is used",
+    "Linking by size makes find Θ(1)",
+    "Linking by height is impossible because heights are unknown until a find runs"
+   ],
+   "answer": 1,
+   "why": "Both rules guarantee a Θ(log N) maximum height. Keeping sizes is simple: the new root's size is the sum of the two sizes, stored as −size at the root. Linking by height would give no better asymptotic bound and would take more care to maintain, so 61B uses size."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Union by size vs by height",
+   "kind": "tf",
+   "prompt": "True or false: weighted quick union that links by tree height has a worse worst-case height bound than weighted quick union that links by size.",
+   "answer": false,
+   "why": "False. Both have maximum height Θ(log N). The choice of size is about simpler code, not a better bound."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Iterated logarithm lg*",
+   "kind": "num",
+   "prompt": "WQU with path compression runs M operations on N items in O(N + M lg* N), where lg* N is the number of times you must apply log₂ (starting from N) until the value is ≤ 1. What is lg*(65536)?",
+   "answer": 4,
+   "why": "65536 → log₂ = 16 → 4 → 2 → 1. That is 4 applications, so lg*(65536) = 4. (Checked with a script.)"
+  },
+  {
+   "sec": 3,
+   "type": "Book: Iterated logarithm lg*",
+   "kind": "num",
+   "prompt": "Using the same definition (number of times log₂ must be applied until the value is ≤ 1), what is lg*(2<sup>65536</sup>)? (This number has about 19,700 decimal digits.)",
+   "answer": 5,
+   "why": "log₂(2<sup>65536</sup>) = 65536, and lg*(65536) = 4 (65536 → 16 → 4 → 2 → 1). So lg*(2<sup>65536</sup>) = 1 + 4 = 5. That is why lg* N is below 5 for any realistic input, so path compression with weighting is effectively constant per operation over a long run. (Checked with a script.)"
   }
  ],
  "B-7": [
@@ -523,6 +2081,197 @@
    ],
    "answer": 1,
    "why": "21–29 becomes the red right child of 20, which already has red left child 10: flip at 20 (a 2-3 split pushing 20 up). 20 then becomes a red LEFT child of black 30, so nothing else is needed. x > 50 also flips, but then 50 is a red right child of 30 and needs rotateLeft. (Simulated.)"
+  },
+  {
+   "sec": 0,
+   "type": "Book: What is a tree",
+   "kind": "mc",
+   "prompt": "Which structure is NOT a tree?",
+   "choices": [
+    "A single node with no edges",
+    "Five nodes linked in a chain a–b–c–d–e",
+    "Four nodes p, q, r, s with edges p–q, p–r, q–s, r–s",
+    "A root with three children, each a leaf"
+   ],
+   "answer": 2,
+   "why": "A tree is connected and has exactly one path between any two nodes (no cycles). With edges p–q, p–r, q–s, r–s there are two paths from p to s (through q or through r), so there is a cycle. A single node is a tree. A chain (a linked list) is a tree. A root with three leaf children is a tree, just not a binary one."
+  },
+  {
+   "sec": 0,
+   "type": "Book: What is a tree",
+   "kind": "mc",
+   "prompt": "In a rooted tree, which statement is true?",
+   "choices": [
+    "Every node, including the root, has exactly one parent",
+    "Every node except the root has exactly one parent; a node with 0 children is a leaf",
+    "A node may have two parents as long as there is no cycle",
+    "A leaf is a node with exactly one child"
+   ],
+   "answer": 1,
+   "why": "The root has no parent. Every other node has exactly one parent. If a node had two parents, there would be two paths from the root to it, so the structure would not be a tree. Leaves are the nodes with no children."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Average depth of a BST",
+   "kind": "num",
+   "prompt": "Insert 30, 10, 50, 20, 40, 60, 70 (in that order) into an empty BST. The root has depth 0. What is the <b>average depth</b> of the nodes? (Give a decimal, at least 3 significant digits.)",
+   "answer": 1.5714285714285714,
+   "why": "Tree: 30(10(·, 20), 50(40, 60(·, 70))). Depths: 30→0; 10, 50→1; 20, 40, 60→2; 70→3. Sum = 0 + 2 + 6 + 3 = 11 over 7 nodes, so 11/7 ≈ 1.571. The average depth sets the average search cost; the height (here 3) sets the worst case. (Verified by running.)"
+  },
+  {
+   "sec": 0,
+   "type": "Book: Average depth of a BST",
+   "kind": "num",
+   "prompt": "Insert 8, 3, 1, 6, 10, 9, 12, 7 (in order) into an empty BST. What is the average depth of its nodes (root depth 0)? Give a decimal.",
+   "answer": 1.625,
+   "why": "Tree: 8(3(1, 6(·, 7)), 10(9, 12)). Depths: 8→0; 3, 10→1; 1, 6, 9, 12→2; 7→3. Sum = 0 + 2 + 8 + 3 = 13 over 8 nodes = 1.625. (Verified by running.)"
+  },
+  {
+   "sec": 0,
+   "type": "Book: Insertion order and BST shape",
+   "kind": "num",
+   "prompt": "Consider all 6 insertion orders of the keys 1, 2, 3 into an empty BST. How many <b>different tree shapes</b> do they produce?",
+   "answer": 5,
+   "why": "The orders 2,1,3 and 2,3,1 both give the balanced tree 2(1, 3). Each of the other 4 orders gives its own chain (1-3-2 zigzag, 1-2-3 right chain, 3-1-2 zigzag, 3-2-1 left chain). So there are 5 shapes. (Verified by enumerating all orders.)"
+  },
+  {
+   "sec": 0,
+   "type": "Book: Insertion order and BST shape",
+   "kind": "num",
+   "prompt": "How many of the 24 insertion orders of the keys 1, 2, 3, 4 produce a BST of height 3 (a chain, where every node has at most one child)?",
+   "answer": 8,
+   "why": "For a chain, every insert after the first must be the current minimum or maximum of the keys that remain. Once the first key is fixed, each later step has 2 choices (min or max) until one key is left, which gives 2<sup>3</sup> = 8 orders. (Verified by enumerating all 24 orders.)"
+  },
+  {
+   "sec": 0,
+   "type": "Book: BST as a map",
+   "kind": "num",
+   "prompt": "A BST-based map stores (key, value) pairs and orders nodes by key. Java's <code>TreeMap</code> is one. What does this print?<br><code>TreeMap&lt;Integer, String> t = new TreeMap&lt;>();<br>int[] ks = {5, 2, 8, 2, 5, 9, 2};<br>String[] vs = {\"a\",\"b\",\"c\",\"d\",\"e\",\"f\",\"g\"};<br>for (int i = 0; i &lt; ks.length; i++) t.put(ks[i], vs[i]);<br>System.out.println(t.size());</code>",
+   "answer": 4,
+   "why": "Only the keys matter for placement. A put with a key that is already present finds that node and replaces its value; it adds no node. The distinct keys are 2, 5, 8, 9, so size() = 4 (the final map is {2=g, 5=e, 8=c, 9=f}). (Verified by running.)"
+  },
+  {
+   "sec": 0,
+   "type": "Book: BST as a map",
+   "kind": "text",
+   "prompt": "Same idea with <code>TreeMap&lt;String, Integer> m</code>: <code>m.put(\"kiwi\", 4); m.put(\"fig\", 2); m.put(\"pear\", 7); m.put(\"fig\", 9); m.put(\"kiwi\", 1); m.put(\"plum\", 3);</code> What does <code>System.out.println(m.get(\"fig\") + \" \" + m.size());</code> print?",
+   "answer": [
+    "9 4"
+   ],
+   "why": "The second put(\"fig\", 9) finds the existing fig node and overwrites 2 with 9. The second kiwi put does the same. Distinct keys: fig, kiwi, pear, plum, so size is 4. Output: 9 4. (Verified by running.)"
+  },
+  {
+   "sec": 1,
+   "type": "Book: Hibbard replacement candidates",
+   "kind": "list",
+   "prompt": "Insert 40, 20, 60, 10, 30, 50, 70, 25, 35, 55, 33 into an empty BST. To delete 40 (two children), Hibbard deletion may copy in either of two keys. List both, in increasing order.",
+   "answer": [
+    35,
+    50
+   ],
+   "why": "The replacement must be larger than everything in the left subtree and smaller than everything in the right subtree. Only two keys qualify: the rightmost key of the left subtree, 35 (the predecessor; note that 33 is 35's left child, so 35 is still the maximum), and the leftmost key of the right subtree, 50 (the successor). (Verified by running.)"
+  },
+  {
+   "sec": 1,
+   "type": "Book: Hibbard replacement candidates",
+   "kind": "mc",
+   "prompt": "Insert 50, 30, 80, 20, 45, 70, 90, 40, 48, 75, 47 into an empty BST and delete 30 (it has two children). Which pair lists exactly the keys that Hibbard deletion may move into 30's position?",
+   "choices": [
+    "20 and 45",
+    "20 and 40",
+    "45 and 48",
+    "40 and 47"
+   ],
+   "answer": 1,
+   "why": "30's left subtree is just 20, so the predecessor is 20. Its right subtree is 45(40, 48(47, ·)), and the leftmost node there is 40 (the successor). 45 is the right child, not the successor. 47 is not the minimum of the right subtree. (Verified by running.)"
+  },
+  {
+   "sec": 2,
+   "type": "Book: B-tree usage and large L",
+   "kind": "mc",
+   "prompt": "Where are B-trees with a node limit L in the <i>thousands</i> typically used?",
+   "choices": [
+    "As the internal representation of Java's TreeMap",
+    "In databases and filesystems that store large numbers of records",
+    "In heaps, so that removeSmallest becomes Θ(1)",
+    "Nowhere; large L makes contains Θ(N)"
+   ],
+   "answer": 1,
+   "why": "Small L (2-3 and 2-3-4 trees) is used as a balanced search tree in memory. Very large L is used in databases and filesystems: each node is one big block that is read at once, and the tree stays very shallow. TreeMap is a red-black tree. Since L is a constant, contains is still O(log N)."
+  },
+  {
+   "sec": 2,
+   "type": "Book: B-tree usage and large L",
+   "kind": "num",
+   "prompt": "A B-tree allows at most L = 999 keys per node (so up to 1000 children). What is the <b>minimum</b> possible height of such a tree holding 500,000,000 keys? (A single node has height 0.)",
+   "answer": 2,
+   "why": "With every node full, a tree of height h holds 1000<sup>h+1</sup> − 1 keys. Height 1 holds at most 999,999 keys (too few). Height 2 holds up to 999,999,999, which is at least 500,000,000. So the minimum height is 2, about log<sub>L+1</sub> N. (Checked with a script.)"
+  },
+  {
+   "sec": 2,
+   "type": "Book: B-tree usage and large L",
+   "kind": "mc",
+   "prompt": "A B-tree has a node limit L that is a fixed constant. Why is contains O(log N) and not worse?",
+   "choices": [
+    "Each node is checked in Θ(1) no matter what L is",
+    "Height is Θ(log N) and each node costs at most L comparisons, so O(L log N) = O(log N) because L is constant",
+    "contains never goes below the root's children",
+    "Splits during contains keep the tree short"
+   ],
+   "answer": 1,
+   "why": "All leaves are at the same depth and every non-leaf node has at least 2 children, so the height is at most log₂ N. Scanning up to L keys per node gives O(L log N), and dropping the constant L leaves O(log N). contains never splits anything; only add does."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Applying rotations",
+   "kind": "text",
+   "prompt": "BST (key(left, right), · = empty): 2(·, 9(7(5, 8), 11)). Do <code>rotateRight(9)</code>, then <code>rotateLeft(2)</code> (each rotation is on the subtree rooted at that key, reattached to its parent). Give the preorder of the result.",
+   "answer": [
+    "7 2 5 9 8 11",
+    "7, 2, 5, 9, 8, 11",
+    "7,2,5,9,8,11"
+   ],
+   "why": "rotateRight(9): 9's left child 7 moves up; 7's right child 8 becomes 9's left child. That gives 2(·, 7(5, 9(8, 11))). rotateLeft(2): 2's right child 7 becomes the root; 7's left child 5 becomes 2's right child. That gives 7(2(·, 5), 9(8, 11)), with preorder 7 2 5 9 8 11. The height drops from 3 to 2, and the in-order (2 5 7 8 9 11) is unchanged. (Verified by running.)"
+  },
+  {
+   "sec": 3,
+   "type": "Book: Applying rotations",
+   "kind": "text",
+   "prompt": "BST: 20(10, 30(25, 40(35, 50))). Apply <code>rotateLeft(20)</code>. Give the preorder of the result.",
+   "answer": [
+    "30 20 10 25 40 35 50",
+    "30, 20, 10, 25, 40, 35, 50",
+    "30,20,10,25,40,35,50"
+   ],
+   "why": "x = 20's right child 30 becomes the root. 30's old left subtree (25) moves over to be 20's new right child, and 20 becomes 30's left child: 30(20(10, 25), 40(35, 50)). Preorder: 30 20 10 25 40 35 50. The height goes from 3 to 2. (Verified by running.)"
+  },
+  {
+   "sec": 3,
+   "type": "Book: Red-black tree variants",
+   "kind": "mc",
+   "prompt": "Java's <code>TreeMap</code> is implemented as a red-black tree. Which B-tree does it correspond to?",
+   "choices": [
+    "2-3 trees (it is a left-leaning red-black tree)",
+    "2-3-4 trees (a standard red-black tree, where glue links may lean either way)",
+    "B-trees with L in the thousands",
+    "No B-tree; TreeMap is an unbalanced BST"
+   ],
+   "answer": 1,
+   "why": "LLRBs correspond one-to-one with 2-3 trees. Standard red-black trees, which TreeMap uses, correspond to 2-3-4 trees and allow red (glue) links on either side. They are more complex to implement but faster in practice."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Red-black tree variants",
+   "kind": "mc",
+   "prompt": "Which statement about red-black trees is correct?",
+   "choices": [
+    "Every LLRB corresponds to a 2-3-4 tree with 4-nodes allowed",
+    "A standard red-black tree may have red links on either side and corresponds to a 2-3-4 tree; an LLRB corresponds to a 2-3 tree",
+    "LLRBs and standard red-black trees both forbid all right red links",
+    "A 2-3 tree can correspond to several different LLRBs"
+   ],
+   "answer": 1,
+   "why": "An LLRB forbids right red links and corresponds one-to-one with a 2-3 tree (each 2-3 tree has a unique LLRB). Standard red-black trees allow glue links on either side, which is how they represent 4-nodes, so they match 2-3-4 trees."
   }
  ],
  "B-8": [
@@ -623,6 +2372,90 @@
    ],
    "answer": 0,
    "why": "Hashing scatters items with no regard to order, so no bucket is known to hold the minimum; getSmallest and removeSmallest must look at everything. Average add stays Θ(1) with resizing. A heap keeps the minimum at the root."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Tree representations",
+   "kind": "mc",
+   "prompt": "A tree node class has fields <code>Key k; Node favoredChild; Node sibling;</code>. What does this representation store?",
+   "choices": [
+    "Each node's parent and its left sibling",
+    "For each node, one child (its first) plus a link to its next sibling, so a node can have any number of children",
+    "An array of children for each node",
+    "A complete binary tree flattened into an array"
+   ],
+   "answer": 1,
+   "why": "This is the first-child / next-sibling representation. A node points to one child, and that child's sibling chain lists the rest of the children. It supports any number of children while each node has fixed width. An array of children per node is a different representation, and a flattened array is the heap representation."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Tree representations",
+   "kind": "mc",
+   "prompt": "Why can a binary heap be stored as just one array of keys in level order, with no parent or child pointers?",
+   "choices": [
+    "Because heaps are sorted",
+    "Because the tree is complete, there are no gaps, so a parent's position is computable (parent(k) = k/2 with the root at index 1)",
+    "Because every heap has exactly 2<sup>h</sup> − 1 items",
+    "Because heaps store only distinct keys"
+   ],
+   "answer": 1,
+   "why": "Completeness means level order fills the array with no holes, so positions alone encode the structure: children 2k and 2k + 1, parent k/2. A separate parents array would be redundant. The book also notes that this array representation uses about 1/3 the memory of nodes with explicit child pointers."
+  },
+  {
+   "sec": 2,
+   "type": "Book: PQ implementation comparison",
+   "kind": "mc",
+   "prompt": "A MinPQ is implemented with an <b>unordered</b> array (resizing). Worst-case runtimes for add, getSmallest, removeSmallest?",
+   "choices": [
+    "Θ(1) amortized, Θ(N), Θ(N)",
+    "Θ(N), Θ(1), Θ(1)",
+    "Θ(log N), Θ(1), Θ(log N)",
+    "Θ(1), Θ(1), Θ(N)"
+   ],
+   "answer": 0,
+   "why": "Appending is Θ(1) (amortized because of resizing). With no order, finding the minimum means scanning all N items, so getSmallest is Θ(N). removeSmallest needs that same scan (removing it is then cheap by swapping in the last item), so it is Θ(N). Only the heap gives Θ(log N), Θ(1), Θ(log N)."
+  },
+  {
+   "sec": 2,
+   "type": "Book: PQ implementation comparison",
+   "kind": "mc",
+   "prompt": "A MinPQ is implemented as a balanced (bushy) BST of N items. Worst-case getSmallest, and how can it be made Θ(1)?",
+   "choices": [
+    "Θ(1) already; the root is the minimum",
+    "Θ(log N): walk the leftmost path; keep an extra pointer to the minimum node to make it Θ(1)",
+    "Θ(N): must traverse the whole tree; cannot be improved",
+    "Θ(log N); impossible to improve without switching to a heap"
+   ],
+   "answer": 1,
+   "why": "The minimum is the leftmost node, which is one root-to-leaf walk of length Θ(log N) in a bushy tree. Storing (and updating) a pointer to the smallest node makes getSmallest Θ(1). add and removeSmallest stay Θ(log N), the same as a heap, but a heap is simpler and uses an array."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Top-M memory with a PQ",
+   "kind": "mc",
+   "prompt": "Over a day, N messages arrive (N is huge), and you must report the M worst ones (M much smaller than N). Approach A stores all messages, sorts, and returns the first M. Approach B keeps a min-heap of size ≤ M by badness, removing the least bad whenever size exceeds M. Memory used?",
+   "choices": [
+    "A: Θ(M), B: Θ(N)",
+    "A: Θ(N), B: Θ(M)",
+    "Both Θ(N)",
+    "Both Θ(M)"
+   ],
+   "answer": 1,
+   "why": "A must hold every message at once, which is Θ(N) space. B never holds more than M + 1 items, which is Θ(M) space. That memory saving is a main reason to use a priority queue here."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Top-M memory with a PQ",
+   "kind": "mc",
+   "prompt": "Same setting (N messages, keep the M worst with a size-≤M heap, binary heap). Total time for approach B?",
+   "choices": [
+    "Θ(N log N)",
+    "Θ(N log M)",
+    "Θ(M log N)",
+    "Θ(N + M)"
+   ],
+   "answer": 1,
+   "why": "Each of the N messages causes an add and maybe a removeSmallest on a heap of at most M + 1 items, so each costs Θ(log M). The total is Θ(N log M), which is no worse than sorting (Θ(N log N)) and uses only Θ(M) memory."
   }
  ],
  "B-9": [
@@ -693,6 +2526,180 @@
     "5"
    ],
    "why": "The queue always holds distances k, …, k followed by k + 1, …, k + 1, where k is the distance at the front. With k = 4, nothing in the queue is farther than 5."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Classic graph problems",
+   "kind": "mc",
+   "prompt": "A network engineer asks: “Is there a single router whose failure would split the network into pieces?” Which classic graph problem is this?",
+   "choices": [
+    "Connectivity",
+    "Biconnectivity",
+    "Planarity",
+    "Isomorphism"
+   ],
+   "answer": 1,
+   "why": "<b>Biconnectivity</b> asks whether some vertex's removal disconnects the graph. Connectivity only asks whether a path exists between every pair right now; planarity asks whether the graph can be drawn with no crossing edges; isomorphism asks whether two graphs are the same graph with relabeled vertices."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Classic graph problems",
+   "kind": "mc",
+   "prompt": "A circuit designer wants to know whether the wires of a chip (vertices = components, edges = wires) can be laid out flat on one layer so that no two wires cross. Which classic graph problem is this?",
+   "choices": [
+    "Euler tour",
+    "Isomorphism",
+    "Planarity",
+    "Hamilton tour"
+   ],
+   "answer": 2,
+   "why": "<b>Planarity</b>: can the graph be drawn on paper with no crossing edges? An Euler tour uses every edge exactly once, a Hamilton tour every vertex exactly once, and isomorphism compares two graphs for being the same graph in disguise."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Search without marking",
+   "kind": "mc",
+   "prompt": "Undirected path graph 0–1–2–3 stored as adjacency lists:<br><code>static int[][] adj = { {1}, {0, 2}, {1, 3}, {2} };<br>static boolean connected(int s, int t) {<br>  if (s == t) return true;<br>  for (int w : adj[s]) {<br>    if (connected(w, t)) return true;<br>  }<br>  return false;<br>}</code><br>What happens when <code>connected(0, 3)</code> is called?",
+   "choices": [
+    "Returns true",
+    "Returns false",
+    "Throws StackOverflowError",
+    "Compile error"
+   ],
+   "answer": 2,
+   "why": "Nothing is marked. connected(0, 3) calls connected(1, 3); vertex 1's first neighbor is 0, so it calls connected(0, 3) again, which calls connected(1, 3), … forever. The recursion never reaches 3, so the call stack overflows. Marking each vertex before exploring its neighbors (which turns this into DFS) fixes it. (Verified by running.)"
+  },
+  {
+   "sec": 2,
+   "type": "Book: Search without marking",
+   "kind": "mc",
+   "prompt": "Same code and graph (0–1–2–3):<br><code>static int[][] adj = { {1}, {0, 2}, {1, 3}, {2} };<br>static boolean connected(int s, int t) {<br>  if (s == t) return true;<br>  for (int w : adj[s]) {<br>    if (connected(w, t)) return true;<br>  }<br>  return false;<br>}</code><br>Which call throws a StackOverflowError?",
+   "choices": [
+    "<code>connected(1, 0)</code>",
+    "<code>connected(3, 0)</code>",
+    "<code>connected(2, 3)</code>",
+    "<code>connected(3, 3)</code>"
+   ],
+   "answer": 2,
+   "why": "connected(2, 3) tries 2's first neighbor 1 before its neighbor 3: connected(1, 3) → connected(0, 3) → connected(1, 3) → … loops between 0 and 1, so 3 is never tried. The others return true: connected(1, 0) reaches 0 immediately; connected(3, 0) goes 3 → 2 → 1 → 0, each time the first neighbor leads closer to 0; connected(3, 3) hits the base case. Without marks, whether it ends depends on neighbor order. (Verified by running.)"
+  },
+  {
+   "sec": 1,
+   "type": "Book: Graph API client code",
+   "kind": "list",
+   "prompt": "Graph has the API <code>Graph(int V)</code>, <code>addEdge(int v, int w)</code> (undirected; adds w to v's list and v to w's list), <code>Iterable&lt;Integer> adj(int v)</code>, <code>int V()</code>, <code>int E()</code> (number of addEdge calls).<br><code>Graph g = new Graph(5);<br>g.addEdge(0, 1); g.addEdge(0, 2); g.addEdge(1, 2);<br>g.addEdge(3, 4); g.addEdge(2, 3);<br>int best = -1, arg = -1;<br>for (int v = 0; v &lt; g.V(); v++) {<br>  int d = 0;<br>  for (int w : g.adj(v)) d++;<br>  if (d > best) { best = d; arg = v; }<br>}<br>System.out.println(arg + \" \" + best + \" \" + g.E());</code><br>Give the three printed numbers in order.",
+   "answer": [
+    2,
+    3,
+    5
+   ],
+   "why": "The client computes each vertex's degree by iterating adj(v). Degrees: 0 → 2, 1 → 2, 2 → 3 (neighbors 0, 1, 3), 3 → 2, 4 → 1. The first strict maximum is vertex 2 with degree 3. E() counts the 5 addEdge calls. Prints <code>2 3 5</code>. (Verified by running.)"
+  },
+  {
+   "sec": 1,
+   "type": "Book: Graph API client code",
+   "kind": "list",
+   "prompt": "Graph has the API <code>Graph(int V)</code>, <code>addEdge(int v, int w)</code> (undirected; adds w to v's list and v to w's list), <code>Iterable&lt;Integer> adj(int v)</code>, <code>int V()</code>, <code>int E()</code> (number of addEdge calls).<br><code>Graph g = new Graph(6);<br>g.addEdge(0, 3); g.addEdge(3, 5); g.addEdge(5, 0);<br>g.addEdge(1, 4); g.addEdge(4, 3);<br>int c = 0, isolated = 0;<br>for (int v = 0; v &lt; g.V(); v++) {<br>  boolean any = false;<br>  for (int w : g.adj(v)) { any = true; if (v &lt; w) c++; }<br>  if (!any) isolated++;<br>}<br>System.out.println(c + \" \" + g.E() + \" \" + isolated);</code><br>Give the three printed numbers in order.",
+   "answer": [
+    5,
+    5,
+    1
+   ],
+   "why": "Each undirected edge appears in both endpoints' lists, so it is seen twice in total; the test v &lt; w counts it exactly once: c = 5 = E(). Vertex 2 never appears in any addEdge, so its list is empty: isolated = 1. Prints <code>5 5 1</code>. (Verified by running.)"
+  },
+  {
+   "sec": 1,
+   "type": "Book: Edge-list representation",
+   "kind": "mc",
+   "prompt": "A graph is stored only as a list of its E edges (each entry a pair of vertices), with no adjacency lists or matrix. What does it cost to find all neighbors of one vertex v?",
+   "choices": [
+    "Θ(1)",
+    "Θ(deg v)",
+    "Θ(V)",
+    "Θ(E)"
+   ],
+   "answer": 3,
+   "why": "The edges are not grouped by vertex, so every one of the E pairs must be checked to see whether it touches v: Θ(E). Adjacency lists give Θ(deg v); a matrix row gives Θ(V)."
+  },
+  {
+   "sec": 1,
+   "type": "Book: Edge-list representation",
+   "kind": "mc",
+   "prompt": "A DFS over the whole graph visits every vertex once, and on each visit finds that vertex's neighbors by scanning the representation. With a plain <b>list of edges</b> (no other structure), what is the total cost?",
+   "choices": [
+    "Θ(V + E)",
+    "Θ(V²)",
+    "Θ(V·E)",
+    "Θ(E log V)"
+   ],
+   "answer": 2,
+   "why": "Each of the V visits must scan all E edges to find that vertex's neighbors: Θ(V·E). Adjacency lists give Θ(V + E) and a matrix gives Θ(V²). That is why traversals convert an edge list into adjacency lists first."
+  },
+  {
+   "sec": 3,
+   "type": "Book: DFS vs BFS memory",
+   "kind": "list",
+   "prompt": "A “spindly” graph: the path 0–1–2–…–9999 (10,000 vertices). Give [the maximum number of recursive dfs calls on the call stack at once during recursive DFS from 0, the maximum queue size during BFS from 0 (marking on enqueue)].",
+   "answer": [
+    10000,
+    1
+   ],
+   "why": "DFS goes 0 → 1 → 2 → … → 9999 with no call returning until 9999 is reached, so all 10,000 calls are on the stack at once (a real Java program with the default stack may overflow here). BFS dequeues v and enqueues only v + 1, so the queue never holds more than 1 vertex. DFS is the memory problem on spindly graphs."
+  },
+  {
+   "sec": 3,
+   "type": "Book: DFS vs BFS memory",
+   "kind": "list",
+   "prompt": "A “bushy” graph: a star where vertex 0 is joined to each of 1, 2, …, 5000 (no other edges). Give [the maximum queue size during BFS from 0 (marking on enqueue), the maximum number of recursive dfs calls on the call stack at once during recursive DFS from 0].",
+   "answer": [
+    5000,
+    2
+   ],
+   "why": "BFS dequeues 0 and enqueues all 5000 leaves at once, so the queue reaches 5000. DFS from 0 calls dfs(leaf), which finds only the marked vertex 0 and returns, so the stack never holds more than 2 calls. BFS is the memory problem on bushy graphs; both still take Θ(V + E) time."
+  },
+  {
+   "sec": 4,
+   "type": "Book: Sources and sinks",
+   "kind": "list",
+   "prompt": "DAG on 0…6 with edges 0→2, 1→2, 2→3, 2→4, 5→4, 5→6, 6→3. A <b>source</b> has no incoming edges; a <b>sink</b> has no outgoing edges. Give [number of sources, number of sinks].",
+   "answer": [
+    3,
+    2
+   ],
+   "why": "Sources (in-degree 0): 0, 1, 5. Sinks (out-degree 0): 3, 4 (vertex 6 has the edge 6→3, so it is not a sink). Answer [3, 2]. (Verified by computing in- and out-degrees.)"
+  },
+  {
+   "sec": 4,
+   "type": "Book: Sources and sinks",
+   "kind": "list",
+   "prompt": "Same DAG (0→2, 1→2, 2→3, 2→4, 5→4, 5→6, 6→3). List, in increasing order, every vertex that is <b>last</b> in at least one topological order.",
+   "answer": [
+    3,
+    4
+   ],
+   "why": "The last vertex cannot have an outgoing edge (its target would have to come later), so it must be a sink; and any sink can be placed last, since removing it leaves a DAG that can be ordered first. Sinks: 3 and 4. (Verified by enumerating all 48 topological orders.)"
+  },
+  {
+   "sec": 4,
+   "type": "Book: Topological sort needs a DAG",
+   "kind": "num",
+   "prompt": "Directed graph on 0…4 with edges 0→1, 1→2, 2→3, 3→1, 0→4. How many topological orders does it have?",
+   "answer": 0,
+   "why": "1 → 2 → 3 → 1 is a directed cycle: 1 would have to come before 2, 2 before 3, and 3 before 1, which is impossible. A topological order exists only for a DAG, so there are 0. (Verified by checking all 120 permutations.)"
+  },
+  {
+   "sec": 4,
+   "type": "Book: Topological sort needs a DAG",
+   "kind": "mc",
+   "prompt": "An <b>undirected</b> graph has vertices a, b, c and the single edge a–b. Which statement about topological sorting it is correct?",
+   "choices": [
+    "It has no topological order: an undirected edge works like a→b and b→a, a cycle",
+    "a, b, c is a valid topological order",
+    "It has exactly 2 orders: a before b or b before a",
+    "Reverse DFS postorder gives a valid order"
+   ],
+   "answer": 0,
+   "why": "An undirected edge can be traversed both ways, so it behaves like the pair a→b and b→a, a 2-cycle. Topological sorts are defined only for directed acyclic graphs; any undirected graph with at least one edge has none."
   }
  ],
  "B-10": [
@@ -782,6 +2789,219 @@
    ],
    "answer": 0,
    "why": "Every edge that is accepted joins two different sets, and an acyclic graph on V vertices has at most V − 1 edges, so at most V edges are processed before the test either finishes or finds a cycle. Each operation on a WQU tree of height ≤ log V costs O(log V), so the total is O(V log V), however large E is."
+  },
+  {
+   "sec": 0,
+   "type": "Book: BFS on weighted graphs",
+   "kind": "list",
+   "prompt": "Directed graph, weights in parentheses: 0→4 (10), 0→1 (2), 1→2 (2), 2→4 (2), 0→3 (1), 3→4 (12). BFS from 0 finds a fewest-edge path to 4. Give [total weight of the path BFS finds, true shortest distance from 0 to 4].",
+   "answer": [
+    10,
+    6
+   ],
+   "why": "BFS minimizes the number of edges: 0→4 uses 1 edge, so BFS returns it, with weight 10. The cheapest path is 0→1→2→4 with weight 2 + 2 + 2 = 6 (3 edges). BFS ignores weights, so weighted graphs need Dijkstra. (Verified with a Dijkstra run.)"
+  },
+  {
+   "sec": 0,
+   "type": "Book: BFS on weighted graphs",
+   "kind": "list",
+   "prompt": "Undirected graph: 0–5 (9), 0–1 (1), 1–2 (1), 2–3 (1), 3–4 (1), 4–5 (1), 0–2 (5). Give [shortest weighted distance from 0 to 5, number of edges on that shortest path, number of edges on the fewest-edge path BFS would find].",
+   "answer": [
+    5,
+    5,
+    1
+   ],
+   "why": "0–1–2–3–4–5 costs 5 with 5 edges; 0–2–3–4–5 costs 8; the direct edge 0–5 costs 9 but uses just 1 edge, which is what BFS finds. A shortest weighted path can use many more edges than the fewest-edge path. (Verified with Dijkstra and Bellman–Ford.)"
+  },
+  {
+   "sec": 0,
+   "type": "Book: Shortest-paths tree",
+   "kind": "num",
+   "prompt": "Dijkstra runs from s on a connected graph with V = 12 vertices and E = 30 edges (non-negative weights). How many edges does the resulting shortest-paths tree (the edgeTo edges) contain?",
+   "answer": 11,
+   "why": "Every vertex except s gets exactly one edgeTo parent, so there are V − 1 = 11 tree edges. One parent per non-root vertex is why the union of all shortest paths is a tree, not a general graph. E does not matter."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Shortest-paths tree",
+   "kind": "num",
+   "prompt": "A directed graph has V = 9 vertices, but only 7 of them (including s) are reachable from s. After Dijkstra from s, how many edges are in the shortest-paths tree?",
+   "answer": 6,
+   "why": "Only reachable vertices other than s get an edgeTo entry: 7 − 1 = 6. The 2 unreachable vertices keep distTo = ∞ and no parent, so they are not in the tree."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Dijkstra early stopping",
+   "kind": "num",
+   "prompt": "Directed graph: 0→1 (2), 0→2 (7), 1→3 (3), 1→4 (1), 4→3 (1), 3→5 (4), 2→5 (1), 4→6 (8), 5→6 (2), 0→7 (5). You only need the distance from 0 to 5, so Dijkstra stops as soon as 5 is removed from the PQ. How many vertices are removed from the PQ in total (counting 5)?",
+   "answer": 7,
+   "why": "Pops in order: 0 (0), 1 (2), 4 (3), 3 (4), 7 (5), 2 (7), 5 (8). After popping 5 we stop, so 7 vertices were removed; vertex 6 is never popped. This is safe because a popped vertex's distTo is final. (Verified by running Dijkstra.)"
+  },
+  {
+   "sec": 0,
+   "type": "Book: Dijkstra early stopping",
+   "kind": "mc",
+   "prompt": "You run Dijkstra (non-negative weights) from s but only care about one target t. When is the earliest moment it is guaranteed safe to stop and report distTo[t]?",
+   "choices": [
+    "When distTo[t] first becomes finite",
+    "When t is removed (popped) from the priority queue",
+    "When every neighbor of s has been popped",
+    "Only when the priority queue is empty"
+   ],
+   "answer": 1,
+   "why": "Once a vertex is popped, its distTo is final and never changes. Before that, a later relaxation can still lower distTo[t], so the first finite value may be too large. Waiting for the PQ to empty is correct but wastes work."
+  },
+  {
+   "sec": 1,
+   "type": "Book: Negative edges out of the source",
+   "kind": "mc",
+   "prompt": "Dijkstra (popped vertices are final) runs from s on a directed graph where the <b>only</b> negative edges leave s, and no edge enters s. Which is true?",
+   "choices": [
+    "It is guaranteed to return correct distances",
+    "It may fail whenever any edge is negative",
+    "It is correct only if the negative edges are larger than −1",
+    "It is correct only if the graph is a DAG"
+   ],
+   "answer": 0,
+   "why": "s is popped first, and every edge out of s is relaxed then. After that, every remaining edge is ≥ 0, and since no edge enters s, a path never uses an s-edge after its start. The usual argument then holds for every pop: any other path to v leaves the visited set through some x with distTo[x] ≥ distTo[v] and the rest adds ≥ 0. (Equivalently, adding the same constant to all edges out of s changes every s-path by the same amount.)"
+  },
+  {
+   "sec": 1,
+   "type": "Book: Negative edges out of the source",
+   "kind": "list",
+   "prompt": "Directed graph: 0→1 (−4), 0→2 (2), 0→3 (1), 1→3 (6), 3→2 (0), 1→4 (7), 2→4 (1), 3→4 (5). Run Dijkstra from 0 (popped vertices are final; ties go to the smaller vertex). Give distTo[1], distTo[2], distTo[3], distTo[4].",
+   "answer": [
+    -4,
+    1,
+    1,
+    2
+   ],
+   "why": "Pop 0: 1 = −4, 2 = 2, 3 = 1. Pop 1 (−4): 3 stays 1 (−4 + 6 = 2), 4 = 3. Pop 3 (1): 2 = 1 + 0 = 1, 4 stays 3. Pop 2 (1): 4 = 2. Pop 4. Result [−4, 1, 1, 2], which matches the true distances, because the only negative edge leaves the source. (Verified against Bellman–Ford.)"
+  },
+  {
+   "sec": 2,
+   "type": "Book: DAG shortest-path runtime",
+   "kind": "mc",
+   "prompt": "A weighted DAG with V vertices and E edges is given with no topological order supplied. What is the total time to compute single-source shortest paths by “topologically sort, then relax each vertex's out-edges in that order”?",
+   "choices": [
+    "Θ(V + E)",
+    "Θ((V + E) log V)",
+    "Θ(V·E)",
+    "Θ(V²)"
+   ],
+   "answer": 0,
+   "why": "The topological sort (DFS postorder) is Θ(V + E), and the relaxation pass touches every vertex and every edge once: Θ(V + E). There is no priority queue, so it beats Dijkstra's O((V + E) log V) and also handles negative edges."
+  },
+  {
+   "sec": 2,
+   "type": "Book: DAG shortest-path runtime",
+   "kind": "mc",
+   "prompt": "You need single-source shortest paths in a large DAG that has some negative edge weights. Which method is both correct and fastest?",
+   "choices": [
+    "Dijkstra with a binary heap",
+    "Add a constant to make all weights non-negative, then Dijkstra",
+    "Relax vertices in topological order",
+    "BFS, ignoring the weights"
+   ],
+   "answer": 2,
+   "why": "Topological-order relaxation is correct with negative weights (every edge into v is relaxed before v is used) and runs in Θ(V + E). Dijkstra can be wrong with negative edges; adding a constant penalizes paths with more edges; BFS ignores weights."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Reduction vs decomposition",
+   "kind": "mc",
+   "prompt": "You solve problem P by transforming P's input, calling an existing algorithm for problem Q once as a black box, and transforming Q's output into P's answer. Which statement is correct?",
+   "choices": [
+    "P reduces to Q",
+    "Q reduces to P",
+    "P and Q are the same problem",
+    "This is decomposition, not reduction"
+   ],
+   "answer": 0,
+   "why": "“P reduces to Q” means a solver for Q can be used to solve P (preprocess, run Q, postprocess). Example: DAG longest paths reduce to DAG shortest paths. The direction is easy to flip by mistake: the problem you are solving reduces <i>to</i> the tool you call."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Reduction vs decomposition",
+   "kind": "mc",
+   "prompt": "A program builds a maze game by writing separate classes for maze generation, rendering, and input handling, each solving one smaller part. Which term fits this best?",
+   "choices": [
+    "Reduction to maze generation",
+    "Decomposition",
+    "Reduction to Disjoint Sets",
+    "Linearization"
+   ],
+   "answer": 1,
+   "why": "Breaking a complex task into smaller parts that each solve a piece is <b>decomposition</b>. A reduction uses a single existing algorithm as a black box, with pre- and post-processing, to solve a whole problem."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Independent sets",
+   "kind": "num",
+   "prompt": "An <b>independent set</b> is a set of vertices no two of which are adjacent. What is the size of the largest independent set in a cycle of 7 vertices (0–1–2–3–4–5–6–0)?",
+   "answer": 3,
+   "why": "Picking every other vertex, e.g. {0, 2, 4}, gives 3. Four is impossible: 4 vertices on a 7-cycle need at least 4 gaps of ≥ 1 skipped vertex between consecutive picks, 4 + 4 = 8 > 7. (Verified by checking all 128 subsets.)"
+  },
+  {
+   "sec": 2,
+   "type": "Book: Independent sets",
+   "kind": "mc",
+   "prompt": "Undirected graph on 0…5 with edges 0–1, 1–2, 2–3, 3–4, 4–5, 5–0, 0–3. Which set is independent?",
+   "choices": [
+    "{0, 2, 5}",
+    "{1, 4, 0}",
+    "{1, 3, 5}",
+    "{0, 3}"
+   ],
+   "answer": 2,
+   "why": "{1, 3, 5}: none of 1–3, 1–5, 3–5 is an edge. {0, 2, 5} contains edge 5–0; {1, 4, 0} contains 0–1; {0, 3} is joined by the chord 0–3. (Verified by checking each pair against the edge list.)"
+  },
+  {
+   "sec": 2,
+   "type": "Book: 3SAT to Independent Set",
+   "kind": "list",
+   "prompt": "To reduce 3SAT to Independent Set, each clause becomes a triangle of 3 vertices (one per literal), and each literal vertex is joined to every vertex holding its negation. For the formula (x1 ∨ x2 ∨ ¬x3) ∧ (¬x1 ∨ x2 ∨ x3) ∧ (¬x2 ∨ x3 ∨ x1) ∧ (¬x1 ∨ ¬x2 ∨ ¬x3), give [number of vertices in the graph, size of independent set the solver must find].",
+   "answer": [
+    12,
+    4
+   ],
+   "why": "4 clauses × 3 literals = 12 vertices. The formula is satisfiable iff the graph has an independent set of size equal to the number of clauses, 4: the triangles force at most one picked literal per clause, and the negation edges stop picking both x and ¬x. (Verified: an independent set of size 4 exists, and so does a satisfying assignment, e.g. x1 = F, x2 = T, x3 = T.)"
+  },
+  {
+   "sec": 2,
+   "type": "Book: 3SAT to Independent Set",
+   "kind": "num",
+   "prompt": "Same reduction and formula: (x1 ∨ x2 ∨ ¬x3) ∧ (¬x1 ∨ x2 ∨ x3) ∧ (¬x2 ∨ x3 ∨ x1) ∧ (¬x1 ∨ ¬x2 ∨ ¬x3). How many edges does the constructed graph have in total?",
+   "answer": 24,
+   "why": "Triangles: 3 edges per clause × 4 = 12. Negation edges: x1 occurs 2 times and ¬x1 2 times → 2·2 = 4; x2 2 and ¬x2 2 → 4; x3 2 and ¬x3 2 → 4. Total 12 + 12 = 24. (Verified by building the graph in code.)"
+  },
+  {
+   "sec": 6,
+   "type": "Book: Kruskal on pre-sorted edges",
+   "kind": "mc",
+   "prompt": "Kruskal's algorithm is given its E edges <b>already sorted</b> by weight and uses Weighted Quick Union <b>with path compression</b> for the cycle checks. What is the runtime?",
+   "choices": [
+    "O(E log E)",
+    "O(E log V)",
+    "O(E log* V)",
+    "O(V log* V)"
+   ],
+   "answer": 2,
+   "why": "With no sorting cost, all that remains is about E find/union operations; WQU with path compression costs O(log* V) amortized each (log* is the iterated logarithm, at most 5 for any practical V), giving O(E log* V). Without path compression it would be O(E log V); sorting would add O(E log E)."
+  },
+  {
+   "sec": 6,
+   "type": "Book: Kruskal on pre-sorted edges",
+   "kind": "mc",
+   "prompt": "Kruskal's algorithm on <b>unsorted</b> edges uses a heap (or a sort) for the edges and WQU with path compression for cycle checks. Which part determines the overall O(E log E) bound?",
+   "choices": [
+    "The union operations",
+    "The isConnected checks",
+    "Sorting the edges (inserting into and removing from the heap)",
+    "Counting to V − 1 accepted edges"
+   ],
+   "answer": 2,
+   "why": "Getting the edges in increasing order costs O(E log E), while all the union-find work is only O(E log* V). So sorting is the bottleneck; when the edges come pre-sorted the runtime drops to O(E log* V)."
   }
  ],
  "B-11": [
@@ -866,6 +3086,159 @@
    "prompt": "True or false: if every field of a class is declared <code>final</code>, the class is immutable.",
    "answer": false,
    "why": "final only stops a field from being reassigned. A final field can point to a mutable object, such as an array or list, whose contents can still change, like <code>public final int[] a</code>. final is not necessary either: a class with private non-final fields that no method ever changes is immutable. Immutable objects are the safe choice for HashMap keys."
+  },
+  {
+   "sec": 1,
+   "type": "Book: Data-indexed array size",
+   "kind": "num",
+   "prompt": "Each lowercase word is turned into a number in base 26 with a = 1, b = 2, …, z = 26 (so “cab” = 3·26² + 1·26 + 2). A boolean array <code>present</code> is indexed directly by that number. What is the smallest array length that can hold every lowercase word of length 1, 2 or 3?",
+   "answer": 18279,
+   "why": "The largest index is “zzz” = 26·26² + 26·26 + 26 = 17576 + 676 + 26 = 18278, so indices 0 … 18278 are needed: length <b>18279</b>. (Computed with code.) This is why data-indexed arrays do not scale: the array length grows like 26<sup>L</sup>."
+  },
+  {
+   "sec": 1,
+   "type": "Book: Data-indexed array size",
+   "kind": "mc",
+   "prompt": "A data-indexed word set gives every lowercase word its base-26 number (a = 1 … z = 26) and uses that number as an array index. If the longest word we must support grows from 3 letters to 6 letters, the required array length grows by roughly what factor?",
+   "choices": [
+    "2 (twice as many letters)",
+    "8 (2<sup>3</sup>)",
+    "26<sup>3</sup> ≈ 17,600",
+    "26<sup>6</sup> ≈ 309 million"
+   ],
+   "answer": 2,
+   "why": "The largest index is about 26<sup>L</sup>, so going from L = 3 to L = 6 multiplies it by 26<sup>6</sup>/26<sup>3</sup> = 26<sup>3</sup> = 17,576. Memory grows exponentially in the word length, which is why we switch to hash codes reduced modulo a small array length."
+  },
+  {
+   "sec": 1,
+   "type": "Book: Hash code cost",
+   "kind": "mc",
+   "prompt": "A class holds a list of N numbers. Its <code>equals</code> compares the lists as sets, and its <code>hashCode</code> sorts a copy of the list and then combines the elements with the 31-polynomial. The result is deterministic and spreads keys well. Which property of a good hash code does it lack?",
+   "choices": [
+    "It is not valid: equal objects can get different codes",
+    "It does not spread keys uniformly",
+    "It is not quick to compute: each call costs Θ(N log N)",
+    "It is not consistent: repeated calls on one object can differ"
+   ],
+   "answer": 2,
+   "why": "Equal objects (same elements, any order) sort to the same list, so they get the same code: the hashCode is valid and consistent, and the polynomial spreads well. But a good hashCode must also be cheap (ideally constant time), since every get/put/contains calls it. Sorting makes each call Θ(N log N), so the hash table loses its Θ(1) advantage."
+  },
+  {
+   "sec": 1,
+   "type": "Book: Hash code cost",
+   "kind": "mc",
+   "prompt": "A HashSet stores N strings, each of length L, with a good spread and resizing. Java’s String.hashCode reads every character (it caches the result, but assume the query string is new each time). What is the expected cost of one <code>contains(s)</code> call for a new query string s of length L?",
+   "choices": [
+    "Θ(1)",
+    "Θ(L)",
+    "Θ(log N)",
+    "Θ(N·L)"
+   ],
+   "answer": 1,
+   "why": "Computing the hash of a new string reads all L characters: Θ(L). Then the bucket holds Θ(1) items on average, and each equals check costs at most Θ(L). Total Θ(L). The “Θ(1)” claim for hash tables assumes the hash code itself is cheap to compute."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Resize rule and updates",
+   "kind": "list",
+   "prompt": "<code>HashMap&lt;Integer, String> m = new HashMap&lt;>(8, 0.75f);</code> (array length 8, Java’s default max load factor 0.75). The map already holds 6 distinct keys. Then:<br><code>m.put(existingKey, \"new\");</code> // key already present<br><code>m.put(brandNewKey, \"x\");</code><br>Give [array length after the first put, array length after the second put].",
+   "answer": [
+    8,
+    16
+   ],
+   "why": "Updating a key that is already present only replaces its value: N stays 6, no resize, length stays 8. Adding a new key would make N/M = 7/8 = 0.875 > 0.75, so the array doubles to 16 (load factor becomes 7/16). Answer [8, 16]. (Verified by running, reading HashMap’s internal table length.)"
+  },
+  {
+   "sec": 2,
+   "type": "Book: Resize rule and updates",
+   "kind": "num",
+   "prompt": "A hash table starts with array length 4 and max load factor 0.75. Whenever adding a new key would make N/M exceed 0.75, the array doubles first. 20 distinct keys are inserted. What is the final array length?",
+   "answer": 32,
+   "why": "Length 4 allows 3 keys (3/4 = 0.75); the 4th forces 8. Length 8 allows 6; the 7th forces 16. Length 16 allows 12; the 13th forces 32. Length 32 allows 24 ≥ 20, so the final length is <b>32</b>. Java’s HashMap(4, 0.75f) showed lengths 4,4,4,8,8,8,16,…,16,32,…: same result. (Verified by running.)"
+  },
+  {
+   "sec": 3,
+   "type": "Book: equals without hashCode",
+   "kind": "num",
+   "prompt": "A simple separate-chaining hash set with M = 8 buckets finds the bucket with <code>hashCode() mod 8</code> and then searches that bucket using only <code>equals</code>. Class Tag overrides <code>equals</code> (same num ⇒ equal) but NOT <code>hashCode</code>, so hash codes behave like random memory addresses. The set holds Tag(0) … Tag(19). We call <code>contains(new Tag(12))</code>. What is the probability it returns true? (decimal)",
+   "answer": 0.125,
+   "why": "The new Tag(12) is a different object, so its default (address-based) hashCode is effectively random. contains only succeeds if it happens to land in the same bucket as the stored Tag(12): probability 1/8 = <b>0.125</b>. Otherwise it searches the wrong bucket and returns false. This is why overriding equals requires overriding hashCode consistently."
+  },
+  {
+   "sec": 3,
+   "type": "Book: equals without hashCode",
+   "kind": "num",
+   "prompt": "What does this print?<br><code>class Tag { int num; Tag(int n) { num = n; }<br>&nbsp;&nbsp;@Override public boolean equals(Object o) {<br>&nbsp;&nbsp;&nbsp;&nbsp;return (o instanceof Tag) &amp;&amp; ((Tag) o).num == num; } }<br>// in main:<br>HashSet&lt;Tag> s = new HashSet&lt;>();<br>for (int i = 0; i &lt; 1000; i++) s.add(new Tag(i));<br>for (int i = 0; i &lt; 1000; i++) s.add(new Tag(i));<br>System.out.println(s.size());</code>",
+   "answer": 2000,
+   "why": "hashCode is not overridden, so each new Tag gets an identity-based hash. The second Tag(i) almost never finds the first one: usually it goes to a different bucket, and even in the same bucket Java’s HashSet first compares the stored hash values, which differ. So every add inserts a duplicate: <b>2000</b>. (Verified by running; contains(new Tag(i)) also returned false for all 1000 i.)"
+  },
+  {
+   "sec": 4,
+   "type": "Book: Hash keys need no order",
+   "kind": "mc",
+   "prompt": "<code>class Pt { int x; Pt(int x) { this.x = x; }<br>&nbsp;&nbsp;public boolean equals(Object o) { return (o instanceof Pt) &amp;&amp; ((Pt) o).x == x; }<br>&nbsp;&nbsp;public int hashCode() { return x; } }</code><br>Pt does not implement Comparable. What happens with <code>TreeSet&lt;Pt> t = new TreeSet&lt;>(); t.add(new Pt(1));</code>?",
+   "choices": [
+    "Compile error: Pt is not Comparable",
+    "ClassCastException at run time when add is called",
+    "It works: TreeSet falls back on hashCode",
+    "It works, but contains will always return false"
+   ],
+   "answer": 1,
+   "why": "The generic type TreeSet&lt;Pt> compiles. A TreeSet needs an ordering; without a Comparator it casts keys to Comparable, so the first add throws <b>ClassCastException</b>. A HashSet&lt;Pt> works fine (contains(new Pt(1)) is true): hash tables need only equals and hashCode, not an order. (Verified by running.)"
+  },
+  {
+   "sec": 4,
+   "type": "Book: Hash keys need no order",
+   "kind": "mc",
+   "prompt": "You must store objects of a class that defines consistent <code>equals</code> and <code>hashCode</code> but has no natural ordering and no Comparator. You need add and contains. Which structure works without writing any comparison code?",
+   "choices": [
+    "TreeSet (red-black tree)",
+    "A binary search tree",
+    "HashSet",
+    "A binary min-heap"
+   ],
+   "answer": 2,
+   "why": "Search trees and heaps decide where an item goes by asking “smaller or larger?”, which requires an ordering. A hash table only needs hashCode (to pick a bucket) and equals (to search it), so <b>HashSet</b> works and gives Θ(1) expected operations."
+  }
+ ],
+ "B-12": [
+  {
+   "sec": 0,
+   "type": "Book: Letters live on links",
+   "kind": "mc",
+   "prompt": "In the trie design where <code>Node</code> has only <code>boolean isKey</code> and an array <code>next</code> of 128 child links (no <code>char</code> field), how does the code know which character a node stands for?",
+   "choices": [
+    "It cannot; the design must store a char in each node",
+    "From the index of the link in its parent’s next array that points to it",
+    "From the node’s isKey flag",
+    "From the hashCode of the node"
+   ],
+   "answer": 1,
+   "why": "Child c of a node is stored at next[c], so the character is implied by the link’s position in the parent’s array: letters live on the links, not in the nodes. That is why the ch field can be removed."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Letters live on links",
+   "kind": "num",
+   "prompt": "A trie uses nodes with only <code>boolean isKey</code> and <code>Node[] next = new Node[128]</code>. It stores the keys “art”, “arm”, “ark” and “a”. How many <code>char</code> values are stored explicitly in node fields?",
+   "answer": 0,
+   "why": "There is no char field at all: each letter is represented by which index of the parent’s next array holds the link (next['r'], next['t'], …). So <b>0</b> characters are stored explicitly; the 5 nodes below the root are reached through links at the character indices."
+  },
+  {
+   "sec": 1,
+   "type": "Book: Autocomplete pruning",
+   "kind": "num",
+   "prompt": "An autocomplete trie maps words to scores: cab 7, car 12, card 5, cart 20, cat 9, cow 15, dog 30, do 4. To find the best completions fast, every node also stores the BEST score of any key in its subtrie (itself included). What best score is stored at the node for the prefix “ca”?",
+   "answer": 20,
+   "why": "The subtrie of “ca” holds cab 7, car 12, card 5, cart 20, cat 9. The maximum is <b>20</b> (cart). Storing this at each node lets autocomplete visit the most promising children first and skip subtries whose best score cannot beat the current top results."
+  },
+  {
+   "sec": 1,
+   "type": "Book: Autocomplete pruning",
+   "kind": "num",
+   "prompt": "Same autocomplete trie (cab 7, car 12, card 5, cart 20, cat 9, cow 15, dog 30, do 4), where each node stores the best score in its subtrie. The score of “cart” is changed to 3 and the stored best values are updated. What best score is now stored at the node for the prefix “c”?",
+   "answer": 15,
+   "why": "The keys below “c” now have scores cab 7, car 12, card 5, cart 3, cat 9, cow 15. The maximum is <b>15</b> (cow), so a best-first search for prefix “c” would now visit the “o” child before the “a” child."
   }
  ],
  "B-13": [
@@ -953,6 +3326,92 @@
    ],
    "answer": 0,
    "why": "The array has at most N − 1 inversions, and insertion sort runs in Θ(N + K) for K inversions, so it is Θ(N) here. Mergesort and heapsort still do Θ(N log N) work, and selection sort always scans for the minimum, which is Θ(N²)."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Comparator equality",
+   "kind": "text",
+   "prompt": "What does this print?<br><code>Comparator&lt;String> len = (x, y) -> x.length() - y.length();<br>List&lt;String> L = new ArrayList&lt;>(Arrays.asList(\"lamp\", \"ox\", \"tea\", \"map\", \"kiwi\", \"by\"));<br>Collections.sort(L, len);<br>System.out.println(L);</code>",
+   "answer": [
+    "[ox, by, tea, map, lamp, kiwi]",
+    "ox, by, tea, map, lamp, kiwi",
+    "ox by tea map lamp kiwi"
+   ],
+   "why": "The comparator orders by length only, so equal-length strings are “equal” for sorting even though they are not .equals. Collections.sort is stable (a mergesort), so ties keep their original order: ox before by, tea before map, lamp before kiwi. Output <b>[ox, by, tea, map, lamp, kiwi]</b>. (Verified by running.)"
+  },
+  {
+   "sec": 0,
+   "type": "Book: Comparator equality",
+   "kind": "num",
+   "prompt": "What does this print?<br><code>Comparator&lt;String> len = (x, y) -> x.length() - y.length();<br>TreeSet&lt;String> t = new TreeSet&lt;>(len);<br>for (String w : new String[]{\"ox\", \"cat\", \"dog\", \"bird\", \"emu\", \"go\"}) t.add(w);<br>System.out.println(t.size());</code>",
+   "answer": 3,
+   "why": "A TreeSet decides duplicates with the comparator, not equals. compare(\"dog\", \"cat\") is 0, so “dog” counts as already present even though \"dog\".equals(\"cat\") is false. Only one string per length survives: ox, cat, bird → <b>3</b>. (Verified by running; t.contains(\"pig\") is even true.)"
+  },
+  {
+   "sec": 2,
+   "type": "Book: Naive insertion sort",
+   "kind": "num",
+   "prompt": "Naive insertion sort reads the input [6, 2, 9, 4, 1] left to right and inserts each item into a SEPARATE output array at its correct place, shifting larger output items one slot right to make room. How many single-slot shifts happen in total?",
+   "answer": 7,
+   "why": "Insert 6: 0 shifts. 2: shifts 6 (1). 9: 0. 4: shifts 9, 6 (2). 1: shifts 9, 6, 4, 2 (4). Total <b>7</b>, which equals the number of inversions of the input (each shift passes one larger earlier item). (Verified with code.)"
+  },
+  {
+   "sec": 2,
+   "type": "Book: Naive insertion sort",
+   "kind": "mc",
+   "prompt": "Naive insertion sort builds a separate output array: each of the N input items is inserted at its correct position, shifting larger items right. Worst-case runtime and extra memory?",
+   "choices": [
+    "Θ(N log N) time, Θ(N) extra memory",
+    "Θ(N²) time, Θ(N) extra memory",
+    "Θ(N²) time, Θ(1) extra memory",
+    "Θ(N) time, Θ(N) extra memory"
+   ],
+   "answer": 1,
+   "why": "Inserting into an output of k items may shift all k (e.g. reverse-sorted input), so the total is 0 + 1 + … + (N − 1) = Θ(N²). The separate output array costs Θ(N) extra memory; the in-place version (swapping leftward inside the input array) brings that down to Θ(1)."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Naive heapsort",
+   "kind": "mc",
+   "prompt": "Naive heapsort inserts all N items into a separate max-heap priority queue, then repeatedly removes the max and writes it into an output array from the back. Runtime and extra memory?",
+   "choices": [
+    "Θ(N log N) time, Θ(1) extra memory",
+    "Θ(N log N) time, Θ(N) extra memory",
+    "Θ(N²) time, Θ(N) extra memory",
+    "Θ(N) time, Θ(N) extra memory"
+   ],
+   "answer": 1,
+   "why": "N inserts and N removeMax calls cost O(log N) each: Θ(N log N). The separate heap (and output array) takes Θ(N) extra memory. In-place heapsort avoids this by heapifying the input array itself and keeping the sorted part at its back: Θ(1) extra."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Naive heapsort",
+   "kind": "num",
+   "prompt": "Naive heapsort on 9 items: insert all into a max-heap PQ, then removeMax repeatedly, placing removed items into the output array starting from the end. At which output index (0-based) does the FIRST removed item go?",
+   "answer": 8,
+   "why": "The first removeMax returns the largest item, which belongs in the last position: index N − 1 = <b>8</b>. The next goes to index 7, and so on, until the last (smallest) removed item lands at index 0."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Heapify cost",
+   "kind": "num",
+   "prompt": "Bottom-up heapify of a 13-item array as a 0-indexed max-heap sinks every index from the last internal node down to 0. How many sink calls are made?",
+   "answer": 6,
+   "why": "The last internal node is n/2 − 1 = 13/2 − 1 = 5 (integer division); leaves (indices 6 … 12) need no sink. Sinks at 5, 4, 3, 2, 1, 0: <b>6</b> calls. At most N sinks of O(log N) each gives an easy O(N log N) bound; the tight bound is Θ(N)."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Heapify cost",
+   "kind": "mc",
+   "prompt": "Which is the TIGHT (Θ) worst-case runtime of bottom-up heapification of N items (sinking from the last internal node up to the root)?",
+   "choices": [
+    "Θ(log N)",
+    "Θ(N)",
+    "Θ(N log N)",
+    "Θ(N²)"
+   ],
+   "answer": 1,
+   "why": "About N/2 sinks of at most log N levels each gives the easy upper bound O(N log N), but most nodes are near the bottom and sink only a level or two, so the total is <b>Θ(N)</b>. Heapsort is still Θ(N log N) overall because of the N removals."
   }
  ],
  "B-14": [
@@ -1025,6 +3484,517 @@
    "prompt": "True or false: a quicksort that switches to heapsort whenever its recursion depth goes beyond c·log N (for a constant c) has worst-case runtime O(N log N).",
    "answer": true,
    "why": "This is the “introspection” approach. Down to depth c·log N, each level does O(N) partitioning work, so that part costs O(N log N). Any subarray still unsorted at that depth is heapsorted in O(n log n), and these subarrays are disjoint, so their total is O(N log N) as well. The Θ(N²) worst case can no longer happen."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Average quicksort compares (~2N ln N)",
+   "kind": "mc",
+   "prompt": "Randomized quicksort on N = 10<sup>6</sup> distinct keys. Empirically its average number of compares is about 2N ln N. Which is closest to that average?",
+   "choices": [
+    "about 2.0 × 10<sup>7</sup>",
+    "about 2.8 × 10<sup>7</sup>",
+    "about 5 × 10<sup>11</sup>",
+    "about 10<sup>6</sup>"
+   ],
+   "answer": 1,
+   "why": "2N ln N = 2 · 10<sup>6</sup> · ln(10<sup>6</sup>) ≈ 2 · 10<sup>6</sup> · 13.8 ≈ 2.76 × 10<sup>7</sup>. 2.0 × 10<sup>7</sup> is N log<sub>2</sub> N (the information-theoretic minimum, roughly), 5 × 10<sup>11</sup> is N²/2 (the worst case), and 10<sup>6</sup> is just N. (Numbers computed.)"
+  },
+  {
+   "sec": 2,
+   "type": "Book: Average quicksort compares (~2N ln N)",
+   "kind": "mc",
+   "prompt": "Average randomized quicksort uses about 2N ln N compares. By roughly what factor is that more than N log<sub>2</sub> N?",
+   "choices": [
+    "about 1.39 (= 2 ln 2)",
+    "exactly 2",
+    "about 0.69 (= ln 2)",
+    "it grows with N"
+   ],
+   "answer": 0,
+   "why": "2N ln N ÷ N log<sub>2</sub> N = 2 ln N / log<sub>2</sub> N = 2 ln 2 ≈ 1.386, a constant (ln N = ln 2 · log<sub>2</sub> N). So average quicksort is only about 39% above N log<sub>2</sub> N compares, which is still Θ(N log N). (Computed.)"
+  },
+  {
+   "sec": 2,
+   "type": "Book: Quicksort flavors vs mergesort",
+   "kind": "mc",
+   "prompt": "In the lecture’s timing contest against mergesort, three quicksort flavors were tried: leftmost pivot + 3-scan partition + shuffle; leftmost pivot + Tony Hoare partition + shuffle; exact-median pivot (found by a linear-time selection algorithm) + Hoare partition. Which flavor actually beat mergesort?",
+   "choices": [
+    "Leftmost pivot + 3-scan partitioning (with shuffling)",
+    "Exact median pivot + Hoare partitioning",
+    "None of them; mergesort won every time",
+    "Leftmost pivot + Hoare partitioning (with shuffling)"
+   ],
+   "answer": 3,
+   "why": "Only the in-place Hoare-partitioning version (shuffled, leftmost pivot) was faster than mergesort. The 3-scan version does extra copying, and the exact-median version spends too much time computing medians."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Quicksort flavors vs mergesort",
+   "kind": "mc",
+   "prompt": "Quicksort that always uses the exact median as pivot (found in linear time) has worst case Θ(N log N), yet in practice it was much slower than mergesort. Why?",
+   "choices": [
+    "Its worst case is actually Θ(N²)",
+    "It is not stable, so it must do extra work",
+    "Computing the exact median at every partition costs a large constant factor, wiping out quicksort’s speed",
+    "Linear-time median finding only works on sorted arrays"
+   ],
+   "answer": 2,
+   "why": "The asymptotics are fine (Θ(N log N) guaranteed), but each median computation is a lot of extra Θ(N) work with a big constant. Practical quicksorts accept a vanishingly unlikely Θ(N²) worst case (random pivots/shuffling) in exchange for speed."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Adaptive sorts",
+   "kind": "mc",
+   "prompt": "A sort is called <i>adaptive</i> if it exploits order already present in the input. Which of these is adaptive?",
+   "choices": [
+    "Selection sort",
+    "Insertion sort",
+    "Heapsort with distinct keys",
+    "Mergesort (standard top-down version)"
+   ],
+   "answer": 1,
+   "why": "Insertion sort runs in Θ(N + inversions), so nearly sorted input is fast: it adapts to existing order (TimSort and SmoothSort are other adaptive sorts). Selection sort is Θ(N²) on every input; heapsort with distinct keys and standard mergesort are Θ(N log N) regardless of the starting order."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Adaptive sorts",
+   "kind": "mc",
+   "prompt": "Java’s object sort (TimSort) finishes an already sorted array of N objects in Θ(N) time, while a standard top-down mergesort takes Θ(N log N) on the same input. What property does TimSort have that plain mergesort lacks?",
+   "choices": [
+    "It is adaptive",
+    "It is stable",
+    "It is in place",
+    "It is a comparison sort"
+   ],
+   "answer": 0,
+   "why": "Exploiting existing order (finding runs that are already sorted) is what “adaptive” means. Both TimSort and mergesort are stable comparison sorts, and neither is in place."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Quicksort with few distinct keys",
+   "kind": "num",
+   "prompt": "Quicksort with the 3-way list partition (pivot = leftmost; smaller / equal / larger, arrival order kept; recurse only on “smaller” and “larger”) sorts [2, 0, 1, 2, 0, 1, 1, 2, 0]. How many partition calls are made on subarrays of size ≥ 2?",
+   "answer": 3,
+   "why": "Call 1, pivot 2: smaller [0, 1, 0, 1, 1, 0], equal [2, 2, 2], larger []. Call 2 on smaller, pivot 0: smaller [], equal [0, 0, 0], larger [1, 1, 1]. Call 3 on [1, 1, 1]: everything equal, done. Each distinct key is finished in one partition, so 3 calls (8 + 5 + 2 = 15 compares). (Verified by simulation.)"
+  },
+  {
+   "sec": 2,
+   "type": "Book: Quicksort with few distinct keys",
+   "kind": "mc",
+   "prompt": "You must sort N items whose keys take only 4 distinct values. Using quicksort with a 3-way partition (all copies of the pivot finished at once), what is the runtime?",
+   "choices": [
+    "Θ(N log N)",
+    "Θ(N²)",
+    "Θ(N log N), by the comparison-sort lower bound",
+    "Θ(N)"
+   ],
+   "answer": 3,
+   "why": "Every partition finishes all copies of its pivot value, so there are at most 4 levels of recursion, each doing Θ(N) work: Θ(N). This is the book’s “exploit restrictions on the set of keys” optimization; the Ω(N log N) bound does not apply: with 4 key values there are at most 4<sup>N</sup> possible sorted outcomes, and log(4<sup>N</sup>) is only Θ(N)."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Sorting as a subroutine",
+   "kind": "mc",
+   "prompt": "To check whether an array of N ints has a duplicate, you sort it with mergesort and then compare each element with its neighbour. Total worst-case runtime?",
+   "choices": [
+    "Θ(N)",
+    "Θ(N²)",
+    "Θ(N log N)",
+    "Θ(N² log N)"
+   ],
+   "answer": 2,
+   "why": "Sorting is Θ(N log N); after sorting, equal values are adjacent, so one Θ(N) scan finds a duplicate. Total Θ(N log N), better than the naive Θ(N²) all-pairs check."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Sorting as a subroutine",
+   "kind": "mc",
+   "prompt": "3SUM: do any three entries of an N-element array sum to 0? The naive check of all triples is Θ(N³). Sorting first allows, for each element, a linear two-pointer scan of the rest. What is the resulting worst-case runtime?",
+   "choices": [
+    "Θ(N log N)",
+    "Θ(N²)",
+    "Θ(N³)",
+    "Θ(N² log N)"
+   ],
+   "answer": 1,
+   "why": "Sort once: Θ(N log N). Then N two-pointer scans of Θ(N) each: Θ(N²). Total Θ(N log N + N²) = Θ(N²)."
+  },
+  {
+   "sec": 4,
+   "type": "Book: log(N!) ∈ Θ(N log N)",
+   "kind": "num",
+   "prompt": "The proof that log(N!) ∈ Ω(N log N) uses N! ≥ (N/2)<sup>N/2</sup>. For N = 16, what lower bound on log<sub>2</sub>(16!) does this give? (Exact value of log<sub>2</sub>(16!) is about 44.25.)",
+   "answer": 24,
+   "why": "(N/2)<sup>N/2</sup> = 8<sup>8</sup>, and log<sub>2</sub>(8<sup>8</sup>) = 8 · 3 = 24 ≤ 44.25. In general log(N!) ≥ (N/2) log(N/2), which is Ω(N log N). (Computed.)"
+  },
+  {
+   "sec": 4,
+   "type": "Book: log(N!) ∈ Θ(N log N)",
+   "kind": "mc",
+   "prompt": "Which pair of facts proves log(N!) ∈ Θ(N log N)?",
+   "choices": [
+    "N! ≥ (N/2)<sup>N/2</sup> gives the Ω; log(N!) = log N + log(N−1) + … + log 1 ≤ N log N gives the O",
+    "N! ≤ N<sup>N</sup> gives both bounds",
+    "log(N!) ≥ N gives the Ω; N! ≤ 2<sup>N</sup> gives the O",
+    "N! = N · (N−1)! so log(N!) = N log N exactly"
+   ],
+   "answer": 0,
+   "why": "The upper bound: each of the N terms log k is ≤ log N, so log(N!) ≤ N log N. The lower bound: at least N/2 factors of N! are ≥ N/2, so N! ≥ (N/2)<sup>N/2</sup> and log(N!) ≥ (N/2) log(N/2) ∈ Ω(N log N). N! ≤ N<sup>N</sup> only gives the O; N! ≤ 2<sup>N</sup> is false; and log(N!) is not exactly N log N."
+  },
+  {
+   "sec": 4,
+   "type": "Book: Bounds on the ultimate comparison sort",
+   "kind": "mc",
+   "prompt": "Let R(N) be the worst-case runtime of the best possible comparison sort. Before any decision-tree argument, why do we already know R(N) ∈ O(N log N)?",
+   "choices": [
+    "Because log(N!) ∈ Θ(N log N)",
+    "Because any sort must look at all N items",
+    "Because quicksort’s expected runtime is Θ(N log N)",
+    "Mergesort already sorts in Θ(N log N) worst case, and the best sort can be no slower"
+   ],
+   "answer": 3,
+   "why": "An upper bound for the best algorithm comes from any existing algorithm: mergesort (or heapsort) is Θ(N log N) worst case. Looking at every item gives a LOWER bound (Ω(N)); log(N!) gives the tighter lower bound; quicksort’s expected time says nothing about the worst case."
+  },
+  {
+   "sec": 4,
+   "type": "Book: Bounds on the ultimate comparison sort",
+   "kind": "mc",
+   "prompt": "Without the decision-tree (N!) argument, what is the best lower bound on the worst-case runtime of the ultimate comparison sort, and why?",
+   "choices": [
+    "Ω(1), nothing better can be said",
+    "Ω(N log N), because mergesort is Θ(N log N)",
+    "Ω(N), because every item must be examined at least once",
+    "Ω(N²), because of quicksort’s worst case"
+   ],
+   "answer": 2,
+   "why": "An algorithm that never looks at some item cannot know where it goes, so Ω(N) is immediate. The decision-tree argument (N! leaves, height ≥ log<sub>2</sub>(N!)) is what raises it to Ω(N log N). Mergesort’s runtime is an upper bound, not a lower one."
+  },
+  {
+   "sec": 6,
+   "type": "Book: MSD radix runtime",
+   "kind": "mc",
+   "prompt": "MSD radix sort (counting sort on the first character, then recurse on each bucket) on N strings of width W, alphabet size R. In which situation does it finish in Θ(N + R)?",
+   "choices": [
+    "All strings are identical",
+    "All first characters are different (possible only when R ≥ N), so one pass finishes",
+    "The strings are already sorted",
+    "W = 1 is required; otherwise never"
+   ],
+   "answer": 1,
+   "why": "If the first characters already separate everything, every bucket has size 1 after one counting sort: Θ(N + R). Identical strings are the worst case: every character must be examined, Θ(WN + WR), the same as LSD. Being already sorted does not help."
+  },
+  {
+   "sec": 6,
+   "type": "Book: MSD radix runtime",
+   "kind": "mc",
+   "prompt": "Worst-case runtime of MSD radix sort on N strings of width W over an alphabet of size R, and an input that causes it?",
+   "choices": [
+    "Θ(WN + WR); for example all strings equal",
+    "Θ(N + R); for example all strings equal",
+    "Θ(WN log N); for example reverse-sorted strings",
+    "Θ(N²); for example strings that differ only in the last character"
+   ],
+   "answer": 0,
+   "why": "When strings share long prefixes (all equal is the extreme), MSD must look at every character and degenerates to LSD’s cost, Θ(WN + WR). Θ(N + R) is the best case."
+  },
+  {
+   "sec": 6,
+   "type": "Book: Wrong MSD (re-sorting the whole array)",
+   "kind": "list",
+   "prompt": "Someone tries “MSD” the wrong way: stably sort the WHOLE array by the hundreds digit, then the whole array by the tens digit, then the whole array by the ones digit (no buckets). Give the final array for [352, 418, 135, 241, 328, 514, 143].",
+   "answer": [
+    241,
+    352,
+    143,
+    514,
+    135,
+    418,
+    328
+   ],
+   "why": "By hundreds: 135 143 241 352 328 418 514. By tens: 418 514 328 135 143 241 352. By ones: 241 352 143 514 135 418 328. Each later pass overrides the earlier ones, so the result is ordered by the ones digit (ties broken by tens, then hundreds), not numerically. (Verified by simulation.)"
+  },
+  {
+   "sec": 6,
+   "type": "Book: Wrong MSD (re-sorting the whole array)",
+   "kind": "list",
+   "prompt": "Stably sort [46, 73, 25, 61, 38, 52] by the tens digit, then stably sort the whole array again by the ones digit (no buckets). Final array?",
+   "answer": [
+    61,
+    52,
+    73,
+    25,
+    46,
+    38
+   ],
+   "why": "By tens: 25 38 46 52 61 73. By ones (stable): 61 (1), 52 (2), 73 (3), 25 (5), 46 (6), 38 (8). The last pass decides the order, so this is sorted by the LAST digit only. Real MSD must sort each first-digit bucket separately. (Verified by simulation.)"
+  },
+  {
+   "sec": 6,
+   "type": "Book: Radix vs mergesort (characters examined)",
+   "kind": "num",
+   "prompt": "Cost model: count characters examined (charAt calls). 64 identical strings, each 100 characters long. Mergesort: each comparison of two equal strings examines 2 · 100 characters, and a merge of n strings makes n/2 such comparisons (equal items always take from the left). Estimate the total characters examined by mergesort over all log<sub>2</sub> 64 levels.",
+   "answer": 38400,
+   "why": "A merge of n equal strings: n/2 comparisons × 200 characters = 100n. Each level merges all 64 strings in total: 6400 characters per level. log<sub>2</sub> 64 = 6 levels: 6 × 6400 = 38,400. MSD radix sort examines each character once: 64 × 100 = 6400, a factor log<sub>2</sub> N = 6 fewer. (Computed.)"
+  },
+  {
+   "sec": 6,
+   "type": "Book: Radix vs mergesort (characters examined)",
+   "kind": "mc",
+   "prompt": "Treating alphabet size as constant, LSD sort is Θ(WN) and mergesort on strings is between Θ(N log N) and Θ(WN log N). When is mergesort likely to beat radix sort?",
+   "choices": [
+    "Long strings that are nearly identical",
+    "Extremely large N with short fixed-width keys",
+    "Never; radix sort always wins",
+    "Long strings that differ in their first few characters"
+   ],
+   "answer": 3,
+   "why": "If strings differ early, each mergesort comparison stops after a few characters (≈ Θ(N log N) total), while LSD still processes all W characters of every string. Nearly identical long strings make each comparison cost Θ(W), so radix sort wins; very large N also favours radix sort."
+  }
+ ],
+ "B-15": [
+  {
+   "sec": 1,
+   "type": "Book: Shannon-Fano coding",
+   "kind": "num",
+   "prompt": "Shannon-Fano: list the symbols by decreasing frequency, split the list into a left part and a right part whose totals are as equal as possible, give the left part a 0 and the right part a 1, and recurse on each part. Frequencies: A 20, B 8, C 7, D 6, E 5, F 3. Total bits to encode the 49 symbols?",
+   "answer": 119,
+   "why": "Total 49: best split {A, B} 28 | {C, D, E, F} 21. {A, B} → A 00, B 01. {C, D, E, F} (21): best split {C, D} 13 | {E, F} 8 → C 100, D 101, E 110, F 111. Bits: 20·2 + 8·2 + (7 + 6 + 5 + 3)·3 = 40 + 16 + 63 = 119. Huffman on the same frequencies needs only 115 bits (merges 8, 13, 16, 29, 49), so Shannon-Fano is not optimal. (Verified by computation.)"
+  },
+  {
+   "sec": 1,
+   "type": "Book: Shannon-Fano coding",
+   "kind": "list",
+   "prompt": "Same Shannon-Fano rule (sort by decreasing frequency, split into two parts with totals as equal as possible, 0 = left, 1 = right, recurse). Frequencies G 20, H 9, J 8, K 6, L 5, M 2. Give the codeword lengths of G, H, J, K, L, M in that order.",
+   "answer": [
+    2,
+    2,
+    2,
+    3,
+    4,
+    4
+   ],
+   "why": "Total 50: split {G, H} 29 | {J, K, L, M} 21 (difference 8, smaller than 20 | 30). {G, H}: G 00, H 01. {J, K, L, M} (21): split {J} 8 | {K, L, M} 13 (difference 5) → J 10. {K, L, M} (13): {K} 6 | {L, M} 7 → K 110, L 1110, M 1111. Lengths 2, 2, 2, 3, 4, 4; cost 120 bits vs Huffman’s 117. (Verified by computation.)"
+  },
+  {
+   "sec": 1,
+   "type": "Book: Shannon-Fano coding",
+   "kind": "mc",
+   "prompt": "How does Shannon-Fano coding differ from Huffman coding?",
+   "choices": [
+    "Shannon-Fano is bottom-up and optimal; Huffman is top-down",
+    "Shannon-Fano codes are not prefix-free",
+    "Shannon-Fano splits top-down by frequency and can be suboptimal; Huffman merges bottom-up and is optimal",
+    "They always produce the same code"
+   ],
+   "answer": 2,
+   "why": "Shannon-Fano repeatedly splits the symbol list into halves of roughly equal frequency (top-down). It always yields a prefix-free code, but not always the cheapest one. Huffman repeatedly merges the two lightest trees (bottom-up) and is provably optimal among symbol-by-symbol prefix-free codes."
+  },
+  {
+   "sec": 1,
+   "type": "Book: Huffman encode/decode data structures",
+   "kind": "mc",
+   "prompt": "For Huffman <b>encoding</b> (symbol → bit string) of 8-bit characters, which structure is fastest per lookup, and what is its downside?",
+   "choices": [
+    "A binary trie; it uses too much memory",
+    "An array indexed by the character’s int value; it may waste space on unused characters",
+    "A HashMap; it is slower than a trie",
+    "A sorted list searched with binary search; it is unstable"
+   ],
+   "answer": 1,
+   "why": "A char is just an int ('A' is 65), so an array of size 256 gives Θ(1) lookups with no hashing; slots for characters that never occur are wasted. A HashMap/TreeMap also works but is slower. The trie is the decoding structure."
+  },
+  {
+   "sec": 1,
+   "type": "Book: Huffman encode/decode data structures",
+   "kind": "text",
+   "prompt": "What does this print?<br><code>String[] code = new String[128];<br>code['P'] = \"0\"; code['Q'] = \"10\"; code['R'] = \"11\";<br>char c = 'Q';<br>int i = c;<br>System.out.println(i + \" \" + code[81] + \" \" + code['S']);</code>",
+   "answer": [
+    "81 10 null"
+   ],
+   "why": "A char converts to its int code ('Q' is 81), so the encoding array is indexed directly by characters: code[81] is the same slot as code['Q'], which holds \"10\". Slot 'S' was never set, so it is still null (the wasted-space downside of the array approach). (Verified by running.)"
+  },
+  {
+   "sec": 1,
+   "type": "Book: Huffman encode/decode data structures",
+   "kind": "mc",
+   "prompt": "For Huffman <b>decoding</b> (bit stream → symbols), which data structure finds each codeword in the stream?",
+   "choices": [
+    "A binary trie walked bit by bit (0 = left, 1 = right) until a leaf",
+    "An array indexed by codeword length",
+    "A HashMap from symbols to bit strings",
+    "A min-priority queue of frequencies"
+   ],
+   "answer": 0,
+   "why": "Decoding needs the longest-prefix match of the remaining bits against the codewords, which a binary trie does naturally: follow bits from the root, output the leaf’s symbol, restart. The symbol → bits map is for encoding; the priority queue is only for building the tree."
+  },
+  {
+   "sec": 1,
+   "type": "Book: Corpus code vs per-file code",
+   "kind": "mc",
+   "prompt": "Two ways to use Huffman coding in practice: (1) build one standard code per input type from a huge corpus (e.g. all English text); (2) build a code for each file and send it with the file. What is the drawback of approach (1)?",
+   "choices": [
+    "The code table must be sent with every file",
+    "It cannot be decoded with a trie",
+    "It is not prefix-free",
+    "A particular file’s frequencies may not match the corpus, so its encoding is suboptimal"
+   ],
+   "answer": 3,
+   "why": "A corpus code is fixed in advance, so nothing extra is sent, but a file whose letter frequencies differ from the corpus gets longer codes than it needs. Sending the table is the cost of approach (2)."
+  },
+  {
+   "sec": 1,
+   "type": "Book: Corpus code vs per-file code",
+   "kind": "mc",
+   "prompt": "Approach: build a Huffman code specifically for each file and ship it together with the compressed bits. Which statement is right?",
+   "choices": [
+    "It needs no extra space because the decoder can rebuild the code from the bits",
+    "It is worse than a corpus code for every file",
+    "It costs extra space for the code table, but usually compresses better than a corpus code and is the common choice",
+    "It only works for English text"
+   ],
+   "answer": 2,
+   "why": "The per-file code matches that file’s actual frequencies, so the bits are as short as Huffman allows; the price is storing the trie/table in the output. In practice this wins and is widely used. (Rebuilding the table from the bits alone is a property of LZW, not Huffman.)"
+  },
+  {
+   "sec": 2,
+   "type": "Book: Run-length encoding",
+   "kind": "text",
+   "prompt": "Run-length encoding replaces each run of a repeated character by the character followed by the run length. Encode <code>WWWWBBBWWBBBBBB</code>.",
+   "answer": [
+    "W4B3W2B6"
+   ],
+   "why": "Runs: WWWW (4), BBB (3), WW (2), BBBBBB (6) → W4B3W2B6. 15 characters became 8."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Run-length encoding",
+   "kind": "text",
+   "prompt": "Same run-length format (character followed by its run length). Decode <code>x3y1z4x2</code>.",
+   "answer": [
+    "xxxyzzzzxx"
+   ],
+   "why": "x3 → xxx, y1 → y, z4 → zzzz, x2 → xx: xxxyzzzzxx. Note a run of length 1 still costs two characters, so text without repeats gets LONGER: compression only helps when the input has redundancy."
+  },
+  {
+   "sec": 2,
+   "type": "Book: LZW compression",
+   "kind": "list",
+   "prompt": "LZW: the table starts as M = 0, N = 1, P = 2. Read the longest prefix w that is in the table, output its code, add (w + next character) as the next code (3, 4, …), and continue from the next character. Give the output codes for <code>MNMNMNMNP</code>.",
+   "answer": [
+    0,
+    1,
+    3,
+    5,
+    1,
+    2
+   ],
+   "why": "M → 0, add MN = 3. N → 1, add NM = 4. MN → 3, add MNM = 5. MNM → 5, add MNMN = 6. N → 1, add NP = 7. P → 2. Output 0 1 3 5 1 2: six codes for nine symbols, because repeated patterns become single codewords. (Verified by running an LZW implementation.)"
+  },
+  {
+   "sec": 2,
+   "type": "Book: LZW compression",
+   "kind": "text",
+   "prompt": "LZW decoding with the starting table K = 0, L = 1, M = 2 (new codes 3, 4, … are added the same way the encoder adds them). Decode the codes 1 0 3 5 2.",
+   "answer": [
+    "LKLKLKLM"
+   ],
+   "why": "Read 1 → L. 0 → K, add LK = 3. 3 → LK, add KL = 4. 5 is not in the table yet: it must be the previous string LK plus its own first letter → LKL; add LKL = 5. 2 → M, add LKLM = 6. Output L K LK LKL M = LKLKLKLM. The decoder rebuilt the table from the codes alone. (Verified by running an LZW implementation.)"
+  },
+  {
+   "sec": 2,
+   "type": "Book: LZW compression",
+   "kind": "mc",
+   "prompt": "Unlike Huffman coding with a per-file code, LZW does not need to send its codeword table along with the compressed data. Why?",
+   "choices": [
+    "The table is fixed in advance for all inputs",
+    "The decoder rebuilds the same table step by step from the codes it reads",
+    "LZW codes are all the same length so no table is needed",
+    "The table is stored inside each codeword"
+   ],
+   "answer": 1,
+   "why": "Each time the encoder outputs a code it adds (previous string + next character) to its table; the decoder, seeing the same sequence of codes, can make exactly the same additions. Only the small initial single-symbol table must be agreed on."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Essential vs avoidable complexity",
+   "kind": "mc",
+   "prompt": "A tax-filing program must implement hundreds of legal rules that genuinely interact. Separately, its developers copied the date-parsing code into twelve classes. Classify the two sources of complexity.",
+   "choices": [
+    "Rules: essential (unavoidable); copied parsing: avoidable",
+    "Both essential",
+    "Both avoidable",
+    "Rules: avoidable; copied parsing: essential"
+   ],
+   "answer": 0,
+   "why": "Essential complexity comes with the feature itself: the tax rules must be implemented somehow. The twelve copies are a design choice that could be removed (one shared module), so that complexity is avoidable, and it is the kind good design targets."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Essential vs avoidable complexity",
+   "kind": "mc",
+   "prompt": "In 61B Project 1, adding a sentinel node to a linked list removed many special cases for the empty list. What kind of complexity did this reduce?",
+   "choices": [
+    "Essential complexity of the list abstraction",
+    "Runtime complexity, from Θ(N) to Θ(1)",
+    "None; it only moves complexity elsewhere",
+    "Avoidable complexity, by making the code simpler and more obvious"
+   ],
+   "answer": 3,
+   "why": "Handling an empty list is not an inherent feature requirement; the special cases came from the representation chosen. Choosing a representation (a sentinel) that removes edge cases reduces avoidable complexity. Runtimes do not change."
+  },
+  {
+   "sec": 4,
+   "type": "Book: Formal vs informal interface rules",
+   "kind": "mc",
+   "prompt": "Which is a <b>formal</b> rule of a Java interface (enforced by the compiler)?",
+   "choices": [
+    "next() may only be called after hasNext() returned true",
+    "get must run in Θ(1) time",
+    "A class implementing the interface must provide every listed method signature",
+    "remove throws an exception on an empty collection"
+   ],
+   "answer": 2,
+   "why": "Formal rules are the method signatures: leaving one out is a compile error. Calling conventions (must call hasNext first), runtime promises and thrown exceptions are informal rules: the compiler does not check them, so they are easy to break and add to what users must know."
+  },
+  {
+   "sec": 4,
+   "type": "Book: Formal vs informal interface rules",
+   "kind": "list",
+   "prompt": "Which of these are <b>informal</b> interface rules (not checked by the compiler)? Give the numbers in increasing order.<br>1. Every implementing class must have a method <code>int size()</code>.<br>2. <code>add</code> must run in amortized constant time.<br>3. Callers must call <code>open()</code> before <code>read()</code>.<br>4. <code>get</code> throws an exception for a missing key.<br>5. A method declared in the interface must be public in the implementing class.",
+   "answer": [
+    2,
+    3,
+    4
+   ],
+   "why": "Signatures and their access level (1, 5) are formal: the compiler rejects a class that breaks them. Runtime guarantees (2), required call order (3) and which exceptions are thrown (4) are informal: only documentation states them, so they increase what a user must know."
+  },
+  {
+   "sec": 6,
+   "type": "Book: Engagement-driven design",
+   "kind": "mc",
+   "prompt": "An app resets a user’s “streak” counter if they miss a single day and gives rewards for consecutive days. From the course’s discussion of software’s social impact, what is the main purpose and concern?",
+   "choices": [
+    "It reduces server load by spreading traffic over the week",
+    "It is designed to maximize daily engagement, which can encourage compulsive use",
+    "It improves data privacy by limiting sessions",
+    "It is a neutral feature with no effect on behaviour"
+   ],
+   "answer": 1,
+   "why": "Streaks (as in mobile games and messaging apps), infinite scroll and notifications exist to keep people coming back. The lecture asks engineers to weigh such features against harms such as addiction, lost attention and stress."
+  },
+  {
+   "sec": 6,
+   "type": "Book: Engagement-driven design",
+   "kind": "mc",
+   "prompt": "The Center for Humane Technology’s “Ledger of Harms” collects which kind of costs?",
+   "choices": [
+    "Negative effects of tech products on society that do not appear on companies’ balance sheets",
+    "Financial losses of tech companies from failed products",
+    "Security vulnerabilities in open-source software",
+    "Fines paid for privacy violations"
+   ],
+   "answer": 0,
+   "why": "The ledger catalogs societal harms such as effects on children, misinformation, attention, mental health, relationships and elections: costs paid by society rather than by the companies."
   }
  ]
 }
