@@ -80,6 +80,20 @@
     {
      "type": "warn",
      "text": "<code>super.greet()</code> does NOT make later calls inside greet use the parent’s methods. Only that one call goes up; <code>name()</code> inside still runs the most specific version for the actual object."
+    },
+    {
+     "type": "def",
+     "term": "Hypernym / hyponym",
+     "text": "A hypernym is the more general word, a hyponym the more specific one: “dog” is a hypernym of “poodle”, and “poodle” a hyponym of “dog”. In code: the interface or superclass (List61B) is the hypernym, the implementing class or subclass (SLList) the hyponym. The “is-a” relationship: an SLList is a List61B; SLList is a subclass/subtype, List61B the superclass/supertype."
+    },
+    {
+     "type": "warn",
+     "text": "A method with the same signature as a superclass/interface method overrides it even WITHOUT <code>@Override</code>. The tag only asks the compiler to check: with the tag, a misspelled name (<code>greeet()</code>) is a compile error; without it, the typo silently creates a brand-new method and the original is not overridden."
+    },
+    {
+     "type": "def",
+     "term": "Abstract Data Type (ADT)",
+     "text": "A type defined only by its operations (behaviour), not by its implementation. Examples: Deque (addFirst, addLast, removeFirst, removeLast, get, size), implemented by ArrayDeque and LinkedListDeque; Stack (push, pop), List (indexed sequence), Set (no duplicates), Map (key → value). In Java an ADT is usually an interface and each implementation a class."
     }
    ]
   },
@@ -150,6 +164,11 @@
     {
      "type": "tip",
      "text": "Is-a vs has-a: a Stack has a list (a field, composition); it is not a list. Inheriting when you mean has-a exposes methods (like get(i)) that break your invariants."
+    },
+    {
+     "type": "thm",
+     "name": "Interface inheritance vs implementation inheritance",
+     "text": "<b>Interface inheritance</b> says WHAT a subclass must be able to do: it inherits method signatures and must supply the bodies (<code>implements</code> an interface). <b>Implementation inheritance</b> says HOW: the subclass inherits actual method bodies, from default methods of an interface or from a superclass via <code>extends</code>, and may override them."
     }
    ]
   },

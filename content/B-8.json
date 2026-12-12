@@ -93,6 +93,20 @@
     {
      "type": "tip",
      "text": "Quick sanity facts for a min-heap of distinct keys: the minimum is at position 1, the second smallest is at position 2 or 3, the maximum is always a leaf (second half of the array), and every root-to-leaf path is sorted."
+    },
+    {
+     "type": "def",
+     "term": "Priority queues without a heap",
+     "text": "Ordered array: add Θ(N) (shift to keep order); getSmallest Θ(1); removeSmallest Θ(1) if the array is kept in decreasing order (remove from the end) but Θ(N) if in increasing order (shift everything left). The textbook lists Θ(1) in one place and Θ(N) in another for this reason. Bushy BST: Θ(log N) for all three, but duplicates are awkward. Hash table: add Θ(1), but getSmallest and removeSmallest must scan everything, Θ(N). Heap: add Θ(log N), getSmallest Θ(1), removeSmallest Θ(log N)."
+    },
+    {
+     "type": "tip",
+     "text": "A balanced BST that also stores a pointer to its smallest node gets getSmallest in Θ(1) (update the pointer on add/remove). The heap still wins on simplicity and memory."
+    },
+    {
+     "type": "def",
+     "term": "Ways to represent a tree",
+     "text": "1A: each node stores its key and fixed child pointers (left, right, …). 1B: each node stores an array of child pointers (any number of children). 1C: each node stores favoredChild and sibling pointers (first child, next sibling). 2: two parallel arrays, keys[] and parents[], with no node objects. 3: a single array of keys in level order, children found by index arithmetic — the representation heaps use, because a heap is complete. An array heap uses about 1/3 the memory of approach 1A (no pointer fields per node)."
     }
    ]
   },
@@ -444,6 +458,11 @@
     {
      "type": "warn",
      "text": "Preorder + postorder alone don’t determine a binary tree: 1 with only a left child 2 and 1 with only a right child 2 both have preorder 1 2 and postorder 2 1. You need inorder (or extra information such as “it is a BST” or “it is full”)."
+    },
+    {
+     "type": "def",
+     "term": "Rooted-tree terms and traversal families",
+     "text": "In a rooted tree every node except the root has exactly one parent; a leaf has no children. Level-order traversal (visit by depth, left to right) is a breadth-first search (BFS). Preorder, inorder and postorder go as deep as possible before backing up, so they are depth-first searches (DFS); they differ only in when a node is visited relative to its subtrees."
     }
    ]
   }

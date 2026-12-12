@@ -96,6 +96,11 @@
     {
      "type": "tip",
      "text": "If an Iterable’s iterator() returns <code>this</code>, two loops over it share one position. That is a bug in real code and a favourite exam trap."
+    },
+    {
+     "type": "def",
+     "term": "List and Set in java.util",
+     "text": "Both are interfaces in java.util: write <code>import java.util.List;</code> / <code>import java.util.Set;</code> (or the full names). Typical implementations: ArrayList/LinkedList and HashSet/TreeSet. A Set stores no duplicates and has no indices: <code>set.get(0)</code> is a compile error, and a HashSet promises no iteration order (iterate with for-each instead)."
     }
    ]
   },
@@ -360,6 +365,26 @@
     {
      "type": "tip",
      "text": "Quick test of any hashCode: take two objects your equals calls equal; if their hashCodes can differ, the hashCode is WRONG. Collisions between unequal objects only hurt speed, never correctness."
+    },
+    {
+     "type": "def",
+     "term": "equals with getClass()",
+     "text": "An alternative to the instanceof test: <code>if (o == null || o.getClass() != this.getClass()) return false;</code>. Difference: instanceof also accepts SUBCLASS objects, so a Point can equal a ColoredPoint with the same x and y; getClass() demands the exact same class, so they are never equal. Both are fine as long as equals stays symmetric and hashCode agrees."
+    },
+    {
+     "type": "code",
+     "lang": "java",
+     "text": "static class Pt {\n    int x, y;\n    Pt(int x, int y) { this.x = x; this.y = y; }\n    @Override public boolean equals(Object o) {\n        if (this == o) return true;\n        if (o == null || o.getClass() != this.getClass()) return false;\n        Pt p = (Pt) o;\n        return x == p.x && y == p.y;\n    }\n    @Override public int hashCode() { return 31 * x + y; }\n}\nstatic class ColorPt extends Pt { ColorPt(int x, int y) { super(x, y); } }\n// new Pt(1, 2).equals(new ColorPt(1, 2)) is false with getClass(),\n// but would be true with an instanceof check."
+    },
+    {
+     "type": "def",
+     "term": "Overriding toString",
+     "text": "Object’s toString prints ClassName@hash. Override <code>public String toString()</code> to print contents; println and string concatenation call it automatically. Building with <code>+=</code> in a loop creates a new String every time (Θ(N²) characters copied in total) and easily leaves a trailing separator; a <code>StringBuilder</code> appends in place."
+    },
+    {
+     "type": "code",
+     "lang": "java",
+     "text": "public String naive() {                  // items = {5, 23, 42}\n    String r = \"{\";\n    for (int i = 0; i < size; i++) r += items[i] + \", \";\n    return r + \"}\";                      // {5, 23, 42, }  (trailing comma)\n}\n@Override public String toString() {\n    StringBuilder sb = new StringBuilder(\"{\");\n    for (int i = 0; i < size; i++) {\n        sb.append(items[i]);\n        if (i < size - 1) sb.append(\", \");\n    }\n    return sb.append(\"}\").toString();    // {5, 23, 42}\n}"
     }
    ]
   },
@@ -467,6 +492,29 @@
     {
      "type": "tip",
      "text": "String compareTo is lexicographic by char code: \"apple\".compareTo(\"banana\") = −1, \"Zoo\".compareTo(\"apple\") = −7 (uppercase letters come first), \"cat\".compareTo(\"catalog\") = −4 (a proper prefix is smaller; the result is the length difference)."
+    },
+    {
+     "type": "warn",
+     "text": "<code>Collections.max(list)</code> only compiles if the item type implements Comparable; on a list of a class without compareTo it is a compile error (“no suitable method found for max”). Either implement Comparable or pass a Comparator: <code>Collections.max(list, comparator)</code> (also <code>Collections.min</code>, <code>list.sort(comparator)</code>). On ties, max returns the first maximal item."
+    },
+    {
+     "type": "def",
+     "term": "Generic static methods",
+     "text": "A static method declares its own type parameter before the return type: <code>public static &lt;K&gt; K first(K[] items)</code>. A class’s type parameter (the T of <code>class Box&lt;T&gt;</code>) belongs to an instance, so it cannot be used in a static method. At the call, Java infers the type from the arguments: <code>first(new String[]{…})</code> uses K = String."
+    },
+    {
+     "type": "def",
+     "term": "Type bounds",
+     "text": "<code>public static &lt;K extends Comparable&lt;K&gt;&gt; K max(K[] items)</code> restricts K to types that have compareTo. Without the bound, <code>items[i].compareTo(best)</code> is a compile error (“cannot find symbol”), because a plain K is only known to be an Object. With the bound, calling max on an array of a non-Comparable class is a compile error. Generic methods also reject primitive arrays: <code>max(new int[]{3, 1})</code> does not compile (use Integer[])."
+    },
+    {
+     "type": "code",
+     "lang": "java",
+     "text": "public static <K extends Comparable<K>> K max(K[] items) {\n    K best = items[0];\n    for (K x : items)\n        if (x.compareTo(best) > 0) best = x;\n    return best;\n}\n// max(new Integer[]{4, 9, 2})            -> 9\n// max(new String[]{\"pear\", \"fig\", \"plum\"}) -> plum"
+    },
+    {
+     "type": "tip",
+     "text": "The course and textbook write compareTo as <code>return this.size - other.size;</code>. That idiom is correct and expected on exams whenever the values cannot overflow (sizes, ages, small counts). <code>Integer.compare(a, b)</code> is the safe choice when values may be near Integer.MAX_VALUE or MIN_VALUE, e.g. −5 − Integer.MAX_VALUE overflows to a positive number."
     }
    ]
   }

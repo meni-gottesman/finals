@@ -85,6 +85,10 @@
     {
      "type": "tip",
      "text": "Quick count check: nodes − 1 = number of distinct prefixes. List the prefixes of each new key and count only those not seen before."
+    },
+    {
+     "type": "tip",
+     "text": "A trie node needs no field for its own character. The character is implied by WHICH link of the parent leads to the node (index c in the parent’s next array, or key c in its map). Nodes store only the links and an “is a key” flag (or a value)."
     }
    ]
   },
@@ -160,6 +164,11 @@
     {
      "type": "warn",
      "text": "longestPrefixOf returns the last MARKED node on the path, not the deepest node reached. For \"carding\" the walk reaches card (unmarked) but the answer is car."
+    },
+    {
+     "type": "def",
+     "term": "Autocomplete and radix tries",
+     "text": "Autocomplete optimization: in each node also store the best value (e.g. highest popularity) found anywhere in its subtrie; to find the top k completions of a prefix, explore children in order of their best values and stop once k results beat every unexplored subtrie’s best. A <b>radix trie</b> (compressed trie) merges each chain of nodes that have only one child into a single edge labelled with a whole substring, saving nodes and memory."
     }
    ]
   },
@@ -342,6 +351,10 @@
     {
      "type": "tip",
      "text": "In a TST only an EQUAL comparison advances to the next character; lo/hi moves stay on the same character. A search path is therefore L equal-steps plus some sideways steps."
+    },
+    {
+     "type": "warn",
+     "text": "With a hash map of children per node, finding one child is Θ(1) expected, but the textbook’s table lists it as O(R) — the worst case when all of a node’s up to R children collide. Say which case you mean; tree-map children cost Θ(log R)."
     }
    ]
   }

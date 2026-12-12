@@ -96,6 +96,16 @@
     {
      "type": "tip",
      "text": "When unsure whether f ≺ g, look at f/g for large n: → 0 means f ∈ O(g) but not Ω(g); → a positive constant means Θ; → ∞ means Ω but not O. Taking logs helps for exponentials: n¹⁰⁰ vs 1.01ⁿ becomes 100 log n vs 0.01n."
+    },
+    {
+     "type": "def",
+     "term": "Measuring cost",
+     "text": "Three ways to compare algorithms: (1) time them on a real machine (easy, but results depend on the machine, the compiler and the input); (2) count the exact number of operations on a given input (machine-independent but tedious and input-specific); (3) count symbolically as a function of N (what we do). A <b>cost model</b> is the choice of which operation to count, e.g. array accesses or comparisons."
+    },
+    {
+     "type": "thm",
+     "name": "The four simplifications",
+     "text": "(1) Consider only the worst case (unless told otherwise). (2) Pick one representative operation (the cost model) and count only it. (3) Drop lower-order terms: N³ + 3N² → N³. (4) Drop multiplicative constants: 4N³ → N³. What remains is the order of growth, written Θ(N³)."
     }
    ]
   },
@@ -432,6 +442,23 @@
     {
      "type": "tip",
      "text": "Quick check for T(n) = a·T(n/b) + Θ(n^d): leaves = n^(log_b a). If log_b a &gt; d the leaves win (Θ(n^(log_b a))); if equal every level ties (Θ(n^d log n)); if smaller the root wins (Θ(n^d)). It must agree with your tree."
+    },
+    {
+     "type": "thm",
+     "name": "Binary search count",
+     "text": "On a sorted array of N items, binary search makes at most ⌊log₂ N⌋ + 1 probes (worst case, e.g. the key is absent). N = 1000 → 10, N = 1023 → 10, N = 1024 → 11 (verified by simulation). This is Θ(log N): taking ⌊ ⌋ or ⌈ ⌉ never changes the Θ of a function that grows, because ⌊f(N)⌋ and ⌈f(N)⌉ are within 1 of f(N)."
+    },
+    {
+     "type": "example",
+     "title": "Why selection sort leads to mergesort",
+     "prompt": "Say selection-sorting n items costs about n² units and merging two sorted lists with n items in total costs about n units. Compare costs for N = 64.",
+     "steps": [
+      "Selection sort all 64: 64² = 4096 units.",
+      "Split in half, selection-sort each, merge: 2·32² + 64 = 2112 units.",
+      "Split into quarters: 4·16² + (32 + 32) + 64 = 1152 units.",
+      "Keep halving down to single items (cost 1 each): 64 + 6 levels of merging × 64 = 448 units. That is mergesort: log₂ N levels with N merge work each, Θ(N log N) instead of Θ(N²)."
+     ],
+     "answer": "4096 → 2112 → 1152 → … → 448 units: repeated halving gives mergesort, Θ(N log N)"
     }
    ]
   },

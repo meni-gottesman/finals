@@ -78,6 +78,26 @@
     {
      "type": "tip",
      "text": "Check: the popped distances must be non-decreasing (0, 2, 5, 6, 8, 9). If a later pop has a smaller distance than an earlier one, you popped out of order."
+    },
+    {
+     "type": "example",
+     "title": "Why BFS fails with weights",
+     "prompt": "Edges: A–B weight 10, A–C weight 1, C–B weight 1. Find the shortest A-to-B path with BFS and with Dijkstra.",
+     "steps": [
+      "BFS minimizes the NUMBER of edges: B is a neighbour of A, so BFS reports A → B with total weight 10.",
+      "Dijkstra minimizes total weight: pop A (0), C gets 1, B gets 10; pop C (1), relax C–B: 1 + 1 = 2 &lt; 10, so B gets 2 via C; pop B (2).",
+      "BFS gives the right answer only when every edge has the same weight."
+     ],
+     "answer": "BFS: A→B (10); correct: A→C→B (2)"
+    },
+    {
+     "type": "thm",
+     "name": "Shortest-paths tree",
+     "text": "The union of the shortest paths from s to all reachable vertices can always be chosen to be a tree rooted at s: each vertex v ≠ s keeps one <code>edgeTo[v]</code>, so with V reachable vertices the tree has exactly V − 1 edges."
+    },
+    {
+     "type": "tip",
+     "text": "Single-target Dijkstra: if you only need the path to one target t, stop as soon as t is popped from the priority queue; its distance is final at that moment. (A* relies on the same early stop.)"
     }
    ]
   },
@@ -128,6 +148,11 @@
     {
      "type": "tip",
      "text": "Dijkstra’s answer can be wrong only for vertices reachable through a negative edge whose target was popped too early. Everything else is still correct."
+    },
+    {
+     "type": "thm",
+     "name": "Negative edges only out of the source",
+     "text": "If the only negative edges leave the source s, Dijkstra is still correct. Any simple path from s leaves s exactly once, so adding a constant c to every edge out of s (making them non-negative) adds exactly c to every s-to-v path: the shortest paths stay the same, and Dijkstra pops vertices in the same order in both graphs. Negative edges anywhere else can break it."
     }
    ]
   },
@@ -179,6 +204,32 @@
     {
      "type": "tip",
      "text": "Reductions: longest path in a DAG = shortest path with every weight negated (then negate the answers). Both run in Θ(V + E), far better than Dijkstra, and work with negative edges."
+    },
+    {
+     "type": "def",
+     "term": "Reduction",
+     "text": "Problem P <b>reduces to</b> problem Q if any algorithm for Q can be used to solve P: preprocess P’s input into an input for Q, run Q as a black box, postprocess Q’s output into P’s answer. Example: DAG longest paths reduces to DAG shortest paths (negate every weight, run the shortest-paths algorithm, negate the distances). If P reduces to Q cheaply, Q is at least as hard as P."
+    },
+    {
+     "type": "def",
+     "term": "Independent set; 3SAT",
+     "text": "An <b>independent set</b> is a set of vertices no two of which are adjacent; the problem asks whether one of size k exists. <b>3SAT</b> asks whether the boolean variables can be set so that every clause (an OR of 3 literals, e.g. x1 ∨ x2 ∨ ¬x3) is true at once."
+    },
+    {
+     "type": "example",
+     "title": "3SAT reduces to Independent Set",
+     "prompt": "Show how to decide 3SAT for (x1 ∨ x2 ∨ ¬x3) ∧ (¬x1 ∨ x2 ∨ x3) using an Independent Set algorithm.",
+     "steps": [
+      "Preprocess: for each clause make a triangle of 3 vertices, one per literal (6 vertices, 6 triangle edges). Then join every literal to each of its negations in other clauses: x1–¬x1 and ¬x3–x3 (8 edges in total).",
+      "Run Independent Set asking for size k = number of clauses = 2.",
+      "Why it works: a triangle lets at most one vertex per clause be chosen, so size k means exactly one literal per clause; the negation edges forbid choosing both x and ¬x, so the chosen literals can all be made true together.",
+      "Here {x2 from clause 1, x2 from clause 2} is independent (no edge between them), so the answer is yes: x2 = true satisfies both clauses. Postprocess: set chosen literals true, the rest arbitrarily."
+     ],
+     "answer": "Yes; e.g. x2 = true. 3SAT is answered by one Independent Set query with k = number of clauses"
+    },
+    {
+     "type": "tip",
+     "text": "Reduction vs decomposition: a reduction solves a problem by transforming it into a DIFFERENT problem with a known solver. Decomposition breaks a complex task into smaller parts (helper methods, subproblems, modules) — what most programming is."
     }
    ]
   },
@@ -461,6 +512,11 @@
     {
      "type": "tip",
      "text": "Prim chose 2–3 and Kruskal chose 1–3 (both weight 4): with tied weights the MST need not be unique, but every MST has the same total weight (12 here; enumeration finds exactly 2 MSTs)."
+    },
+    {
+     "type": "thm",
+     "name": "Kruskal with pre-sorted edges",
+     "text": "If the edges are already sorted, the sort disappears and only the disjoint-set work remains: E finds/connects with WQU + path compression cost O(E log* V), essentially linear in E. Sorting from scratch keeps the total at O(E log E)."
     }
    ]
   }

@@ -54,6 +54,10 @@
     {
      "type": "tip",
      "text": "Shortcut for String hashes mod M: reduce as you go with h = (31·h + c) mod M. For \"dog\" mod 13: 100 → 9; 31·9 + 111 = 390 → 0; 0 + 103 = 103 → 12 ✓."
+    },
+    {
+     "type": "tip",
+     "text": "Why hash tables matter: a BST (TreeSet/TreeMap) needs keys that can be ORDERED (Comparable or a Comparator). A hash table only needs equals and hashCode, so it can store keys that have no natural order, and it gives Θ(1) expected operations instead of Θ(log N)."
     }
    ]
   },
@@ -146,6 +150,11 @@
     {
      "type": "tip",
      "text": "To build a good hashCode by hand, use the String recipe: start with h = 17 (or 0), and for each field f used by equals do h = 31·h + hash(f). That is exactly what Objects.hash(x, y, …) does."
+    },
+    {
+     "type": "thm",
+     "name": "A good hashCode",
+     "text": "Three properties: (1) valid — equal objects get equal codes, and the code is deterministic; (2) spreads keys evenly over the buckets (uses all of the object’s relevant data, e.g. a base-31 polynomial over a String’s characters); (3) quick to compute, ideally O(1) or at worst proportional to the object’s size, since it runs on every operation."
     }
    ]
   },
@@ -238,6 +247,15 @@
     {
      "type": "warn",
      "text": "Resizing fixes long chains only when the hash codes differ. Keys with IDENTICAL hash codes stay together in one bucket for every M, so a bad hashCode keeps Θ(N) operations no matter how much you resize."
+    },
+    {
+     "type": "thm",
+     "name": "The textbook’s resize rule: before inserting",
+     "text": "The textbook checks BEFORE adding a new key: if adding it would push N/M above the maximum load factor, resize first, then insert into the new table. That is the same condition as checking after the insert, so the resize happens at the same insert and gives the same M. Only the new key’s placement differs (added after the rehash instead of rehashed with the others); with doubling and append-at-end chains the final table is identical (checked on 20,000 random sequences). Always follow the rule a problem states."
+    },
+    {
+     "type": "tip",
+     "text": "Updating the value of a key that is already in a map does not change N, so it never triggers a resize. Java’s HashMap uses a default maximum load factor of 0.75 and doubles its array."
     }
    ]
   },
@@ -314,6 +332,11 @@
     {
      "type": "tip",
      "text": "Use immutable keys (String, Integer, records, or classes whose hashed fields are final). Then the second promise holds automatically."
+    },
+    {
+     "type": "thm",
+     "name": "equals overridden, hashCode not",
+     "text": "Two equal-but-distinct objects then usually get different hash codes. In the textbook’s simple model (bucket = hash mod M), a contains search for an equal copy lands in the right bucket only by luck, probability about 1/M, and an add of an equal copy creates a duplicate with probability about (M − 1)/M. Real Java HashSet/HashMap is even stricter: it stores each key’s full hash and compares hashes before calling equals, so the copy is essentially never found (1000 of 1000 trials missed)."
     }
    ]
   },

@@ -207,6 +207,34 @@
     {
      "type": "tip",
      "text": "Randomness defeats every fixed bad input: shuffling first (or choosing a random pivot) makes Θ(N²) happen only with vanishing probability, giving Θ(N log N) expected time on every input."
+    },
+    {
+     "type": "thm",
+     "name": "Average number of compares",
+     "text": "Quicksort with random pivots (or on random input) makes about 2N ln N ≈ 1.39 N log₂ N compares on average: only about 39% more than the ~N log₂ N an ideal comparison sort needs."
+    },
+    {
+     "type": "def",
+     "term": "The quicksort–mergesort contest",
+     "text": "Three quicksort flavours vs mergesort: L3S (leftmost pivot, simple 3-scan partition) is slower than mergesort; LTHS (leftmost pivot, Tony Hoare’s in-place partition, shuffled input) beats mergesort; PickTH (exact median as pivot via linear-time selection, Hoare partition) guarantees Θ(N log N) but is much slower than mergesort because finding the exact median is expensive. Hoare partitioning is what makes quicksort fast."
+    },
+    {
+     "type": "warn",
+     "text": "Median-of-three (or any fixed, deterministic constant-time pivot rule) still has “dangerous inputs”: an adversary who knows the rule can build an array that makes every pivot bad, forcing Θ(N²). Only randomness (shuffle / random pivot), or switching algorithms, removes that."
+    },
+    {
+     "type": "def",
+     "term": "Introspection",
+     "text": "Introspective sort: run quicksort but watch the recursion depth; if it grows beyond a multiple of log N (a sign of bad pivots), switch to a guaranteed Θ(N log N) sort for that piece (the textbook says mergesort; real libraries often use heapsort). This keeps quicksort’s speed and removes its Θ(N²) worst case."
+    },
+    {
+     "type": "def",
+     "term": "Adaptive sort",
+     "text": "A sort whose speed improves when the input already has order. Insertion sort (Θ(N + inversions)), TimSort (finds existing sorted runs; Java’s object sort) and SmoothSort are adaptive; selection sort and plain mergesort are not."
+    },
+    {
+     "type": "tip",
+     "text": "Restricted keys: if there are only a few distinct key values, 3-way partitioning quicksort (less / equal / greater) puts all copies of the pivot in their final place at once, and its runtime approaches Θ(N) as the number of distinct keys becomes a constant."
     }
    ]
   },
@@ -321,6 +349,21 @@
     {
      "type": "tip",
      "text": "Estimate with Stirling: log₂(n!) ≈ n log₂ n − 1.443 n + ½ log₂(2πn). For n = 12: 43.02 − 17.31 + 3.12 ≈ 28.83 (exact 28.84). The leading term n log₂ n is why every comparison sort is Ω(N log N)."
+    },
+    {
+     "type": "example",
+     "title": "Sorting as a subroutine",
+     "prompt": "Speed up: (a) “does the array contain a duplicate?” and (b) 3SUM: “do three entries sum to 0?”.",
+     "steps": [
+      "(a) Brute force compares every pair: Θ(N²). Sort first (Θ(N log N)), then duplicates are adjacent: one Θ(N) scan. Total Θ(N log N).",
+      "(b) Brute force tries every triple: Θ(N³). Sort first; then for each i, scan j from the left and k from the right of the rest, moving j right if the sum is too small and k left if too large: Θ(N) per i, Θ(N²) total."
+     ],
+     "answer": "(a) Θ(N²) → Θ(N log N); (b) Θ(N³) → Θ(N²)"
+    },
+    {
+     "type": "def",
+     "term": "TUCS: bounding the best possible sort",
+     "text": "Call the ultimate (fastest possible) comparison sort TUCS, with worst-case runtime R(N). Upper bound: R(N) is O(N log N), because mergesort already achieves that. Trivial lower bound: R(N) is Ω(N), since every item must at least be looked at. The decision-tree argument (N! possible orders, each compare has 2 outcomes, so at least log₂(N!) = Θ(N log N) compares) raises the lower bound to Ω(N log N), so R(N) = Θ(N log N)."
     }
    ]
   },
@@ -391,7 +434,7 @@
      "items": [
       "LSD: pass 1 sorts stably by the LAST character/digit, pass 2 by the one before, …; after the pass on position i, the items are sorted by their suffix from i on.",
       "MSD: level 1 sorts stably by the FIRST character into groups; level 2 sorts each group separately by the second character; a string that has ended counts as smaller than any character.",
-      "Runtime: LSD Θ(W(N + R)); MSD ranges from Θ(N + R)·(characters actually examined) down to early exits when groups become size 1."
+      "Runtime: LSD Θ(W(N + R)). MSD: best case Θ(N + R) when the first character already separates every key; worst case Θ(W(N + R)) when keys share long prefixes; in between it examines only as many characters as needed to tell keys apart."
      ]
     },
     {
@@ -495,6 +538,16 @@
     {
      "type": "tip",
      "text": "Choosing a sort under constraints: small integer keys → counting sort; fixed-length keys/strings → LSD radix; strings with distinct early prefixes → MSD; stable comparison sort with Θ(N log N) guarantee → mergesort; fastest general in-memory → quicksort; O(1) memory and guaranteed N log N → heapsort."
+    },
+    {
+     "type": "thm",
+     "name": "MSD best and worst case",
+     "text": "Best case Θ(N + R): the first character already separates every key, so one counting pass finishes the job. Worst case Θ(W(N + R)) when many keys share long prefixes (e.g. all keys equal), so every character must be examined."
+    },
+    {
+     "type": "def",
+     "term": "Counting characters examined",
+     "text": "For strings of length W, count charAt calls. Mergesort makes Θ(N log N) compares, each reading 1 to W characters: between Θ(N log N) (keys differ in the first character) and Θ(WN log N) (all keys equal). MSD examines about WN characters in the worst case. Example: 100 equal strings of length 1000 — MSD reads 100,000 characters, mergesort about 1000·N·log₂ N ≈ 660,000. In practice the measured gap is smaller (caching, JIT compilation), so a cost model is a hypothesis to test."
     }
    ]
   }

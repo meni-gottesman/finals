@@ -117,6 +117,50 @@
     {
      "type": "tip",
      "text": "Before tracing, rewrite every <code>obj.staticField</code> as <code>ClassName.staticField</code> and every <code>x += d</code> on an int as <code>x = (int)(x + d)</code>. Most ‘what would Java print’ traps disappear once the code says what it really means."
+    },
+    {
+     "type": "def",
+     "term": "Compact source file (Java 25)",
+     "text": "Since Java 25 a file may contain just a method <code>void main()</code> with no class around it; the compiler wraps it in an unnamed class for you. Such programs print with <code>IO.println(x)</code> (adds a newline) and <code>IO.print(x)</code> (no newline). The textbook writes most small programs this way. It means exactly the same as a class containing <code>public static void main(String[] args)</code> that calls <code>System.out.println</code> / <code>System.out.print</code>; exam code may use either form."
+    },
+    {
+     "type": "code",
+     "lang": "java",
+     "text": "// Hello.java (Java 25 compact source file; run with: java Hello.java)\nvoid main() {\n    IO.println(\"Hello\");\n    IO.print(\"no newline\");\n    IO.println(\"!\");\n}\n// prints:\n// Hello\n// no newline!"
+    },
+    {
+     "type": "thm",
+     "name": "The javac / java workflow",
+     "text": "<code>javac Hello.java</code> type-checks the source and, if there are no compile errors, writes <code>Hello.class</code> (bytecode). <code>java Hello</code> then runs that .class file. Why two steps: every type error is caught before anything runs; the .class file is already checked and translated, so it runs efficiently; and .class files can be handed out without revealing the source."
+    },
+    {
+     "type": "tip",
+     "text": "Static typing has costs too: code is more verbose (every variable needs a declared type) and less general (a method written for <code>int</code> does not accept a <code>String</code>). The payoff is that type errors are found by the compiler. Example: <code>String h = 5 + \"horse\";</code> compiles (h is \"5horse\": + with a String concatenates), but <code>int h = 5 + \"horse\";</code> is a compile error because the expression is a String."
+    },
+    {
+     "type": "def",
+     "term": "Comments",
+     "text": "<code>// …</code> runs to the end of the line; <code>/* … */</code> can span several lines; <code>/** … */</code> is a <b>Javadoc</b> comment placed just before a class or method to document it (tools turn these into HTML documentation). The compiler ignores all three."
+    },
+    {
+     "type": "def",
+     "term": "Client; “Main method not found”",
+     "text": "A class that uses another class (creates its objects, calls its methods) is a <b>client</b> of it. A class without a main method can still be compiled and used by clients, but it cannot be run by itself: <code>java Dog</code> on a Dog class with no main stops with “Error: Main method not found in class Dog”."
+    },
+    {
+     "type": "def",
+     "term": "List is an abstract data type",
+     "text": "<code>java.util.List</code> is an interface (an ADT: it only promises operations such as add, get, size). You must write <code>import java.util.List;</code> (or <code>import java.util.*;</code>), or use the full name <code>java.util.List</code>. You cannot instantiate it: <code>new List&lt;&gt;()</code> is a compile error (“List is abstract”); create a concrete implementation, e.g. <code>List&lt;String&gt; L = new ArrayList&lt;&gt;();</code>."
+    },
+    {
+     "type": "code",
+     "lang": "java",
+     "text": "import java.util.*;\n\nList<String> L = new ArrayList<>();  // OK: ADT on the left, implementation on the right\nL.add(\"hi\");\nL.add(7);                // compile error: int cannot be converted to String\nList raw = new ArrayList();          // raw type: no <...>\nraw.add(\"x\");\nString s = raw.get(0);   // compile error: get returns Object on a raw List\nList<String> M = new List<>();       // compile error: List is abstract"
+    },
+    {
+     "type": "def",
+     "term": "ADT vs implementation",
+     "text": "An abstract data type is defined only by its operations (List: add, get, size, …). A concrete class implements them. <code>ArrayList</code> and <code>LinkedList</code> both implement List but differ in performance (ArrayList.get(i) is Θ(1); LinkedList.get(i) walks Θ(i) nodes) and in extra operations (LinkedList also offers addFirst/removeFirst). Declare variables with the ADT type so the implementation can be swapped by changing one line."
     }
    ]
   },
@@ -288,6 +332,11 @@
     {
      "type": "tip",
      "text": "Quick check: after any method call, the caller’s primitive variables have exactly the values they had before the call. If your answer changed one, you broke pass-by-value."
+    },
+    {
+     "type": "thm",
+     "name": "Box sizes (the course’s memory model)",
+     "text": "Each variable is a box of fixed size: <code>byte</code> 8 bits, <code>char</code> and <code>short</code> 16, <code>int</code> and <code>float</code> 32, <code>long</code> and <code>double</code> 64. <b>Every reference</b> is 64 bits, whatever type of object it points to (or null). In the course model an object’s size is the sum of its fields’ sizes, e.g. an IntList (int first + IntList rest) is 32 + 64 = 96 bits. A variable never holds an object itself, only the 64-bit arrow."
     }
    ]
   },
@@ -380,6 +429,24 @@
     {
      "type": "tip",
      "text": "Two tiny tables beat a redrawn picture: (slot → object name) and (object name → field values). Field writes (<code>x[i].w = …</code>) edit the second table; slot writes (<code>x[i] = …</code>) edit the first. Compose them only for what is printed."
+    },
+    {
+     "type": "warn",
+     "text": "The short form <code>{1, 2, 3}</code> only works in a declaration: <code>int[] x = {1, 2, 3};</code> is fine, but <code>int[] x; x = {1, 2, 3};</code> is a compile error. Outside a declaration write <code>x = new int[]{1, 2, 3};</code>. Other legal forms: <code>new int[3]</code> (filled with 0s, nulls for references)."
+    },
+    {
+     "type": "def",
+     "term": "Command-line arguments",
+     "text": "The <code>String[] args</code> of main holds the words typed after the class name: <code>java Prog a b</code> gives args = {\"a\", \"b\"}. With no extra words, args is an empty array (args.length is 0), not null."
+    },
+    {
+     "type": "warn",
+     "text": "Arrays do NOT override toString or equals. Printing an array prints something like <code>[I@1b6d3586</code> (type code + hash), not its items; use <code>java.util.Arrays.toString(a)</code>. Likewise <code>a.equals(b)</code> on arrays is just <code>a == b</code>; use <code>Arrays.equals(a, b)</code> to compare contents. (Some textbook text suggests otherwise; this behaviour is verified by running.)"
+    },
+    {
+     "type": "code",
+     "lang": "java",
+     "text": "int[] a = {3, 1, 2}, b = {3, 1, 2};\nSystem.out.println(a.toString().startsWith(\"[I@\")); // true: not the items\nSystem.out.println(java.util.Arrays.toString(a));    // [3, 1, 2]\nSystem.out.println(a.equals(b));                     // false (same as ==)\nSystem.out.println(java.util.Arrays.equals(a, b));   // true"
     }
    ]
   },
@@ -553,6 +620,19 @@
     {
      "type": "warn",
      "text": "“Non-destructive” does not mean “shares nothing”. catenate, addUntil and any method that returns an original node as part of its result create shared tails; a later destructive edit through one list then shows up in the other."
+    },
+    {
+     "type": "warn",
+     "text": "An instance method can never be called on null: <code>L.size()</code> with L == null throws NullPointerException BEFORE size starts. So inside size, <code>this</code> is never null and a base case <code>if (this == null) return 0;</code> is useless. Base the recursion on <code>rest == null</code> instead."
+    },
+    {
+     "type": "warn",
+     "text": "<code>this</code> cannot be reassigned (<code>this = this.rest;</code> is a compile error “cannot assign to this”). To walk a list iteratively, copy it into a local variable first: <code>IntList p = this;</code> then move p."
+    },
+    {
+     "type": "code",
+     "lang": "java",
+     "text": "public int iterativeSize() {\n    IntList p = this;           // walk with a copy of the arrow\n    int total = 0;\n    while (p != null) {\n        total += 1;\n        p = p.rest;\n    }\n    return total;\n}\n// new IntList(5, new IntList(10, new IntList(15, null))).iterativeSize() is 3"
     }
    ]
   },

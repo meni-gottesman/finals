@@ -67,6 +67,23 @@
     {
      "type": "tip",
      "text": "A good test both TRIGGERS the bug and OBSERVES it. Most useless tests fail one of the two: they never reach the case that breaks, or they only check size()."
+    },
+    {
+     "type": "example",
+     "title": "Building selection sort test-first",
+     "prompt": "Write a destructive selection sort for <code>String[]</code>, guided by tests. Which bugs and design issues does the process expose?",
+     "steps": [
+      "Strings cannot be compared with &lt;: <code>x[i] &lt; x[m]</code> is a compile error. Use <code>x[i].compareTo(x[m]) &lt; 0</code>.",
+      "A swap without a temporary variable is wrong: <code>x[a] = x[b]; x[b] = x[a];</code> leaves both slots holding the old x[b]. Save x[a] in temp first.",
+      "If the tests are plain methods called one after another from main, the first failure stops the program and later tests never run; a JUnit runner runs every test and reports each result.",
+      "Java has no array slicing (no x[1:] view), so “sort the rest” is done with a recursive private helper <code>sort(x, start)</code> that sorts x[start..]; the public <code>sort(x)</code> calls <code>sort(x, 0)</code>."
+     ],
+     "answer": "compareTo instead of &lt;, swap with a temp, use a test runner, recursive helper with a start index"
+    },
+    {
+     "type": "code",
+     "lang": "java",
+     "text": "public static void sort(String[] x) { sort(x, 0); }\nprivate static void sort(String[] x, int start) {     // sorts x[start..]\n    if (start == x.length) return;\n    int m = smallest(x, start);\n    swap(x, start, m);\n    sort(x, start + 1);\n}\nprivate static int smallest(String[] x, int start) {\n    int m = start;\n    for (int i = start; i < x.length; i++)\n        if (x[i].compareTo(x[m]) < 0) m = i;\n    return m;\n}\nprivate static void swap(String[] x, int a, int b) {\n    String temp = x[a];\n    x[a] = x[b];\n    x[b] = temp;\n}\n// {\"i\", \"have\", \"an\", \"egg\"} becomes [an, egg, have, i]"
     }
    ]
   },
@@ -181,6 +198,39 @@
     {
      "type": "tip",
      "text": "Generics: <code>SLList&lt;T></code> stores any reference type. Type arguments must be reference types (<code>SLList&lt;Integer></code>, not <code>SLList&lt;int></code>); autoboxing converts int ↔ Integer automatically."
+    },
+    {
+     "type": "def",
+     "term": "private",
+     "text": "A <code>private</code> field, method or nested class can be used only by code inside the same <b>top-level class</b> (including its nested classes). Any other class gets the compile error “x has private access in C”. Marking something public is a promise to clients that it will keep existing and working; private members are implementation details you may change freely."
+    },
+    {
+     "type": "warn",
+     "text": "Private is about the top-level class, not the file. A second top-level class written in the same .java file can NOT touch the first class’s private members (compile error, verified), whereas a nested class inside it can. Some textbook text says “code in the same file”; the exact rule is “the same top-level class”."
+    },
+    {
+     "type": "code",
+     "lang": "java",
+     "text": "public class Outer {\n    private int secret = 7;\n    static class Nested {\n        int peek(Outer o) { return o.secret; }  // OK: inside Outer\n    }\n}\nclass Other {                                   // same file, different top-level class\n    int peek(Outer o) { return o.secret; }      // compile error: secret has private access in Outer\n}"
+    },
+    {
+     "type": "def",
+     "term": "Naked recursive list vs middleman",
+     "text": "An IntList is “naked”: the user works with the recursive nodes directly and must understand next-pointers and null. SLList is a middleman: the user sees only one SLList object with methods (addFirst, getFirst, size); the IntNode chain is a private detail. This makes the list easier to use and lets the class add fields such as a sentinel or a size counter."
+    },
+    {
+     "type": "def",
+     "term": "Caching",
+     "text": "Storing a value that could be recomputed, to save time later. SLList keeps a <code>size</code> field updated by every add and remove, so size() is Θ(1) instead of a Θ(N) walk. The price: every method that changes the list must keep the cached value correct."
+    },
+    {
+     "type": "def",
+     "term": "Generics: declaring and instantiating",
+     "text": "A generic class takes a type parameter: <code>public class DLList&lt;T&gt; { … }</code>, and T is used wherever the item type appears. Users write the actual type in the declaration and may use the diamond on instantiation: <code>DLList&lt;String&gt; d = new DLList&lt;&gt;();</code>. Writing it twice, <code>new DLList&lt;String&gt;()</code>, is also legal, just redundant."
+    },
+    {
+     "type": "warn",
+     "text": "Type arguments must be reference types: <code>DLList&lt;int&gt;</code> is a compile error. Use the wrapper class: Integer (int), Double (double), Character (char), Boolean (boolean), Long (long), Byte, Short, Float. Java converts between int and Integer automatically (autoboxing/unboxing)."
     }
    ]
   },
@@ -255,6 +305,11 @@
     {
      "type": "tip",
      "text": "Sanity check every DLList answer by reading it both ways: the forward walk reversed must equal the backward walk. Any mismatch means a missing prev/next update."
+    },
+    {
+     "type": "def",
+     "term": "Two-sentinel alternative",
+     "text": "With one front sentinel and a <code>last</code> pointer, last sometimes points to a real node and sometimes (when the list is empty) to the sentinel, so removeLast/addLast need special cases. Two fixes: (1) two sentinels, one at the front and one at the back, so every real node always has real-or-sentinel neighbours on both sides; (2) one circular sentinel whose prev is the last node and whose next is the first node. Both remove the special cases; the course’s DLList uses the circular one."
     }
    ]
   },
@@ -378,6 +433,16 @@
     {
      "type": "tip",
      "text": "Check: the final capacity must be ≥ the final size, and if no shrinking happens it is the first chain value ≥ the peak size."
+    },
+    {
+     "type": "thm",
+     "name": "System.arraycopy",
+     "text": "<code>System.arraycopy(src, srcPos, dest, destPos, length)</code> copies length items from src starting at srcPos into dest starting at destPos. Order: source, source start, destination, destination start, count. Example: src = {10, 20, 30, 40, 50}, <code>System.arraycopy(src, 1, x, 0, 3)</code> makes x = {20, 30, 40}."
+    },
+    {
+     "type": "def",
+     "term": "Arrays vs classes",
+     "text": "An array index can be computed while the program runs (<code>a[i + 1]</code>), so bounds can only be checked at runtime: a bad index compiles fine and throws ArrayIndexOutOfBoundsException. A class’s field names are fixed when the code is written: <code>p.x</code> cannot be chosen by a String variable at runtime (short of the reflection library, which the course does not use). Arrays hold one type of item; classes can hold fields of different types."
     }
    ]
   },

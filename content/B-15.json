@@ -144,6 +144,16 @@
     {
      "type": "tip",
      "text": "Total-bits shortcut: the total equals the sum of all merge weights (10 + 19 + 33 + 52 + 85 = 199 ✓), because each symbol’s count is added once for every level it sits below the root."
+    },
+    {
+     "type": "def",
+     "term": "Shannon-Fano coding",
+     "text": "A top-down way to build a prefix-free code: sort symbols by frequency, split them into two groups of roughly equal total frequency, give the left group a leading 0 and the right a leading 1, and repeat inside each group. Frequent symbols get short codes, but the result is NOT always optimal. Huffman works bottom-up (merge the two smallest weights) and is optimal."
+    },
+    {
+     "type": "def",
+     "term": "Storing and choosing the code",
+     "text": "Encoding (symbol → bits) uses a map from character to bit sequence, or an array indexed by the character’s number (e.g. 'A' = 65): the array is faster but wastes space if many indices are unused. Decoding (bits → symbol) uses a binary trie to find the longest prefix. Choosing the code: a <b>corpus</b> code is built once from many sample files of a kind (e.g. English text) and shared, so it need not be sent; a <b>per-file</b> code is optimal for that file but its code table must be sent along with the compressed bits."
     }
    ]
   },
@@ -211,6 +221,16 @@
     {
      "type": "tip",
      "text": "The fraction of n-bit files compressible by at least d bits is below 2^(−d+1): shaving even 10 bits works for fewer than 0.2% of files. Compression works in practice only because real data is highly non-random."
+    },
+    {
+     "type": "def",
+     "term": "Run-length encoding",
+     "text": "Replace each run of a repeated symbol by its count and the symbol: AAAABBBCCD → 4A 3B 2C 1D. Great for long runs (simple images), useless or harmful when runs are short."
+    },
+    {
+     "type": "def",
+     "term": "LZW compression",
+     "text": "Start with a table of codewords for single symbols (e.g. ASCII 0–127). Repeatedly find the LONGEST prefix of the remaining input that is in the table, output its codeword, and add a new codeword for (that prefix + the next symbol). Example (new codes from 128): ABABABA → 65 (A), 66 (B), 128 (AB), 130 (ABA), adding AB = 128, BA = 129, ABA = 130 (verified). The decoder rebuilds the same table from the codewords as it reads them, so the table is never sent. Used in GIF and some zip tools."
     }
    ]
   },
@@ -274,6 +294,11 @@
     {
      "type": "tip",
      "text": "The two root causes map onto the symptoms: dependencies cause change amplification and cognitive load; obscurity (missing or hidden information) causes unknown unknowns."
+    },
+    {
+     "type": "def",
+     "term": "Essential vs avoidable complexity",
+     "text": "<b>Essential</b> complexity is inherent in the problem itself (a tax program must handle every tax rule); no design can remove it. <b>Avoidable</b> complexity comes from our choices (poor structure, leaky interfaces, special cases) and is what good design eliminates."
     }
    ]
   },
@@ -335,6 +360,16 @@
     {
      "type": "warn",
      "text": "Small is not the same as deep. Many tiny classes or methods, each with its own interface, can make a system more complex than one larger module with a simple interface."
+    },
+    {
+     "type": "def",
+     "term": "Formal vs informal interface",
+     "text": "The <b>formal</b> interface of a module is what the compiler checks: method signatures, parameter and return types. The <b>informal</b> interface is everything else a user must know: what the methods do, preconditions, side effects, required call order (e.g. “call open before read”). Informal rules are not enforced, so they are a major source of bugs; a deep module keeps both small."
+    },
+    {
+     "type": "def",
+     "term": "Temporal decomposition",
+     "text": "Splitting a system by the ORDER in which things happen (one class reads the file, the next parses it, the next writes it) instead of by what knowledge each part hides. It causes information leakage: the same knowledge (e.g. the file format) ends up in several modules, so one change requires edits in all of them."
     }
    ]
   },
@@ -395,6 +430,11 @@
     {
      "type": "tip",
      "text": "For any scenario question, ask: who is affected, what data is collected and who can see it, which defaults most people will never change, and what happens when the system is misused or wrong at scale."
+    },
+    {
+     "type": "def",
+     "term": "Engagement maximization; Ledger of Harms",
+     "text": "Apps funded by attention are designed to maximize time spent: infinite scroll (no natural stopping point), streaks (punish skipping a day), variable rewards, autoplay and notifications. The Ledger of Harms (Center for Humane Technology) collects research on the costs of such designs: attention, mental health, relationships, democracy, children. Engineers choose whether to build these features."
     }
    ]
   }

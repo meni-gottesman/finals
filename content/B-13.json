@@ -45,6 +45,15 @@
     {
      "type": "tip",
      "text": "Fast inversion count: for each item, count the smaller items to its right (or the larger items to its left) and add. A reversed array of N distinct items has the maximum, N(N − 1)/2."
+    },
+    {
+     "type": "def",
+     "term": "Ordering relation (Comparator / compareTo)",
+     "text": "Sorting needs a total order: for any a, b exactly one of a &lt; b, a = b, a &gt; b holds, and it is transitive. In Java the order comes from compareTo (Comparable) or compare (Comparator); the sign of the result says less / tie / greater."
+    },
+    {
+     "type": "warn",
+     "text": "compare(a, b) == 0 means only “tie in this order”, not equals. With a comparator by length, compare(\"cat\", \"dog\") is 0 although \"cat\".equals(\"dog\") is false. A TreeSet using that comparator therefore keeps only one of them: adding cat, dog, horse leaves [cat, horse] (verified)."
     }
    ]
   },
@@ -180,6 +189,10 @@
     {
      "type": "tip",
      "text": "Insertion sort is the right answer whenever the input is “almost sorted” (few inversions, e.g. each item at most k places from its final spot: K ≤ Nk, so Θ(Nk))."
+    },
+    {
+     "type": "tip",
+     "text": "Naive insertion sort builds a SEPARATE output array: take each input item and insert it into its place in the sorted output, shifting larger items right. Each insertion can shift up to k items when the output holds k, so the worst case is still Θ(N²), plus Θ(N) extra memory. In-place insertion sort does the same swapping inside the original array."
     }
    ]
   },
@@ -238,6 +251,18 @@
     {
      "type": "tip",
      "text": "Heapsort is the only one of these four that is both Θ(N log N) worst case AND in place (O(1) extra memory). Its price: not stable, and poor cache locality."
+    },
+    {
+     "type": "example",
+     "title": "Naive heapsort",
+     "prompt": "Sort [5, 2, 8, 1] using a separate max-priority queue.",
+     "steps": [
+      "Insert every item into a new MaxPQ: N inserts, Θ(N log N).",
+      "Repeatedly removeMax and write it into the output from the BACK: 8 into index 3, then 5, 2, 1.",
+      "Total Θ(N log N) time, but the separate heap needs Θ(N) extra memory.",
+      "In-place heapsort removes that cost: heapify the array itself bottom-up, then swap the max to the end and sink, using only Θ(1) extra memory."
+     ],
+     "answer": "[1, 2, 5, 8]; Θ(N log N) time, Θ(N) extra memory (in-place heapsort: Θ(1))"
     }
    ]
   },

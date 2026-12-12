@@ -91,6 +91,26 @@
     {
      "type": "tip",
      "text": "In-order traversal of a valid BST is sorted. If you can list the keys in in-order and they are not increasing, the tree is not a BST: the fastest correct check."
+    },
+    {
+     "type": "def",
+     "term": "Tree vocabulary",
+     "text": "A <b>tree</b> is a set of nodes plus edges connecting them such that there is exactly one path between any two nodes (connected, no cycles). A <b>rooted</b> tree picks one node as the root; every other node then has exactly one parent (the next node on its path to the root). A <b>leaf</b> has no children. A <b>binary tree</b> is a rooted tree in which every node has 0, 1 or 2 children (left and right)."
+    },
+    {
+     "type": "def",
+     "term": "BSTs as sets and maps",
+     "text": "A BST can implement the Set ADT (store keys) or the Map ADT: each node holds a (key, value) pair and the tree is ordered by key only. <code>put(k, v)</code> on a key already present does not add a node; it replaces that node’s value. This is how java.util.TreeSet / TreeMap work (with balancing)."
+    },
+    {
+     "type": "def",
+     "term": "Depth, height, average depth",
+     "text": "The <b>depth</b> of a node is the number of edges from the root to it (root depth 0). The <b>height</b> of the tree is the maximum depth. Height decides the worst-case search cost; <b>average depth</b> (mean depth over all nodes) decides the average cost of searching for a random stored key."
+    },
+    {
+     "type": "thm",
+     "name": "Random BSTs are bushy",
+     "text": "If N distinct keys are inserted in random order, the expected average depth is about 2 ln N ≈ 1.39 log₂ N and the expected height about 4.311 ln N, both Θ(log N). (The textbook prints 5.311 ln N; the published constant is 4.311. Either way: Θ(log N).) The bad Θ(N) case needs an unlucky order such as sorted input."
     }
    ]
   },
@@ -238,6 +258,16 @@
     {
      "type": "tip",
      "text": "Two count checks: every split adds one node and a root split adds one more, so <b>nodes = 1 + splits + root splits</b> (1 + 6 + 2 = 9 ✓); and the height equals the number of root splits (2 ✓). Also the keys must add up: 6 two-nodes·1 + 3 three-nodes·2 = 12 ✓."
+    },
+    {
+     "type": "def",
+     "term": "Where B-trees are used; “2-4 tree”",
+     "text": "The B-tree with at most L keys per node is named by its child count: L = 2 is a 2-3 tree, L = 3 is a <b>2-3-4 tree</b> (also called a 2-4 tree). Small L (2 or 3) is used as a balanced search tree in memory, usually through its red-black encoding. Very large L (thousands) is used in databases and file systems, where one node fills a disk block and few block reads per lookup is what matters."
+    },
+    {
+     "type": "thm",
+     "name": "B-tree contains is O(L log N)",
+     "text": "All leaves are at the same depth and every non-leaf node has at least 2 children, so the height is at most log₂ N. contains visits one node per level and scans at most L keys in each: O(L log N), which is O(log N) for a fixed L. add also walks one path and splits at most one node per level."
     }
    ]
   },
@@ -307,6 +337,15 @@
     {
      "type": "tip",
      "text": "In a valid LLRB, every root-to-null path crosses the same number of BLACK links, and that number is the 2-3 height. If two paths disagree, the tree is not a valid LLRB."
+    },
+    {
+     "type": "thm",
+     "name": "Red-black trees ↔ B-trees",
+     "text": "A left-leaning red-black tree is a 2-3 tree in binary disguise. A standard (not left-leaning) red-black tree corresponds to a 2-3-4 tree: a 4-node becomes a black node with red links to BOTH children, so red links may lean either way. Java’s TreeMap and TreeSet are standard red-black trees, guaranteeing O(log N) operations."
+    },
+    {
+     "type": "tip",
+     "text": "Where red links come from: to store a 3-node (two keys) in a binary tree, first imagine a “glue” node with no key joining the two keys — wasteful and messy. Instead, make one key the child of the other and mark the LINK between them as glue. That glue link is the red link; all ordinary links are black. Removing the red links (merging their endpoints) gives back the 2-3 tree."
     }
    ]
   },

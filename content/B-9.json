@@ -44,6 +44,11 @@
     {
      "type": "tip",
      "text": "Quick consistency checks: degrees in an undirected graph sum to 2E; a tree on V vertices has exactly V − 1 edges; a simple undirected graph has at most V(V − 1)/2 edges, a simple digraph at most V(V − 1)."
+    },
+    {
+     "type": "def",
+     "term": "Classic graph problems",
+     "text": "s-t path: is there a path from s to t? Connectivity: is every pair of vertices connected? Biconnectivity: is there a vertex whose removal disconnects the graph? Shortest s-t path; cycle detection. Euler tour: a cycle using every EDGE exactly once (easy: exists iff connected and every vertex has even degree; Θ(E)). Hamilton tour: a cycle visiting every VERTEX exactly once (no efficient algorithm known). Planarity: can it be drawn without crossing edges? (linear-time algorithms exist). Isomorphism: are two graphs the same up to renaming vertices? (no polynomial-time algorithm is known)."
     }
    ]
   },
@@ -140,6 +145,16 @@
     {
      "type": "tip",
      "text": "“Θ(V + E) with lists, Θ(V²) with a matrix” holds for every algorithm that visits every vertex once and scans its neighbors once; all the traversals in this unit work that way."
+    },
+    {
+     "type": "def",
+     "term": "A graph API",
+     "text": "The course’s Graph class numbers vertices 0 … V−1: <code>Graph(int V)</code> creates V vertices and no edges; <code>addEdge(v, w)</code> adds an edge; <code>adj(v)</code> returns an Iterable of v’s neighbours; <code>V()</code> and <code>E()</code> return the numbers of vertices and edges. If the real items have names (cities, words), keep a Map from name to integer and back. Client algorithms (DFS, BFS, degree counts) use only these methods."
+    },
+    {
+     "type": "code",
+     "lang": "java",
+     "text": "public class Graph {                          // adjacency lists, undirected\n    private final List<List<Integer>> adj = new ArrayList<>();\n    private int edges = 0;\n    public Graph(int V) { for (int v = 0; v < V; v++) adj.add(new ArrayList<Integer>()); }\n    public void addEdge(int v, int w) { adj.get(v).add(w); adj.get(w).add(v); edges += 1; }\n    public Iterable<Integer> adj(int v) { return adj.get(v); }\n    public int V() { return adj.size(); }\n    public int E() { return edges; }\n}\n// client: count v's neighbours\nstatic int degree(Graph G, int v) {\n    int d = 0;\n    for (int w : G.adj(v)) d += 1;\n    return d;\n}\n// edges 0-1, 0-2, 2-3 in a Graph(4): V() = 4, E() = 3, degree(G, 0) = 2"
     }
    ]
   },
@@ -333,6 +348,10 @@
     {
      "type": "tip",
      "text": "Self-check a BFS trace: distTo along the dequeue order never decreases, and every edge joins vertices whose distTo values differ by at most 1."
+    },
+    {
+     "type": "tip",
+     "text": "Memory picture: BFS’s queue holds a whole “frontier” at once, so it is bad on <b>bushy</b> graphs (e.g. a star or a wide tree: Θ(V) queued). DFS’s recursion stack holds one path, so it is bad on <b>spindly</b> graphs (a long chain: Θ(V) deep, risking stack overflow). Both are Θ(V) extra memory in the worst case."
     }
    ]
   },
@@ -419,6 +438,15 @@
     {
      "type": "tip",
      "text": "Check any proposed topological order in one pass: give each vertex its position, then confirm pos[u] &lt; pos[v] for every edge. One violated edge is enough to reject it."
+    },
+    {
+     "type": "def",
+     "term": "Source, sink, linearization",
+     "text": "In a directed graph a <b>source</b> has no incoming edges and a <b>sink</b> has no outgoing edges; every DAG has at least one of each. A topological sort is also called a <b>linearization</b>: the vertices laid out on a line with every edge pointing right."
+    },
+    {
+     "type": "warn",
+     "text": "Undirected graphs (with at least one edge) have no topological order: each undirected edge u–w is effectively two directed edges u→w and w→u, a 2-cycle, so neither endpoint can come first."
     }
    ]
   },
