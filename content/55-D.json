@@ -103,6 +103,21 @@
     {
      "type": "tip",
      "text": "Check for a factorization first: n² + 2n − 3 = (n − 1)(n + 3), and the two factors differ by 4, so they are both even or both odd. That explains why only odd n can work."
+    },
+    {
+     "type": "thm",
+     "name": "Basic divisibility facts",
+     "text": "For integers a ≠ 0, b, c: (i) if a | b and a | c then a | (b + c); (ii) if a | b then a | bc for every integer c; (iii) if a | b and b | c then a | c (transitivity).",
+     "proof": [
+      {
+       "type": "p",
+       "text": "(ii) b = ak gives bc = a(kc)."
+      },
+      {
+       "type": "p",
+       "text": "(iii) b = ak and c = bl give c = a(kl), and kl is an integer."
+      }
+     ]
     }
    ]
   },
@@ -173,6 +188,10 @@
     {
      "type": "warn",
      "text": "<b>Wrong:</b> −17 mod 5 = 2 (dropping the minus sign and finding 17 mod 5). <b>Right:</b> −17 = 5·(−4) + 3, so −17 mod 5 = 3. (walking 17 steps backwards on a 5-hour clock does not land where walking forwards does)"
+    },
+    {
+     "type": "warn",
+     "text": "In mathematics a mod m always lies in {0, 1, …, m − 1}. In Java and C, a % m takes the sign of a: −7 % 3 is −1, while −7 mod 3 = 2. To get the math answer in code use ((a % m) + m) % m."
     }
    ]
   },
@@ -344,6 +363,22 @@
     {
      "type": "warn",
      "text": "<b>Wrong:</b> 2¹⁰ mod 7: “10 mod 7 = 3, so the answer is 2³ = 8 ≡ 1.” <b>Right:</b> 2¹⁰ = (2³)³·2 ≡ 1·2 = 2. Indeed 1024 = 146·7 + 2. (congruence lets you swap the base for something congruent, not the exponent)"
+    },
+    {
+     "type": "def",
+     "term": "ℤₘ arithmetic",
+     "text": "ℤₘ = {0, 1, …, m − 1} with a +ₘ b = (a + b) mod m and a ·ₘ b = (a·b) mod m. Both are closed, associative and commutative, with identities 0 and 1, and ·ₘ distributes over +ₘ. Every a has an <b>additive inverse</b> m − a (and 0 is its own). A <b>multiplicative inverse</b> exists only when gcd(a, m) = 1: in ℤ₆, 2 has none."
+    },
+    {
+     "type": "example",
+     "title": "Computing in ℤ₁₁",
+     "prompt": "Find 7 +₁₁ 9, 7 ·₁₁ 9 and the additive inverse of 7 in ℤ₁₁.",
+     "steps": [
+      "7 + 9 = 16 = 11 + 5, so 7 +₁₁ 9 = 5.",
+      "7 · 9 = 63 = 5 · 11 + 8, so 7 ·₁₁ 9 = 8.",
+      "11 − 7 = 4, and 7 +₁₁ 4 = 0."
+     ],
+     "answer": "5, 8, 4"
     }
    ]
   },
@@ -484,6 +519,40 @@
     {
      "type": "warn",
      "text": "<b>Wrong:</b> grouping from the left: (101101)₂ → 1011 | 01 → (B1)₁₆. <b>Right:</b> group from the right: 10 | 1101 → (2D)₁₆ = 45. (the ones digit must stay in the ones block)"
+    },
+    {
+     "type": "steps",
+     "title": "Binary addition and multiplication",
+     "items": [
+      "Addition: add column by column from the right; 1 + 1 = 10 writes 0 and carries 1, and 1 + 1 + 1 = 11 writes 1 and carries 1. Two n-bit numbers take O(n) bit operations and give at most n + 1 bits.",
+      "Multiplication (shift and add): for each 1-bit of b in position j, write a shifted left by j places, then add these. Two n-bit numbers take O(n²) bit operations."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "Binary arithmetic",
+     "prompt": "Compute (1011)₂ + (110)₂ and (1011)₂ × (110)₂.",
+     "steps": [
+      "Sum: 1011 + 0110 = 10001. Check: 11 + 6 = 17 = 16 + 1.",
+      "Product: 110 has 1s in positions 1 and 2, so add 1011 shifted by 1 and by 2: 10110 + 101100 = 1000010.",
+      "Check: 11 · 6 = 66 = 64 + 2."
+     ],
+     "answer": "10001 and 1000010"
+    },
+    {
+     "type": "thm",
+     "name": "Divisibility tests from digits",
+     "text": "If n = (dₖ…d₁d₀) in base b: since b ≡ 1 (mod b − 1), n ≡ d₀ + d₁ + ⋯ + dₖ (mod b − 1); since b ≡ −1 (mod b + 1), n ≡ d₀ − d₁ + d₂ − ⋯ (mod b + 1). In base 10: digit sum for 3 and 9, alternating digit sum from the right for 11."
+    },
+    {
+     "type": "example",
+     "title": "Test for 11",
+     "prompt": "Is 918 082 divisible by 11?",
+     "steps": [
+      "Alternating sum from the right: 2 − 8 + 0 − 8 + 1 − 9 = −22.",
+      "−22 ≡ 0 (mod 11)."
+     ],
+     "answer": "Yes (918 082 = 11 · 83 462)"
     }
    ]
   },

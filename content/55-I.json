@@ -84,6 +84,21 @@
     {
      "type": "warn",
      "text": "<b>Wrong:</b> 3-letter strings with no repeated letter = 26³. <b>Right:</b> 26·25·24. (Each letter you use is gone for the next slot. Ask “is repetition allowed?” before you multiply.)"
+    },
+    {
+     "type": "thm",
+     "name": "Counting all functions",
+     "text": "The number of functions from an m-element set to an n-element set is nᵐ: each of the m elements independently picks one of n images (product rule). The one-to-one functions number n(n − 1)⋯(n − m + 1). Example: there are 2³ = 8 functions from {a, b, c} to {0, 1}."
+    },
+    {
+     "type": "example",
+     "title": "Counting loop iterations",
+     "prompt": "k := 0; for i₁ := 1 to 4, for i₂ := 1 to 6 (nested): k := k + 1. Then a separate loop for i₃ := 1 to 5: k := k + 1. Final k?",
+     "steps": [
+      "Nested loops: product rule, 4 · 6 = 24 increments.",
+      "A loop that comes after (not inside) adds: sum rule, 24 + 5 = 29."
+     ],
+     "answer": "k = 29"
     }
    ]
   },
@@ -484,6 +499,63 @@
       "A safe set of 6 exists ({4, 2, 1, 5, 9, 13}), so 6 numbers are not enough; any 7 force a pair. k = 7."
      ],
      "answer": "(a) 12; (b) 7"
+    },
+    {
+     "type": "example",
+     "title": "Workstations and servers",
+     "prompt": "12 workstations and 8 servers. A cable joins a workstation to a server. Find the fewest cables so that any 8 (or fewer) workstations can use 8 different servers at once.",
+     "steps": [
+      "Lower bound: if some server S is cabled to at most 12 − 8 = 4 workstations, then at least 8 workstations are not cabled to S; those 8 must share the other 7 servers, impossible. So each server needs ≥ 5 cables: ≥ 8 · 5 = 40.",
+      "Construction: join workstation Wᵢ to server Sᵢ for i = 1..8, and join each of W₉..W₁₂ to all 8 servers: 8 + 4 · 8 = 40 cables.",
+      "Any 8 workstations work: those among W₁..W₈ use their own servers; each other chosen one takes a server left free by an unchosen Wᵢ."
+     ],
+     "answer": "40 cables"
+    },
+    {
+     "type": "example",
+     "title": "Consecutive days with exactly k games",
+     "prompt": "A team plays at least one game a day for 20 days and at most 30 games in all. Show some run of consecutive days has exactly 9 games.",
+     "steps": [
+      "Let aⱼ = total games through day j. Then 1 ≤ a₁ &lt; a₂ &lt; ⋯ &lt; a₂₀ ≤ 30.",
+      "Also 10 ≤ a₁ + 9 &lt; ⋯ &lt; a₂₀ + 9 ≤ 39.",
+      "These 40 numbers all lie in 1..39, so two are equal. The aⱼ are distinct and so are the aⱼ + 9, so aᵢ = aⱼ + 9 for some i > j.",
+      "Then days j + 1, …, i have exactly aᵢ − aⱼ = 9 games."
+     ],
+     "answer": "Pigeonhole on aⱼ and aⱼ + 9"
+    },
+    {
+     "type": "def",
+     "term": "subsequence, monotone",
+     "text": "A <b>subsequence</b> of a₁, a₂, …, aₙ keeps some terms in their original order (aᵢ₁, aᵢ₂, … with i₁ &lt; i₂ &lt; ⋯). It is <b>strictly increasing</b> if each term is larger than the previous one, <b>strictly decreasing</b> if each is smaller."
+    },
+    {
+     "type": "thm",
+     "name": "Erdős–Szekeres",
+     "text": "Every sequence of n² + 1 distinct real numbers has a strictly increasing or strictly decreasing subsequence of length n + 1.",
+     "proof": [
+      {
+       "type": "p",
+       "text": "Label each aₖ with (iₖ, dₖ): the lengths of the longest increasing and decreasing subsequences starting at aₖ. If all labels were ≤ n there would be only n² possible labels for n² + 1 terms, so two terms s &lt; t share a label."
+      },
+      {
+       "type": "p",
+       "text": "If aₛ &lt; aₜ, put aₛ in front of the longest increasing subsequence from aₜ: iₛ ≥ iₜ + 1. If aₛ > aₜ, similarly dₛ ≥ dₜ + 1. Either way the labels differ. Contradiction."
+      }
+     ]
+    },
+    {
+     "type": "tip",
+     "text": "n² + 1 is sharp: 3, 2, 1, 6, 5, 4, 9, 8, 7 has 9 = 3² terms and no monotone subsequence of length 4."
+    },
+    {
+     "type": "def",
+     "term": "Ramsey number R(m, n)",
+     "text": "For m, n ≥ 2, R(m, n) is the least N such that among any N people, each pair either friends or enemies, there are m mutual friends or n mutual enemies (every red/blue colouring of the edges of K<sub>N</sub> has a red K<sub>m</sub> or a blue K<sub>n</sub>). Ramsey’s theorem says R(m, n) always exists."
+    },
+    {
+     "type": "thm",
+     "name": "Facts about R(m, n)",
+     "text": "R(m, n) = R(n, m) (swap friends and enemies). R(2, n) = n: among n people, either some pair are friends (2 mutual friends) or all are enemies (n mutual enemies), while n − 1 mutual enemies show n − 1 is not enough. Known values: R(3, 3) = 6, R(3, 4) = 9, R(4, 4) = 18."
     }
    ]
   },

@@ -80,11 +80,17 @@
        "simple digraph",
        "directed",
        "no",
-       "yes"
+       "no"
       ],
       [
        "directed multigraph",
        "directed",
+       "yes",
+       "yes"
+      ],
+      [
+       "mixed graph",
+       "both",
        "yes",
        "yes"
       ]
@@ -139,6 +145,10 @@
     {
      "type": "tip",
      "text": "N(A) is a union, so |N(A)| ≤ Σ deg(v) over v ∈ A, with equality only when the neighbour lists are disjoint."
+    },
+    {
+     "type": "tip",
+     "text": "<b>Choosing a graph model:</b> ask whether edges need a direction (directed), whether two edges may join the same pair (multiple edges), and whether an edge may join a vertex to itself (loop). A <b>mixed graph</b> has both directed and undirected edges, e.g. a street map with one-way and two-way streets. A <b>simple directed graph</b> has neither loops nor multiple edges."
     }
    ]
   },
@@ -302,6 +312,11 @@
     {
      "type": "tip",
      "text": "Fast impossibility checks before Havel–Hakimi: odd sum; a degree ≥ n; two vertices of degree n − 1 together with a vertex of degree 0; more vertices of degree n − 1 than the smallest degree allows."
+    },
+    {
+     "type": "def",
+     "term": "round-robin tournament graph",
+     "text": "A round-robin tournament on n teams (each pair plays once, no ties) is modelled by a simple directed graph with an edge (a, b) when a beats b. Each pair has exactly one edge, so there are C(n, 2) edges; deg⁺(v) = wins of v, deg⁻(v) = losses, deg⁺(v) + deg⁻(v) = n − 1, and the out-degrees add to C(n, 2). Example: 6 teams play C(6, 2) = 15 games."
     }
    ]
   },
@@ -400,6 +415,16 @@
     {
      "type": "tip",
      "text": "Degree check: Σ deg = 2|E|. For Wₙ: n rim vertices of degree 3 and a hub of degree n give 3n + n = 4n = 2·2n. ✓"
+    },
+    {
+     "type": "def",
+     "term": "mesh network",
+     "text": "An m × m <b>mesh</b> (2-D array) has processors P(i, j), 0 ≤ i, j ≤ m − 1, each joined to its horizontal and vertical neighbours."
+    },
+    {
+     "type": "thm",
+     "name": "Mesh counts",
+     "text": "An m × m mesh (m ≥ 2) has m² vertices and 2m(m − 1) edges (m rows of m − 1 edges plus m columns of m − 1). Degrees: the 4 corners have degree 2, the 4(m − 2) other boundary vertices degree 3, and the (m − 2)² interior vertices degree 4. Example m = 4: 24 edges, and 4·2 + 8·3 + 4·4 = 48 = 2 · 24."
     }
    ]
   },
@@ -592,6 +617,29 @@
     {
      "type": "warn",
      "text": "To show a complete matching does NOT exist you need one violating set A. To show it DOES exist, give the matching. “I checked a few sets A” proves neither."
+    },
+    {
+     "type": "thm",
+     "name": "Proof of Hall’s theorem (the “if” direction)",
+     "text": "If |N(A)| ≥ |A| for every A ⊆ V₁, then the bipartite graph has a complete matching from V₁ to V₂.",
+     "proof": [
+      {
+       "type": "p",
+       "text": "Strong induction on |V₁|. If |V₁| = 1, its vertex has a neighbour, which gives the matching."
+      },
+      {
+       "type": "p",
+       "text": "<b>Case 1:</b> every nonempty proper subset A of V₁ has |N(A)| ≥ |A| + 1. Match any v ∈ V₁ to any neighbour w and delete v and w. Each nonempty A ⊆ V₁ − {v} lost at most the one neighbour w, so it still has ≥ |A| neighbours. By the hypothesis the rest has a complete matching; add the edge vw."
+      },
+      {
+       "type": "p",
+       "text": "<b>Case 2:</b> some nonempty proper A ⊂ V₁ has |N(A)| = |A|. The graph on A ∪ N(A) satisfies Hall’s condition (neighbours of subsets of A lie in N(A)) and |A| &lt; |V₁|, so A can be matched into N(A), using all of N(A)."
+      },
+      {
+       "type": "p",
+       "text": "In the graph on (V₁ − A) ∪ (V₂ − N(A)), a set B ⊆ V₁ − A has |N(B) − N(A)| = |N(A ∪ B)| − |N(A)| ≥ |A| + |B| − |A| = |B|. So by the hypothesis V₁ − A can be matched into V₂ − N(A). The two matchings together are a complete matching."
+      }
+     ]
     }
    ]
   },
@@ -774,6 +822,21 @@
     {
      "type": "warn",
      "text": "“Subgraph” doesn’t require keeping all edges between the chosen vertices; “induced subgraph” does. C<sub>4</sub> is a subgraph of K<sub>4</sub>, but not an induced one."
+    },
+    {
+     "type": "def",
+     "term": "edge contraction; G + e",
+     "text": "<b>Contracting</b> an edge e = {u, v} deletes e and merges u and v into one new vertex w adjacent to every vertex that was adjacent to u or v. The result has one fewer vertex; in a simple graph it has |E| − 1 − (number of common neighbours of u and v) edges, since parallel edges merge. <b>G + e</b> adds a new edge e between two existing nonadjacent vertices."
+    },
+    {
+     "type": "example",
+     "title": "Contracting edges",
+     "prompt": "Contract one edge of C₅ and one edge of K₄.",
+     "steps": [
+      "C₅: the endpoints have no common neighbour; the result has 4 vertices and 5 − 1 = 4 edges and is C₄.",
+      "K₄: the endpoints have 2 common neighbours, so 6 − 1 − 2 = 3 edges on 3 vertices: K₃."
+     ],
+     "answer": "C₄ and K₃"
     }
    ]
   },
@@ -1165,6 +1228,27 @@
       "Cut edge (bridge): an edge lying on no cycle.",
       "Directed: strong components are maximal sets where everyone reaches everyone; find cycles and merge them."
      ]
+    },
+    {
+     "type": "def",
+     "term": "distance",
+     "text": "In a graph, the <b>distance</b> d(u, v) is the length (number of edges) of a shortest path from u to v; it is undefined (or ∞) when no path exists, and d(v, v) = 0."
+    },
+    {
+     "type": "def",
+     "term": "vertex cut, edge cut, k-connected",
+     "text": "A <b>vertex cut</b> is a set of vertices whose removal leaves a disconnected graph; an <b>edge cut</b> is a set of edges whose removal does. A connected graph with no cut vertex is <b>nonseparable</b>. G is <b>k-connected</b> if κ(G) ≥ k, i.e. it stays connected whenever fewer than k vertices are removed. Kₙ has no vertex cut and κ(Kₙ) = n − 1 by convention."
+    },
+    {
+     "type": "example",
+     "title": "Cuts in C₆",
+     "prompt": "In C₆ (vertices 1–6 in order), find a vertex cut and decide κ and whether C₆ is 2-connected.",
+     "steps": [
+      "Removing one vertex leaves a path, still connected: no cut vertex, so C₆ is nonseparable.",
+      "Removing two nonadjacent vertices, e.g. {1, 4}, leaves {2, 3} and {5, 6}: a vertex cut of size 2.",
+      "So κ(C₆) = 2: C₆ is 2-connected but not 3-connected. Likewise any two edges form an edge cut, λ(C₆) = 2."
+     ],
+     "answer": "{1, 4} is a vertex cut; κ = 2, 2-connected"
     }
    ]
   },
@@ -1322,6 +1406,28 @@
     {
      "type": "tip",
      "text": "Row-vector trick: you never need the whole matrix power. Start with the unit row of the start vertex and multiply by A r times."
+    },
+    {
+     "type": "thm",
+     "name": "Distance from powers of A",
+     "text": "If u ≠ v are in the same component, d(u, v) is the least r ≥ 1 with (Aʳ)ᵤᵥ > 0.",
+     "proof": [
+      {
+       "type": "p",
+       "text": "(Aʳ)ᵤᵥ counts walks of length r from u to v. A shortest walk from u to v repeats no vertex, so it is a path; hence the first r with a walk is the length of a shortest path."
+      }
+     ]
+    },
+    {
+     "type": "example",
+     "title": "Reading a distance off powers",
+     "prompt": "Path graph 1–2–3–4. Find d(1, 4) using powers of A.",
+     "steps": [
+      "(A)₁₄ = 0 (not adjacent).",
+      "(A²)₁₄ = 0: no common neighbour of 1 and 4.",
+      "(A³)₁₄ = 1: the walk 1–2–3–4."
+     ],
+     "answer": "d(1, 4) = 3"
     }
    ]
   },
@@ -1417,6 +1523,26 @@
       "Hamilton circuit (every vertex once): no simple test. Use necessary conditions (no vertex of degree 1; in a bipartite graph the parts must be equal) or Dirac’s sufficient condition (every degree ≥ n/2).",
       "To show a Hamilton circuit exists, exhibit it."
      ]
+    },
+    {
+     "type": "steps",
+     "title": "Hamilton circuits: forced edges",
+     "items": [
+      "A Hamilton circuit uses exactly two edges at every vertex.",
+      "A vertex of degree 2 forces both of its edges into the circuit (a vertex of degree 1 rules a circuit out).",
+      "Once a vertex has two forced edges, delete its other edges.",
+      "Contradiction if some vertex is forced to use three edges, or the forced edges close a cycle that misses some vertices."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "No Hamilton circuit in K₂,₃",
+     "prompt": "Parts {a, b} and {x, y, z}. Does K₂,₃ have a Hamilton circuit?",
+     "steps": [
+      "x, y, z each have degree 2, so all six of their edges are forced.",
+      "Then a lies on three forced edges (ax, ay, az), but a circuit uses only two at a."
+     ],
+     "answer": "No"
     }
    ]
   }
@@ -1435,7 +1561,7 @@
       "<b>Simple:</b> undirected, no loops, no multiple edges.",
       "<b>Multigraph:</b> multiple edges allowed, no loops.",
       "<b>Pseudograph:</b> loops and multiple edges.",
-      "<b>Directed:</b> edges (u, v) have a direction; a simple digraph is exactly a relation on V."
+      "<b>Directed:</b> edges (u, v) have a direction. A directed graph with no multiple edges (loops allowed) is exactly a relation on V; a <b>simple</b> digraph also has no loops (an irreflexive relation)."
      ]
     },
     {

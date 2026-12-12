@@ -249,6 +249,27 @@
     {
      "type": "warn",
      "text": "<b>Wrong:</b> “irrational means it has infinitely many decimals.” <b>Right:</b> irrational means real and <b>not</b> of the form p/q. (1/3 = 0.333… has infinitely many decimals and is rational.)"
+    },
+    {
+     "type": "def",
+     "term": "perfect square",
+     "text": "An integer a is a <b>perfect square</b> if a = b² for some integer b. Examples: 0, 1, 16, 49; 8 and −4 are not."
+    },
+    {
+     "type": "def",
+     "term": "forward and backward reasoning",
+     "text": "<b>Forward reasoning</b> starts from the hypotheses and derives consequences until the conclusion appears. <b>Backward reasoning</b> starts from the goal q and asks “what statement p, if proved, would give q?”, repeating until it reaches something known; the final proof is then written forward."
+    },
+    {
+     "type": "example",
+     "title": "Backward reasoning",
+     "prompt": "Prove (x + y)/2 ≥ √(xy) for positive reals x, y.",
+     "steps": [
+      "Work backward: it suffices that (x + y)² ≥ 4xy (both sides are positive, so squaring is reversible here).",
+      "That is x² + 2xy + y² ≥ 4xy, i.e. x² − 2xy + y² ≥ 0, i.e. (x − y)² ≥ 0, which is true.",
+      "Written forward: (x − y)² ≥ 0 ⇒ (x + y)² ≥ 4xy ⇒ x + y ≥ 2√(xy)."
+     ],
+     "answer": "Proved by reversing the backward chain"
     }
    ]
   },
@@ -378,6 +399,21 @@
     {
      "type": "warn",
      "text": "<b>Wrong:</b> contrapositive of “if p then q” is “if ¬p then ¬q.” <b>Right:</b> it is “if ¬q then ¬p.” (“If ¬p then ¬q” is the inverse, and it is <i>not</i> equivalent. Flip <i>and</i> negate.)"
+    },
+    {
+     "type": "thm",
+     "name": "If n = ab then a ≤ √n or b ≤ √n",
+     "text": "For positive integers n, a, b with n = ab, at least one of a, b is at most √n.",
+     "proof": [
+      {
+       "type": "p",
+       "text": "Contrapositive: if a > √n and b > √n, then ab > √n·√n = n, so ab ≠ n."
+      },
+      {
+       "type": "p",
+       "text": "Consequence: a composite n has a divisor d with 1 &lt; d ≤ √n, hence a prime divisor ≤ √n."
+      }
+     ]
     }
    ]
   },
@@ -611,6 +647,16 @@
     {
      "type": "warn",
      "text": "<b>Wrong:</b> no opening phrase, so the grader can't tell which method you are using. <b>Right:</b> “By contraposition, …” or “Assume for a contradiction that …”. (Graders expect it.)"
+    },
+    {
+     "type": "example",
+     "title": "A counting argument by contradiction",
+     "prompt": "Show that among any 25 people, at least 3 were born in the same month.",
+     "steps": [
+      "Suppose not: then each of the 12 months has at most 2 of the people.",
+      "Then there are at most 12 · 2 = 24 people. But there are 25. Contradiction."
+     ],
+     "answer": "Some month has at least 3 of them"
     }
    ]
   },
@@ -795,6 +841,43 @@
     {
      "type": "warn",
      "text": "<b>Wrong:</b> cases “x > 0” and “x &lt; 0.” <b>Right:</b> “x ≥ 0” and “x &lt; 0.” (x = 0 fell through the cracks. Cases must cover everything.)"
+    },
+    {
+     "type": "def",
+     "term": "proof by exhaustion; perfect power",
+     "text": "A <b>proof by exhaustion</b> proves a statement by checking every one of finitely many cases. An integer is a <b>perfect power</b> if it equals bⁿ for some integer b and some integer n ≥ 2."
+    },
+    {
+     "type": "example",
+     "title": "An exhaustive proof",
+     "prompt": "Show that 8 and 9 are the only consecutive perfect powers among the positive integers up to 100.",
+     "steps": [
+      "List them: squares 1, 4, 9, 16, 25, 36, 49, 64, 81, 100; cubes 1, 8, 27, 64; fifth power 32 (2⁴ = 16, 2⁶ = 64 are already listed).",
+      "Sorted: 1, 4, 8, 9, 16, 25, 27, 32, 36, 49, 64, 81, 100.",
+      "The only two that differ by 1 are 8 and 9."
+     ],
+     "answer": "Only 8 and 9"
+    },
+    {
+     "type": "example",
+     "title": "Bounding the variables",
+     "prompt": "Find all integer solutions of x² + 2y² = 11.",
+     "steps": [
+      "2y² ≤ 11 forces |y| ≤ 2, and x² ≤ 11 forces |x| ≤ 3: finitely many cases.",
+      "y = 0: x² = 11, no. y = ±1: x² = 9, x = ±3. y = ±2: x² = 3, no."
+     ],
+     "answer": "(x, y) = (±3, ±1): four solutions"
+    },
+    {
+     "type": "thm",
+     "name": "Last digit of a square",
+     "text": "The last decimal digit of n² depends only on the last digit of n: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 give 0, 1, 4, 9, 6, 5, 6, 9, 4, 1. So a perfect square never ends in 2, 3, 7 or 8.",
+     "proof": [
+      {
+       "type": "p",
+       "text": "n² mod 10 depends only on n mod 10 (if n ≡ d then n² ≡ d²), so there are ten cases; compute d² for each."
+      }
+     ]
     }
    ]
   },
@@ -1060,6 +1143,50 @@
     {
      "type": "warn",
      "text": "<b>Wrong:</b> |x + y| = |x| + |y|. <b>Right:</b> |x + y| ≤ |x| + |y|. (x = 1, y = −1 gives 0 on the left and 2 on the right.)"
+    },
+    {
+     "type": "def",
+     "term": "tiling",
+     "text": "A board is <b>tiled</b> by pieces if the pieces cover every square exactly once with no overlaps. A <b>domino</b> covers two adjacent squares; a <b>straight triomino</b> is a 1 × 3 piece."
+    },
+    {
+     "type": "tip",
+     "text": "<b>Colouring arguments</b> prove a tiling is impossible: colour the board so every piece covers a fixed number of squares of each colour, then count. Standard 8 × 8 board with two opposite corners removed: each domino covers one black and one white square, but the two corners have the same colour, leaving 30 of one colour and 32 of the other. So no domino tiling."
+    },
+    {
+     "type": "example",
+     "title": "Straight triominoes on a board missing a corner",
+     "prompt": "Show an 8 × 8 board with corner (0, 0) removed cannot be tiled by straight triominoes (rows and columns numbered 0–7).",
+     "steps": [
+      "Colour square (i, j) with colour (i + j) mod 3. A horizontal or vertical triomino covers three consecutive values of i + j, so one square of each colour.",
+      "Counts on the full board: colour 0: 21, colour 1: 22, colour 2: 21.",
+      "The corner (0, 0) has colour 0, leaving 20, 22, 21.",
+      "A tiling by 21 triominoes needs 21 of each colour. Contradiction. By symmetry (reflect the board), the same holds for every corner."
+     ],
+     "answer": "Impossible"
+    },
+    {
+     "type": "example",
+     "title": "Searching for a counterexample",
+     "prompt": "Is every positive integer a sum of three squares of integers (0 allowed)?",
+     "steps": [
+      "Check upward: 1 = 1, 2 = 1+1, 3 = 1+1+1, 4 = 4, 5 = 4+1, 6 = 4+1+1.",
+      "7: the squares available are 0, 1, 4. Using 4 leaves 3, which needs three 1s; without 4 we reach at most 3. So 7 needs four squares: 4+1+1+1."
+     ],
+     "answer": "No: 7 is the smallest counterexample"
+    },
+    {
+     "type": "tip",
+     "text": "Every positive integer <b>is</b> a sum of four squares (Lagrange’s theorem). The numbers that are not sums of three squares are exactly those of the form 4ᵃ(8b + 7): 7, 15, 23, 28, …"
+    },
+    {
+     "type": "def",
+     "term": "3x + 1 conjecture",
+     "text": "Let T(x) = x/2 for even x and T(x) = 3x + 1 for odd x. The conjecture says that for every positive integer x, repeatedly applying T eventually reaches 1. Example: 6 → 3 → 10 → 5 → 16 → 8 → 4 → 2 → 1 (8 steps). It has been checked for enormous ranges but never proved: it is an <b>open problem</b>."
+    },
+    {
+     "type": "tip",
+     "text": "Famous statements: Fermat’s Last Theorem (xⁿ + yⁿ = zⁿ has no positive integer solutions for n > 2) was open for over 350 years and proved by Andrew Wiles in 1995. Still open: the 3x + 1 conjecture, Goldbach’s conjecture, and the twin prime conjecture. Checking many cases never proves a universal statement; one counterexample disproves it."
     }
    ]
   },
@@ -1147,6 +1274,21 @@
     {
      "type": "tip",
      "text": "Fast check: plug in a concrete value that the “proof” claims to handle (a = b = 1, n = 2, …) and evaluate each line. The first line that becomes false is the flaw."
+    },
+    {
+     "type": "warn",
+     "text": "<b>Squaring is not reversible.</b> a = b implies a² = b², but a² = b² only gives a = ±b. Solving an equation by squaring can add <b>extraneous roots</b>, so substitute every candidate back into the original equation."
+    },
+    {
+     "type": "example",
+     "title": "Extraneous root",
+     "prompt": "Solve √(2x + 1) = x − 1.",
+     "steps": [
+      "Square: 2x + 1 = x² − 2x + 1, so x² − 4x = 0 and x = 0 or x = 4.",
+      "x = 0: √1 = 1 but x − 1 = −1. Rejected (extraneous).",
+      "x = 4: √9 = 3 = 4 − 1. ✓"
+     ],
+     "answer": "x = 4 only"
     }
    ]
   },

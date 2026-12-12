@@ -171,6 +171,23 @@
      "type": "thm",
      "name": "Law of total expectation",
      "text": "If A<sub>1</sub>, …, A<sub>n</sub> partition the sample space (each with p(A<sub>j</sub>) > 0), then E(X) = ∑<sub>j</sub> E(X | A<sub>j</sub>) p(A<sub>j</sub>). Conditioning on the first step of an experiment is the most common use."
+    },
+    {
+     "type": "def",
+     "term": "average-case complexity",
+     "text": "The <b>average-case complexity</b> of an algorithm is the expected value of its operation count when the input is random: E(X) = Σ (count on input s) · p(s)."
+    },
+    {
+     "type": "example",
+     "title": "Average-case cost of linear search",
+     "prompt": "Linear search on n distinct items uses i comparisons if x is the i-th item and n if x is absent. x is in the list with probability p, then equally likely at each position. Find the expected count, and evaluate for n = 10, p = 1/2.",
+     "steps": [
+      "Present: E = (1 + 2 + ⋯ + n)/n = (n + 1)/2.",
+      "Absent: n comparisons.",
+      "Total expectation: E = p(n + 1)/2 + (1 − p)n.",
+      "n = 10, p = 1/2: (1/2)(11/2) + (1/2)(10) = 11/4 + 5 = 31/4."
+     ],
+     "answer": "p(n + 1)/2 + (1 − p)n; 31/4"
     }
    ]
   },
@@ -275,6 +292,17 @@
     {
      "type": "tip",
      "text": "Doubling after each loss (the martingale) cannot beat a bet with negative expected value: every single bet at roulette has expected value 0.48 − 0.52 = −0.04 dollars per dollar, so by linearity the sum loses on average. The rare long losing streak (10 losses in a row costs 1023 dollars) pays for all the small wins."
+    },
+    {
+     "type": "example",
+     "title": "Average-case cost of insertion sort",
+     "prompt": "Model: when the i-th element is inserted into the sorted first i − 1, it lands in each of the i positions with probability 1/i, and landing in position k costs k comparisons. Find the expected total for n elements, and for n = 4.",
+     "steps": [
+      "Let Xᵢ be the comparisons for inserting the i-th element (i = 2, …, n): E(Xᵢ) = (1 + 2 + ⋯ + i)/i = (i + 1)/2.",
+      "Linearity: E(X) = Σ<sub>i=2</sub><sup>n</sup> (i + 1)/2 = (1/2)(3 + 4 + ⋯ + (n + 1)) = (n² + 3n − 4)/4.",
+      "n = 4: (3 + 4 + 5)/2 = 6, and (16 + 12 − 4)/4 = 6. ✓"
+     ],
+     "answer": "(n² + 3n − 4)/4, which is Θ(n²); 6 for n = 4"
     }
    ]
   },

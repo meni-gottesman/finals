@@ -169,6 +169,38 @@
     {
      "type": "warn",
      "text": "Check that your cases are <b>disjoint</b> and <b>cover everything</b>, and compute the initial conditions by actually listing small cases."
+    },
+    {
+     "type": "def",
+     "term": "dynamic programming recurrence",
+     "text": "<b>Weighted interval scheduling:</b> talks 1, …, n are sorted by end time, talk j has weight wⱼ, and p(j) is the largest i &lt; j whose talk ends no later than talk j starts (0 if none). With T(j) = the best total weight using only talks 1..j: T(0) = 0 and T(j) = max(wⱼ + T(p(j)), T(j − 1)). Either talk j is used (then nothing between p(j) and j fits) or it is not. Computing T(1), T(2), … in order, storing each value, is <b>dynamic programming</b>."
+    },
+    {
+     "type": "example",
+     "title": "Scheduling talks by dynamic programming",
+     "prompt": "Talks (start, end, weight): 1: (1, 3, 4), 2: (2, 5, 3), 3: (4, 6, 5), 4: (5, 8, 6). Find the maximum total weight.",
+     "steps": [
+      "p(1) = 0, p(2) = 0 (talk 1 ends at 3 > 2), p(3) = 1 (talk 1 ends at 3 ≤ 4), p(4) = 2 (talk 2 ends at 5 ≤ 5).",
+      "T(1) = max(4 + 0, 0) = 4. T(2) = max(3 + 0, 4) = 4.",
+      "T(3) = max(5 + T(1), T(2)) = max(9, 4) = 9.",
+      "T(4) = max(6 + T(2), T(3)) = max(10, 9) = 10, using talks 1 and 4."
+     ],
+     "answer": "10 (talks 1 and 4)"
+    },
+    {
+     "type": "def",
+     "term": "Catalan numbers",
+     "text": "Cₙ is the number of ways to fully parenthesize a product x₀·x₁⋯xₙ of n + 1 factors (order fixed). The last multiplication splits it into (x₀⋯xₖ)·(xₖ₊₁⋯xₙ), so C₀ = 1 and Cₙ = Σ<sub>k=0</sub><sup>n−1</sup> CₖCₙ₋₁₋ₖ. Values: 1, 1, 2, 5, 14, 42, …; closed form Cₙ = C(2n, n)/(n + 1)."
+    },
+    {
+     "type": "example",
+     "title": "Parenthesizing four factors",
+     "prompt": "Count the parenthesizations of x₀x₁x₂x₃.",
+     "steps": [
+      "C₃ = C₀C₂ + C₁C₁ + C₂C₀ = 2 + 1 + 2 = 5.",
+      "They are ((x₀x₁)x₂)x₃, (x₀(x₁x₂))x₃, (x₀x₁)(x₂x₃), x₀((x₁x₂)x₃), x₀(x₁(x₂x₃))."
+     ],
+     "answer": "5"
     }
    ]
   },
@@ -586,20 +618,24 @@
      ],
      "rows": [
       [
-       "constant",
-       "A"
+       "constant (degree-0 polynomial)",
+       "A; but A·nᵐ if 1 is a root of multiplicity m"
       ],
       [
-       "polynomial of degree d, like 2n",
-       "polynomial of degree d, like An + B"
+       "polynomial of degree t, like 2n",
+       "Aₜnᵗ + ⋯ + A₁n + A₀; times nᵐ if 1 is a root of multiplicity m"
       ],
       [
-       "s<sup>n</sup>, s not a root",
-       "A·s<sup>n</sup>"
+       "sⁿ, s not a root",
+       "A·sⁿ"
       ],
       [
-       "s<sup>n</sup>, s a root of multiplicity m",
-       "A·n<sup>m</sup>s<sup>n</sup>"
+       "sⁿ, s a root of multiplicity m",
+       "A·nᵐsⁿ"
+      ],
+      [
+       "(polynomial of degree t)·sⁿ",
+       "(Aₜnᵗ + ⋯ + A₀)·sⁿ; times nᵐ if s is a root of multiplicity m"
       ]
      ]
     },
@@ -681,6 +717,32 @@
     {
      "type": "warn",
      "text": "Use the initial conditions <b>after</b> adding the particular solution, never on the homogeneous part alone."
+    },
+    {
+     "type": "thm",
+     "name": "Form of a particular solution",
+     "text": "Suppose F(n) = (bₜnᵗ + ⋯ + b₁n + b₀)·sⁿ. If s is not a root of the characteristic equation, there is a particular solution (Aₜnᵗ + ⋯ + A₁n + A₀)·sⁿ. If s is a root of multiplicity m, there is one of the form nᵐ(Aₜnᵗ + ⋯ + A₁n + A₀)·sⁿ. A plain polynomial is the case s = 1: if 1 is a characteristic root of multiplicity m, multiply the polynomial guess by nᵐ."
+    },
+    {
+     "type": "warn",
+     "text": "A polynomial F(n) resonates when 1 is a characteristic root. For aₙ = aₙ₋₁ + n the root is 1, so the guess An + B fails (it gives An + B = A(n − 1) + B + n, i.e. 0 = n − A for all n); use n(An + B)."
+    },
+    {
+     "type": "example",
+     "title": "Polynomial forcing with root 1",
+     "prompt": "Solve aₙ = aₙ₋₁ + n with a₀ = 0.",
+     "steps": [
+      "Characteristic root r = 1 (multiplicity 1); homogeneous solution: a constant c.",
+      "F(n) = n·1ⁿ and s = 1 is a root of multiplicity 1, so try n(An + B) = An² + Bn.",
+      "Plug in: An² + Bn = A(n − 1)² + B(n − 1) + n, so 0 = −2An + A − B + n. Match: 2A = 1 and A − B = 0, so A = B = 1/2.",
+      "General: aₙ = c + n(n + 1)/2; a₀ = 0 gives c = 0.",
+      "Check: a₁ = 1, a₂ = 3, a₃ = 6, matching n(n + 1)/2. ✓"
+     ],
+     "answer": "aₙ = n(n + 1)/2"
+    },
+    {
+     "type": "tip",
+     "text": "More trial forms: aₙ = 2aₙ₋₁ − aₙ₋₂ + 2 has 1 as a double root, so try An²; this gives A = 1, particular solution n². For aₙ = 6aₙ₋₁ − 9aₙ₋₂ + F(n) (3 is a double root): F(n) = n·2ⁿ → (A₁n + A₀)2ⁿ; F(n) = n²·3ⁿ → n²(A₂n² + A₁n + A₀)3ⁿ."
     }
    ]
   }

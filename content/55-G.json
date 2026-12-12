@@ -154,6 +154,11 @@
       "= (1/4)·1/(1 − 1/2) = (1/4)·2 = 1/2."
      ],
      "answer": "(a) 3/2 (b) 1/2"
+    },
+    {
+     "type": "def",
+     "term": "product notation",
+     "text": "∏<sub>j=m</sub><sup>n</sup> aⱼ = aₘ · aₘ₊₁ ⋯ aₙ. An empty product (n &lt; m) equals 1. Examples: n! = ∏<sub>j=1</sub><sup>n</sup> j, and ∏<sub>j=1</sub><sup>4</sup> (2j − 1) = 1 · 3 · 5 · 7 = 105. Logarithms turn products into sums: ln ∏ aⱼ = Σ ln aⱼ (for aⱼ > 0)."
     }
    ]
   },
@@ -268,6 +273,44 @@
       "Expand: 3k² + 6k + 3 − k − 1 + 2 = 3k² + 5k + 4."
      ],
      "answer": "A = 10, B = 14; the added term is 3k² + 5k + 4."
+    },
+    {
+     "type": "thm",
+     "name": "De Morgan for n sets",
+     "text": "For every n ≥ 2, the complement of A₁ ∪ A₂ ∪ ⋯ ∪ Aₙ equals Ā₁ ∩ Ā₂ ∩ ⋯ ∩ Āₙ.",
+     "proof": [
+      {
+       "type": "p",
+       "text": "Basis n = 2: the ordinary De Morgan law."
+      },
+      {
+       "type": "p",
+       "text": "Step: assume it for n sets. Write A₁ ∪ ⋯ ∪ Aₙ₊₁ = (A₁ ∪ ⋯ ∪ Aₙ) ∪ Aₙ₊₁. By the two-set law its complement is (complement of A₁ ∪ ⋯ ∪ Aₙ) ∩ Āₙ₊₁, and by the hypothesis this is Ā₁ ∩ ⋯ ∩ Āₙ ∩ Āₙ₊₁."
+      },
+      {
+       "type": "p",
+       "text": "The same pattern proves the dual law and other n-set identities: split off the last set, use the two-set law, then the hypothesis."
+      }
+     ]
+    },
+    {
+     "type": "thm",
+     "name": "Tiling deficient boards with L-triominoes",
+     "text": "For every n ≥ 1, a 2ⁿ × 2ⁿ board with any one square removed can be tiled by L-shaped triominoes (it uses (4ⁿ − 1)/3 of them).",
+     "proof": [
+      {
+       "type": "p",
+       "text": "Basis n = 1: a 2 × 2 board minus one square is exactly one L-triomino."
+      },
+      {
+       "type": "p",
+       "text": "Step: split a 2ⁿ⁺¹ × 2ⁿ⁺¹ board into four 2ⁿ × 2ⁿ quarters. The removed square is in one quarter. Place one L-triomino at the centre covering one square of each of the other three quarters."
+      },
+      {
+       "type": "p",
+       "text": "Now each quarter is a 2ⁿ × 2ⁿ board with one square removed (or covered), so each can be tiled by the hypothesis."
+      }
+     ]
     }
    ]
   },
@@ -443,6 +486,48 @@
     {
      "type": "tip",
      "text": "Before proving an inequality, tabulate both sides for n = 1 … 12. The table tells you the base case, and the ratio of consecutive terms (2 on the left, about (1 + 1/k)³ on the right) tells you why the step works."
+    },
+    {
+     "type": "thm",
+     "name": "Bernoulli’s inequality",
+     "text": "If h > −1 then (1 + h)ⁿ ≥ 1 + nh for every integer n ≥ 0.",
+     "proof": [
+      {
+       "type": "p",
+       "text": "Basis n = 0: 1 ≥ 1."
+      },
+      {
+       "type": "p",
+       "text": "Step: assume (1 + h)ᵏ ≥ 1 + kh. Multiply by 1 + h, which is positive, so the inequality keeps its direction: (1 + h)ᵏ⁺¹ ≥ (1 + kh)(1 + h) = 1 + (k + 1)h + kh² ≥ 1 + (k + 1)h, since kh² ≥ 0."
+      }
+     ]
+    },
+    {
+     "type": "warn",
+     "text": "The hypothesis h > −1 is used exactly once: multiplying an inequality by 1 + h keeps its direction only when 1 + h > 0."
+    },
+    {
+     "type": "thm",
+     "name": "Odd pie fights",
+     "text": "If 2n + 1 people (n ≥ 1) stand in a field with all pairwise distances different, and each throws a pie at the nearest person, then at least one person is not hit.",
+     "proof": [
+      {
+       "type": "p",
+       "text": "Induction on n. Let A, B be the closest pair; they throw at each other."
+      },
+      {
+       "type": "p",
+       "text": "Basis n = 1: A and B hit each other, and C throws at A or B, so C is not hit."
+      },
+      {
+       "type": "p",
+       "text": "Step (2n + 3 people): if anyone else throws at A or B, then A and B receive at least 3 pies, leaving at most 2n pies for the other 2n + 1 people, so one of them is not hit."
+      },
+      {
+       "type": "p",
+       "text": "If nobody else throws at A or B, remove A and B. The remaining 2n + 1 people still have the same nearest neighbours, so by the hypothesis one of them is not hit, and A, B do not hit them either."
+      }
+     ]
     }
    ]
   },
@@ -638,6 +723,53 @@
     {
      "type": "warn",
      "text": "Strong induction needs as many base cases as the step reaches back. If the step uses P(k + 1 − s), you need s consecutive base cases, and the step must start after the last one."
+    },
+    {
+     "type": "thm",
+     "name": "Two-pile game",
+     "text": "Two piles each have n matches. Players alternate; a move removes any positive number of matches from one pile; whoever removes the last match wins. The second player can always win.",
+     "proof": [
+      {
+       "type": "p",
+       "text": "Strategy: always restore two equal piles by taking the same number from the other pile. Strong induction on n."
+      },
+      {
+       "type": "p",
+       "text": "n = 1: the first player takes one match, the second takes the last and wins."
+      },
+      {
+       "type": "p",
+       "text": "Step: the first player takes k matches from one pile, leaving n − k and n. The second takes k from the other pile, leaving two piles of n − k. If n − k = 0 the second player has just won; otherwise the first player now faces equal piles of n − k &lt; n, and by the hypothesis the second player wins."
+      }
+     ]
+    },
+    {
+     "type": "def",
+     "term": "polygons and triangulations",
+     "text": "A <b>simple polygon</b> is a closed chain of segments (sides) that does not cross itself. A <b>diagonal</b> joins two non-consecutive vertices; it is an <b>interior diagonal</b> if it lies inside the polygon except at its endpoints. A <b>triangulation</b> divides the polygon into triangles using non-crossing diagonals."
+    },
+    {
+     "type": "thm",
+     "name": "Triangulating a polygon",
+     "text": "Every simple polygon with n ≥ 3 sides can be triangulated into exactly n − 2 triangles.",
+     "proof": [
+      {
+       "type": "p",
+       "text": "Lemma used: every simple polygon with at least four sides has an interior diagonal."
+      },
+      {
+       "type": "p",
+       "text": "Strong induction on n. n = 3: a triangle is already one triangle."
+      },
+      {
+       "type": "p",
+       "text": "For n ≥ 4, an interior diagonal splits the polygon into two simple polygons with s and t sides, where s + t = n + 2 (the diagonal is a side of both) and 3 ≤ s, t &lt; n."
+      },
+      {
+       "type": "p",
+       "text": "By the hypothesis they have triangulations into s − 2 and t − 2 triangles, giving (s − 2) + (t − 2) = n − 2 triangles in all."
+      }
+     ]
     }
    ]
   },
@@ -762,6 +894,29 @@
     {
      "type": "warn",
      "text": "In a well-ordering proof, say why the set of counterexamples is a nonempty set of natural numbers (or positive integers). “Take the smallest positive rational with …” is invalid: positive rationals have no smallest element."
+    },
+    {
+     "type": "thm",
+     "name": "Cycles in a round-robin tournament",
+     "text": "In a round-robin tournament (every pair plays once, no ties), if there is a cycle p₁ beats p₂, p₂ beats p₃, …, pₘ beats p₁, then there is a cycle of length 3.",
+     "proof": [
+      {
+       "type": "p",
+       "text": "By well-ordering choose a cycle of smallest length m ≥ 3. Suppose m > 3 and look at the game between p₁ and p₃."
+      },
+      {
+       "type": "p",
+       "text": "If p₃ beats p₁, then p₁, p₂, p₃ is a cycle of length 3 &lt; m."
+      },
+      {
+       "type": "p",
+       "text": "If p₁ beats p₃, then p₁, p₃, p₄, …, pₘ is a cycle of length m − 1."
+      },
+      {
+       "type": "p",
+       "text": "Either way there is a shorter cycle, contradicting minimality. So m = 3."
+      }
+     ]
     }
    ]
   },

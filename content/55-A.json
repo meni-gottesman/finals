@@ -502,6 +502,87 @@
     {
      "type": "warn",
      "text": "<b>Wrong:</b> “x > 3” is a proposition because it is math. <b>Right:</b> it is a predicate until x gets a value. (Mathy-looking doesn't mean true-or-false.)"
+    },
+    {
+     "type": "def",
+     "term": "bits and bit strings",
+     "text": "A <b>bit</b> is 0 or 1 (1 = true, 0 = false). A <b>bit string</b> is a finite sequence of bits; its <b>length</b> is the number of bits. For two strings of the same length, bitwise <b>OR</b>, <b>AND</b> and <b>XOR</b> apply ∨, ∧ and ⊕ to each position separately."
+    },
+    {
+     "type": "example",
+     "title": "Bitwise operations",
+     "prompt": "Find the bitwise OR, AND and XOR of 1011 0110 and 0110 1100.",
+     "steps": [
+      "OR: a position is 1 if either string has a 1 there: 1111 1110.",
+      "AND: 1 only where both have a 1: 0010 0100.",
+      "XOR: 1 where exactly one has a 1: 1101 1010."
+     ],
+     "answer": "OR 1111 1110, AND 0010 0100, XOR 1101 1010"
+    },
+    {
+     "type": "def",
+     "term": "consistent specifications",
+     "text": "A list of propositions (system specifications) is <b>consistent</b> if at least one assignment of truth values to the variables makes <b>all</b> of them true at the same time. If no assignment does, the list is inconsistent."
+    },
+    {
+     "type": "example",
+     "title": "Testing consistency",
+     "prompt": "Are p → q, q → ¬r, r and p ∨ q consistent?",
+     "steps": [
+      "r must be true, so ¬r is false.",
+      "q → ¬r with ¬r false forces q false.",
+      "p → q with q false forces p false.",
+      "Then p ∨ q is false. Every forced choice fails, so no assignment works.",
+      "Without p ∨ q the rest is consistent: p = q = F, r = T."
+     ],
+     "answer": "Inconsistent (drop p ∨ q and it becomes consistent)"
+    },
+    {
+     "type": "tip",
+     "text": "<b>Boolean searches</b> use the connectives on sets of web pages: A AND B finds pages matching both terms, A OR B pages matching at least one, and A NOT B (also written A −B) pages matching A but not B. Example: BIT AND STRING NOT GUITAR."
+    },
+    {
+     "type": "def",
+     "term": "knights and knaves",
+     "text": "On the puzzle island a <b>knight</b> always tells the truth and a <b>knave</b> always lies. If p means “A is a knight” and A says S, then p ↔ S is true: S is true exactly when A is a knight."
+    },
+    {
+     "type": "example",
+     "title": "Solving a knights-and-knaves puzzle",
+     "prompt": "A says “We are both knaves.” B says nothing. What are A and B?",
+     "steps": [
+      "Case A is a knight: then A’s statement is true, so A is a knave. Contradiction.",
+      "So A is a knave and the statement “we are both knaves” is false.",
+      "A is a knave, so for the statement to be false B must be a knight."
+     ],
+     "answer": "A is a knave, B is a knight"
+    },
+    {
+     "type": "example",
+     "title": "“Exactly one statement is true” style puzzles",
+     "prompt": "Three statements: (1) “Exactly one of these statements is false.” (2) “Exactly two of these statements are false.” (3) “All three statements are false.” Which are true?",
+     "steps": [
+      "The three statements describe different numbers of false statements, so at most one is true.",
+      "If none were true, all three would be false, which makes (3) true. Contradiction.",
+      "So exactly one is true and two are false: that is what (2) says.",
+      "Check: (2) true; (1) false (two are false, not one); (3) false."
+     ],
+     "answer": "Only statement (2) is true"
+    },
+    {
+     "type": "thm",
+     "name": "Muddy children puzzle",
+     "text": "k ≥ 1 of n children have mud on their foreheads; each sees the others but not themself. The father says “at least one of you is muddy” and then asks repeatedly “can you tell whether you are muddy?”, everyone answering at once. In rounds 1, …, k − 1 everyone says no; in round k every muddy child says yes.",
+     "proof": [
+      {
+       "type": "p",
+       "text": "Induction on k. If k = 1, the muddy child sees no mud, so knows at once that it is the muddy one."
+      },
+      {
+       "type": "p",
+       "text": "If k muddy children exist, each muddy child sees k − 1 muddy faces. If those were all, they would have answered yes in round k − 1. When nobody does, each muddy child concludes there are k muddy children, including itself, and says yes in round k."
+      }
+     ]
     }
    ]
   },
@@ -739,6 +820,91 @@
     {
      "type": "warn",
      "text": "<b>Wrong:</b> “I checked 3 rows and they were all T, so it's a tautology.” <b>Right:</b> you need every row, or a case split or chain that covers all of them. One F row is enough to say “not a tautology.”"
+    },
+    {
+     "type": "thm",
+     "name": "Laws for the biconditional",
+     "text": "p ↔ q ≡ (p → q) ∧ (q → p) ≡ ¬p ↔ ¬q ≡ (p ∧ q) ∨ (¬p ∧ ¬q).<br>¬(p ↔ q) ≡ p ↔ ¬q ≡ ¬p ↔ q ≡ p ⊕ q."
+    },
+    {
+     "type": "thm",
+     "name": "Laws for the conditional",
+     "text": "p → q ≡ ¬p ∨ q ≡ ¬q → ¬p;  p ∨ q ≡ ¬p → q;  p ∧ q ≡ ¬(p → ¬q);  ¬(p → q) ≡ p ∧ ¬q.<br>(p → q) ∧ (p → r) ≡ p → (q ∧ r)<br>(p → r) ∧ (q → r) ≡ (p ∨ q) → r<br>(p → q) ∨ (p → r) ≡ p → (q ∨ r)<br>(p → r) ∨ (q → r) ≡ (p ∧ q) → r"
+    },
+    {
+     "type": "warn",
+     "text": "When the common part is the <b>conclusion</b> r, the connective flips: ∧ of the conditionals gives (p <b>∨</b> q) → r, and ∨ of them gives (p <b>∧</b> q) → r. Prove any of these by rewriting every a → b as ¬a ∨ b."
+    },
+    {
+     "type": "def",
+     "term": "satisfiable",
+     "text": "A compound proposition is <b>satisfiable</b> if some assignment of truth values makes it true, and <b>unsatisfiable</b> if no assignment does (it is a contradiction). P is unsatisfiable exactly when ¬P is a tautology. To show satisfiable, exhibit one assignment; to show unsatisfiable, you must rule out all of them."
+    },
+    {
+     "type": "example",
+     "title": "Satisfiable or not?",
+     "prompt": "Is (p ∨ ¬q) ∧ (q ∨ ¬r) ∧ (r ∨ ¬p) satisfiable? Is (p ∨ q) ∧ ¬p ∧ ¬q?",
+     "steps": [
+      "First: p = q = r = T makes every clause true, so it is satisfiable.",
+      "Second: ¬p and ¬q force p = q = F, and then p ∨ q is false. Unsatisfiable."
+     ],
+     "answer": "The first is satisfiable; the second is not"
+    },
+    {
+     "type": "def",
+     "term": "dual",
+     "text": "For a compound proposition built only from ∧, ∨, ¬, T and F, its <b>dual</b> s* is obtained by swapping every ∧ with ∨ and every T with F (variables and ¬ stay). Example: the dual of p ∧ (q ∨ F) is p ∨ (q ∧ T). Facts: (s*)* = s, and if s ≡ t (both using only these connectives) then s* ≡ t*."
+    },
+    {
+     "type": "def",
+     "term": "disjunctive normal form",
+     "text": "A <b>literal</b> is a variable or its negation. A formula is in <b>disjunctive normal form</b> (DNF) if it is an OR of terms, each term an AND of literals. Every truth table has a DNF formula."
+    },
+    {
+     "type": "steps",
+     "title": "Build a formula from a truth table (DNF)",
+     "items": [
+      "For each row where the formula is T, write the AND of literals that is true only in that row: p if p is T in the row, ¬p if p is F.",
+      "OR together these terms. (If no row is T, the formula is the contradiction p ∧ ¬p.)",
+      "For conjunctive normal form instead, do the same with the F rows and negate (De Morgan)."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "DNF from a description",
+     "prompt": "Find a DNF formula that is true exactly when exactly two of p, q, r are true.",
+     "steps": [
+      "The true rows are TTF, TFT, FTT.",
+      "Row TTF gives p ∧ q ∧ ¬r; TFT gives p ∧ ¬q ∧ r; FTT gives ¬p ∧ q ∧ r."
+     ],
+     "answer": "(p ∧ q ∧ ¬r) ∨ (p ∧ ¬q ∧ r) ∨ (¬p ∧ q ∧ r)"
+    },
+    {
+     "type": "def",
+     "term": "functionally complete",
+     "text": "A set of connectives is <b>functionally complete</b> if every compound proposition is equivalent to one using only those connectives. {¬, ∧, ∨} is complete (DNF), and so are {¬, ∧} and {¬, ∨} (use De Morgan to remove the other one)."
+    },
+    {
+     "type": "thm",
+     "name": "NAND and NOR are each complete",
+     "text": "NAND: p | q ≡ ¬(p ∧ q). NOR: p ↓ q ≡ ¬(p ∨ q).<br>¬p ≡ p | p,  p ∧ q ≡ (p | q) | (p | q),  p ∨ q ≡ (p | p) | (q | q).<br>¬p ≡ p ↓ p,  p ∨ q ≡ (p ↓ q) ↓ (p ↓ q),  p ∧ q ≡ (p ↓ p) ↓ (q ↓ q).<br>Since {¬, ∧} is complete and both can be written with | alone, {|} is complete; likewise {↓}."
+    },
+    {
+     "type": "def",
+     "term": "big AND / big OR",
+     "text": "⋀<sub>i=1</sub><sup>n</sup> pᵢ means p₁ ∧ p₂ ∧ ⋯ ∧ pₙ and ⋁<sub>i=1</sub><sup>n</sup> pᵢ means p₁ ∨ ⋯ ∨ pₙ. Extended De Morgan: ¬⋀ pᵢ ≡ ⋁ ¬pᵢ and ¬⋁ pᵢ ≡ ⋀ ¬pᵢ."
+    },
+    {
+     "type": "example",
+     "title": "Encoding a puzzle as satisfiability",
+     "prompt": "Write the n-queens conditions (one queen per row, no two in a column) with variables p(i, j) = “a queen is in row i, column j”.",
+     "steps": [
+      "Every row has a queen: ⋀<sub>i=1</sub><sup>n</sup> ⋁<sub>j=1</sub><sup>n</sup> p(i, j).",
+      "No column has two queens: for each column j and rows i &lt; k, the clause ¬p(i, j) ∨ ¬p(k, j); AND all of these together.",
+      "Diagonals are handled the same way: ¬p(i, j) ∨ ¬p(k, l) whenever (i, j), (k, l) share a diagonal.",
+      "The puzzle has a solution exactly when the AND of all these is satisfiable; a satisfying assignment is a placement."
+     ],
+     "answer": "A conjunction of such clauses; satisfiable ⇔ the puzzle is solvable"
     }
    ]
   },
@@ -1031,6 +1197,34 @@
       "So the statement is true for x = −2, −1, 1, 2."
      ],
      "answer": "{−2, −1, 1, 2}"
+    },
+    {
+     "type": "warn",
+     "text": "<b>Precedence:</b> ∀ and ∃ bind more tightly than every connective. ∀x P(x) ∨ Q(x) means (∀x P(x)) ∨ Q(x), not ∀x (P(x) ∨ Q(x)). Use parentheses to extend a quantifier’s reach."
+    },
+    {
+     "type": "def",
+     "term": "bound and free variables, scope",
+     "text": "The <b>scope</b> of a quantifier ∀x or ∃x is the part of the formula it applies to. An occurrence of x is <b>bound</b> if it lies in the scope of a quantifier on x, and <b>free</b> otherwise. A statement is a proposition (has a truth value) only when it has no free variables."
+    },
+    {
+     "type": "example",
+     "title": "Finding free variables",
+     "prompt": "Which variables are free in ∃x (x + y = 1) and in ∃x P(x) ∧ Q(x)?",
+     "steps": [
+      "∃x (x + y = 1): x is bound by ∃x; y is free. The truth value depends on y, so it is not a proposition.",
+      "∃x P(x) ∧ Q(x) means (∃x P(x)) ∧ Q(x) by precedence: the x in Q(x) is outside the scope, so it is free."
+     ],
+     "answer": "y in the first; the x of Q(x) in the second"
+    },
+    {
+     "type": "thm",
+     "name": "Null quantification",
+     "text": "If x does not occur free in A (and the domain is nonempty):<br>∀x (P(x) ∨ A) ≡ ∀x P(x) ∨ A,  ∃x (P(x) ∨ A) ≡ ∃x P(x) ∨ A<br>∀x (P(x) ∧ A) ≡ ∀x P(x) ∧ A,  ∃x (P(x) ∧ A) ≡ ∃x P(x) ∧ A<br>∀x (A → P(x)) ≡ A → ∀x P(x),  ∃x (A → P(x)) ≡ A → ∃x P(x)<br>∀x (P(x) → A) ≡ <b>∃</b>x P(x) → A,  ∃x (P(x) → A) ≡ <b>∀</b>x P(x) → A"
+    },
+    {
+     "type": "tip",
+     "text": "Why the last two flip: P(x) → A ≡ ¬P(x) ∨ A, and ∀x ¬P(x) ≡ ¬∃x P(x). So ∀x (P(x) → A) ≡ ¬∃x P(x) ∨ A ≡ ∃x P(x) → A."
     }
    ]
   },
@@ -1227,6 +1421,33 @@
     {
      "type": "warn",
      "text": "<b>Wrong:</b> ∃x P(x) ∧ ∀y (y ≠ x → ¬P(y)) with the bracket closed early. <b>Right:</b> ∃x [P(x) ∧ ∀y (y ≠ x → ¬P(y))]. (Outside the bracket, the second x is a stranger, not the one you found.)"
+    },
+    {
+     "type": "def",
+     "term": "prenex normal form",
+     "text": "A formula is in <b>prenex normal form</b> if it is Q₁x₁ Q₂x₂ ⋯ Qₖxₖ P, where each Qᵢ is ∀ or ∃ and P has no quantifiers. Every formula has an equivalent prenex form."
+    },
+    {
+     "type": "steps",
+     "title": "Converting to prenex normal form",
+     "items": [
+      "Rewrite → and ↔ using ¬, ∧, ∨.",
+      "Push ¬ inward with De Morgan for quantifiers (¬∀ ≡ ∃¬, ¬∃ ≡ ∀¬).",
+      "Rename bound variables so different quantifiers use different letters.",
+      "Pull quantifiers to the front with the null-quantification laws (allowed because the other part does not contain that variable)."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "A prenex form",
+     "prompt": "Put ∃x P(x) → ∀y Q(y) into prenex normal form.",
+     "steps": [
+      "Rewrite: ¬∃x P(x) ∨ ∀y Q(y).",
+      "Push the negation in: ∀x ¬P(x) ∨ ∀y Q(y).",
+      "x does not occur in ∀y Q(y), so pull ∀x out; then y does not occur in ¬P(x), so pull ∀y out.",
+      "Result: ∀x ∀y (¬P(x) ∨ Q(y)) ≡ ∀x ∀y (P(x) → Q(y))."
+     ],
+     "answer": "∀x ∀y (P(x) → Q(y))"
     }
    ]
   },
@@ -1516,6 +1737,65 @@
     {
      "type": "warn",
      "text": "<b>Wrong:</b> “the argument is valid, so the conclusion is true.” <b>Right:</b> valid only means <i>if</i> all premises are true, the conclusion is true. A false premise can lead validly to a false conclusion."
+    },
+    {
+     "type": "def",
+     "term": "clause, resolution, resolvent",
+     "text": "A <b>clause</b> is a disjunction of literals (variables or their negations). <b>Resolution</b> is the rule: from p ∨ q and ¬p ∨ r infer q ∨ r. The conclusion q ∨ r is the <b>resolvent</b>. Special cases: from p ∨ q and ¬p infer q (disjunctive syllogism); from p and ¬p infer the empty clause (a contradiction)."
+    },
+    {
+     "type": "steps",
+     "title": "Using resolution",
+     "items": [
+      "Rewrite each premise as a conjunction of clauses (CNF); each conjunct becomes a separate clause. Example: (p ∧ q) ∨ r becomes the clauses p ∨ r and q ∨ r; p → q becomes ¬p ∨ q.",
+      "Resolve pairs of clauses containing a variable and its negation until the conclusion appears.",
+      "Alternatively, add the negation of the conclusion as clauses and derive the empty clause (a contradiction)."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "A resolution proof",
+     "prompt": "Show p → (q ∨ r) and ¬q imply p → r.",
+     "steps": [
+      "Clauses: ¬p ∨ q ∨ r and ¬q.",
+      "Resolve on q: (¬p ∨ r ∨ q) with ¬q gives ¬p ∨ r.",
+      "¬p ∨ r ≡ p → r."
+     ],
+     "answer": "Valid: the resolvent ¬p ∨ r is p → r"
+    },
+    {
+     "type": "thm",
+     "name": "Universal modus tollens",
+     "text": "From ∀x (P(x) → Q(x)) and ¬Q(a), where a is in the domain, infer ¬P(a). (Universal instantiation to get P(a) → Q(a), then modus tollens.)"
+    },
+    {
+     "type": "example",
+     "title": "Universal modus tollens",
+     "prompt": "“Every runner who trains in the rain owns a raincoat. Sam does not own a raincoat.” What follows about Sam (a runner)?",
+     "steps": [
+      "Instantiate: Trains(Sam) → Raincoat(Sam).",
+      "¬Raincoat(Sam) and modus tollens give ¬Trains(Sam)."
+     ],
+     "answer": "Sam does not train in the rain"
+    },
+    {
+     "type": "steps",
+     "title": "Lewis Carroll style syllogisms",
+     "items": [
+      "Pick one domain and one predicate per property; write each premise as ∀x (A(x) → B(x)). “No A is B” is ∀x (A(x) → ¬B(x)).",
+      "Use contrapositives so that the conclusion of one premise matches the hypothesis of the next.",
+      "Chain them (universal instantiation + hypothetical syllogism), then generalize: ∀x (first → last)."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "Chaining quantified premises",
+     "prompt": "Domain: animals in this house. “Every cat is friendly.” “No friendly animal scratches.” “Every animal that does not scratch is allowed on the sofa.” What follows?",
+     "steps": [
+      "C(x) → F(x), F(x) → ¬S(x), ¬S(x) → A(x).",
+      "Chain: C(x) → A(x) for an arbitrary x, then universal generalization."
+     ],
+     "answer": "Every cat in this house is allowed on the sofa"
     }
    ]
   }

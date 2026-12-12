@@ -509,6 +509,22 @@
     {
      "type": "warn",
      "text": "(1/4)²(3/4)² alone is the probability of one specific pattern such as HHTT. Don’t forget the factor C(n, k)."
+    },
+    {
+     "type": "def",
+     "term": "Monte Carlo algorithm",
+     "text": "A probabilistic algorithm for a yes/no question that runs rounds. Each round answers “true” or “unknown”. If the true answer is false, every round says “unknown”. If the true answer is true, each round says “true” with probability at least p, independently. If all k rounds say “unknown”, the algorithm answers false; it is wrong with probability at most (1 − p)ᵏ."
+    },
+    {
+     "type": "example",
+     "title": "Chip testing and primality testing",
+     "prompt": "(a) Each batch of chips is either all good or has at least 10% defective chips; each round tests a random chip. How many rounds make the error probability below 0.001? (b) Each round of a primality test declares a composite n “composite” with probability at least 3/4. Bound the error after 30 rounds.",
+     "steps": [
+      "(a) The question is “is the batch bad?”; a round says “true” when it finds a defective chip, which never happens in a good batch. A bad batch passes one round with probability ≤ 0.9, so k rounds with probability ≤ 0.9ᵏ.",
+      "0.9⁶⁵ ≈ 0.00106 and 0.9⁶⁶ ≈ 0.00096, so k = 66 rounds.",
+      "(b) A composite survives all 30 rounds with probability ≤ (1/4)³⁰ ≈ 8.7 × 10⁻¹⁹."
+     ],
+     "answer": "(a) 66 rounds; (b) ≤ (1/4)³⁰ ≈ 8.7 × 10⁻¹⁹"
     }
    ]
   },
@@ -661,6 +677,44 @@
     {
      "type": "warn",
      "text": "A probabilistic-method proof shows existence only; it does not tell you which colouring works."
+    },
+    {
+     "type": "thm",
+     "name": "Lower bound for diagonal Ramsey numbers",
+     "text": "For k ≥ 3, R(k, k) ≥ 2<sup>k/2</sup>.",
+     "proof": [
+      {
+       "type": "p",
+       "text": "k = 3: R(3, 3) = 6 ≥ 2<sup>1.5</sup>. Let k ≥ 4 and n &lt; 2<sup>k/2</sup>. Colour each edge of K<sub>n</sub> red or blue by an independent fair coin."
+      },
+      {
+       "type": "p",
+       "text": "A fixed set of k vertices has C(k, 2) edges and is all one colour with probability 2 · 2<sup>−C(k, 2)</sup>."
+      },
+      {
+       "type": "p",
+       "text": "Union bound over the C(n, k) sets: p(some monochromatic K<sub>k</sub>) ≤ C(n, k) · 2<sup>1 − C(k, 2)</sup>."
+      },
+      {
+       "type": "p",
+       "text": "Use C(n, k) ≤ nᵏ/k! ≤ nᵏ/2<sup>k−1</sup> and nᵏ &lt; 2<sup>k²/2</sup>: the bound is &lt; 2<sup>k²/2 − k(k−1)/2 + 1 − (k−1)</sup> = 2<sup>2 − k/2</sup> ≤ 1 for k ≥ 4."
+      },
+      {
+       "type": "p",
+       "text": "So with positive probability no K<sub>k</sub> is monochromatic: some colouring of K<sub>n</sub> has neither k mutual friends nor k mutual enemies, and R(k, k) > n. This holds for every n &lt; 2<sup>k/2</sup>."
+      }
+     ]
+    },
+    {
+     "type": "example",
+     "title": "Applying the union bound directly",
+     "prompt": "Show R(10, 10) > 32.",
+     "steps": [
+      "Colour the edges of K₃₂ at random.",
+      "p(some 10 vertices monochromatic) ≤ C(32, 10) · 2<sup>1 − 45</sup> = 64 512 240 / 2⁴⁴ ≈ 3.7 × 10⁻⁶ &lt; 1.",
+      "So some colouring of K₃₂ has no monochromatic K₁₀."
+     ],
+     "answer": "R(10, 10) > 32"
     }
    ]
   }

@@ -595,6 +595,97 @@
     {
      "type": "warn",
      "text": "<b>Wrong:</b> keeping d = −17 from Bézout. <b>Right:</b> add φ to get d = 23. (Repeated squaring needs a positive exponent.)"
+    },
+    {
+     "type": "def",
+     "term": "shift and affine ciphers",
+     "text": "Letters A–Z are 0–25. A <b>shift cipher</b> with key k encrypts p as c = (p + k) mod 26 and decrypts by p = (c − k) mod 26. An <b>affine cipher</b> uses c = (ap + b) mod 26 with gcd(a, 26) = 1, and decrypts by p ≡ ā(c − b) (mod 26), where ā is an inverse of a mod 26."
+    },
+    {
+     "type": "thm",
+     "name": "An affine map must be a bijection",
+     "text": "p ↦ (ap + b) mod 26 is a bijection of ℤ₂₆ exactly when gcd(a, 26) = 1. If gcd(a, 26) = d > 1, then p and p + 26/d encrypt to the same letter, so decryption is impossible."
+    },
+    {
+     "type": "example",
+     "title": "Affine encryption and decryption",
+     "prompt": "Encrypt K with c = (7p + 3) mod 26, then decrypt the result.",
+     "steps": [
+      "K = 10: 7 · 10 + 3 = 73 = 2 · 26 + 21, so c = 21 = V.",
+      "Inverse of 7 mod 26: 7 · 15 = 105 = 4 · 26 + 1, so ā = 15.",
+      "Decrypt: 15(21 − 3) = 270 = 10 · 26 + 10, so p = 10 = K. ✓"
+     ],
+     "answer": "K → V, and V decrypts back to K"
+    },
+    {
+     "type": "tip",
+     "text": "<b>Frequency analysis</b> breaks a shift cipher: the most common English letters are E, T, A, O. Guess that the most frequent ciphertext letter stands for E (4), so k = (c − 4) mod 26; if the result is not readable, try T, then A. Example: if X (23) is most frequent, try k = 19."
+    },
+    {
+     "type": "def",
+     "term": "transposition cipher",
+     "text": "Split the message into blocks of m letters and fix a permutation σ of {1, …, m}. The block p₁p₂…pₘ becomes p<sub>σ(1)</sub>p<sub>σ(2)</sub>…p<sub>σ(m)</sub>. Decrypt with the inverse permutation σ⁻¹."
+    },
+    {
+     "type": "example",
+     "title": "A transposition cipher",
+     "prompt": "m = 4, σ(1) = 3, σ(2) = 1, σ(3) = 4, σ(4) = 2. Encrypt MATH and decrypt the result.",
+     "steps": [
+      "Ciphertext = p₃p₁p₄p₂ = T M H A, so TMHA.",
+      "σ⁻¹(1) = 2, σ⁻¹(2) = 4, σ⁻¹(3) = 1, σ⁻¹(4) = 3. Applying σ⁻¹ to TMHA gives c₂c₄c₁c₃ = M A T H. ✓"
+     ],
+     "answer": "TMHA"
+    },
+    {
+     "type": "tip",
+     "text": "<b>RSA message blocks:</b> translate letters to two-digit numbers (A = 00, …, Z = 25), concatenate, and cut into blocks of 2N digits, where 2N is the largest even number such that the 2N-digit number 2525…25 is less than n. Each block M &lt; n is encrypted separately. Example: n = 3233: 2525 &lt; 3233 &lt; 252525, so blocks of 4 digits; MATH → 1200 1907."
+    },
+    {
+     "type": "thm",
+     "name": "RSA digital signatures",
+     "text": "Alice has public key (n, e) and private key d. To sign M she sends S = M<sup>d</sup> mod n (with M). Anyone checks S<sup>e</sup> mod n = M using her public key. Only the holder of d could have produced S, because (M<sup>d</sup>)<sup>e</sup> ≡ M (mod n)."
+    },
+    {
+     "type": "example",
+     "title": "A small signature",
+     "prompt": "n = 55 = 5 · 11, e = 3, d = 27 (3 · 27 = 81 ≡ 1 mod 40). Sign M = 8 and verify.",
+     "steps": [
+      "S = 8²⁷ mod 55 = 2 (fast exponentiation).",
+      "Verify: 2³ = 8 = M. ✓"
+     ],
+     "answer": "S = 2"
+    },
+    {
+     "type": "def",
+     "term": "primitive root, discrete logarithm",
+     "text": "For a prime p, an integer g is a <b>primitive root</b> mod p if g, g², …, g<sup>p−1</sup> are all the nonzero residues mod p. If g<sup>e</sup> ≡ y (mod p) with 0 ≤ e ≤ p − 2, e is the <b>discrete logarithm</b> of y to the base g. Computing g<sup>e</sup> is fast; finding e from y is believed to be hard."
+    },
+    {
+     "type": "steps",
+     "title": "Diffie–Hellman key exchange",
+     "items": [
+      "Agree publicly on a prime p and a primitive root g mod p.",
+      "Alice picks a secret a and sends A = g<sup>a</sup> mod p; Bob picks a secret b and sends B = g<sup>b</sup> mod p.",
+      "Alice computes B<sup>a</sup> mod p and Bob computes A<sup>b</sup> mod p; both equal g<sup>ab</sup> mod p, the shared key.",
+      "An eavesdropper sees p, g, A, B; getting g<sup>ab</sup> from these is believed to need discrete logarithms."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "Diffie–Hellman with small numbers",
+     "prompt": "p = 11, g = 2 (a primitive root mod 11), Alice’s secret a = 4, Bob’s secret b = 7. Find the messages and the key.",
+     "steps": [
+      "A = 2⁴ mod 11 = 16 mod 11 = 5.",
+      "B = 2⁷ mod 11 = 128 mod 11 = 7.",
+      "Alice: 7⁴ mod 11 = 2401 mod 11 = 3. Bob: 5⁷ mod 11 = 78 125 mod 11 = 3.",
+      "Check: 2²⁸ mod 11 = 3. ✓"
+     ],
+     "answer": "A = 5, B = 7, key 3"
+    },
+    {
+     "type": "thm",
+     "name": "RSA is multiplicatively homomorphic",
+     "text": "With E(M) = M<sup>e</sup> mod n: E(M₁)·E(M₂) ≡ (M₁M₂)<sup>e</sup> ≡ E(M₁M₂) (mod n). Addition does not carry over: E(M₁) + E(M₂) is usually not E(M₁ + M₂). Example with n = 55, e = 3: E(2) = 8, E(3) = 27, and 8 · 27 = 216 ≡ 51 = E(6); but 8 + 27 = 35 while E(5) = 125 mod 55 = 15."
     }
    ]
   }

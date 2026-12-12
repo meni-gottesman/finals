@@ -347,6 +347,30 @@
     {
      "type": "warn",
      "text": "<b>Wrong:</b> |A × B| = |A| + |B|, or A × B = B × A. <b>Right:</b> |A × B| = |A|·|B|, and (1, x) ≠ (x, 1), so the products usually differ."
+    },
+    {
+     "type": "def",
+     "term": "quantifiers restricted to a set",
+     "text": "∀x ∈ S P(x) abbreviates ∀x (x ∈ S → P(x)); ∃x ∈ S P(x) abbreviates ∃x (x ∈ S ∧ P(x)). Note → for ∀ but ∧ for ∃."
+    },
+    {
+     "type": "def",
+     "term": "truth set",
+     "text": "The <b>truth set</b> of a predicate P on domain D is {x ∈ D : P(x)}. ∀x P(x) is true iff the truth set is all of D; ∃x P(x) is true iff the truth set is nonempty. Example: on ℤ, the truth set of x² &lt; 5 is {−2, −1, 0, 1, 2}."
+    },
+    {
+     "type": "tip",
+     "text": "<b>Russell’s paradox:</b> naive set theory lets any property define a set. Take S = {x : x ∉ x}. Then S ∈ S ⇔ S ∉ S, a contradiction. Axiomatic set theory avoids this by limiting which collections count as sets."
+    },
+    {
+     "type": "def",
+     "term": "von Neumann natural numbers",
+     "text": "Build ℕ from the empty set: 0 = ∅, 1 = {0} = {∅}, 2 = {0, 1} = {∅, {∅}}, and n + 1 = n ∪ {n}. Then n = {0, 1, …, n − 1}, so the set n has exactly n elements."
+    },
+    {
+     "type": "def",
+     "term": "multiset",
+     "text": "A <b>multiset</b> is an unordered collection in which an element may occur more than once; the number of occurrences is its <b>multiplicity</b>. Compare: as sets {a, b} = {b, a} = {a, a, b}; as multisets {a, a, b} ≠ {a, b}; as sequences (a, b) ≠ (b, a). Order matters only in sequences, repetition matters in multisets and sequences."
     }
    ]
   },
@@ -702,6 +726,51 @@
       "|(A ∩ C) ∪ Bᶜ| = 7 + 1 = 8, the set {1, 2, 3, 4, 7, 8, 9, 10}."
      ],
      "answer": "8"
+    },
+    {
+     "type": "def",
+     "term": "symmetric difference",
+     "text": "A ⊕ B = (A − B) ∪ (B − A) = (A ∪ B) − (A ∩ B): the elements in exactly one of A, B."
+    },
+    {
+     "type": "thm",
+     "name": "Properties of ⊕",
+     "text": "A ⊕ B = B ⊕ A, (A ⊕ B) ⊕ C = A ⊕ (B ⊕ C), A ⊕ ∅ = A, A ⊕ A = ∅, A ⊕ U = Ā. Hence A ⊕ C = B ⊕ C implies A = B (apply ⊕ C to both sides). An element lies in A₁ ⊕ ⋯ ⊕ Aₙ iff it lies in an odd number of the Aᵢ."
+    },
+    {
+     "type": "def",
+     "term": "sets as bit strings",
+     "text": "List the universal set as U = {u₁, …, uₙ}. A subset A is stored as the bit string whose i-th bit is 1 iff uᵢ ∈ A. Then union = bitwise OR, intersection = AND, complement = NOT, A − B = A AND (NOT B), and A ⊕ B = XOR."
+    },
+    {
+     "type": "example",
+     "title": "Set operations by bit strings",
+     "prompt": "U = {1, …, 10}, A = odd numbers, B = {1, 2, 3, 4, 5}. Find A ∪ B, A ∩ B, A ⊕ B.",
+     "steps": [
+      "A = 1010101010, B = 1111100000.",
+      "OR: 1111101010 = {1, 2, 3, 4, 5, 7, 9}.",
+      "AND: 1010100000 = {1, 3, 5}.",
+      "XOR: 0101001010 = {2, 4, 7, 9}."
+     ],
+     "answer": "{1,2,3,4,5,7,9}; {1,3,5}; {2,4,7,9}"
+    },
+    {
+     "type": "def",
+     "term": "multiset operations",
+     "text": "If x has multiplicity m<sub>A</sub>(x) in A and m<sub>B</sub>(x) in B: <b>union</b> takes max(m<sub>A</sub>, m<sub>B</sub>); <b>intersection</b> takes min; <b>difference</b> A − B takes max(m<sub>A</sub> − m<sub>B</sub>, 0); <b>sum</b> A + B takes m<sub>A</sub> + m<sub>B</sub>. The cardinality of a multiset is the sum of its multiplicities."
+    },
+    {
+     "type": "example",
+     "title": "Multiset operations",
+     "prompt": "A = {a, a, a, b, c, c}, B = {a, a, b, b, b, d}. Find A ∪ B, A ∩ B, A − B, B − A, A + B and |A + B|.",
+     "steps": [
+      "Multiplicities a, b, c, d: A = (3, 1, 2, 0), B = (2, 3, 0, 1).",
+      "∪ (max): (3, 3, 2, 1) = {a, a, a, b, b, b, c, c, d}.",
+      "∩ (min): (2, 1, 0, 0) = {a, a, b}.",
+      "A − B: (1, 0, 2, 0) = {a, c, c}; B − A: (0, 2, 0, 1) = {b, b, d}.",
+      "A + B: (5, 4, 2, 1), with |A + B| = 12 = |A| + |B|."
+     ],
+     "answer": "See steps; |A + B| = 12"
     }
    ]
   },
@@ -863,6 +932,21 @@
     {
      "type": "warn",
      "text": "<b>Wrong:</b> checking a few values and saying “looks injective.” <b>Right:</b> a proof uses arbitrary a and b. Examples can only disprove."
+    },
+    {
+     "type": "def",
+     "term": "sum and product of functions",
+     "text": "For f₁, f₂ : A → ℝ, define (f₁ + f₂)(x) = f₁(x) + f₂(x) and (f₁f₂)(x) = f₁(x)·f₂(x). Example: f₁(x) = x², f₂(x) = x − x² give (f₁ + f₂)(x) = x and (f₁f₂)(x) = x³ − x⁴."
+    },
+    {
+     "type": "def",
+     "term": "equal functions",
+     "text": "Two functions are <b>equal</b> when they have the same domain, the same codomain, and the same value at every element of the domain. So x ↦ x² as ℤ → ℤ and as ℤ → ℕ are different functions (different codomains), even though the formula is the same."
+    },
+    {
+     "type": "def",
+     "term": "partial function",
+     "text": "A <b>partial function</b> f from A to B assigns exactly one element of B to each element of some subset of A, its <b>domain of definition</b>, and is undefined elsewhere. It is a <b>total</b> function if the domain of definition is all of A. Example: f(n) = √n from ℤ to ℝ is partial, defined only for n ≥ 0."
     }
    ]
   },
@@ -1058,6 +1142,26 @@
     {
      "type": "warn",
      "text": "<b>Wrong:</b> f⁻¹(x) = 1/f(x), or saying the range is the codomain. <b>Right:</b> f⁻¹ undoes f (solve y = f(x) for x), and the range is only the outputs actually hit."
+    },
+    {
+     "type": "def",
+     "term": "identity function",
+     "text": "ι<sub>A</sub> : A → A, ι<sub>A</sub>(x) = x. If f : A → B is a bijection then f⁻¹ ∘ f = ι<sub>A</sub>, f ∘ f⁻¹ = ι<sub>B</sub>, and (f⁻¹)⁻¹ = f."
+    },
+    {
+     "type": "thm",
+     "name": "When a composition is defined",
+     "text": "f ∘ g is defined when the range of g is a subset of the domain of f (for instance g : A → B, f : B → C). Then ran(f ∘ g) = f(ran g)."
+    },
+    {
+     "type": "example",
+     "title": "Checking that a composition makes sense",
+     "prompt": "f(x) = √x on [0, ∞), g(x) = x² and h(x) = x − 1 on ℝ. Is f ∘ g defined? f ∘ h?",
+     "steps": [
+      "ran g = [0, ∞) ⊆ dom f, so f ∘ g is defined: (f ∘ g)(x) = √(x²) = |x|, with range f([0, ∞)) = [0, ∞).",
+      "ran h = ℝ contains negative numbers, not in dom f, so f ∘ h is not defined on all of ℝ."
+     ],
+     "answer": "f ∘ g = |x| is defined; f ∘ h is not"
     }
    ]
   },
@@ -1505,6 +1609,39 @@
     {
      "type": "warn",
      "text": "<b>Wrong:</b> “The diagonal argument shows ℚ is uncountable.” <b>Right:</b> the new number y need not be rational, so missing it from a list of rationals is no contradiction."
+    },
+    {
+     "type": "def",
+     "term": "computable function",
+     "text": "A function is <b>computable</b> if some computer program computes it, and <b>uncomputable</b> otherwise."
+    },
+    {
+     "type": "thm",
+     "name": "Uncomputable functions exist",
+     "text": "Programs are finite strings over a finite alphabet, so there are only countably many programs. The functions from ℤ⁺ to {0, 1} are uncountable (diagonal argument). So some function is computed by no program."
+    },
+    {
+     "type": "thm",
+     "name": "|𝒫(ℤ⁺)| = |ℝ|",
+     "text": "The power set of ℤ⁺, the set of infinite bit sequences, (0, 1) and ℝ all have the same cardinality, called 𝔠 = 2<sup>ℵ₀</sup>.",
+     "proof": [
+      {
+       "type": "p",
+       "text": "(0, 1) → 𝒫(ℤ⁺): send x to the set of positions of 1s in its binary expansion (choose the expansion not ending in all 1s). This is one-to-one."
+      },
+      {
+       "type": "p",
+       "text": "𝒫(ℤ⁺) → (0, 1): send S to 0.d₁d₂d₃… in decimal with dᵢ = 2 if i ∈ S and dᵢ = 1 if not. Different S give different decimals, so this is one-to-one."
+      },
+      {
+       "type": "p",
+       "text": "By Schröder–Bernstein, |𝒫(ℤ⁺)| = |(0, 1)| = |ℝ|."
+      }
+     ]
+    },
+    {
+     "type": "tip",
+     "text": "The <b>continuum hypothesis</b> says there is no set S with ℵ₀ &lt; |S| &lt; 𝔠. It can be neither proved nor disproved from the standard axioms of set theory."
     }
    ]
   }

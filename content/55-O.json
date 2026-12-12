@@ -308,6 +308,22 @@
     {
      "type": "tip",
      "text": "Matrix reading: reflexive = all 1s on the diagonal; irreflexive = all 0s; symmetric = mirror image across the diagonal; antisymmetric = no mirrored pair of 1s off the diagonal; transitive = whenever row a has a 1 in column b, row a also has a 1 everywhere row b does."
+    },
+    {
+     "type": "def",
+     "term": "combining relations",
+     "text": "Relations from A to B are subsets of A × B, so R₁ ∪ R₂, R₁ ∩ R₂, R₁ − R₂, R₂ − R₁ and R₁ ⊕ R₂ are again relations from A to B. In matrix form, union is the entrywise OR (join) and intersection the entrywise AND (meet)."
+    },
+    {
+     "type": "example",
+     "title": "Combining relations",
+     "prompt": "On A = {1, 2, 3}: R₁ = {(1,1), (2,2), (3,3)}, R₂ = {(1,1), (1,2), (1,3)}. Find R₁ ∪ R₂, R₁ ∩ R₂, R₁ − R₂, R₂ − R₁, R₁ ⊕ R₂. Then on ℝ, combine &lt; and >.",
+     "steps": [
+      "∪: {(1,1), (1,2), (1,3), (2,2), (3,3)}. ∩: {(1,1)}.",
+      "R₁ − R₂ = {(2,2), (3,3)}; R₂ − R₁ = {(1,2), (1,3)}; R₁ ⊕ R₂ = {(1,2), (1,3), (2,2), (3,3)}.",
+      "On ℝ: (&lt;) ∪ (>) is ≠, (&lt;) ∩ (>) = ∅, (&lt;) − (>) is &lt;, and (&lt;) ⊕ (>) is ≠."
+     ],
+     "answer": "See steps"
     }
    ]
   },
@@ -753,6 +769,11 @@
       "Pairs: a group of size k gives k² ordered pairs: 9 + 4 + 1 + 1 = 15."
      ],
      "answer": "4 groups, 15 pairs"
+    },
+    {
+     "type": "def",
+     "term": "complementary relation",
+     "text": "For R on A, the <b>complement</b> R̄ = (A × A) − R = {(a, b) : (a, b) ∉ R}. Do not confuse it with the <b>inverse</b> R⁻¹ = {(b, a) : (a, b) ∈ R}. In matrices: R̄ flips every entry 0 ↔ 1; R⁻¹ is the transpose. Example on ℤ⁺: if R is &lt;, then R⁻¹ is > and R̄ is ≥."
     }
    ]
   },
@@ -978,6 +999,26 @@
       "|[6]| = 9."
      ],
      "answer": "[6] = {3, 5, 6, 9, 10, 12, 17, 18, 20}, 9 elements"
+    },
+    {
+     "type": "def",
+     "term": "strings agreeing in their first n characters",
+     "text": "Fix n ≥ 1. For strings s, t over an alphabet, s Rₙ t if s = t, or both s and t have length at least n and the same first n characters."
+    },
+    {
+     "type": "thm",
+     "name": "Rₙ is an equivalence relation",
+     "text": "Reflexive: s = s. Symmetric: both conditions are symmetric. Transitive: if s Rₙ t and t Rₙ u, either an equality is involved (then it is immediate) or all three have length ≥ n and share the same first n characters. Classes: each string of length &lt; n is alone in its class; strings of length ≥ n are grouped by their first n characters."
+    },
+    {
+     "type": "example",
+     "title": "Classes of R₃ on bit strings",
+     "prompt": "Find the classes of 01 and of 01101 under R₃.",
+     "steps": [
+      "01 has length 2 &lt; 3, so its class is {01}.",
+      "01101 has length ≥ 3 and starts 011, so its class is every bit string of length ≥ 3 beginning 011: {011, 0110, 0111, 01100, …}."
+     ],
+     "answer": "{01}; all bit strings starting with 011"
     }
    ]
   },
@@ -1200,6 +1241,21 @@
       "Transitive: assume aRb and bRc, deduce aRc. Disprove with one chain.",
       "Total order? Check every pair is comparable; one incomparable pair (like 2 and 3 under |) says no."
      ]
+    },
+    {
+     "type": "thm",
+     "name": "Well-ordered induction",
+     "text": "Let (S, ≼) be well-ordered. If for every y ∈ S, [P(x) is true for all x ≺ y] implies P(y), then P(y) is true for every y ∈ S.",
+     "proof": [
+      {
+       "type": "p",
+       "text": "If not, the set of counterexamples is nonempty and has a least element y. Every x ≺ y satisfies P(x), so the hypothesis gives P(y). Contradiction."
+      }
+     ]
+    },
+    {
+     "type": "tip",
+     "text": "No separate basis step is needed: for the least element of S there is nothing smaller, so the condition is vacuous and the inductive step itself must prove P there. Ordinary and strong induction are the case S = ℕ; induction on ℕ × ℕ with lexicographic order is another."
     }
    ]
   },
@@ -1401,6 +1457,31 @@
       "Also 12 and 18 have no common upper bound in the set."
      ],
      "answer": "(a) 12; (b) 2 and 12; (c) no"
+    },
+    {
+     "type": "def",
+     "term": "covering relation",
+     "text": "In a poset (S, ≼), y <b>covers</b> x if x ≺ y and no z satisfies x ≺ z ≺ y. The Hasse diagram draws exactly the covering pairs. In a finite poset, ≼ is the reflexive transitive closure of the covering relation, which is how the diagram encodes the whole order."
+    },
+    {
+     "type": "example",
+     "title": "Hasse edges vs relation pairs",
+     "prompt": "Divisibility on {1, 2, 3, 6}: count the Hasse edges and the ordered pairs in the relation.",
+     "steps": [
+      "Covering pairs: 1–2, 1–3, 2–6, 3–6. 1 ≺ 6 is not a covering pair (2 is between).",
+      "Relation pairs: 4 loops (a, a) plus (1,2), (1,3), (1,6), (2,6), (3,6) = 9."
+     ],
+     "answer": "4 edges, 9 pairs"
+    },
+    {
+     "type": "def",
+     "term": "product order",
+     "text": "For posets (A, ≼₁) and (B, ≼₂), the <b>product order</b> on A × B is (a, b) ≼ (c, d) iff a ≼₁ c <b>and</b> b ≼₂ d. It is generally not total (compare lexicographic order, which is total when both factors are)."
+    },
+    {
+     "type": "thm",
+     "name": "The lattice model of information flow",
+     "text": "Security classes are pairs (A, C): A an authority level (0 &lt; 1 &lt; 2 &lt; 3, say unclassified &lt; confidential &lt; secret &lt; top secret) and C a set of compartments. (A₁, C₁) ≼ (A₂, C₂) iff A₁ ≤ A₂ and C₁ ⊆ C₂; information may flow only upward in this order. It is a lattice with lub((A₁, C₁), (A₂, C₂)) = (max(A₁, A₂), C₁ ∪ C₂) and glb = (min(A₁, A₂), C₁ ∩ C₂). Example: for (1, {x}) and (2, {y}), lub = (2, {x, y}) and glb = (1, ∅)."
     }
    ]
   },

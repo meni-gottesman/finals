@@ -175,6 +175,23 @@
     {
      "type": "warn",
      "text": "<b>Wrong:</b> in a Fibonacci step, writing “fₖ₊₁ ≤ 2ᵏ⁺¹ by the IH.” <b>Right:</b> the IH only covers indices up to k. Write fₖ₊₁ = fₖ + fₖ₋₁ first, then use the IH on fₖ and fₖ₋₁."
+    },
+    {
+     "type": "thm",
+     "name": "Induction on ℕ × ℕ",
+     "text": "Order pairs lexicographically: (a, b) &lt; (c, d) if a &lt; c, or a = c and b &lt; d. This order is well-ordered, so to prove P(m, n) for all m, n ≥ 0 it suffices to prove P(0, 0) and to show that P(m, n) holds whenever P holds for every pair less than (m, n)."
+    },
+    {
+     "type": "example",
+     "title": "A double recurrence",
+     "prompt": "a₀,₀ = 1; aₘ,₀ = 2aₘ₋₁,₀ for m ≥ 1; aₘ,ₙ = aₘ,ₙ₋₁ + 1 for n ≥ 1. Show aₘ,ₙ = 2ᵐ + n.",
+     "steps": [
+      "Basis: a₀,₀ = 1 = 2⁰ + 0.",
+      "Assume the formula for every pair less than (m, n).",
+      "If n = 0 and m ≥ 1: (m − 1, 0) &lt; (m, 0), so aₘ,₀ = 2·2ᵐ⁻¹ = 2ᵐ.",
+      "If n ≥ 1: (m, n − 1) &lt; (m, n), so aₘ,ₙ = (2ᵐ + n − 1) + 1 = 2ᵐ + n."
+     ],
+     "answer": "aₘ,ₙ = 2ᵐ + n for all m, n ≥ 0"
     }
    ]
   },
@@ -261,6 +278,25 @@
     {
      "type": "warn",
      "text": "<b>Wrong:</b> in structural induction, checking the basis and only one of the rules. <b>Right:</b> check every rule. (An element built with the unchecked rule might break the property.)"
+    },
+    {
+     "type": "def",
+     "term": "well-formed formulas",
+     "text": "<b>Propositional logic:</b> basis: T, F and each propositional variable are wffs; step: if E and F are wffs, so are (¬E), (E ∧ F), (E ∨ F), (E → F), (E ↔ F). <b>Arithmetic:</b> basis: each numeral and variable is a wff; step: if F and G are wffs, so are (F + G), (F − G), (F ∗ G), (F / G) and (F ↑ G)."
+    },
+    {
+     "type": "example",
+     "title": "Recognizing wffs",
+     "prompt": "Is ((p ∨ q) → (¬r)) a wff? Is p q ∧?",
+     "steps": [
+      "p, q, r are wffs (basis); (p ∨ q) and (¬r) follow by one step each; then ((p ∨ q) → (¬r)) by another step. Yes.",
+      "p q ∧ cannot be produced: every step puts a connective between (or before) wffs inside parentheses. No."
+     ],
+     "answer": "Yes; no"
+    },
+    {
+     "type": "tip",
+     "text": "Structural induction over wffs: to show every wff has as many left as right parentheses, check the basis (zero of each) and that each step adds exactly one “(” and one “)”."
     }
    ]
   },
@@ -483,6 +519,23 @@
     {
      "type": "tip",
      "text": "Quick facts to check answers: n = 2i + 1, l = i + 1, so n is odd and l = (n + 1)/2. A full binary tree of height h has at most 2ʰ leaves and at most 2ʰ⁺¹ − 1 vertices, and at least 2h + 1 vertices."
+    },
+    {
+     "type": "def",
+     "term": "extended binary trees",
+     "text": "Basis: the empty tree is an extended binary tree. Step: if T₁ and T₂ are extended binary trees, so is the tree with a new root r whose left subtree is T₁ and right subtree is T₂ (when a subtree is empty, r has no child on that side). Unlike full binary trees, the basis is the empty tree and a vertex may have exactly one child; left and right are distinguished."
+    },
+    {
+     "type": "example",
+     "title": "Small extended binary trees",
+     "prompt": "How many extended binary trees have 0, 1, 2, 3 vertices?",
+     "steps": [
+      "0: the empty tree only (1).",
+      "1: a root with two empty subtrees (1).",
+      "2: the second vertex is the left child or the right child (2).",
+      "3: split the 2 non-root vertices between the subtrees as (2, 0), (1, 1), (0, 2): 2 + 1 + 2 = 5."
+     ],
+     "answer": "1, 1, 2, 5"
     }
    ]
   },
@@ -586,6 +639,69 @@
       "C(2) = 3, C(5) = 1 + 2C(2) = 7, C(10) = 1 + 2·7 = 15, C(20) = 1 + 2·15 = 31."
      ],
      "answer": "(a) 10; (b) 31"
+    },
+    {
+     "type": "thm",
+     "name": "Lamé’s theorem",
+     "text": "If a ≥ b > 0, the Euclidean algorithm on a, b uses at most 5 times the number of decimal digits of b divisions. So it uses O(log b) divisions."
+    },
+    {
+     "type": "example",
+     "title": "Euclid on consecutive Fibonacci numbers",
+     "prompt": "Count the divisions for gcd(55, 34) and compare with Lamé’s bound.",
+     "steps": [
+      "55 = 1·34 + 21, 34 = 1·21 + 13, 21 = 1·13 + 8, 13 = 1·8 + 5, 8 = 1·5 + 3, 5 = 1·3 + 2, 3 = 1·2 + 1, 2 = 2·1 + 0.",
+      "8 divisions; b = 34 has 2 digits, so the bound is 10.",
+      "Consecutive Fibonacci numbers are the worst case: every quotient is 1."
+     ],
+     "answer": "8 divisions ≤ 10"
+    },
+    {
+     "type": "steps",
+     "title": "Recursive linear and binary search",
+     "items": [
+      "Linear search(i, j, x): if aᵢ = x return i; else if i = j return 0 (not found); else return search(i + 1, j, x).",
+      "Binary search(i, j, x) on a sorted list: m = ⌊(i + j)/2⌋. If x = aₘ return m. Else if x &lt; aₘ and i &lt; m return search(i, m − 1, x). Else if x > aₘ and j > m return search(m + 1, j, x). Else return 0."
+     ]
+    },
+    {
+     "type": "example",
+     "title": "Tracing recursive binary search",
+     "prompt": "List 1, 3, 5, 7, 9, 11, 13 (positions 1–7). Trace the search for 11.",
+     "steps": [
+      "search(1, 7): m = 4, a₄ = 7; 11 > 7 and 7 > 4, so search(5, 7).",
+      "search(5, 7): m = 6, a₆ = 11 = x. Return 6."
+     ],
+     "answer": "Found at position 6 after 2 calls"
+    },
+    {
+     "type": "steps",
+     "title": "Merge sort",
+     "items": [
+      "If the list has one element, it is sorted.",
+      "Otherwise split it into two halves (sizes ⌈n/2⌉ and ⌊n/2⌋), merge sort each half recursively, then merge.",
+      "Merge two sorted lists: repeatedly compare their first elements and move the smaller to the output; when one list is empty, append the rest of the other."
+     ]
+    },
+    {
+     "type": "thm",
+     "name": "Cost of merging and of merge sort",
+     "text": "Merging sorted lists of lengths m and n uses at most m + n − 1 comparisons (each comparison outputs one element, and the last element needs none). Merge sort satisfies M(n) = 2M(n/2) + n and uses O(n log n) comparisons."
+    },
+    {
+     "type": "example",
+     "title": "Merging",
+     "prompt": "Merge 2, 3, 5, 6 with 1, 4 and count comparisons.",
+     "steps": [
+      "2 vs 1 → 1. 2 vs 4 → 2. 3 vs 4 → 3. 5 vs 4 → 4.",
+      "The second list is empty: append 5, 6.",
+      "Result 1, 2, 3, 4, 5, 6 with 4 comparisons ≤ 4 + 2 − 1 = 5."
+     ],
+     "answer": "4 comparisons"
+    },
+    {
+     "type": "tip",
+     "text": "<b>Recursion vs iteration for Fibonacci:</b> computing fₙ iteratively from the two starting values (keep the last two terms) uses n − 1 additions. The naive recursive version recomputes the same values: its addition count A(n) satisfies A(n) = A(n − 1) + A(n − 2) + 1, giving 0, 0, 1, 2, 4, 7, 12, 20, 33, 54, 88 for n = 0, …, 10, which grows exponentially."
     }
    ]
   },
