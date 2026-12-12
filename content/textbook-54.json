@@ -254,6 +254,60 @@
    ],
    "answer": 0,
    "why": "Ax = a₁ + a₂ − a₃, so it is 0 exactly when column 3 = column 1 + column 2. That holds for [1 2 3; 4 0 4] (1 + 2 = 3, 4 + 0 = 4) and fails in each of the others."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Coefficient matrix with a missing variable",
+   "kind": "mc",
+   "prompt": "Write the coefficient matrix of the system 2x₁ − x₃ = 4, x₂ + 3x₃ = −1, x₁ − 5x₂ = 0 (unknowns x₁, x₂, x₃).",
+   "choices": [
+    "[2 −1; 1 3; 1 −5]",
+    "[2 −1 0; 1 3 0; 1 −5 0]",
+    "[2 0 −1; 0 1 3; 1 −5 0]",
+    "[2 0 −1 4; 0 1 3 −1; 1 −5 0 0]",
+    "[2 −1 4; 1 3 −1; 1 −5 0]"
+   ],
+   "answer": 2,
+   "why": "Each column belongs to one variable, and a variable missing from an equation gets coefficient 0 in that row: row 1 is (2, 0, −1), row 2 is (0, 1, 3), row 3 is (1, −5, 0). The 3×4 choice is the augmented matrix."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Coefficient matrix with a missing variable",
+   "kind": "list",
+   "prompt": "The system 3x₂ + x₃ = 7, x₁ − 4x₃ = 2 has unknowns x₁, x₂, x₃. Enter row 1 of its augmented matrix.",
+   "answer": [
+    0,
+    3,
+    1,
+    7
+   ],
+   "why": "x₁ does not appear in the first equation, so its coefficient is 0: row 1 is [0 3 1 | 7]. (Row 2 is [1 0 −4 | 2].)"
+  },
+  {
+   "sec": 4,
+   "type": "Book: Matrix equation, vector equation, system",
+   "kind": "mc",
+   "prompt": "A is a 3×4 matrix. For the product Ax to be defined, x must lie in which space, and where does Ax lie?",
+   "choices": [
+    "x ∈ ℝ³, Ax ∈ ℝ⁴",
+    "x ∈ ℝ⁴, Ax ∈ ℝ³",
+    "x ∈ ℝ⁴, Ax ∈ ℝ⁴",
+    "x ∈ ℝ³, Ax ∈ ℝ³",
+    "x ∈ ℝ¹², Ax ∈ ℝ"
+   ],
+   "answer": 1,
+   "why": "Ax = x₁a₁ + ⋯ + x₄a₄ needs one weight per column (4 columns ⇒ x ∈ ℝ⁴), and it is a combination of columns in ℝ³, so Ax ∈ ℝ³."
+  },
+  {
+   "sec": 4,
+   "type": "Book: Matrix equation, vector equation, system",
+   "kind": "list",
+   "prompt": "Write the system x₁ + 2x₂ − x₃ = 4, 3x₁ − x₃ = 1 as a vector equation x₁a₁ + x₂a₂ + x₃a₃ = b. Enter a₂.",
+   "answer": [
+    2,
+    0
+   ],
+   "why": "a₂ collects the coefficients of x₂ from each equation: 2 in the first, 0 in the second (x₂ is missing). So a₂ = (2, 0), and the matrix equation is Ax = b with A = [a₁ a₂ a₃] = [1 2 −1; 3 0 −1]."
   }
  ],
  "54-2": [
@@ -360,6 +414,53 @@
     -3
    ],
    "why": "Row 1 times x is 2x₁ + ax₂, which must equal 2x₁ + 5x₂ for all x, so a = 5. Row 2 times x is bx₁ − x₂, so b = −3."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Linear maps send segments to segments",
+   "kind": "list",
+   "prompt": "T: ℝ² → ℝ² is linear, T(p) = (0, 8) and T(q) = (4, 0). Find T(p + ¼(q − p)), the image of the point one quarter of the way from p to q. Enter [y₁, y₂].",
+   "answer": [
+    1,
+    6
+   ],
+   "why": "p + ¼(q − p) = ¾p + ¼q, so by linearity T of it is ¾T(p) + ¼T(q) = ¾(0, 8) + ¼(4, 0) = (1, 6), one quarter of the way from T(p) to T(q)."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Linear maps send segments to segments",
+   "kind": "tf",
+   "prompt": "True or false: a linear T: ℝ² → ℝ² can map the line segment from p to q onto a curved arc.",
+   "answer": false,
+   "why": "Points of the segment are (1 − t)p + tq, 0 ≤ t ≤ 1, and T((1 − t)p + tq) = (1 − t)T(p) + tT(q). So the image is the segment from T(p) to T(q) (a single point if T(p) = T(q))."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Dilations, contractions, expansions",
+   "kind": "list",
+   "prompt": "T: ℝ² → ℝ² first dilates by the factor 4 (x ↦ 4x), then applies a horizontal contraction by the factor ½. Enter its standard matrix as [a₁₁, a₁₂, a₂₁, a₂₂].",
+   "answer": [
+    2,
+    0,
+    0,
+    4
+   ],
+   "why": "Dilation: 4I. Horizontal contraction by ½: [½ 0; 0 1]. Composite = [½ 0; 0 1]·4I = [2 0; 0 4]. Check: e₁ → 4e₁ → 2e₁ and e₂ → 4e₂ → 4e₂."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Dilations, contractions, expansions",
+   "kind": "mc",
+   "prompt": "Which map has standard matrix [1 0; 0 0.25]?",
+   "choices": [
+    "Horizontal contraction by 0.25",
+    "Dilation by 0.25",
+    "Vertical shear",
+    "Vertical contraction by 0.25",
+    "Projection onto the x₁-axis"
+   ],
+   "answer": 3,
+   "why": "e₁ ↦ e₁ is fixed and e₂ ↦ 0.25e₂, so only the x₂-direction is shrunk: a vertical contraction. A dilation would be 0.25I, and projection would send e₂ to 0."
   }
  ],
  "54-3": [
@@ -503,6 +604,63 @@
    ],
    "answer": 2,
    "why": "A triangular matrix is invertible exactly when every diagonal entry is nonzero (then it has a pivot in every column). [3 1 2; 0 0 6; 0 0 4] has a 0 in position (2, 2): row reducing gives only 2 pivots (rows 2 and 3 are multiples of (0, 0, 1)). All the others have nonzero diagonals."
+  },
+  {
+   "sec": 0,
+   "type": "Book: xᵀx is a number, xxᵀ is a matrix",
+   "kind": "mc",
+   "prompt": "x ∈ ℝ³ (a 3×1 column) and A is 3×3. Which expression is a 1×1 matrix (a scalar)?",
+   "choices": [
+    "xxᵀ",
+    "xᵀAx",
+    "Axxᵀ",
+    "(Ax)xᵀ",
+    "xᵀA"
+   ],
+   "answer": 1,
+   "why": "Sizes: xᵀ (1×3)·A (3×3)·x (3×1) = 1×1. xxᵀ and (Ax)xᵀ are 3×3, Axxᵀ is 3×3, and xᵀA is 1×3."
+  },
+  {
+   "sec": 0,
+   "type": "Book: xᵀx is a number, xxᵀ is a matrix",
+   "kind": "list",
+   "prompt": "x = (1, −2, 3). Enter [xᵀx, entry (2, 3) of xxᵀ].",
+   "answer": [
+    14,
+    -6
+   ],
+   "why": "xᵀx = 1 + 4 + 9 = 14 is a number. xxᵀ is the 3×3 matrix with (i, j) entry xᵢxⱼ, so entry (2, 3) is (−2)(3) = −6."
+  },
+  {
+   "sec": 0,
+   "type": "Book: xᵀx is a number, xxᵀ is a matrix",
+   "kind": "tf",
+   "prompt": "True or false: for A of size m×n and x ∈ ℝⁿ, (Ax)ᵀ = xᵀAᵀ.",
+   "answer": true,
+   "why": "(AB)ᵀ = BᵀAᵀ with B = x: both sides are the 1×m row vector obtained by transposing Ax."
+  },
+  {
+   "sec": 1,
+   "type": "Book: Inverse of a scalar multiple",
+   "kind": "mc",
+   "prompt": "A is invertible. What is (3A)⁻¹?",
+   "choices": [
+    "3A⁻¹",
+    "−3A⁻¹",
+    "(1/9)A⁻¹",
+    "(1/3)A⁻¹",
+    "It need not exist"
+   ],
+   "answer": 3,
+   "why": "(3A)·((1/3)A⁻¹) = (3·1/3)AA⁻¹ = I, so (3A)⁻¹ = (1/3)A⁻¹. In general (cA)⁻¹ = (1/c)A⁻¹ for c ≠ 0."
+  },
+  {
+   "sec": 1,
+   "type": "Book: Inverse of a scalar multiple",
+   "kind": "num",
+   "prompt": "A = [2 1; 5 3]. Find the (1, 2) entry of (4A)⁻¹.",
+   "answer": "-1/4",
+   "why": "det A = 6 − 5 = 1, so A⁻¹ = [3 −1; −5 2]. (4A)⁻¹ = ¼A⁻¹ = [3/4 −1/4; −5/4 1/2]; the (1, 2) entry is −1/4."
   }
  ],
  "54-4": [
@@ -738,6 +896,52 @@
    "prompt": "W = {(a − 2b, 3b, a + b, 2a) : a, b ∈ ℝ} equals Col A for A = [1 x; 0 3; 1 1; 2 0]. Find x.",
    "answer": -2,
    "why": "(a − 2b, 3b, a + b, 2a) = a(1, 0, 1, 2) + b(−2, 3, 1, 0), so the columns are (1, 0, 1, 2) and (−2, 3, 1, 0): x = −2."
+  },
+  {
+   "sec": 1,
+   "type": "Book: ℝ² is not a subspace of ℝ³",
+   "kind": "tf",
+   "prompt": "True or false: ℝ² is a subspace of ℝ³.",
+   "answer": false,
+   "why": "Vectors in ℝ² have two entries, so ℝ² is not even a subset of ℝ³. The plane {(s, t, 0)} inside ℝ³ looks like ℝ² and is a subspace, but it is a different set."
+  },
+  {
+   "sec": 1,
+   "type": "Book: ℝ² is not a subspace of ℝ³",
+   "kind": "mc",
+   "prompt": "Which set is a subspace of ℝ³?",
+   "choices": [
+    "ℝ²",
+    "{(s, t, 1) : s, t real}",
+    "{(s, t, 0) : s, t real}",
+    "{(s, s², 0) : s real}",
+    "{(s, t, 0) : s ≥ 0}"
+   ],
+   "answer": 2,
+   "why": "{(s, t, 0)} = Span{e₁, e₂}, a span, hence a subspace. ℝ² is not a subset of ℝ³; (s, t, 1) misses 0; (s, s², 0) fails addition ((1,1,0) + (1,1,0) = (2,2,0) has 2 ≠ 2²); s ≥ 0 fails scaling by −1."
+  },
+  {
+   "sec": 4,
+   "type": "Book: Kernel and range of differentiation",
+   "kind": "mc",
+   "prompt": "D: ℙ₃ → ℙ₃, D(p) = p′. What is the kernel of D?",
+   "choices": [
+    "{0} only",
+    "The constant polynomials",
+    "The multiples of t",
+    "All polynomials of degree ≤ 2",
+    "All of ℙ₃"
+   ],
+   "answer": 1,
+   "why": "p′ = 0 exactly when p is constant, so Ker D = {constant polynomials}. D is linear, but not one-to-one."
+  },
+  {
+   "sec": 4,
+   "type": "Book: Kernel and range of differentiation",
+   "kind": "tf",
+   "prompt": "True or false: D: ℙ₃ → ℙ₃, D(p) = p′, is onto ℙ₃.",
+   "answer": false,
+   "why": "The derivative of a polynomial of degree ≤ 3 has degree ≤ 2, so the range is ℙ₂; t³ is never a derivative of anything in ℙ₃."
   }
  ],
  "54-6": [
@@ -882,6 +1086,110 @@
    ],
    "answer": 2,
    "why": "H ⊆ K ⊆ ℝ⁴ gives 3 ≤ dim K ≤ 4. If dim K = 3, a basis of H is 3 independent vectors in K, hence a basis of K, so K = H. So the only other option is dim K = 4, and then K = ℝ⁴."
+  },
+  {
+   "sec": 1,
+   "type": "Book: Order of the basis matters",
+   "kind": "list",
+   "prompt": "b₁ = (1, 1), b₂ = (1, −1) and x = (5, 1). Find the coordinates of x relative to the ordered basis 𝒞 = {b₂, b₁}. Enter [x]𝒞.",
+   "answer": [
+    2,
+    3
+   ],
+   "why": "x = 3b₁ + 2b₂ (check: 3(1,1) + 2(1,−1) = (5, 1)). In the order b₂, b₁ the weights are listed as (2, 3); relative to {b₁, b₂} they would be (3, 2)."
+  },
+  {
+   "sec": 1,
+   "type": "Book: Order of the basis matters",
+   "kind": "tf",
+   "prompt": "True or false: if ℬ = {b₁, b₂} and 𝒞 = {b₂, b₁} are bases of ℝ², then [x]ℬ = [x]𝒞 for every x.",
+   "answer": false,
+   "why": "A basis for coordinates is ordered: [x]𝒞 lists the same weights in swapped order. They agree only when both weights are equal (for example x = b₁ + b₂ or x = 0)."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Subspaces of ℝ³ by dimension",
+   "kind": "mc",
+   "prompt": "Which describes every 2-dimensional subspace of ℝ³?",
+   "choices": [
+    "Any plane in ℝ³",
+    "ℝ² itself",
+    "A plane through the origin",
+    "A line through the origin",
+    "Two lines through the origin"
+   ],
+   "answer": 2,
+   "why": "Subspaces of ℝ³ by dimension: 0 is {0}, 1 is a line through 0, 2 is a plane through 0, 3 is ℝ³. A plane not through 0 is not a subspace, and ℝ² is not a subset of ℝ³."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Subspaces of ℝ³ by dimension",
+   "kind": "mc",
+   "prompt": "H = {(a, b, c) : a = 2b and c = 3b}. Geometrically, H is…",
+   "choices": [
+    "the zero subspace {0}",
+    "a line through the origin",
+    "a plane through the origin",
+    "all of ℝ³",
+    "a line not through the origin"
+   ],
+   "answer": 1,
+   "why": "H = {b(2, 1, 3)} = Span{(2, 1, 3)}: one free parameter, dim H = 1, a line through 0 (it is Nul of a rank-2 3×3 matrix: 3 − 2 = 1)."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Nullity decides existence for every b",
+   "kind": "tf",
+   "prompt": "True or false: A is 40×42 and the solutions of Ax = 0 form a 2-dimensional space. Then Ax = b has a solution for every b ∈ ℝ⁴⁰.",
+   "answer": true,
+   "why": "Rank Theorem: rank A = 42 − 2 = 40 = number of rows, so Col A is a 40-dimensional subspace of ℝ⁴⁰, i.e. Col A = ℝ⁴⁰ (pivot in every row)."
+  },
+  {
+   "sec": 2,
+   "type": "Book: Nullity decides existence for every b",
+   "kind": "mc",
+   "prompt": "A is 6×8 and dim Nul A = 3. Which is true?",
+   "choices": [
+    "rank A = 5 and Ax = b is consistent for every b",
+    "rank A = 3 and Ax = b is consistent for every b",
+    "rank A = 5 and Ax = b is inconsistent for some b",
+    "rank A = 6 and the columns of A span ℝ⁶",
+    "rank A = 3 and the columns are independent"
+   ],
+   "answer": 2,
+   "why": "rank A = 8 − 3 = 5 &lt; 6 rows, so Col A is a 5-dimensional subspace of ℝ⁶ ≠ ℝ⁶: some b is not a combination of the columns."
+  },
+  {
+   "sec": 4,
+   "type": "Book: Dependent sets can be small",
+   "kind": "tf",
+   "prompt": "True or false: if dim V = 3, a linearly dependent set in V must contain more than 3 vectors.",
+   "answer": false,
+   "why": "More than 3 vectors forces dependence, but not conversely: {v, 2v} (or any set containing 0) is dependent with fewer than 3 vectors."
+  },
+  {
+   "sec": 4,
+   "type": "Book: Dependent sets can be small",
+   "kind": "tf",
+   "prompt": "True or false: a set of exactly 2 vectors in ℝ⁵ can be linearly dependent.",
+   "answer": true,
+   "why": "Two vectors are dependent when one is a multiple of the other, e.g. {(1,0,0,0,0), (3,0,0,0,0)}. Only sets of more than 5 vectors are forced to be dependent."
+  },
+  {
+   "sec": 4,
+   "type": "Book: dim(H ∩ K) ≤ dim H",
+   "kind": "tf",
+   "prompt": "True or false: H and K are subspaces of a vector space V and dim H = 2. Then dim(H ∩ K) ≤ 2.",
+   "answer": true,
+   "why": "H ∩ K is a subspace of V contained in H, and a subspace of a finite-dimensional space has dimension at most that space's: dim(H ∩ K) ≤ dim H = 2."
+  },
+  {
+   "sec": 4,
+   "type": "Book: dim(H ∩ K) ≤ dim H",
+   "kind": "num",
+   "prompt": "H and K are two different planes through the origin in ℝ³. What is dim(H ∩ K)?",
+   "answer": 1,
+   "why": "H ∩ K is a subspace of H, so its dimension is ≤ 2, and it equals 2 only if H ∩ K = H, i.e. H ⊆ K, which would force H = K. Two distinct planes through 0 meet in a line through 0 (normals n₁, n₂ independent ⇒ H ∩ K = Nul of a rank-2 2×3 matrix, dimension 3 − 2 = 1)."
   }
  ],
  "54-7": [
@@ -1038,6 +1346,87 @@
    "prompt": "True or false: if A² is diagonalizable, then A is diagonalizable.",
    "answer": false,
    "why": "A = [0 1; 0 0] has A² = 0, which is diagonal. But A has only the eigenvalue 0, and its eigenspace is 1-dimensional, so A is not diagonalizable."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Equal column sums give an eigenvalue",
+   "kind": "num",
+   "prompt": "A = [3 1 2; 1 4 −1; 2 1 5]. Every <b>column</b> of A sums to the same number (the rows do not). Name an eigenvalue of A without computing a determinant.",
+   "answer": 6,
+   "why": "Each column sums to 6, so every column of A − 6I sums to 0: adding all rows of A − 6I gives the zero row, so A − 6I is singular and 6 is an eigenvalue. (Equivalently Aᵀ(1, 1, 1) = 6(1, 1, 1), and A, Aᵀ share eigenvalues.)"
+  },
+  {
+   "sec": 0,
+   "type": "Book: Equal column sums give an eigenvalue",
+   "kind": "mc",
+   "prompt": "A = [0.5 0.2 0.1; 0.3 0.6 0.2; 0.2 0.2 0.7]. Each column sums to 1. Which statement is correct?",
+   "choices": [
+    "(1, 1, 1) is an eigenvector of A with eigenvalue 1",
+    "1 is not an eigenvalue, since the row sums differ",
+    "1 is an eigenvalue of A, but (1, 1, 1) is not an eigenvector of A",
+    "0 is an eigenvalue of A",
+    "Nothing can be said without the characteristic polynomial"
+   ],
+   "answer": 2,
+   "why": "Columns summing to 1 make the rows of A − I add to the zero row, so A − I is singular and 1 is an eigenvalue. But A(1, 1, 1) = (0.8, 1.1, 1.1) is not a multiple of (1, 1, 1): the all-ones vector is an eigenvector of Aᵀ, not of A."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Multiples of an eigenvector keep the eigenvalue",
+   "kind": "tf",
+   "prompt": "Av = 3v with v ≠ 0. True or false: 2v is an eigenvector of A with eigenvalue 6.",
+   "answer": false,
+   "why": "A(2v) = 2Av = 2·3v = 3(2v). So 2v is an eigenvector, but its eigenvalue is still 3. Scaling an eigenvector never changes its eigenvalue (6 would be an eigenvalue of 2A, not of A)."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Multiples of an eigenvector keep the eigenvalue",
+   "kind": "num",
+   "prompt": "A = [4 1; 2 3] and v = (1, −2). Find the eigenvalue of A belonging to the vector w = (−5, 10).",
+   "answer": 2,
+   "why": "Av = (4 − 2, 2 − 6) = (2, −4) = 2v, so v is an eigenvector for 2. w = −5v is a nonzero multiple of v, so Aw = −5Av = 2w: same eigenvalue 2. (Check: Aw = (−10, 20).)"
+  },
+  {
+   "sec": 1,
+   "type": "Book: Eigenvalues and multiplicities from a characteristic polynomial",
+   "kind": "list",
+   "prompt": "A 5×5 matrix has characteristic polynomial λ⁵ − 2λ⁴ − 8λ³. List all its eigenvalues, each repeated according to its algebraic multiplicity.",
+   "answer": [
+    0,
+    0,
+    0,
+    4,
+    -2
+   ],
+   "unordered": true,
+   "why": "Factor: λ³(λ² − 2λ − 8) = λ³(λ − 4)(λ + 2). So 0 has multiplicity 3, and 4 and −2 have multiplicity 1 each (5 in total)."
+  },
+  {
+   "sec": 1,
+   "type": "Book: Eigenvalues and multiplicities from a characteristic polynomial",
+   "kind": "tf",
+   "prompt": "A 3×3 matrix A has det(A − λI) = −(λ + 3)²(λ − 1). True or false: 3 is an eigenvalue of A.",
+   "answer": false,
+   "why": "The factor (λ + 3) vanishes at λ = −3, not 3. The eigenvalues are −3 (algebraic multiplicity 2) and 1; 3 is not a root."
+  },
+  {
+   "sec": 4,
+   "type": "Book: Difference equation x_{k+1} = Ax_k",
+   "kind": "list",
+   "prompt": "The sequence x₀, x₁, x₂, … satisfies x<sub>k+1</sub> = Ax<sub>k</sub> with A = [1 2; 3 2] and x₀ = (3, 2). Find x₃.",
+   "answer": [
+    127,
+    193
+   ],
+   "why": "Eigenvalues: λ² − 3λ − 4 = 0 ⇒ λ = 4, −1, eigenvectors (2, 3) and (1, −1). x₀ = 1·(2, 3) + 1·(1, −1), so x<sub>k</sub> = 4ᵏ(2, 3) + (−1)ᵏ(1, −1). x₃ = 64(2, 3) − (1, −1) = (127, 193). (Check: A³x₀ = (127, 193).)"
+  },
+  {
+   "sec": 4,
+   "type": "Book: Difference equation x_{k+1} = Ax_k",
+   "kind": "num",
+   "prompt": "A is a 2×2 matrix with A(4, −2) = (2, −1). The sequence x<sub>k+1</sub> = Ax<sub>k</sub> starts at x₀ = (4, −2). Find the first entry of x₆.",
+   "answer": "1/16",
+   "why": "Ax₀ = (2, −1) = ½x₀, so x₀ is an eigenvector with λ = ½ and x<sub>k</sub> = (½)ᵏx₀. First entry of x₆ = 4/64 = 1/16."
   }
  ],
  "54-11": [
@@ -1260,6 +1649,73 @@
    ],
    "answer": 0,
    "why": "(t²)″ + t² = 2 + t², so y<sub>p</sub> = t² works. r² + 1 = 0 gives y<sub>h</sub> = c₁ cos t + c₂ sin t, and y = y<sub>h</sub> + y<sub>p</sub>."
+  },
+  {
+   "sec": 3,
+   "type": "Book: First time an underdamped solution crosses equilibrium",
+   "kind": "num",
+   "prompt": "Solve y″ + 2y′ + 2y = 0, y(0) = 1, y′(0) = 0. Find the first time t &gt; 0 at which y(t) = 0, to 3 decimals.",
+   "answer": 2.356,
+   "tol": 3,
+   "why": "Roots −1 ± i: y = e⁻ᵗ(c₁cos t + c₂sin t), c₁ = 1, y′(0) = −c₁ + c₂ = 0 ⇒ c₂ = 1. y = 0 ⇔ cos t + sin t = 0 ⇔ tan t = −1. arctan(−1) = −π/4 is negative, so add π: t = 3π/4 ≈ 2.356."
+  },
+  {
+   "sec": 3,
+   "type": "Book: First time an underdamped solution crosses equilibrium",
+   "kind": "num",
+   "prompt": "Solve y″ + 4y′ + 13y = 0, y(0) = 2, y′(0) = −1. Find the first time t &gt; 0 at which y(t) = 0, to 3 decimals.",
+   "answer": 0.678,
+   "tol": 3,
+   "why": "Roots −2 ± 3i: y = e⁻²ᵗ(2cos 3t + c₂sin 3t), y′(0) = −4 + 3c₂ = −1 ⇒ c₂ = 1. y = 0 ⇔ tan 3t = −2. arctan(−2) ≈ −1.107 &lt; 0, so the first positive solution is 3t = π − 1.107 = 2.034, t ≈ 0.678."
+  },
+  {
+   "sec": 6,
+   "type": "Book: Polynomial forcing when 0 is a root",
+   "kind": "mc",
+   "prompt": "Which is the correct trial form of y<sub>p</sub> for y″ − 3y′ = 6t + 1 (do not solve)?",
+   "choices": [
+    "At + B",
+    "t(At + B)",
+    "t²(At + B)",
+    "At²",
+    "(At + B)e³ᵗ"
+   ],
+   "answer": 1,
+   "why": "A polynomial forcing is Pₘ(t)e^(0t), so check whether r = 0 is a root: r² − 3r = r(r − 3) has the simple root 0, so s = 1 and y<sub>p</sub> = t(At + B). (Solving gives y<sub>p</sub> = −t² − t.)"
+  },
+  {
+   "sec": 6,
+   "type": "Book: Polynomial forcing when 0 is a root",
+   "kind": "list",
+   "prompt": "y″ + y′ = 6t. Using the trial y<sub>p</sub> = t(At + B) = At² + Bt, find [A, B].",
+   "answer": [
+    3,
+    -6
+   ],
+   "why": "r² + r = r(r + 1) has root 0 (simple), hence the extra factor t. y<sub>p</sub>′ = 2At + B, y<sub>p</sub>″ = 2A: 2A + 2At + B = 6t ⇒ A = 3, B = −2A = −6. y<sub>p</sub> = 3t² − 6t."
+  },
+  {
+   "sec": 7,
+   "type": "Book: Steady-state and transient parts",
+   "kind": "mc",
+   "prompt": "y″ + 2y′ + 5y = 10 cos t. Whatever the initial conditions, y(t) approaches which steady-state solution as t → ∞?",
+   "choices": [
+    "2 cos t",
+    "0",
+    "cos t + 2 sin t",
+    "2 cos t + sin t",
+    "e⁻ᵗ(2 cos 2t + sin 2t)"
+   ],
+   "answer": 3,
+   "why": "The homogeneous part e⁻ᵗ(c₁cos 2t + c₂sin 2t) is transient (→ 0). Trial A cos t + B sin t: (4A + 2B)cos t + (4B − 2A)sin t = 10 cos t ⇒ A = 2, B = 1. Steady state: 2 cos t + sin t."
+  },
+  {
+   "sec": 7,
+   "type": "Book: Steady-state and transient parts",
+   "kind": "num",
+   "prompt": "y″ + 4y′ + 3y = 6 with arbitrary initial conditions. Find lim y(t) as t → ∞.",
+   "answer": 2,
+   "why": "y = c₁e⁻ᵗ + c₂e⁻³ᵗ + 2. Both exponentials are transient (roots −1, −3 are negative), so y → the steady state y<sub>p</sub> = 2 for every initial condition."
   }
  ],
  "54-10": [
@@ -1384,6 +1840,29 @@
    "prompt": "Gram–Schmidt is run on the columns x₁ = (1, 1, 1, 1), x₂ = (1, 2, 3, 4), x₃ = (2, 3, 4, 5), x₄ = (1, 0, 0, 0) of A, discarding any zero vector it produces. How many vectors are in the resulting orthogonal basis of Col A?",
    "answer": 3,
    "why": "x₃ = x₁ + x₂, so step 3 gives v₃ = 0 and it is discarded. x₄ is not in Span{x₁, x₂} (it is not of the form (a, a + b, a + 2b, a + 3b)), so v₄ ≠ 0. Basis size = rank A = 3."
+  },
+  {
+   "sec": 1,
+   "type": "Book: A = QR implies RQ is similar to A",
+   "kind": "tf",
+   "prompt": "A is an invertible n×n matrix with A = QR (Q orthogonal, R upper triangular). True or false: RQ has the same eigenvalues as A.",
+   "answer": true,
+   "why": "Q is square with Q⁻¹ = Qᵀ, so R = QᵀA and RQ = QᵀAQ = Q⁻¹AQ. RQ is similar to A, so it has the same characteristic polynomial and eigenvalues (this is the idea behind the QR eigenvalue algorithm)."
+  },
+  {
+   "sec": 1,
+   "type": "Book: A = QR implies RQ is similar to A",
+   "kind": "mc",
+   "prompt": "A is n×n and A = QR with Q an orthogonal (square) matrix. Which expression equals RQ?",
+   "choices": [
+    "QAQᵀ",
+    "QᵀAQ",
+    "AᵀA",
+    "A",
+    "QᵀA"
+   ],
+   "answer": 1,
+   "why": "From A = QR, R = Q⁻¹A = QᵀA, so RQ = QᵀAQ, a similarity transform of A."
   }
  ],
  "54-13": [
@@ -1460,6 +1939,67 @@
    ],
    "answer": 0,
    "why": "In: (x₁/50)·5 = x₁/10. Out: both outflows from B, (x₂/25)·(2 + 3) = x₂/5. Forgetting the B → A outflow gives −(3/25)x₂; using flow rates without dividing by volume gives 5x₁ − 5x₂."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Coupled masses: divide by the mass first",
+   "kind": "list",
+   "prompt": "Two masses obey 3x″ + 12x − 6y = 0 and 2y″ + 6y − 4x = 0. With state z = (x, x′, y, y′), write z′ = Az. Enter A row by row (16 entries).",
+   "answer": [
+    0,
+    1,
+    0,
+    0,
+    -4,
+    0,
+    2,
+    0,
+    0,
+    0,
+    0,
+    1,
+    2,
+    0,
+    -3,
+    0
+   ],
+   "why": "Divide by the masses: x″ = −4x + 2y and y″ = 2x − 3y. Rows: z₁′ = z₂ → [0 1 0 0]; z₂′ = x″ → [−4 0 2 0]; z₃′ = z₄ → [0 0 0 1]; z₄′ = y″ → [2 0 −3 0]."
+  },
+  {
+   "sec": 0,
+   "type": "Book: Coupled masses: divide by the mass first",
+   "kind": "mc",
+   "prompt": "2x″ + 10x − 4y = 0 and y″ + 3y − 2x = 0, state z = (x, x′, y, y′), z′ = Az. What is the second row of A?",
+   "choices": [
+    "[0 1 0 0]",
+    "[−10 0 4 0]",
+    "[−5 0 2 0]",
+    "[5 0 −2 0]",
+    "[−5 0 0 2]"
+   ],
+   "answer": 2,
+   "why": "Row 2 gives z₂′ = x″. Solve the first equation for x″ by dividing by 2: x″ = −5x + 2y, so the row is [−5 0 2 0]. Forgetting to divide gives [−10 0 4 0]."
+  },
+  {
+   "sec": 5,
+   "type": "Book: Normal frequencies of coupled springs",
+   "kind": "list",
+   "prompt": "Two masses obey x″ = −5x + 2y, y″ = 2x − 2y. Each normal mode oscillates like cos ωt. Enter the two values of ω² (any order).",
+   "answer": [
+    1,
+    6
+   ],
+   "unordered": true,
+   "why": "Written as z′ = Az with z = (x, x′, y, y′), the characteristic equation is r⁴ + 7r² + 6 = (r² + 1)(r² + 6) = 0, so r = ±i, ±i√6. (Equivalently the eigenvalues of [−5 2; 2 −2] are −1 and −6 = −ω².) ω² = 1 and 6."
+  },
+  {
+   "sec": 5,
+   "type": "Book: Normal frequencies of coupled springs",
+   "kind": "num",
+   "prompt": "For the same system x″ = −5x + 2y, y″ = 2x − 2y, find the lower normal frequency f = β/(2π) in cycles per unit time, to 3 decimals.",
+   "answer": 0.159,
+   "tol": 3,
+   "why": "The eigenvalues of the 4×4 matrix are ±i and ±i√6, so β = 1 and √6. The lower frequency is f = 1/(2π) ≈ 0.159 (the other is √6/(2π) ≈ 0.390). Forcing near these frequencies causes resonance."
   }
  ],
  "54-14": [
@@ -1539,6 +2079,45 @@
    "prompt": "True or false: differentiating the square-wave series (4/π)Σ sin((2n − 1)x)/(2n − 1) term by term gives the Fourier series of its derivative (which is 0 away from the jumps).",
    "answer": false,
    "why": "The square wave jumps at 0 and ±π, so the theorem does not apply. Term by term you get (4/π)Σ cos((2n − 1)x), which does not converge to 0 (its terms do not even tend to 0)."
+  },
+  {
+   "sec": 3,
+   "type": "Book: When the Fourier series converges uniformly",
+   "kind": "mc",
+   "prompt": "Which function on (−π, π), extended with period 2π, has a Fourier series that converges uniformly on all of ℝ?",
+   "choices": [
+    "f(x) = x",
+    "f(x) = eˣ",
+    "f(x) = −1 on (−π, 0), 1 on (0, π)",
+    "f(x) = x³",
+    "f(x) = x²"
+   ],
+   "answer": 4,
+   "why": "Uniform convergence needs the periodic extension to be continuous everywhere (and f′ piecewise continuous). x² has equal values at ±π, so its extension is continuous. x, eˣ and x³ differ at −π and π, so their extensions jump; the square wave jumps at 0. Near a jump the partial sums cannot stay uniformly close."
+  },
+  {
+   "sec": 3,
+   "type": "Book: When the Fourier series converges uniformly",
+   "kind": "tf",
+   "prompt": "f(x) = 1 + x on (−2, 2), extended with period 4. True or false: its Fourier series converges uniformly on ℝ.",
+   "answer": false,
+   "why": "f(−2⁺) = −1 but f(2⁻) = 3, so the periodic extension jumps at x = ±2, ±6, … . The series converges there to the average 1, but not uniformly: uniform convergence requires a continuous periodic extension."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Term-by-term integration of a Fourier series",
+   "kind": "tf",
+   "prompt": "True or false: the Fourier series of the square wave (−1 on (−π, 0), 1 on (0, π)) may be integrated term by term, even though it may not be differentiated term by term.",
+   "answer": true,
+   "why": "Term-by-term integration only needs f piecewise continuous, which the square wave is. Differentiation needs a continuous periodic extension with f′, f″ piecewise continuous, which fails at the jumps."
+  },
+  {
+   "sec": 3,
+   "type": "Book: Term-by-term integration of a Fourier series",
+   "kind": "num",
+   "prompt": "On (−π, π), x ~ 2Σ(−1)ⁿ⁺¹ sin(nx)/n. Integrating term by term from 0 to x gives x²/2 = C − 2Σ(−1)ⁿ⁺¹ cos(nx)/n². Given that C is the average of x²/2 over (−π, π), write C = kπ² and enter k.",
+   "answer": "1/6",
+   "why": "Integration is legal (x is piecewise continuous). ∫₀ˣ sin(nt)dt = (1 − cos nx)/n gives the cosine series with constant C = 2Σ(−1)ⁿ⁺¹/n². C is also the a₀/2 term, i.e. the average: (1/2π)∫₋π^π t²/2 dt = π²/6, so k = 1/6. (This also shows Σ(−1)ⁿ⁺¹/n² = π²/12.)"
   }
  ],
  "54-9": [
@@ -1613,6 +2192,33 @@
    "prompt": "v = (1, 2 − i) is an eigenvector of a real 2×2 matrix for a non-real eigenvalue. Compute det[Re v  Im v] (columns Re v and Im v).",
    "answer": -1,
    "why": "Re v = (1, 2), Im v = (0, −1). det[1 0; 2 −1] = −1 ≠ 0. This matches the fact: v and v̄ belong to different eigenvalues λ ≠ λ̄, so they are independent over ℂ and P = [Re v  Im v] is invertible."
+  },
+  {
+   "sec": 4,
+   "type": "Book: 3×3 matrix with a complex pair: rotation plane",
+   "kind": "mc",
+   "prompt": "A = [0.6 −0.8 0; 0.8 0.6 0; 0 0 1.1] and x<sub>k+1</sub> = Ax<sub>k</sub> with x₀ = (1, 0, 1). Describe the points x<sub>k</sub>.",
+   "choices": [
+    "They spiral in to the origin",
+    "They stay on one circle in the plane x₃ = 1",
+    "They spiral toward the x₃-axis while x₃ grows",
+    "They circle the x₃-axis at constant distance 1 while x₃ grows without bound",
+    "They converge to a point on the x₃-axis"
+   ],
+   "answer": 3,
+   "why": "The upper-left block [0.6 −0.8; 0.8 0.6] has eigenvalues 0.6 ± 0.8i with |λ| = 1: it rotates the (x₁, x₂)-plane without scaling, so √(x₁² + x₂²) stays 1. The third coordinate is multiplied by the real eigenvalue 1.1 each step, so it grows without bound. The points circle the x₃-axis at distance 1 while climbing upward."
+  },
+  {
+   "sec": 4,
+   "type": "Book: 3×3 matrix with a complex pair: rotation plane",
+   "kind": "list",
+   "prompt": "A = [1 −1 0; 1 1 0; 0 0 0.5] and x₀ = (1, 0, 8). Find x₄ = A⁴x₀ (3 entries) using the block structure.",
+   "answer": [
+    -4,
+    0,
+    "1/2"
+   ],
+   "why": "The block C = [1 −1; 1 1] has eigenvalues 1 ± i: r = √2, angle 45°. C⁴ = (√2)⁴·(rotation by 180°) = −4I, so (x₁, x₂) becomes −4(1, 0) = (−4, 0). The third entry is 8·(0.5)⁴ = 1/2. x₄ = (−4, 0, 1/2)."
   }
  ]
 }

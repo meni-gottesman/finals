@@ -1,0 +1,98 @@
+{
+ "proofs": {
+  "55-B": {
+   "15": {
+    "sec": 4,
+    "kind": "mc",
+    "prompt": "Prove: n is odd if and only if 5n + 6 is odd. Which plan proves the full statement?",
+    "choices": [
+     "Prove “n odd ⇒ 5n + 6 odd” and its contrapositive “5n + 6 even ⇒ n even”",
+     "(⇒) n = 2k + 1 gives 5n + 6 = 2(5k + 5) + 1; (⇐) contrapositive: n = 2k gives 5n + 6 = 2(5k + 3), even",
+     "Prove “n odd ⇒ 5n + 6 odd” only; the converse follows by symmetry",
+     "Prove “5n + 6 odd ⇒ n odd” and its contrapositive “n even ⇒ 5n + 6 even”",
+     "Assume 5n + 6 odd and n odd and derive a contradiction"
+    ],
+    "answer": 1,
+    "why": "An implication and its contrapositive are the same statement, so the first and fourth plans each prove only one direction. You need ⇒ and its converse (⇐); proving the converse via its contrapositive is fine.",
+    "type": "Proof plan"
+   }
+  },
+  "55-D": {
+   "1": {
+    "sec": 0,
+    "kind": "mc",
+    "prompt": "Prove: if a | b, then a | bc. After “b = ak for some integer k”, the correct finish is:",
+    "choices": [
+     "Then bc = (ak)c, so a | c, and hence a | bc",
+     "Then c = bc/b = akc/b, so a | c",
+     "Then bc = (ak)c = a(kc), and kc is an integer, so a | bc",
+     "Then a | b and a | c, so a | bc",
+     "Then bc = ak, so a | bc"
+    ],
+    "answer": 2,
+    "why": "Exhibit bc as a times an integer: bc = a(kc). a | c is not given (and is not needed); bc = ak confuses bc with b.",
+    "type": "Finish the proof"
+   }
+  },
+  "55-G": {
+   "3": {
+    "sec": 1,
+    "kind": "mc",
+    "prompt": "Inductive step for 1 + 2 + ⋯ + 2ⁿ = 2^(n+1) − 1. After the hypothesis, the correct finish is:",
+    "choices": [
+     "1 + ⋯ + 2^(k+1) = 2(2^(k+1) − 1) = 2^(k+2) − 2",
+     "1 + ⋯ + 2^(k+1) = (2^(k+1) − 1) + 2ᵏ",
+     "2^(k+2) − 1 = 2·2^(k+1) − 1, so P(k + 1) is true",
+     "1 + ⋯ + 2ᵏ + 2^(k+1) = (2^(k+1) − 1) + 2^(k+1) = 2^(k+2) − 1, which is P(k + 1)",
+     "Since P(k) is true for all k, P(k + 1) is true"
+    ],
+    "answer": 3,
+    "why": "Add the next term 2^(k+1) and use 2^(k+1) + 2^(k+1) = 2^(k+2). The last option assumes the conclusion.",
+    "type": "Finish the proof"
+   }
+  },
+  "55-H": {
+   "0": {
+    "sec": 0,
+    "kind": "mc",
+    "prompt": "Fibonacci (f₀ = f₁ = 1): prove f₀ + ⋯ + fₙ = fₙ₊₂ − 1. After assuming it for n = k, the finish is:",
+    "choices": [
+     "f₀ + ⋯ + fₖ₊₁ = fₖ₊₂ − 1 + fₖ = fₖ₊₃ − 1",
+     "f₀ + ⋯ + fₖ + fₖ₊₁ = (fₖ₊₂ − 1) + fₖ₊₁ = fₖ₊₃ − 1, by fₖ₊₃ = fₖ₊₂ + fₖ₊₁",
+     "f₀ + ⋯ + fₖ₊₁ = 2(fₖ₊₂ − 1)",
+     "fₖ₊₃ − 1 = fₖ₊₂ + fₖ₊₁ − 1, so the formula holds",
+     "Since fₖ₊₂ − 1 = fₖ₊₁ + fₖ − 1, the sum is fₖ₊₁ + fₖ"
+    ],
+    "answer": 1,
+    "why": "Add the next term fₖ₊₁ and use the recursion once. The fourth option only rewrites the target.",
+    "type": "Finish the proof"
+   }
+  }
+ },
+ "notes": [
+  "55-A: 55-A.json lesson[0] def block “converse” text is just “Starting from p → q:” (content in following list block), so its synthetic DEF recall item is empty; suggest a self-contained def text (converse q → p, inverse ¬p → ¬q, contrapositive ¬q → ¬p).",
+  "55-B: 55-B.json lesson[5] def block “Uniqueness proof” text ends with “do two steps:” (the steps are in the next list block), so the synthetic DEF recall item for it is truncated; suggest making the def text self-contained (e.g. “…: show some x has P(x), and show any y with P(y) equals x.”).",
+  "55-E: 55-E.json hard[7] ('Infinitely many primes ≡ 3 (mod 4)') solution, 3rd paragraph: 'It could be ≡ 1 (mod 4) with every prime factor ≡ 1' is false: a product of primes ≡ 3 (mod 4) is odd, so p₁⋯p_k + 1 is even (≡ 0 or 2 mod 4). Suggested: 'p₁⋯p_k + 1 is even, and its odd prime factors can all be ≡ 1 (mod 4) (e.g. 3·7·11 + 1 = 232 = 2³·29), so there is no contradiction.' (parts-55 55-E#7 part 6 fixed accordingly.)",
+  "55-E: 55-E.json parsons[2] ('Inverses mod m are unique'): distractor 'From aā ≡ aã (mod m), cancel a to get ā ≡ ã.' is a valid step (a invertible ⇒ gcd(a, m) = 1 ⇒ cancellation law, taught in 55-E#3). Suggest replacing with an invalid one, e.g. 'From aā ≡ aã (mod m), divide both sides by a as real numbers.'",
+  "55-I: 55-I.json hard[0] (Monotone 4-digit numbers, sec 4) part (c) and its solution use multisets / C(n + r − 1, r), taught only in 55-J#2; moved its parts to at:55-J#2 (alternatively teach the bijection d₁ ≤ d₂ ≤ d₃ ≤ d₄ ↔ d₁ < d₂+1 < d₃+2 < d₄+3 in 55-I).",
+  "55-I: 55-I.json hard[3] (MISSISSIPPI, sec 5) uses the repeated-letters formula 11!/(4!4!2!) (55-J#3) and probability (55-K); moved its parts to at:55-J#3 and spelled out probability as a ratio of counts in the last label. Prompt text still says 'probability' (lesson file).",
+  "55-J: 55-J.json lesson[1] (combinatorial proofs): the hockey-stick identity Σ C(j, r) = C(n + 1, r + 1) is used by generator 55-J-identity (and PROOFS 55-J[8], hard 55-J#2) but never stated/taught in the lesson; suggest adding a thm block 'Hockey stick' with the largest-element proof. (Patched the generator prompt with a hint meanwhile.)",
+  "55-J: 55-J.json lesson[4] table: dist. objects → indist. boxes says 'count set partitions … (list them for small cases)' but never defines Stirling numbers S(n, k), which 55-J-boxes (n up to 7, k up to 4) and hard 55-J#4(d) solution use; suggest adding S(n, k) (and S(n,k)·k! = surjections via inclusion–exclusion) to the lesson. (Generator solution text now defines S(n, j).)",
+  "55-K: GOALS 55-K[2] (sec 0) and TEXTBOOK 55-K[3] (sec 1) are the same problem (die with p(k) ∝ k, p(even) = 4/7) in adjacent sections; wording differs, left as is.",
+  "55-L: 55-L.json hard[2] (Coupon collector) and hard[7] (Waiting for HH vs HT): solutions rely on the mean 1/p of a geometric wait and on first-step conditioning equations, neither of which is taught in 55-L lessons (or earlier). Parts labels now state the needed facts (parts patch); suggest adding a lesson block in 55-L#1/#2: 'a wait for an event of probability p has mean 1/p', and a first-step example.",
+  "55-L: 55-L lessons never state the law of total expectation (TEXTBOOK 55-L[0],[1] at sec 1 rely on it); prompts now state it. Suggest adding it as a thm block in 55-L#1.",
+  "55-O: 55-O.json hard[2] (Which properties survive ∘, ∪, ⁻¹, ∩?), shown at sec 2: item (c) uses R^−1, but the inverse relation is first defined in lesson[3] block 7. Suggest adding to the prompt: 'R^−1 = {(b, a) : (a, b) ∈ R}.' (patched the part label (c) with this definition).",
+  "lec-1: Lectures 01-09 core material (logic, proofs, sets, functions, cardinality, divisibility, congruences, bases, fast exponentiation, primes, gcd/lcm, Euclid and its speed bound, all Lec09 review problems) is already tested; items added only for lecture side topics and Rosen-only exercise types.",
+  "lec-1: Lec 09 says games (Zermelo/Chomp) and rule-of-inference names are not on the exam; both are still covered in 55-B#7 / 55-A#4, no change needed.",
+  "lec-1: Trivia not made into items: P vs NP remark (Lec01), Gomboc, Navier-Stokes announcement (Lec04), Cole and 2^67-1 (Lec04; Mersenne numbers already in 55-E#0), Hippasus (Lec03).",
+  "lec-1: Rosen skipped: 1.4 Prolog, 1.1 fuzzy logic, 1.2 logic circuits, 2.2 fuzzy sets and Jaccard distance (no lecture), 4.2 one's/two's complement and bit complexity, 2.6 general matrix arithmetic (no lecture teaches it; zero-one matrices are covered in 55-O/55-P).",
+  "lec-1: Rosen 2.4 items placed outside units A-D where the app teaches sequences: product notation in 55-G#0, recurrence models in 55-H#0.",
+  "lec-2: Fibonacci convention (course f0 = f1 = 1): no question uses f0 = 0 silently. Items that use f0 = 0 all say so: 55-G.json lesson/3/blocks/14 (example 'A Fibonacci bound', f0 = 0 with no note that the course differs); 55-M.json lesson/3/blocks/8 (Binet with f0 = 0, followed by a convention note in block 11); 55-M.json cards/14 (f0 = 0, no note that this is Rosen's convention); 55-M.json hard/6 and parts-55.json 55-M#6 (capital F0 = 0, F1 = 1, stated). Unlabelled: gen55.js:876 (55-H-alg-ih) 'fib(n): if n ≤ 2 return 1' = Rosen indexing f1 = f2 = 1, but no value is asked. Suggest relabelling 55-G lesson/3/blocks/14 and 55-M cards/14 to the course convention or flagging them as Rosen's.",
+  "lec-2: Lecture-only topics that were in lessons/cards but never tested by a question: pie fights (absent entirely), n! bounds, 0/1 multiples, no perfect compression, full house/two pair, Monty Hall, randomized response, birthday rule of thumb, squarefree/primes, martingale. All now have items.",
+  "lec-2: Skipped as untaught (no lecture or lesson): Rosen 4.5 (hashing, check digits, PRNGs), 6.2 monotone subsequences, 7.2 Monte Carlo, 7.4 covariance/Markov (Markov only in a part), 5.3 'is this recursive definition valid'. Lec13 miles-to-km Fibonacci aside and Lec15 twelvefold-way formulas (lecture says not examinable) not tested.",
+  "lec-2: n! lower bound (n/3)^n is flagged 'Homework?' in Lec14; the added items only use the bound, they do not prove it.",
+  "lec-3: Info-sheet STATE list: every item (Tautology … Kőnig) already has a ‘State it exactly’ generator (55-A/C/D/E/F/I/J/K/L/M/O/P-state); no Statement items needed.",
+  "lec-3: Convention mismatch: CARD[14] in 55-M (flash card) uses f₀ = 0, f₁ = 1 with α₁ = 1/√5; the course defines f₀ = f₁ = 1 (α₁ = φ/√5). Suggest fixing the card.",
+  "lec-3: Not added (untaught): Rosen 8.1 backward differences, DP scheduling, Josephus; 10.4 river/jug puzzles; ch. 11 trees (not in Lec21–26). Complex roots excluded by the info sheet."
+ ]
+}

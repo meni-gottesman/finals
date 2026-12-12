@@ -734,7 +734,7 @@ async function runView(c){ VIEW='run'; chrome('',false); const g=runState(c), fl
       else { const x=R.pick(earlier); const rs=subReqsFor(x.u,x.k), hard=rs.filter(y=>y.gid&&!y.syn); r=hard.length&&R.float()<0.5?R.pick(hard):R.pick(rs); review=x; } }
     if(!r&&allDone&&g.practice){ const pool=flat.filter(x=>subReqsFor(x.u,x.k).length); const x=makeRng(seed()).pick(pool); r=makeRng(seed()).pick(subReqsFor(x.u,x.k)); review=x; }
     if(!r&&!allDone){ const rk2=x=>x.unit+'|'+x.type+'|'+(x.gid||''); const open=g.reqs.filter(x=>(g.streak[rk2(x)]||0)<x.need);
-      const rt=g.recentT||[], tbase=x=>String(x.type).replace(MQP,''); let cand=open.filter(x=>!rt.slice(-2).includes(tbase(x))); if(!cand.length) cand=open;
+      const rt=g.recentT||[], tbase=x=>String(x.type).replace(MQP,''); const nm=open.filter(x=>!(g.missed||{})[rk2(x)]), open2=nm.length?nm:open; let cand=open2.filter(x=>!rt.slice(-2).includes(tbase(x))); if(!cand.length) cand=open2;
       g.lastN=g.lastN||{}; const fresh=cand.filter(x=>!(g.lastN[rk2(x)]>=g.n-3)); if(fresh.length) cand=fresh;
       const w=cand.map(x=>Math.max(0.5,x.need-(g.streak[rk2(x)]||0))), tot=w.reduce((a,b)=>a+b,0); let t=makeRng(seed()).float()*tot; r=cand[cand.length-1]; for(let j=0;j<cand.length;j++){ t-=w[j]; if(t<=0){ r=cand[j]; break; } } review=null; }
     if(!r){ $('main').innerHTML=`<div class="narrow"><div class="card"><h1>${CN[c]}: nothing to ask yet</h1><button class="btn" onclick="go('course')">Back</button></div></div>`; return; }
@@ -790,6 +790,7 @@ async function runView(c){ VIEW='run'; chrome('',false); const g=runState(c), fl
       const rq=g.q.focus&&g.focus?g.focus.r:(g.q.r?g.q.r:(g.q.review?{unit:x.u,type:Q.type,mq:Q.mq?Q.type.slice(MQP.length):undefined,at:x.u+'#'+x.k}:((g.reqs||[]).find(y=>y.unit+'|'+y.type+'|'+(y.gid||'')===g.q.rk)||{unit:x.u,type:Q.type})));
       const nf={r:rq,review:g.q.review,got:0,need:1,unpassOnMiss:!!g.q.review&&!g.practice};
       const fixedItem=!!(g.q.sp&&(g.q.sp.gp||g.q.sp.pf||g.q.sp.hp||g.q.sp.syn||g.q.sp.pz||g.q.sp.wr||g.q.sp.mq));
+      if(fixedItem&&!g.q.review&&!g.q.focus){ g.missed=g.missed||{}; g.missed[g.q.rk]=1; }
       if(g.q.focus&&g.focus) g.focus.got=0; else if(!fixedItem){ if(g.focus){ g.focusQ=(g.focusQ||[]).concat([g.focus]); } g.focus=nf; }
       if(!g.practice&&g.q.review&&(unpass||(g.q.focus&&g.focus&&g.focus.unpassOnMiss))){ delete (S.subok||{})['L:'+x.u+'|'+x.k]; delete (S.tok||{})[x.u+'|'+x.k]; if(S.done['L:'+x.u]){ delete S.done['L:'+x.u]; } const fi=flat.findIndex(y=>y.u===x.u&&y.k===x.k); if(fi>=0&&!g.redo.includes(fi)){ if(!g.redo.length&&g.reqs&&!g.stash) g.stash={reqs:g.reqs,streak:g.streak,seg:g.i}; g.redo.unshift(fi); g.reqs=null; g.streak={}; g.reqsSeg=null; } }
       if(!g.q.review&&g.streak[g.q.rk]) g.streak[g.q.rk]=0; }
@@ -835,7 +836,7 @@ const isGenGid=x=>!!(x.gid&&!x.syn&&!x.mq&&!x.gp&&!x.pf&&!x.hp&&(G[x.unit]||[]).
 const hasHard=x=>(G[x.unit]||[]).some(g=>g.type===x.type&&g.level==='hard'&&genOK(g.id,x.at));
 function runClear(g,flat,seg){ const x=flat[seg]; S.subok=S.subok||{}; S.subok['L:'+x.u+'|'+x.k]=1; S.tok=S.tok||{}; S.tok[x.u+'|'+x.k]=1; g.cleared=(g.cleared||0)+1;
   if(g.redo.length&&g.redo[0]===seg) g.redo.shift(); else g.i=Math.max(g.i,seg+1);
-  g.reqs=null; g.streak={}; g.reqsSeg=null; g.seen=[]; g.recentT=[]; g.asked={}; g.lastN={}; g.usedGen=[];
+  g.reqs=null; g.streak={}; g.reqsSeg=null; g.seen=[]; g.recentT=[]; g.asked={}; g.lastN={}; g.usedGen=[]; g.missed={};
   if(!g.redo.length&&g.stash){ if(g.stash.seg===g.i){ g.reqs=g.stash.reqs; g.streak=g.stash.streak; g.reqsSeg=g.i; } delete g.stash; } }
 function studySection(c,u,k){ S.ret=c; const key='L:'+u; leaveCheck(key); S.open=key; S.course=c; S.stage[key]='lesson'; S.sec[key]=k; S.ss=S.ss||{}; S.ss[key+'|'+k]='read'; save(); VIEW='task'; render(); window.scrollTo(0,0); }
 function learnPct(c){ const ss=subStats(c); return Math.round(100*ss.k/Math.max(1,ss.n)); }
