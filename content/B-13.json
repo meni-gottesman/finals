@@ -532,7 +532,7 @@
    "back": [
     {
      "type": "p",
-     "text": "Sorted runs of power-of-two sizes; untouched remainder."
+     "text": "Sorted runs that match the recursion’s ranges (left part finished first); the rest untouched."
     }
    ]
   },
@@ -653,10 +653,10 @@
    "prompt": [
     {
      "type": "p",
-     "text": "Every item of an N-element array is at most k positions from its sorted position. Sort it in Θ(N log k) time and Θ(k) extra space; compare with insertion sort. Why is Ω(N log k) comparisons necessary?"
+     "text": "Every item of an N-element array is at most k positions from its sorted position. Sort it in Θ(N log k) time and Θ(k) extra space; compare with insertion sort. How many items must the heap hold?"
     }
    ],
-   "answer": "Sliding min-heap of size k + 1; insertion sort is Θ(Nk); lower bound from (k+1)!^(N/(k+1)) orderings",
+   "answer": "Sliding min-heap of size k + 1; insertion sort is Θ(Nk)",
    "solution": [
     {
      "type": "p",
@@ -668,7 +668,11 @@
     },
     {
      "type": "p",
-     "text": "Lower bound: split into N/(k + 1) blocks of k + 1 positions; each block can be any permutation independently, giving ((k + 1)!)^(N/(k+1)) inputs. log₂ of that is (N/(k+1))·Θ((k+1) log k) = Θ(N log k)."
+     "text": "Heap size: after i items have been output, the next one sits somewhere in input positions i … i + k, which is k + 1 positions; a heap of only k items could miss it."
+    },
+    {
+     "type": "p",
+     "text": "(Preview of B-14, the comparison-sort lower bound) Lower bound: split into N/(k + 1) blocks of k + 1 positions; each block can be any permutation independently, giving ((k + 1)!)^(N/(k+1)) inputs. log₂ of that is (N/(k+1))·Θ((k+1) log k) = Θ(N log k)."
     }
    ]
   },
@@ -772,7 +776,7 @@
  "parsons": [
   {
    "title": "Insertion sort",
-   "goal": "Sort a in place by swapping each new item leftward past larger items (stable).",
+   "goal": "Sort a in place by swapping each new item leftward past strictly larger items only (never past an equal one, so the sort is stable).",
    "lines": [
     "static void insertionSort(int[] a) {",
     "    for (int i = 1; i &lt; a.length; i++) {",
@@ -785,7 +789,7 @@
    "distractors": [
     "        for (int j = i; j >= 0 && a[j] &lt; a[j - 1]; j--) {",
     "        for (int j = i; j > 0 && a[j] &lt;= a[j - 1]; j--) {",
-    "    for (int i = 0; i &lt; a.length; i++) {"
+    "    for (int i = 1; i &lt;= a.length; i++) {"
    ],
    "test": {
     "starter": "static void insertionSort(int[] a) {\n    // TODO\n}",

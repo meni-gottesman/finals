@@ -1,0 +1,291 @@
+{
+ "B-1": [
+  {
+   "sec": 6,
+   "type": "Course material: destructive IntList insertion",
+   "kind": "text",
+   "prompt": "<code>static void fill(IntList L) {<br>  if (L == null || L.rest == null) return;<br>  if (L.rest.first > L.first + 1) {<br>    L.rest = new IntList(L.first + 1, L.rest);<br>  }<br>  fill(L.rest);<br>}</code><br>L is the IntList 1 → 4 → 2 → 5. After <code>fill(L)</code>, what list does L hold? Enter the items front to back, comma-separated (e.g. 1, 2, 3).",
+   "answer": [
+    "1, 2, 3, 4, 2, 3, 4, 5",
+    "1,2,3,4,2,3,4,5"
+   ],
+   "why": "Each call splices one new node L.first + 1 right after L when the next value jumps up by more than 1, then recurses onto that new node, so the gap keeps closing one step at a time: 1 → 2 → 3 → 4. Downward jumps (4 to 2) are left alone because only L.rest.first > L.first + 1 triggers an insert. From 2 the jump to 5 is filled with 3 and 4. Result: 1, 2, 3, 4, 2, 3, 4, 5 (8 nodes, 4 of them new)."
+  },
+  {
+   "sec": 6,
+   "type": "Course material: destructive IntList insertion",
+   "kind": "mc",
+   "prompt": "<code>insertAfter(L, k, x)</code> must destructively put a new node holding x right after <i>every original</i> node holding k, and must work for all inputs, including x == k (e.g. L = 3 → 1 → 3, k = 3, x = 3 should give 3 → 3 → 1 → 3 → 3). Which body is correct?",
+   "choices": [
+    "<code>if (L == null) return; IntList next = L.rest; if (L.first == k) L.rest = new IntList(x, next); insertAfter(next, k, x);</code>",
+    "<code>if (L == null) return; if (L.first == k) L.rest = new IntList(x, L.rest); insertAfter(L.rest, k, x);</code>",
+    "<code>if (L == null) return; insertAfter(L.rest, k, x); if (L.first == k) L = new IntList(x, L);</code>",
+    "<code>if (L == null) return; if (L.first == k) L.rest = new IntList(x, null); insertAfter(L.rest, k, x);</code>"
+   ],
+   "answer": 0,
+   "why": "Saving next = L.rest before splicing means the recursion skips the node just inserted, so a new x is never examined as if it were original. The version that recurses on L.rest after inserting visits the new node; when x == k it inserts again forever (StackOverflowError). Assigning L = new IntList(x, L) only changes the local variable, so the list is unchanged. Using new IntList(x, null) cuts off everything after the first k."
+  }
+ ],
+ "B-3": [
+  {
+   "sec": 0,
+   "type": "Course material: default methods from abstract methods only",
+   "kind": "text",
+   "prompt": "<code>interface IntQueue {<br>  void enqueue(int x);  // add at back<br>  int dequeue();  // remove from front<br>  int size();<br>  default void mystery() {<br>    int n = size();<br>    for (int i = 0; i &lt; n; i++) {<br>      int x = dequeue();<br>      if (x % 2 == 1) { enqueue(x); }<br>      enqueue(x);<br>    }<br>  }<br>}</code><br>A correct implementation holds, front to back, 8, 3, 5, 1. After <code>q.mystery()</code>, what does it hold front to back? Enter comma-separated (e.g. 1, 2, 3).",
+   "answer": [
+    "8, 3, 3, 5, 5, 1, 1",
+    "8,3,3,5,5,1,1"
+   ],
+   "why": "n is fixed at 4 before the loop, so exactly the 4 original items are dequeued once each, even though the queue grows. Each one goes back to the end, with odd items enqueued twice. After a full pass the original order is restored: 8, 3, 3, 5, 5, 1, 1. The default method only uses enqueue, dequeue and size, so it works for any class that implements them."
+  },
+  {
+   "sec": 0,
+   "type": "Course material: default methods from abstract methods only",
+   "kind": "mc",
+   "prompt": "<code>IntQueue</code> declares only <code>void enqueue(int x)</code> (add at back), <code>int dequeue()</code> (remove from front) and <code>int size()</code>. Which default method <code>appendCopy(IntQueue other)</code> adds other's items to the back of this queue in order <b>and</b> leaves other holding the same items in the same order? Assume other is a different queue from this.",
+   "choices": [
+    "<code>int n = other.size(); for (int i = 0; i &lt; n; i++) { int x = other.dequeue(); enqueue(x); other.enqueue(x); }</code>",
+    "<code>while (other.size() > 0) { enqueue(other.dequeue()); }</code>",
+    "<code>for (int i = 0; i &lt; other.size(); i++) { enqueue(other.dequeue()); }</code>",
+    "<code>for (int i = 0; i &lt; other.size(); i++) { enqueue(other.get(i)); }</code>"
+   ],
+   "answer": 0,
+   "why": "Dequeuing each item, copying it, and putting it back at the end of other rotates other through one full cycle, so other ends in its original order. Emptying other with a while loop copies everything but leaves other empty. Re-checking other.size() while removing stops halfway (for 5, 6, 7, 8 it copies only 5 and 6) and destroys other. get is not one of the interface's methods, so a default method cannot call it: compile error."
+  }
+ ],
+ "B-8": [
+  {
+   "sec": 1,
+   "type": "Course material: Best-case heap operation runtimes",
+   "kind": "mc",
+   "prompt": "A binary min-heap holds N distinct keys. What is the <b>best-case</b> runtime of <code>insert</code> (add at the end, then swim)?",
+   "choices": [
+    "Θ(1)",
+    "Θ(log N)",
+    "Θ(N)",
+    "Θ(N log N)"
+   ],
+   "answer": 0,
+   "why": "If the new key is larger than its parent, swim stops immediately: no swaps, constant work. Only the worst case (new key smaller than everything, swims to the root) costs Θ(log N)."
+  },
+  {
+   "sec": 1,
+   "type": "Course material: Best-case heap operation runtimes",
+   "kind": "text",
+   "prompt": "Min-heap array (index 1 = root): [1, 6, 3, 7, 9, 12, 14, 8]. Run one <code>removeSmallest</code>: move the last item to the root, then sink it, always swapping with the smaller child while it is larger. How many swaps happen? Answer with a single integer.",
+   "answer": [
+    "1"
+   ],
+   "why": "8 goes to the root with children 6 and 3; it swaps with the smaller child 3 and lands at index 3, whose children are 12 and 14, so it stops. One swap. The heap can be arranged this way at any size, so removeSmallest has a Θ(1) best case and a Θ(log N) worst case."
+  },
+  {
+   "sec": 4,
+   "type": "Course material: Traversals of a heap",
+   "kind": "mc",
+   "prompt": "Consider min-heaps with at least 3 distinct keys. Which traversals could print the keys of <i>some</i> such heap in increasing order?",
+   "choices": [
+    "Preorder and level order only",
+    "Inorder only",
+    "Postorder only",
+    "All four traversals",
+    "Level order only"
+   ],
+   "answer": 0,
+   "why": "The smallest key is the root, so a sorted output must print the root first. Preorder and level order do; inorder prints the left subtree (all larger) first and postorder prints the root last. For the heap 1 with children 2 and 3, both preorder and level order give 1, 2, 3."
+  },
+  {
+   "sec": 4,
+   "type": "Course material: Traversals of a heap",
+   "kind": "text",
+   "prompt": "Min-heap array (index 1 = root, children of k at 2k and 2k + 1): [1, 2, 5, 3, 4, 6, 7]. Write its <b>preorder</b> traversal as comma-separated keys with no spaces.",
+   "answer": [
+    "1,2,3,4,5,6,7"
+   ],
+   "why": "Root 1, then the left subtree rooted at index 2 (2, then its children 3 and 4), then the right subtree at index 3 (5, then 6 and 7). This heap happens to give sorted preorder, while its level order 1,2,5,3,4,6,7 is not sorted."
+  }
+ ],
+ "B-9": [
+  {
+   "sec": 0,
+   "type": "Course material: Edge counts and trees",
+   "kind": "mc",
+   "prompt": "An undirected graph is <b>connected</b> and has V vertices and exactly V − 1 edges (no self-loops or parallel edges). Which statement must hold?",
+   "choices": [
+    "It is a tree: it has no cycle",
+    "It contains exactly one cycle",
+    "It is a simple path",
+    "Some vertex has degree V − 1"
+   ],
+   "answer": 0,
+   "why": "Build it edge by edge: connecting V vertices needs V − 1 edges that each join two pieces, and none can close a cycle. Any cycle would leave too few edges to connect everything. Paths and stars are both trees, so neither shape is forced."
+  },
+  {
+   "sec": 0,
+   "type": "Course material: Edge counts and trees",
+   "kind": "mc",
+   "prompt": "An undirected graph has V vertices and exactly V − 1 edges, but you are <b>not</b> told it is connected. Must it be a tree?",
+   "choices": [
+    "No: a triangle plus one isolated vertex has V = 4 and 3 edges",
+    "Yes: V − 1 edges forces the graph to be acyclic",
+    "Yes: V − 1 edges forces the graph to be connected",
+    "No, but only when self-loops are allowed"
+   ],
+   "answer": 0,
+   "why": "Without connectivity the edges can be spent on a cycle in one part while another vertex is left alone. A triangle plus an isolated vertex is a simple graph with 4 vertices and 3 edges that is neither connected nor acyclic."
+  }
+ ],
+ "B-10": [
+  {
+   "sec": 2,
+   "type": "Course material: seam carving (shortest path on a grid DAG)",
+   "kind": "text",
+   "prompt": "A vertical seam goes from the top row to the bottom row, one pixel per row, each pixel directly below, below-left or below-right of the previous one. Its cost is the sum of its energies. M(r, c) = e(r, c) + min of M over the (up to 3) neighbours in row r − 1, and M = e on the top row. Energies (rows top to bottom):<br><code>3 1 4<br>1 5 9<br>2 6 5<br>3 5 8</code><br>Give the bottom row of M, left to right, comma-separated (e.g. 1, 2, 3).",
+   "answer": [
+    "7, 9, 16",
+    "7,9,16"
+   ],
+   "why": "Row 0: 3, 1, 4. Row 1: 1 + min(3, 1) = 2; 5 + min(3, 1, 4) = 6; 9 + min(1, 4) = 10. Row 2: 2 + min(2, 6) = 4; 6 + min(2, 6, 10) = 8; 5 + min(6, 10) = 11. Row 3: 3 + min(4, 8) = 7; 5 + min(4, 8, 11) = 9; 8 + min(8, 11) = 16. The cheapest seam costs min(7, 9, 16) = 7. Filling rows top to bottom processes the pixels in a topological order of this DAG, so each entry is final when computed."
+  },
+  {
+   "sec": 2,
+   "type": "Course material: seam carving (shortest path on a grid DAG)",
+   "kind": "text",
+   "prompt": "Energies (rows top to bottom):<br><code>4 2 7 3<br>6 8 9 1<br>5 9 2 8<br>7 6 9 3</code><br>A vertical seam takes one pixel per row, each directly below, below-left or below-right of the previous one. (1) What is the minimum total energy of a vertical seam? (2) A greedy method starts at the cheapest top pixel and then always moves to the cheapest of the allowed pixels in the next row. What total does greedy get? Answer as two integers: <code>best,greedy</code> (e.g. 5,12).",
+   "answer": [
+    "9,19",
+    "9, 19"
+   ],
+   "why": "Shortest-path table M (rows): 4 2 7 3 / 8 10 11 4 / 13 17 6 12 / 20 12 15 9, so the best seam costs 9 (3 → 1 → 2 → 3, columns 3, 3, 2, 3). Greedy starts at the 2 in column 1, then takes 6 (column 0), then 5, then 6 (column 1): 2 + 6 + 5 + 6 = 19. Greedy commits to the cheap top pixel and cannot see the cheap path on the right; the row-by-row table considers every path."
+  },
+  {
+   "sec": 0,
+   "type": "Course material: Delete one edge to lengthen a shortest path",
+   "kind": "mc",
+   "prompt": "Weighted undirected connected graph with positive weights, start S and target T. You may delete one edge to make the S→T shortest-path length as large as possible. Dijkstra runs in Θ(E log V). Which algorithm is correct and runs in O(V E log V)?",
+   "choices": [
+    "Run Dijkstra once to get one shortest S→T path; for each of its at most V − 1 edges, rerun Dijkstra without that edge and keep the edge giving the largest distance",
+    "Run Dijkstra once and delete the heaviest edge on the shortest S→T path",
+    "Rerun Dijkstra once for every edge in the graph, each time with that edge removed",
+    "Delete the heaviest edge in the whole graph"
+   ],
+   "answer": 0,
+   "why": "Deleting an edge that is not on the found shortest path leaves that path intact, so the distance does not change; only path edges matter. A shortest path with positive weights has no repeated vertex, so at most V − 1 reruns: V runs × E log V. Trying every edge is correct but costs E² log V. Picking the heaviest path edge is a guess that can be wrong, since what matters is the best detour, not the edge's weight."
+  },
+  {
+   "sec": 0,
+   "type": "Course material: Delete one edge to lengthen a shortest path",
+   "kind": "text",
+   "prompt": "Undirected graph, edge weights: S–A 2, A–T 2, S–B 3, B–T 4, A–B 1, S–T 9. Delete exactly one edge to make the shortest S→T distance as large as possible. What is that largest distance? Answer with a single integer.",
+   "answer": [
+    "7"
+   ],
+   "why": "The shortest path is S–A–T = 4. Deleting any edge off that path keeps 4. Deleting S–A leaves S–B–A–T = 3 + 1 + 2 = 6. Deleting A–T leaves S–A–B–T = 2 + 1 + 4 = 7 and S–B–T = 7, so the answer is 7."
+  }
+ ],
+ "B-11": [
+  {
+   "sec": 1,
+   "type": "Course material: hash spread lost to a common factor",
+   "kind": "text",
+   "prompt": "27 keys k = 0, 1, …, 26 have <code>hashCode()</code> = 6k. Bucket = <code>Math.floorMod(hashCode, M)</code>. How many buckets are non-empty (1) when M = 9, and (2) when M = 10? Answer as two integers: <code>a,b</code> (e.g. 4,7).",
+   "answer": [
+    "3,5",
+    "3, 5"
+   ],
+   "why": "Every hash is a multiple of 6. With M = 9, gcd(6, 9) = 3, so 6k mod 9 can only be 0, 3 or 6: 3 buckets with 9 keys each, 6 buckets always empty. With M = 10, gcd(6, 10) = 2, so only the even buckets 0, 2, 4, 6, 8 are used: 5 buckets. Hash codes that all share a factor with M use only M / gcd of the buckets."
+  },
+  {
+   "sec": 1,
+   "type": "Course material: hash spread lost to a common factor",
+   "kind": "mc",
+   "prompt": "A class stores prices in cents, and every price is a multiple of 25. <code>hashCode()</code> returns the cents value. There are 10,000 different prices: 0, 25, 50, …, 249,975. Bucket = <code>Math.floorMod(hashCode, M)</code>. Which number of buckets M spreads them most evenly?",
+   "choices": [
+    "M = 101",
+    "M = 100",
+    "M = 75",
+    "M = 50"
+   ],
+   "answer": 0,
+   "why": "Each code is 25j. If M shares a factor with 25, only some buckets are reachable: M = 100 uses 4 buckets (0, 25, 50, 75) with 2,500 keys each, M = 75 uses 3, M = 50 uses 2. 101 is prime and shares no factor with 25, so 25j mod 101 runs through all 101 buckets, about 99 keys each. You can also fix the hash itself (e.g. return cents / 25)."
+  },
+  {
+   "sec": 1,
+   "type": "Course material: hash information lost to int overflow",
+   "kind": "text",
+   "prompt": "<code>static int h(int[] p) {<br>  int h = 0;<br>  for (int x : p) { h = h * 256 + x; }<br>  return h;<br>}</code><br>What do <code>h(new int[]{200, 0, 0, 0, 7})</code> and <code>h(new int[]{0, 0, 0, 7})</code> return? Answer as two integers: <code>a,b</code> (e.g. 12,-5).",
+   "answer": [
+    "7,7",
+    "7, 7"
+   ],
+   "why": "Multiplying by 256 = 2<sup>8</sup> shifts the bits 8 places left. After four more items, the 200 has been multiplied by 256<sup>4</sup> = 2<sup>32</sup>, and int keeps only the low 32 bits, so it becomes 0. Only the last 4 items affect the result: both return 7. Any arrays with the same last four items collide, however different their earlier items are."
+  },
+  {
+   "sec": 1,
+   "type": "Course material: hash information lost to int overflow",
+   "kind": "mc",
+   "prompt": "The hash <code>h = h * 256 + x</code> (over an array of ints from 0 to 255, in int arithmetic) ignores everything except the last four items. Which change fixes this, so that every item can affect the result?",
+   "choices": [
+    "Multiply by 31 instead of 256",
+    "Multiply by 512 instead of 256",
+    "Compute h as a long, then return (int) h",
+    "Return Math.abs(h) instead of h"
+   ],
+   "answer": 0,
+   "why": "256 is a power of two, so each multiplication pushes the old items' bits up and, after four steps, out of the 32 bits an int keeps. 31 is odd, so multiplying by it never throws bits away (it is reversible mod 2<sup>32</sup>), which is why String.hashCode uses 31. 512 = 2<sup>9</sup> loses items even faster. Casting a long back to int keeps the same low 32 bits, so the result is identical. Math.abs does not bring back lost bits."
+  }
+ ],
+ "B-13": [
+  {
+   "sec": 2,
+   "type": "Course material: Sorting with a known number of inversions",
+   "kind": "mc",
+   "prompt": "An array of N distinct keys has exactly N(N − 1)/2 inversions. What is the best possible worst-case time to sort it in ascending order?",
+   "choices": [
+    "Θ(N)",
+    "Θ(N log N)",
+    "Θ(N²)",
+    "Θ(log N)"
+   ],
+   "answer": 0,
+   "why": "N(N − 1)/2 is the number of all pairs, so every pair is inverted: the array is in descending order. Reversing it takes Θ(N), and every key must be moved at least once, so you cannot beat Θ(N). (Insertion sort would be its worst case here, Θ(N²).)"
+  },
+  {
+   "sec": 2,
+   "type": "Course material: Sorting with a known number of inversions",
+   "kind": "mc",
+   "prompt": "An array of N distinct keys has exactly <b>one</b> inversion. Which statement is true?",
+   "choices": [
+    "The two out-of-order keys must be adjacent, so one left-to-right scan finds and swaps them: Θ(N) worst case",
+    "The inverted pair can be far apart, so Θ(N log N) is required",
+    "Insertion sort needs Θ(N²) time on it",
+    "It can only be sorted by a comparison sort in Θ(N log N)"
+   ],
+   "answer": 0,
+   "why": "If the inverted keys at i &lt; j were not adjacent, any key at k between them is either larger than a[j] (inversion (k, j)) or smaller than a[i] (inversion (i, k)), giving a second inversion. So the pair is adjacent. One scan comparing neighbors finds it. Insertion sort is also Θ(N + K) = Θ(N) here."
+  },
+  {
+   "sec": 3,
+   "type": "Course material: Heapsort with a min-heap",
+   "kind": "mc",
+   "prompt": "You must sort an array ascending in place with O(1) extra space, but your heap code only supports a <b>min</b>-heap. Each step swaps the current minimum (index 0) with the last slot of the shrinking heap region and sinks. What is the worst-case runtime of the best way to finish the job?",
+   "choices": [
+    "Θ(N log N): the array ends up descending, then reverse it in Θ(N)",
+    "Θ(N²): every removed minimum must be shifted to the front",
+    "Θ(N log N), but only with Θ(N) extra space for a second array",
+    "Θ(N)"
+   ],
+   "answer": 0,
+   "why": "Heapify is Θ(N) and the N removals are Θ(log N) each. The smallest keys fill the array from the back, so it ends in descending order. Reversing in place is Θ(N) with O(1) space, so the total is still Θ(N log N)."
+  },
+  {
+   "sec": 3,
+   "type": "Course material: Heapsort with a min-heap",
+   "kind": "text",
+   "prompt": "Run in-place heapsort with a <b>min</b>-heap on [5, 1, 4, 2, 3] (0-indexed): bottom-up heapify into a min-heap, then repeatedly swap index 0 with the last slot of the heap region, shrink the region by one, and sink. Write the final array as comma-separated keys with no spaces.",
+   "answer": [
+    "5,4,3,2,1"
+   ],
+   "why": "Each removed minimum goes to the current last slot, so 1 lands at the end first, then 2 just before it, and so on. The result is descending, 5,4,3,2,1, which then needs one reversal to be ascending."
+  }
+ ]
+}

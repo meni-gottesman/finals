@@ -62,7 +62,7 @@
     },
     {
      "type": "warn",
-     "text": "Passing tests show correctness only on the cases tested. Also, <code>isEqualTo</code> uses equals: for two arrays that compares addresses unless you use an array-aware assertion."
+     "text": "Passing tests show correctness only on the cases tested. Also, <code>equals</code> on two arrays compares addresses (<code>arr1.equals(arr2)</code> is false for two different arrays with the same contents, and so is an assertion that just calls equals, like JUnit’s <code>assertEquals</code> on two <code>int[]</code>s). Use an array-aware check such as <code>Arrays.equals</code> or <code>assertArrayEquals</code> (Truth’s <code>assertThat(arr).isEqualTo(…)</code> is array-aware: it compares contents)."
     },
     {
      "type": "tip",
@@ -794,11 +794,11 @@
    ]
   },
   {
-   "front": "Why does <code>assertThat(arr1).isEqualTo(arr2)</code> mislead for plain arrays in some frameworks?",
+   "front": "Why does <code>arr1.equals(arr2)</code> (or a plain-equals assertion such as JUnit’s <code>assertEquals</code>) mislead for two <code>int[]</code> arrays with the same contents?",
    "back": [
     {
      "type": "p",
-     "text": "Equality of arrays via equals is address equality; use an array-aware assertion (or compare lists)."
+     "text": "Array equals is address equality (==), so it is false for two different arrays; use an array-aware check (<code>Arrays.equals</code>, <code>assertArrayEquals</code>; Truth’s <code>assertThat(arr).isEqualTo</code> already compares contents)."
     }
    ]
   },
@@ -1044,7 +1044,7 @@
    ],
    "distractors": [
     "    if (sentinel == null) return null;",
-    "    sentinel.next.next.prev = sentinel;",
+    "    sentinel.next.prev = sentinel.prev;",
     "    sentinel.prev = sentinel.next;"
    ],
    "test": {

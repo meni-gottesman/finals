@@ -862,8 +862,8 @@
     "}"
    ],
    "distractors": [
-    "        p = parent[p];",
-    "    while (parent[r] > 0) r = parent[r];",
+    "        parent[r] = p;",
+    "    int r = parent[p];",
     "        parent[next] = r;"
    ],
    "test": {
@@ -886,8 +886,8 @@
    ],
    "distractors": [
     "    parent[p] = q;",
-    "    if (parent[a] &lt; parent[b]) { int t = a; a = b; b = t; }",
-    "    parent[a] = b;"
+    "    parent[a] = b;",
+    "    parent[a] = parent[b];"
    ],
    "test": {
     "starter": "public void connect(int p, int q) {\n    // TODO\n}",
@@ -907,9 +907,9 @@
     "}"
    ],
    "distractors": [
-    "        if (id[i] == id[p]) id[i] = id[q];",
+    "    int pid = id[q], qid = id[p];",
     "    for (int i = 0; i &lt; id.length - 1; i++) {",
-    "        if (i == p) id[i] = qid;"
+    "        id[i] = qid;"
    ],
    "test": {
     "starter": "public void connect(int p, int q) {\n    // TODO\n}",

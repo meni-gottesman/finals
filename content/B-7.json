@@ -945,9 +945,9 @@
     "}"
    ],
    "distractors": [
-    "    if (h == null) return new Node(k, BLACK);",
+    "    h.color = RED;",
     "    if (isRed(h.left) && !isRed(h.right)) h = rotateLeft(h);",
-    "    if (isRed(h.right) && isRed(h.right.right)) h = rotateRight(h);"
+    "    flipColors(h);"
    ],
    "test": {
     "starter": "Node put(Node h, int k) {\n    // TODO\n}",
@@ -974,9 +974,9 @@
     "}"
    ],
    "distractors": [
-    "        Node s = n.left;",
-    "        n.right = delete(n.right, k);",
-    "        while (s.left != null) s = s.right;"
+    "        n.left = n.right;",
+    "        return s;",
+    "        n.right = s.right;"
    ],
    "test": {
     "starter": "Node delete(Node n, int k) {\n    // TODO\n}",
@@ -996,8 +996,8 @@
    ],
    "distractors": [
     "    return isBST(n.left, n.key, hi) && isBST(n.right, lo, n.key);",
-    "    if (n.left != null && n.left.key > n.key) return false;",
-    "    if (n == null) return false;"
+    "    return isBST(n.left, lo, hi) && isBST(n.right, lo, hi);",
+    "    if (n.left == null) return true;"
    ],
    "test": {
     "starter": "static boolean isBST(Node n, long lo, long hi) {\n    // TODO\n}",

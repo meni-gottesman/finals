@@ -880,7 +880,7 @@
      "text": "Code: for each vertex v, for each vertex w ≠ v, if (hasEdge(v, w)) count++. Give Θ with an adjacency matrix and with adjacency lists (hasEdge scans v’s list). How would you count edges optimally with lists?"
     }
    ],
-   "answer": "Θ(V²) with a matrix; Θ(V·E) with lists; optimal Σ deg/2 in Θ(V)",
+   "answer": "Θ(V²) with a matrix; Θ(V² + V·E) with lists (Θ(V·E) once E ≥ V); optimal Σ deg/2 in Θ(V)",
    "solution": [
     {
      "type": "p",
@@ -888,7 +888,7 @@
     },
     {
      "type": "p",
-     "text": "Lists: hasEdge(v, w) costs Θ(deg v); summing over w gives V·deg v; summing over v gives V·Σ deg = Θ(V·E)."
+     "text": "Lists: hasEdge(v, w) costs Θ(1 + deg v) (it scans v’s list); summing over the V − 1 choices of w gives Θ(V·(1 + deg v)); summing over v gives Θ(V² + V·Σ deg) = Θ(V² + V·E), which is Θ(V·E) when E ≥ V."
     },
     {
      "type": "p",

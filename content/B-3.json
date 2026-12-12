@@ -542,7 +542,7 @@
    "back": [
     {
      "type": "p",
-     "text": "The static types of the arguments (at compile time). The argument’s dynamic type is never used."
+     "text": "Overloads are resolved at compile time: the most specific signature that accepts the arguments’ static types is locked in. The argument’s dynamic type is never used."
     }
    ]
   },
@@ -822,7 +822,7 @@
    "prompt": [
     {
      "type": "p",
-     "text": "Classes: <code>class Fruit {}</code>, <code>class Apple extends Fruit {}</code>, <code>class Juicer { ... }</code>, <code>class Press extends Juicer { ... }</code>. With <code>Juicer j = new Press(); Fruit f = new Apple(); Apple a = new Apple();</code>, the calls <code>j.squeeze(f)</code> and <code>j.squeeze(a)</code> must both compile; <code>j.squeeze(f)</code> must print \"P-fruit\" and <code>j.squeeze(a)</code> must print \"P-apple\". What is the minimum set of methods (class + signature) needed?"
+     "text": "Classes: <code>class Fruit {}</code>, <code>class Apple extends Fruit {}</code>, <code>class Juicer { ... }</code>, <code>class Press extends Juicer { ... }</code>. With <code>Juicer j = new Press(); Fruit f = new Apple(); Apple a = new Apple();</code>, the calls <code>j.squeeze(f)</code> and <code>j.squeeze(a)</code> must both compile; <code>j.squeeze(f)</code> must print \"P-fruit\" and <code>j.squeeze(a)</code> must print \"P-apple\". Rules: every squeeze method body just prints a fixed string (no <code>instanceof</code> or other type tests), and any squeeze method in Juicer itself must print \"J-fruit\" or \"J-apple\" (plain Juicers are used elsewhere), so the \"P-…\" output must come from Press. What is the minimum set of methods (class + signature) needed?"
     }
    ],
    "answer": "Juicer.squeeze(Fruit), Juicer.squeeze(Apple), Press.squeeze(Fruit) printing P-fruit, Press.squeeze(Apple) printing P-apple",
@@ -898,8 +898,13 @@
    "level": "hard",
    "prompt": [
     {
+     "type": "code",
+     "lang": "java",
+     "text": "interface Greeter {\n    default void hello() { System.out.println(\"Greeter hello\"); describe(); }\n    void describe();\n}\nclass Animal implements Greeter {\n    public void describe() { System.out.println(\"Animal describe\"); }\n}\nclass Dog extends Animal {\n    public void describe() { System.out.println(\"Dog describe\"); }\n}\nclass Puppy extends Dog {\n    public void hello() { System.out.println(\"Puppy hello\"); super.hello(); }\n}"
+    },
+    {
      "type": "p",
-     "text": "Using the lesson hierarchy: Greeter.hello() is a default method that prints \"Greeter hello\" then calls describe(); Puppy overrides hello() as <code>print(\"Puppy hello\"); super.hello();</code>. Explain why <code>super.hello()</code> inside Puppy compiles and what it runs, then give the output of <code>Greeter g = d; g.hello();</code> where <code>Dog d = new Puppy()</code>."
+     "text": "Explain why <code>super.hello()</code> inside Puppy compiles and what it runs, then give the output of <code>Greeter g = d; g.hello();</code> where <code>Dog d = new Puppy();</code>."
     }
    ],
    "answer": "Puppy hello, Greeter hello, Dog describe",
@@ -920,7 +925,7 @@
    "prompt": [
     {
      "type": "p",
-     "text": "Before generics, a max function might be <code>static Object max(Object[] items)</code> that casts each item to <code>OurComparable</code> to call <code>compareTo</code>. Give an input where this compiles but crashes, name the exception, and rewrite max with a generic type parameter plus a Comparator so the mistake is caught at compile time. What do <code>max({\"pear\",\"fig\",\"banana\"}, by length)</code> and <code>max(…, natural order)</code> return?"
+     "text": "Before generics, a max function might be <code>static Object max(Object[] items)</code> that casts each item to <code>OurComparable</code> (an interface <code>interface OurComparable { int compareTo(Object o); }</code>) to call <code>compareTo</code>. Give an input where this compiles but crashes, name the exception, and rewrite max with a generic type parameter plus a Comparator so the mistake is caught at compile time. What do <code>max({\"pear\",\"fig\",\"banana\"}, by length)</code> and <code>max(…, natural order)</code> return?"
     }
    ],
    "answer": "ClassCastException for a non-OurComparable item; banana and pear",

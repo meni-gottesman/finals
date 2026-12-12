@@ -586,7 +586,7 @@
    "prompt": [
     {
      "type": "p",
-     "text": "For R symbols, what is the longest possible Huffman codeword, and which frequencies achieve it? Give the code for frequencies 1, 1, 2, 3, 5, 8, 13 (symbols a … g)."
+     "text": "For R symbols, what is the longest possible Huffman codeword, and which frequencies achieve it? Give the code for frequencies a 1, b 1, c 2, d 3, e 5, f 8, g 13. Convention: each merge takes the two lightest trees; the lighter becomes the left child (0) and the heavier the right child (1); if the two have equal weight, the tree containing the alphabetically earlier symbol goes left."
     }
    ],
    "answer": "R − 1 bits, e.g. Fibonacci frequencies; lengths a 6, b 6, c 5, d 4, e 3, f 2, g 1",
@@ -597,7 +597,7 @@
     },
     {
      "type": "p",
-     "text": "With Fibonacci weights each merge combines the tree built so far with the next leaf: {1, 1} → 2; {2 (c), 2} → 4; {3, 4} → 7; {5, 7} → 12; {8, 12} → 20; {13, 20} → 33. Since every new leaf is at least as heavy as the next-lightest alternative, the chain never branches."
+     "text": "With Fibonacci weights each merge combines the tree built so far with the next leaf: {1, 1} → 2; {ab 2, c 2} → 4 (equal weights: ab, holding a, goes left); {3, 4} → 7; {5, 7} → 12; {8, 12} → 20; {13, 20} → 33. Since every new leaf is at least as heavy as the next-lightest alternative, the chain never branches."
     },
     {
      "type": "p",
@@ -745,9 +745,9 @@
     "}"
    ],
    "distractors": [
-    "        if (p.isLeaf()) out.append(p.ch);",
+    "        out.append(p.ch);",
     "        p = (b == '0') ? p.right : p.left;",
-    "        if (p == null) { out.append(p.ch); p = root; }"
+    "        else p = root;"
    ],
    "test": {
     "starter": "static String decode(Node root, String bits) {\n    // TODO\n}",
@@ -768,9 +768,9 @@
     "}"
    ],
    "distractors": [
-    "    buildTable(n.left, path + \"1\", table); buildTable(n.right, path + \"0\", table);",
-    "    buildTable(n.left, path, table); buildTable(n.right, path, table);",
-    "        table.put(n.ch, path + \"0\");"
+    "    buildTable(n.left, path + \"0\"); buildTable(n.right, path + \"1\");",
+    "static String buildTable(Node n, String path, Map&lt;Character, String> table) {",
+    "        table.put(path, n.ch);"
    ],
    "test": {
     "starter": "static void buildTable(Node n, String path, Map<Character, String> table) {\n    // TODO\n}",

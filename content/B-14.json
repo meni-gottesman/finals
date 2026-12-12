@@ -196,7 +196,7 @@
     {
      "type": "list",
      "items": [
-      "Defenses: shuffle first, pick a random pivot, or median-of-three. Choosing the exact median as pivot (via linear-time selection) guarantees Θ(N log N) but is slow in practice.",
+      "Defenses: shuffle first, pick a random pivot, or median-of-three (pivot = the median of the first, middle and last items, which defeats the sorted-input worst case). Choosing the exact median as pivot (via linear-time selection) guarantees Θ(N log N) but is slow in practice.",
       "Quicksort uses Θ(log N) expected stack space; in practice it is the fastest general-purpose comparison sort (Java’s primitive sort is a dual-pivot quicksort)."
      ]
     },
@@ -857,7 +857,7 @@
    "distractors": [
     "        while (L &lt;= hi && a[L] &lt;= p) L++; while (G > lo && a[G] >= p) G--;",
     "    swap(a, lo, L);",
-    "        if (L > hi) break;"
+    "        if (L &lt; G) break;"
    ],
    "test": {
     "starter": "static int partition(int[] a, int lo, int hi) {\n    // TODO\n}",
@@ -881,8 +881,8 @@
     "}"
    ],
    "distractors": [
-    "        else if (k &lt; j) lo = j + 1;",
-    "        if (j == k) return a[j + 1];",
+    "        else if (k > j) hi = j - 1;",
+    "        if (j == k - 1) return a[k];",
     "        else hi = j;"
    ],
    "test": {
@@ -904,9 +904,9 @@
     "}"
    ],
    "distractors": [
-    "    for (int x : a) start[x]++;",
-    "    for (int x : a) out[start[x]] = x;",
-    "    for (int r = 1; r &lt; R; r++) start[r] += start[r + 1];"
+    "    int[] start = new int[R], out = new int[a.length];",
+    "    for (int x : a) out[++start[x]] = x;",
+    "    for (int r = 0; r &lt;= R; r++) start[r + 1] += start[r];"
    ],
    "test": {
     "starter": "static int[] countingSort(int[] a, int R) {\n    // TODO\n}",
@@ -930,9 +930,9 @@
     "}"
    ],
    "distractors": [
-    "    for (int d = W - 1, pow = 1; d >= 0; d--, pow *= 10) {",
+    "    for (int d = 0, pow = (int) Math.pow(10, W - 1); d &lt; W; d++, pow /= 10) {",
     "        for (int x : a) out[start[x % 10]++] = x;",
-    "        out = a;"
+    "        return out;"
    ],
    "test": {
     "starter": "static int[] lsd(int[] a, int W) {\n    // TODO\n}",

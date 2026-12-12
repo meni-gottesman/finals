@@ -118,7 +118,7 @@
     const pl = printLine(['a', 'b', 'x[0]', 'x[1]', 'x[2]', 'y[0]', 'y[1]', 'y[2]']);
     const body = lines.concat(steps).concat([pl]).join('\n');
     return Q({ kind: 'list', answer: vals,
-      prompt: P('What does this program print? Enter the 8 printed numbers in order, comma-separated.') + code(helper + '\n\n// in main:\n' + body),
+      prompt: P('What does this program print? Enter the 8 printed numbers in order, comma-separated.' + (/clone\(\)/.test(body) ? ' (<code>x.clone()</code> returns a NEW array holding a copy of x’s contents.)' : '')) + code(helper + '\n\n// in main:\n' + body),
       hint: 'y = x copies the arrow, not the array; a method gets copies of its arguments (a copy of the int, a copy of the arrow).',
       solution: P('Trace the boxes: an <code>int</code> variable holds the number itself, an <code>int[]</code> variable holds an arrow. ' +
         '<code>y = x</code> makes both arrows point at one array, so later writes through either name are seen by both; <code>x.clone()</code> or <code>new int[]{…}</code> makes a separate array. ' +
@@ -207,7 +207,8 @@
         const res = IL_FUNCS[fn].run.apply(null, args); const pres = IL_PURE[fn].apply(null, pargs);
         if (!ilToArr(res, 14)) return null;
         const bare = (fn === 'dincrList' || fn === 'dsquare') && r.bool();
-        if (bare) { lines.push(fn + '(' + jargs.join(', ') + ');'); /* pure: mutate in place */ pure[jargs[0]] = pres; }
+        if (fn === 'dincrList' || fn === 'dsquare' || fn === 'dcatenate') pure[jargs[0]] = pres; // a destructive call changes its (first) argument even in the no-sharing model
+        if (bare) { lines.push(fn + '(' + jargs.join(', ') + ');'); }
         else { const nm = names[nv++]; env[nm] = res; pure[nm] = pres; lines.push('IntList ' + nm + ' = ' + fn + '(' + jargs.join(', ') + ');'); }
       }
       // all lists must be acyclic and short
@@ -264,7 +265,7 @@
     const pl = printLine(['a[0].w', 'a[1].w', 'a[2].w', 'c[0].w', 'c[1].w', 'c[2].w']);
     const body = lines.concat([pl]).join('\n');
     return Q({ kind: 'list', answer: vals,
-      prompt: P('What does this print? Enter the 6 numbers in order, comma-separated.') + code(classSrc + '\n// in main:\n' + body),
+      prompt: P('What does this print? Enter the 6 numbers in order, comma-separated.' + (mode === 'arraycopy' ? ' (<code>System.arraycopy(a, 0, c, 0, 3)</code> copies the contents of slots a[0..2] into slots c[0..2].)' : '')) + code(classSrc + '\n// in main:\n' + body),
       hint: 'An array of objects holds arrows. Copying the array (arraycopy/clone) copies the arrows, not the objects.',
       solution: P('Here c was made by ' + (mode === 'deep' ? 'a loop that calls <code>new</code> for each slot: a deep copy, so c’s objects are separate from a’s at first.' : '<code>' + (mode === 'clone' ? 'clone()' : 'System.arraycopy') + '</code>: a shallow copy, so c[i] and a[i] start out pointing to the same objects (but c is a different array). Changing <code>c[i].w</code> changes the shared object; assigning <code>c[i] = new …</code> only re-points c’s slot.') +
         ' b is the same array as a (b = a).') +
@@ -365,7 +366,7 @@
     // build a call trace for the solution
     const trace = []; for (let p = ilOf(xs), k = 0; p; p = p.r, k++) trace.push('f(' + ilToArr(p).join(' ') + ') = ' + f(p));
     return Q({ kind: 'num', answer: ans,
-      prompt: P('What does this print?') + code(src + '\n\n// in main:\n' + body),
+      prompt: P('What does this print?') + code(INTLIST_SHOW + '\n\n' + src + '\n\n// in main:\n' + body),
       hint: 'Work from the END of the list back to the front: compute f of the shortest suffix first.',
       solution: P('Evaluate bottom-up (each call only needs the value on a shorter suffix):<br>' + trace.reverse().map(esc).join('<br>')) + P('So it prints <b>' + ans + '</b>.'),
       _java: { src: javaProg(body, src, INTLIST_SRC), expect: { kind: 'out', out: String(ans) } } });
@@ -404,7 +405,7 @@
         rec(0); }
       const body = 'IntList L = IntList.of(' + xs.join(', ') + ');\nSystem.out.println(' + call + ');';
       return Q({ kind: 'list', answer: res,
-        prompt: P('What does this print? Enter the numbers in order, comma-separated.') + code(src + '\n\n// in main:\n' + body),
+        prompt: P('What does this print? Enter the numbers in order, comma-separated.') + code(INTLIST_SHOW + '\n\n' + src + '\n\n// in main:\n' + body),
         hint: 'Trust the recursive call on the rest, then ask what this one call adds in front.',
         solution: P('The method ' + desc + '. ' + (t === 1 ? 'Calls, in order:' : 'Results from the deepest call back up:')) + P(tr.join('<br>')) + P('Printed: <b>' + res.join(' ') + '</b>.'),
         _java: { src: javaProg(body, src, INTLIST_SRC), expect: { kind: 'out', out: res.join(' ') } } });
@@ -544,7 +545,7 @@
   B2.push({ id: 'B-2-alist-amortized-mc', type: B2T[1], make(r) {
     // answer class chosen uniformly first, then a scenario (policy + question) that has that answer
     const MULT = ['×2', '×1.5', '×3', '+N/2'], ADD = ['+1', '+10', '+100'];
-    const pdescOf = pol => pol === 'shrink½' ? 'doubles when full and halves as soon as size drops to exactly half the capacity' : pol === 'shrink¼' ? 'doubles when full and halves when size drops below a quarter of the capacity' : pol === '+N/2' ? 'grows by adding N/2 slots (N = current size) when full' : pol[0] === '×' ? 'multiplies its capacity by ' + pol.slice(1) + ' when full' : 'adds ' + pol.slice(1) + ' slot' + (pol === '+1' ? '' : 's') + ' to its capacity when full';
+    const pdescOf = pol => pol === 'shrink½' ? 'doubles when full and halves as soon as size drops to exactly half the capacity' : pol === 'shrink¼' ? 'doubles when full and halves when size drops below a quarter of the capacity' : pol === '+N/2' ? 'grows by adding (current size)/2 slots when full' : pol[0] === '×' ? 'multiplies its capacity by ' + pol.slice(1) + ' when full' : 'adds ' + pol.slice(1) + ' slot' + (pol === '+1' ? '' : 's') + ' to its capacity when full';
     const fac = pol => (pol === '×2' ? 2 : pol === '×3' ? 3 : 1.5);
     // concrete copy counts for N = 1000 starting from capacity 1 (to show the numbers behind the Θ)
     const copies = (pol, N) => { let cap = 1, c = 0, rs = 0; for (let s = 0; s < N; s++) if (s === cap) { c += s; rs++; cap = pol[0] === '×' || pol === '+N/2' ? Math.max(cap + 1, Math.floor(cap * fac(pol))) : cap + +pol.slice(1); } return { c, rs }; };
@@ -553,7 +554,7 @@
     const N0 = 1000;
     if (cls === 'Θ(1)') {
       const s = r.pick(['amort', 'amort', 'shrink¼', 'best']);
-      if (s === 'amort') { pol = r.pick(MULT); const c = copies(pol, N0); q = 'what is the <b>amortized</b> cost per addLast over N addLasts starting from empty?'; why = 'Growth by a constant factor (' + (pol === '+N/2' ? 'adding N/2 is ×1.5' : pol) + ') makes the resize copies a geometric series: the last resize copies about N items and all earlier ones together copy at most a constant times that. E.g. for N = ' + N0 + ' (capacity 1 at the start) the copies total ' + c.c + ' ≈ ' + (c.c / N0).toFixed(2) + '·N, so the cost per add is constant.'; }
+      if (s === 'amort') { pol = r.pick(MULT); const c = copies(pol, N0); q = 'what is the <b>amortized</b> cost per addLast over N addLasts starting from empty?'; why = 'Growth by a constant factor (' + (pol === '+N/2' ? 'adding size/2 is ×1.5' : pol) + ') makes the resize copies a geometric series: the last resize copies about N items and all earlier ones together copy at most a constant times that. E.g. for N = ' + N0 + ' (capacity 1 at the start) the copies total ' + c.c + ' ≈ ' + (c.c / N0).toFixed(2) + '·N, so the cost per add is constant.'; }
       else if (s === 'shrink¼') { pol = 'shrink¼'; q = 'what is the amortized cost per operation of a long alternating sequence addLast, removeLast, addLast, … started right at a full array of N items?'; why = 'The add at the full array doubles once (Θ(N)), but afterwards size ≈ N sits at half of capacity 2N: a shrink needs size below 2N/4 = N/2, which an alternating sequence never reaches, and no further growth happens either. One Θ(N) resize spread over a long sequence → Θ(1) per operation.'; }
       else { pol = r.pick(MULT.concat(ADD)); q = 'what is the cost of a single addLast call on a list of N items when the array is <b>not</b> full (size &lt; capacity)?'; why = 'No resize happens: the call writes items[size] and increments size, independent of N and of the growth policy (' + pol + ').'; }
     } else if (cls === 'Θ(log N)') {
@@ -705,7 +706,7 @@
       return Q({ kind: 'multi', choices: m.choices, answer: m.answer,
         prompt: P('A student’s ArrayDeque follows this convention: ' + DEQUE_CONV + ' But their resize is buggy:') +
           code('private void resize(int cap) {\n  T[] a = (T[]) new Object[cap];\n  System.arraycopy(items, 0, a, 0, items.length); // copies slots as-is\n  items = a;\n  nextFirst = cap - 1;\n  nextLast = size;\n}') +
-          P('Each deque starts empty with nextFirst = ' + nf0 + '. Which of these JUnit tests <b>fail</b> on the buggy code (each test uses a fresh deque d)?'),
+          P('Each deque starts empty with nextFirst = ' + nf0 + ', nextLast = ' + ((nf0 + 1) % 8) + '. Which of these JUnit tests <b>fail</b> on the buggy code (each test uses a fresh deque d)?'),
         hint: 'The bug only matters if a resize happens (9+ items) AND the logical front is not at index 0 at that moment; then check whether the asserted index lands on a misplaced item.',
         solution: P('A correct resize copies in logical order. The buggy copy keeps the physical order, so after it the deque thinks the front is at index 0 although the true front was at nextFirst + 1. Tests with ≤ 8 adds never resize and pass; size() is always right. Simulating both versions:') +
           P(tests.map(x => (x.ok ? 'FAILS: ' : 'passes: ') + x.t).join('<br>')),
@@ -1025,7 +1026,7 @@
       if (v === 0) {
         const s = r.int(0, 2), k = r.int(2, 3);
         cls = 'class SkipIter implements Iterator<Integer> {\n  private int[] a; private int i;\n  SkipIter(int[] a) { this.a = a; i = ' + s + '; }\n  public boolean hasNext() { return i < a.length; }\n  public Integer next() { int v = a[i]; i += ' + k + '; return v; }\n}';
-        out = a.filter((_, j) => j >= s && (j - s) % k === 0); desc = 'returns a[' + s + '], a[' + (s + k) + '], … (every ' + k + 'th index starting at ' + s + '): indices ' + range(0, a.length).filter(j => j >= s && (j - s) % k === 0).join(', ') + ' hold ' + out.join(', ');
+        out = a.filter((_, j) => j >= s && (j - s) % k === 0); desc = 'returns a[' + s + '], a[' + (s + k) + '], … (every ' + k + (k === 2 ? 'nd' : k === 3 ? 'rd' : 'th') + ' index starting at ' + s + '): indices ' + range(0, a.length).filter(j => j >= s && (j - s) % k === 0).join(', ') + ' hold ' + out.join(', ');
       } else if (v === 1) {
         const m = r.pick([2, 3, 4]), rr = r.int(0, m - 1);
         cls = 'class SkipIter implements Iterator<Integer> {\n  private int[] a; private int i = 0;\n  SkipIter(int[] a) { this.a = a; }\n  public boolean hasNext() {\n    while (i < a.length && a[i] % ' + m + ' != ' + rr + ') i++;\n    return i < a.length;\n  }\n  public Integer next() { hasNext(); int v = a[i]; i++; return v; }\n}';
@@ -1200,8 +1201,8 @@
       // require a tie in the primary key so stability/secondary key matters (for non-name comparators)
       if (!cs.includes('P::name)') && !cs.includes('P::name).reversed') && new Set(sorted.map(x => cf(x, sorted[0]))).size === n) return null;
       const out = sorted.map(x => x.name);
-      const decl = 'record P(String name, int age, int score) {}';
-      const body = 'List<P> L = new ArrayList<>(List.of(' + recs.map(x => 'new P("' + x.name + '", ' + x.age + ', ' + x.score + ')').join(',\n    ') + '));\nL.sort(' + cs + ');\nString s = "";\nfor (P p : L) s += p.name() + " ";\nSystem.out.println(s.trim());';
+      const decl = 'class P {\n  private String name; private int age, score;\n  P(String n, int a, int s) { name = n; age = a; score = s; }\n  String name() { return name; }\n  int age() { return age; }\n  int score() { return score; }\n}';
+      const body = 'List<P> L = new ArrayList<>(Arrays.asList(' + recs.map(x => 'new P("' + x.name + '", ' + x.age + ', ' + x.score + ')').join(',\n    ') + '));\nL.sort(' + cs + ');\nString s = "";\nfor (P p : L) s += p.name() + " ";\nSystem.out.println(s.trim());';
       return Q({ kind: 'text', answer: [out.join(' '), out.join(','), out.join(', ')],
         prompt: P('List.sort is stable. What does this print? (names separated by spaces)') + code(decl + '\n\n// in main:\n' + body),
         hint: '.reversed() reverses the WHOLE comparator built so far, including earlier thenComparing tie-breakers. Ties not broken keep their original order.',
@@ -1457,7 +1458,7 @@
     { s: 'for (int x : list) total += x;', needs: 'list', cost: { 'ArrayList': '1', 'LinkedList': '1' }, why: { ArrayList: 'iteration is Θ(1) per item', LinkedList: 'an iterator walks node to node: Θ(1) per item' } },
     { s: 'for (int i = 0; i < n; i++) if (set.contains(i)) total++;', needs: 'set', cost: { 'TreeSet': 'log', 'HashSet': '1' }, why: { TreeSet: 'contains is Θ(log n)', HashSet: 'contains is Θ(1) average' } },
     { s: 'while (!pq.isEmpty()) total += pq.poll();', needs: 'pq', cost: { 'PriorityQueue': 'log' }, why: { PriorityQueue: 'each poll sinks: Θ(log n), n polls' } },
-    { s: 'Collections.sort(list);', needs: 'list', cost: { 'ArrayList': 'log', 'LinkedList': 'log' }, why: { ArrayList: 'Collections.sort is a merge sort (TimSort): Θ(n log n) comparisons for n items', LinkedList: 'Collections.sort copies to an array and merge-sorts it: Θ(n log n)' } },
+    { s: 'Collections.shuffle(list);\nCollections.sort(list);', needs: 'list', cost: { 'ArrayList': 'log', 'LinkedList': 'log' }, why: { ArrayList: 'shuffle is Θ(n); Collections.sort is a merge sort (TimSort): Θ(n log n) comparisons for n items in random order', LinkedList: 'shuffle is Θ(n) (it copies to an array); Collections.sort copies to an array and merge-sorts it: Θ(n log n) for items in random order' } },
     { s: 'for (int x : set) for (int y : set) if (x < y) total++;', needs: 'set', cost: { 'TreeSet': 'n', 'HashSet': 'n' }, why: { TreeSet: 'the nested for-each loops visit all n·n ordered pairs: Θ(n²)', HashSet: 'the nested for-each loops visit all n·n ordered pairs: Θ(n²)' } },
     { s: 'for (int x : pq) for (int y : pq) if (x < y) total++;', needs: 'pq', cost: { 'PriorityQueue': 'n' }, why: { PriorityQueue: 'the nested for-each loops visit all n·n pairs (iteration order does not matter): Θ(n²)' } },
   ];
@@ -1827,7 +1828,7 @@
       return Q({ kind: 'list', answer: [btHeight(bt)].concat(bt.k, [bt3nodes(bt)]),
         prompt: P('Here is an LLRB written as key(left, right), with * marking a node whose link from its parent is red: <code>' + llrbStr(t) + '</code>.') +
           P('Convert it to the corresponding 2-3 tree. Give: the 2-3 tree’s height (single node = 0), the keys of its root, and the number of 3-nodes; comma-separated.'),
-        hint: 'Merge every red node into its parent; the 2-3 height equals the number of black links on any root-to-null path minus one.',
+        hint: 'Merge every red node into its parent; the 2-3 height equals the number of BLACK links on any root-to-leaf path (red links live inside a 2-3 node).',
         solution: P('Merging red children into parents gives ' + btStr(bt) + ' (children of the root: ' + lv1 + '). Height ' + btHeight(bt) + ', root keys ' + bt.k.join(' ') + ', ' + bt3nodes(bt) + ' three-nodes.'),
         _chk: { keys } });
     });
@@ -1933,9 +1934,9 @@
     for (const x of stream) { H.add(x); let msg = 'add ' + x; if (H.size() > k) msg += ', removeMin → ' + H.removeMin(); steps.push(msg + ' → ' + fmtArr(H.a.slice(1))); }
     const kth = H.a[1];
     return Q({ kind: 'list', answer: H.a.slice(1).concat([kth]),
-      prompt: P('To track the ' + k + ' largest items of a stream, we keep a min-heap (root at index 1): for each item, add it; if the heap now has more than ' + k + ' items, removeMin. Stream: ' + stream.join(', ') + '. Give the final heap array (index 1 on), followed by the value that the root represents (the ' + k + '-th largest).'),
+      prompt: P('To track the ' + k + ' largest items of a stream, we keep a min-heap (root at index 1): for each item, add it; if the heap now has more than ' + k + ' items, removeMin. Stream: ' + stream.join(', ') + '. Give the final heap array (index 1 on), followed by the value that the root represents (the ' + (k === 3 ? '3rd' : k + 'th') + ' largest).'),
       hint: 'The min-heap root is the smallest of the current top-k, i.e. the k-th largest so far: it is the one evicted when something bigger arrives.',
-      solution: P(steps.join('<br>')) + P('Root = ' + kth + ' = the ' + k + '-th largest. Cost Θ(N log k) instead of Θ(N log N) for sorting.'), _chk: { k, stream } });
+      solution: P(steps.join('<br>')) + P('Root = ' + kth + ' = the ' + (k === 3 ? '3rd' : k + 'th') + ' largest. Cost Θ(N log k) instead of Θ(N log N) for sorting.'), _chk: { k, stream } });
   } });
   // traversals on random binary trees
   function randTreeLetters(r) {
@@ -2168,7 +2169,9 @@
       ];
       const [op, mat, lst] = r.pick(ops); const rep = r.pick(['adjacency matrix', 'adjacency list']);
       const correct = rep === 'adjacency matrix' ? mat : lst;
-      const m = mcq(r, correct, ['Θ(1)', 'Θ(V)', 'Θ(E)', 'Θ(V + E)', 'Θ(V²)', 'Θ(deg u)', 'Θ(deg v)', 'Θ(V·E)'], null, 5);
+      // a degree-based answer is also bounded by Θ(V) / Θ(E) in the worst case, and deg u vs deg v is a matter of which list is scanned: keep those out of the distractors
+      const isDeg = /deg/.test(correct);
+      const m = mcq(r, correct, ['Θ(1)', 'Θ(V)', 'Θ(E)', 'Θ(V + E)', 'Θ(V²)', 'Θ(deg u)', 'Θ(deg v)', 'Θ(V·E)'].filter(x => !isDeg || !/deg|^Θ\((V|E)\)$/.test(x)), null, 5);
       const RWHY = {
         'check whether u–v is an edge': ['read the single entry adj[u][v]', 'scan u’s list, which has deg u entries'],
         'iterate over the neighbors of v': ['scan the whole row v, all V entries, even the zeros', 'walk v’s list: exactly deg v entries'],
@@ -2177,7 +2180,7 @@
         'add an edge': ['set one or two entries', 'prepend to one or two lists'],
         'iterate over all edges': ['every one of the V² entries must be checked', 'walk every list: V headers plus 2E entries'],
       }[op];
-      return Q({ kind: 'mc', choices: m.choices, answer: m.answer, prompt: P('Using an ' + rep + ', what is the cost to ' + op + '? (worst case, V vertices, E edges)'),
+      return Q({ kind: 'mc', choices: m.choices, answer: m.answer, prompt: P('Using an ' + rep + ', what is the cost to ' + op + '? (V vertices, E edges; choose the tightest bound, which may be in terms of a vertex’s degree)'),
         hint: 'A matrix row has V entries no matter how many neighbors; a list holds just the neighbors.', solution: P('Adjacency matrix: ' + RWHY[0] + ' → ' + mat + '. Adjacency list: ' + RWHY[1] + ' → ' + lst + '. For the ' + rep + ': <b>' + correct + '</b>.') });
     }
     const V = r.int(2, 60) * 100, E = r.pick([2 * V, 5 * V, Math.floor(V * V / 10)]);
@@ -2553,10 +2556,10 @@
   } });
   B11.push({ id: 'B-11-hash-valid-good', type: B11T[2], make(r) {
     const opts = [
-      ['return 31 * x + y;', true, 'uses only x and y, which equals compares, and spreads keys well'], ['return 0;', true, 'valid (equal objects get equal codes) but terrible: one bucket'],
-      ['return x;', true, 'valid: depends only on fields equals uses'], ['return x + y + z;', false, 'uses z, which equals ignores: equal objects may hash differently'],
+      ['return 31 * x + y;', true, 'uses only x and y, which equals compares, and spreads keys well'], ['return 0;', true, 'equal objects get equal codes, but it is terrible: everything lands in one bucket'],
+      ['return x;', true, 'depends only on a field that equals compares'], ['return x + y + z;', false, 'uses z, which equals ignores: equal objects may hash differently'],
       ['return (int) (Math.random() * 100);', false, 'not deterministic'], ['return System.identityHashCode(this);', false, 'equal but distinct objects get different codes'],
-      ['return Objects.hash(x, y);', true, 'hashes exactly the fields equals compares'], ['return x * y;', true, 'valid (but (2,3) and (3,2) collide)'], ['return y - x;', true, 'uses only x and y, which equals compares (pairs with equal y − x collide, but that is allowed)'],
+      ['return Objects.hash(x, y);', true, 'hashes exactly the fields equals compares'], ['return x * y;', true, 'uses only x and y ((2,3) and (3,2) collide, but that is allowed)'], ['return y - x;', true, 'uses only x and y, which equals compares (pairs with equal y − x collide, but that is allowed)'],
       ['return name.length() + x;', false, 'uses name, which equals ignores'],
     ];
     const pick = r.sample(opts, 5);
@@ -2582,7 +2585,7 @@
       const readd = r.bool(); let c3 = null;
       if (readd) { if (!contains(key)) set.push({ ref: key, h: lh(key) }); }
       const out = [String(c1), String(c2), String(set.length)];
-      const body = 'List<Integer> key = new ArrayList<>(List.of(' + L0.join(', ') + '));\nSet<List<Integer>> s = new HashSet<>();\ns.add(key);\n' + mline + '\nboolean c1 = s.contains(key);\nboolean c2 = s.contains(List.of(' + L0.join(', ') + '));\n' + (readd ? 's.add(key);\n' : '') + 'System.out.println(c1 + " " + c2 + " " + s.size());';
+      const body = 'List<Integer> key = new ArrayList<>(Arrays.asList(' + L0.join(', ') + '));\nSet<List<Integer>> s = new HashSet<>();\ns.add(key);\n' + mline + '\nboolean c1 = s.contains(key);\nboolean c2 = s.contains(Arrays.asList(' + L0.join(', ') + '));\n' + (readd ? 's.add(key);\n' : '') + 'System.out.println(c1 + " " + c2 + " " + s.size());';
       return Q({ kind: 'text', answer: [out.join(' '), out.join(','), out.join(', ')],
         prompt: P('List.hashCode and equals depend on the contents (hash = 31·hash + element, starting from 1). What does this print? (three values separated by spaces)') + code(body),
         hint: 'The set filed key under the hash it had when added. A lookup only succeeds if the probe’s hash matches that stored hash AND equals holds.',
@@ -2622,7 +2625,8 @@
       const [req, k, why] = r.pick(pool.filter(x => x[1] === kw));
       const noun = r.pick(NOUNS), N = r.pick(['10⁵', '10⁶', '10⁷']);
       const words = req.includes('string') || req.includes('prefix');
-      const m = mcq(r, DS_CHOICES[k], Object.values(DS_CHOICES), null, 5);
+      const clash = { alist: ['deque'], deque: ['alist', 'llist'] }[k] || []; // a circular-array deque also has Θ(1) get(i)/addLast; a doubly linked list also does Θ(1) at both ends
+      const m = mcq(r, DS_CHOICES[k], Object.keys(DS_CHOICES).filter(x => !clash.includes(x)).map(x => DS_CHOICES[x]), null, 5);
       return Q({ kind: 'mc', choices: m.choices, answer: m.answer,
         prompt: P('You store about ' + N + ' ' + (words ? 'strings (' + noun + ')' : noun) + ' and must support: ' + req + '. Which structure fits best?'),
         hint: 'Match each required operation to the structure that makes it cheap; “order” rules out hashing, “min/max repeatedly” suggests a heap.',
@@ -2718,7 +2722,7 @@
       ['keysWithPrefix of a length-L prefix on a trie, when the prefix matches exactly one key of length L', 'Θ(L)', 'walk ' + L + ' characters, then collect a subtree that is a single node'],
       ['contains on a balanced BST of strings (count NODES visited, worst case)', 'Θ(log N)', 'one node per level of a tree of height Θ(log N); node visits do not depend on string length'],
       ['contains on an unsorted list of N strings that all share the query’s first L − 1 characters (count character comparisons, worst case)', 'Θ(N L)', 'each of the N equals calls must read ~L characters before finding the difference'],
-      ['contains on a hash table where every string has the same hashCode (count calls to equals, worst case)', 'Θ(N)', 'all N strings sit in one bucket, and the scan may compare against every one'],
+      ['contains on a separate-chaining hash table (linked-list buckets) where every string has the same hashCode (count calls to equals, worst case)', 'Θ(N)', 'all N strings sit in one bucket, and the scan may compare against every one'],
     ];
     const want = r.pick(Array.from(new Set(cases.map(c => c[1])))); // answer class first, uniformly
     const [d, th, why] = r.pick(cases.filter(c => c[1] === want));
@@ -2850,7 +2854,7 @@
       const stableOut = items.slice().sort((x, y) => x.k - y.k).map(x => x.k + x.t);
       if (X !== 'insertion' && out.join() === stableOut.join()) return null;
       return Q({ kind: 'text', answer: [out.join(' '), out.join(','), out.join(', ')],
-        prompt: P('Sort these items by number only (letters are just tags showing the original order) using ' + SORT_LABEL[X].replace(' (in-place max-heap)', ' (0-indexed in-place max-heap, sinking with the larger child; a child must be strictly larger to swap)') + ': ' + items.map(x => x.k + x.t).join(' ') + '. Give the final order (e.g. <code>1b 1e 2a …</code>).'),
+        prompt: P('Sort these items by number only (letters are just tags showing the original order) using ' + (X === 'selection' ? 'Selection sort (each pass swaps the FIRST minimum of the unsorted part into place)' : SORT_LABEL[X].replace(' (in-place max-heap)', ' (0-indexed in-place max-heap, sinking with the larger child, the LEFT child if both children are equal; a child must be strictly larger to swap)')) + ': ' + items.map(x => x.k + x.t).join(' ') + '. Give the final order (e.g. <code>1b 1e 2a …</code>).'),
         hint: 'Simulate exactly, comparing only the numbers. Unstable sorts may reorder equal numbers.',
         solution: P('Final: <b>' + out.join(' ') + '</b>. ' + (out.join() === stableOut.join() ? 'Equal keys kept their input order (' + (X === 'insertion' ? 'insertion sort is stable' : 'by luck here') + ').' : 'Compare with the stable result ' + stableOut.join(' ') + ': equal keys were reordered, so this sort is not stable.')), _chk: { items, X } });
     });
@@ -2951,7 +2955,7 @@
       steps.push('pivot ' + p + ': smaller ' + fmtArr(L) + ', larger ' + fmtArr(Gr) + ', want index ' + kk);
       if (kk < L.length) cur = L; else if (kk < L.length + E.length) { var ans = p; break; } else { kk -= L.length + E.length; cur = Gr; } }
     return Q({ kind: 'list', answer: [ans, parts],
-      prompt: P('Quickselect for index ' + k + ' (0-based, i.e. the ' + (k + 1) + '-th smallest) of ' + fmtArr(a) + ', using the simple 3-way partition with the leftmost item as pivot and recursing only into the side containing the wanted index. Give the answer and the number of partition calls made.'),
+      prompt: P('Quickselect for index ' + k + ' (0-based, i.e. the ' + (k + 1) + (['th','st','nd','rd'][(k + 1) % 100 > 10 && (k + 1) % 100 < 14 ? 0 : Math.min((k + 1) % 10, 4) % 4] || 'th') + ' smallest) of ' + fmtArr(a) + ', using the simple 3-way partition with the leftmost item as pivot and recursing only into the side containing the wanted index. Give the answer and the number of partition calls made.'),
       hint: 'After a partition, the pivot is at its sorted index; compare with the wanted index and go to one side only.',
       solution: P(steps.join('<br>')) + P('Answer ' + ans + ' after ' + parts + ' partitions. Expected Θ(n) total; worst case Θ(n²) (e.g. sorted input with leftmost pivot).'), _chk: { a, k } });
   } });
@@ -3236,7 +3240,7 @@
       const m = multi(tests);
       return Q({ kind: 'multi', choices: m.choices, answer: m.answer,
         prompt: P('A student’s ArrayDeque follows this convention: ' + DEQUE_CONV + ' Every method is correct except get:') + code('public T get(int i) {\n  return items[(nextFirst + i) % items.length];\n}') +
-          P('Each deque starts empty with nextFirst = ' + nf0 + '. Which of these JUnit tests <b>fail</b>? (removeFirst and size are implemented correctly.)'),
+          P('Each deque starts empty with nextFirst = ' + nf0 + ', nextLast = ' + ((nf0 + 1) % 8) + '. Which of these JUnit tests <b>fail</b>? (removeFirst and size are implemented correctly.)'),
         hint: 'The buggy get reads one slot to the LEFT of the right one. Only tests that call get can fail; such a test fails unless that slot happens to hold the same value.',
         solution: P('get(i) should read (nextFirst + 1 + i) mod cap. The buggy version reads index nextFirst + i, i.e. the previous logical item (or the empty slot at nextFirst when i = 0). A good test suite must call get, not just size/removeFirst.') +
           P(tests.map(x => (x.ok ? 'FAILS: ' : 'passes: ') + x.t).join('<br>')),
@@ -3345,7 +3349,7 @@
       return Q({ kind: 'list', answer: ans,
         prompt: P('What does this print? (all printed numbers in order, comma-separated)') + code(cls + '\n\n// in main:\n' + body),
         hint: 'for (int x : g) calls g.iterator() once, then hasNext()/next() repeatedly; break leaves the loop immediately. Null slots are skipped.',
-        solution: P('The iterator walks indices ' + (rev ? 'from size − 1 down' : 'from 0 up') + ' in steps of ' + step + ', skipping cleared (null) slots. It yields ' + sim.join(', ') + '; the loop stops at the first value &gt; ' + stop + '. Printed: <b>' + ans.join(' ') + '</b>.'),
+        solution: P('The iterator walks indices ' + (rev ? 'from size − 1 down' : 'from 0 up') + ' in steps of ' + step + ', skipping cleared (null) slots, so it would yield ' + sim.join(', ') + '. ' + (pr.length < sim.length ? 'The loop breaks at ' + sim[pr.length] + ' (the first value &gt; ' + stop + '), so only ' + pr.join(', ') + ' are printed and added (total ' + tt + ').' : 'No value is &gt; ' + stop + ', so all of them are printed and added (total ' + tt + ').') + ' Printed: <b>' + ans.join(' ') + '</b>.'),
         _java: { src: ITER_IMPORT + javaProg(body, '', cls + '\n'), expect: { kind: 'out', out: pr.join(' ') + ' ' + tt } } });
     });
   } });
@@ -3394,9 +3398,9 @@
     for (const x of stream) { H.add(-x); let msg = 'add ' + x; if (H.size() > k) msg += ', removeMax → ' + -H.removeMin(); steps.push(msg + ' → ' + fmtArr(H.a.slice(1).map(v => -v))); }
     const arr = H.a.slice(1).map(v => -v);
     return Q({ kind: 'list', answer: arr.concat([arr[0]]),
-      prompt: P('To track the ' + k + ' <b>smallest</b> items of a stream, keep a <b>max-heap</b> (root at index 1, swim/sink as usual but with larger items on top): add each item, and if the heap has more than ' + k + ' items, removeMax. Stream: ' + stream.join(', ') + '. Give the final heap array (index 1 on), followed by the root value (the ' + k + '-th smallest).'),
+      prompt: P('To track the ' + k + ' <b>smallest</b> items of a stream, keep a <b>max-heap</b> (root at index 1, swim/sink as usual but with larger items on top): add each item, and if the heap has more than ' + k + ' items, removeMax. Stream: ' + stream.join(', ') + '. Give the final heap array (index 1 on), followed by the root value (the ' + (k === 3 ? '3rd' : k + 'th') + ' smallest).'),
       hint: 'Mirror image of top-k with a min-heap: the max-heap root is the largest of the k smallest so far.',
-      solution: P(steps.join('<br>')) + P('Root ' + arr[0] + ' = the ' + k + '-th smallest.'), _chk: { k, stream } });
+      solution: P(steps.join('<br>')) + P('Root ' + arr[0] + ' = the ' + (k === 3 ? '3rd' : k + 'th') + ' smallest.'), _chk: { k, stream } });
   } });
 
   // B-11: mutating a Pt key with a field-based hashCode
@@ -3920,7 +3924,7 @@
         overload: 'equals(Pt) is an OVERLOAD, not an override. It runs only when the compiler sees an argument of static type Pt; collections and calls with a static Object argument use Object.equals (identity).',
         mutate: 'p was filed in the HashSet under hash 31·' + a + ' + ' + b + ' = ' + (31 * a + b) + '; after p.x changes, p hashes to ' + (31 * p.x + b) + ' and lookups no longer find it (and q no longer equals p).' }[variant];
       return Q({ kind: 'text', answer: [vals.join(' '), vals.join(','), vals.join(', ')],
-        prompt: P('What does this print? (5 values separated by spaces)') + code(cls + '\n// in main:\n' + body),
+        prompt: P('What does this print? (5 values separated by spaces)' + (variant === 'nohash' ? ' Assume objects without a hashCode override get distinct identity hash codes.' : '')) + code(cls + '\n// in main:\n' + body),
         hint: 'HashSet: hashCode first, then equals(Object). ArrayList.contains: equals(Object). Which equals runs depends on the STATIC type of the argument.',
         solution: P(expl) + P(pick.map(x => '<code>' + esc(x[0]) + '</code> → ' + x[1]).join('<br>') + '<br>(set.size() = ' + set.length + ' after adding p and q.)') + P('Output: <b>' + vals.join(' ') + '</b>'),
         _java: { src: ITER_IMPORT + javaProg(body, '', cls), expect: { kind: 'out', out: vals.join(' ') } } });
@@ -4392,11 +4396,12 @@
       if (bad && A.dist[goal] === D.dist[goal] && r.float() < 0.5) return null;
       const ans = A.order.concat([A.dist[goal], D.dist[goal]]);
       const adm = range(0, V).every(v => td[v] === Infinity || h[v] <= td[v]);
+      const cons = h[goal] === 0 && edges.every(([u, w, c]) => h[u] <= c + h[w]);
       return Q({ kind: 'list', answer: ans,
         prompt: P('Weighted digraph on 0…' + (V - 1) + ': ' + wEdgeStr(edges) + '. Heuristic h: ' + h.map((x, v) => 'h(' + v + ') = ' + x).join(', ') + '.') +
           P('Run A* from 0 to ' + goal + ' (PQ priority distTo + h, ties → smaller vertex; stop when ' + goal + ' is removed; vertices already removed are never updated again). Give the removal order, then distTo[' + goal + '] when A* stops, then the true shortest distance from 0 to ' + goal + '.'),
         hint: 'Priority = distTo(v) + h(v). If h overestimates somewhere (not admissible), A* can remove the goal with a distance that is too large.',
-        solution: P(dijkTrace(V, edges, 0, v => h[v], goal)) + P('A* returns ' + A.dist[goal] + '; the true shortest distance (plain Dijkstra) is ' + D.dist[goal] + '. The heuristic is ' + (adm ? 'admissible (never above the true distance), so A* is guaranteed correct here.' : 'NOT admissible (some h(v) exceeds the true distance from v to the goal), so the answer is not guaranteed to be optimal.')) +
+        solution: P(dijkTrace(V, edges, 0, v => h[v], goal)) + P('A* returns ' + A.dist[goal] + '; the true shortest distance (plain Dijkstra) is ' + D.dist[goal] + '. The heuristic is ' + (adm && cons ? 'consistent (h(u) ≤ w(u, v) + h(v) on every edge, hence admissible), so this A* (vertices finalized when removed) is guaranteed correct.' : adm ? 'admissible (never above the true distance) but NOT consistent (some edge has h(u) &gt; w(u, v) + h(v)); A* that finalizes vertices when removed is only guaranteed correct for consistent heuristics, so the answer is not guaranteed in general' + (A.dist[goal] === D.dist[goal] ? ' (here it happens to be optimal).' : ' (and here it is too large).') : 'NOT admissible (some h(v) exceeds the true distance from v to the goal), so the answer is not guaranteed to be optimal.')) +
           P('Answer: <b>' + ans.join(', ') + '</b>'),
         _chk: { V, edges, goal, h } });
     });
@@ -4496,7 +4501,7 @@
     { ans: 'Hash table (HashMap / HashSet)', why: 'expected Θ(1) insert and lookup when the hash code spreads keys and the table resizes to keep N/M bounded; it does not need (or provide) any ordering.',
       ss: [(N, x) => 'Check whether each incoming ' + x.replace(/s$/, '') + ' was seen before, in expected Θ(1) per check; order never matters.', (N, x) => 'Count how often each of ' + N + ' ' + x + ' appears in a stream, with expected constant time per update.'] },
     { ans: 'Binary heap (priority queue)', why: 'insert and removeMin are Θ(log N) and peek is Θ(1); a heap is the standard structure for “repeatedly take the smallest/most urgent”.',
-      ss: [(N, x) => 'Repeatedly remove the ' + x.replace(/s$/, '') + ' with the smallest priority while new ones keep arriving; Θ(log N) per operation, Θ(1) to look at the smallest.', (N, x) => 'Keep the k largest of a stream of ' + x + ' using Θ(k) memory and Θ(log k) per item.'] },
+      ss: [(N, x) => 'Repeatedly remove the ' + x.replace(/s$/, '') + ' with the smallest priority while new ones keep arriving; Θ(log N) per operation, Θ(1) to look at the smallest.', (N, x) => 'Keep the k largest of a stream of ' + x + ' using Θ(k) memory, Θ(log k) per item, and Θ(1) to look up the smallest of the k kept.'] },
     { ans: 'Trie', why: 'operations take time proportional to the length of the query string, independent of how many keys are stored, and all keys with a prefix sit in one subtree.',
       ss: [(N, x) => 'Given a prefix of length L, count the stored ' + x + ' (strings) that start with it, in Θ(L) time independent of N = ' + N + '.', (N, x) => 'Autocomplete over ' + N + ' ' + x + ' (strings): find the stored key that is the longest prefix of a query string, in time proportional to the query’s length.'] },
     { ans: 'Weighted quick-union with path compression', why: 'connect and isConnected run in nearly constant amortized time (inverse Ackermann), which is exactly the “merge groups / same group?” workload.',
@@ -4512,7 +4517,8 @@
     const k = r.int(0, DS_DESIGN.length - 1), D = DS_DESIGN[k];
     const x = r.pick(['usernames', 'flight IDs', 'student IDs', 'URLs', 'product codes', 'words']), N = r.pick(['N', '10⁶', 'N = 50,000']);
     const sc = r.pick(D.ss)(N, x);
-    const m = mcq(r, D.ans, DS_DESIGN.filter((_, i) => i !== k).map(d => d.ans), null, 5);
+    const clash = { 'Resizing array list (ArrayList)': ['Deque (circular array or doubly linked list)'], 'Deque (circular array or doubly linked list)': ['Resizing array list (ArrayList)'] }[D.ans] || []; // a circular-array deque also has Θ(1) get(i) and amortized Θ(1) append
+    const m = mcq(r, D.ans, DS_DESIGN.filter((d, i) => i !== k && !clash.includes(d.ans)).map(d => d.ans), null, 5);
     return Q({ kind: 'mc', choices: m.choices, answer: m.answer,
       prompt: P('Which data structure best meets ALL of these requirements?') + P(sc),
       hint: 'Match each runtime bound to a structure: ordered queries → search tree; expected Θ(1) unordered → hashing; repeated min → heap; prefixes → trie; group merging → disjoint sets.',
@@ -4602,7 +4608,7 @@
       const n = r.int(8, 10); const a = distinctInts(r, n, 1, 60); const st = SORT_STATES.mergesort(a);
       const k = r.int(3, st.length - 2); if (st[k - 1].join() === st[k - 2].join()) return null;
       return Q({ kind: 'list', answer: st[k - 1].slice(),
-        prompt: P('Top-down mergesort on ' + fmtArr(a) + ': sort(lo, hi) with mid = (lo + hi) / 2 sorts a[lo..mid], then a[mid+1..hi], then merges them back into a. Give the array right after the <b>' + k + 'th merge</b> completes (counting every merge, including merges of two single items).'),
+        prompt: P('Top-down mergesort on ' + fmtArr(a) + ': sort(lo, hi) with mid = (lo + hi) / 2 sorts a[lo..mid], then a[mid+1..hi], then merges them back into a. Give the array right after the <b>' + k + (k === 1 ? 'st' : k === 2 ? 'nd' : k === 3 ? 'rd' : 'th') + ' merge</b> completes (counting every merge, including merges of two single items).'),
         hint: 'The merges happen in recursion (postorder) order: the whole left half is finished before any merge in the right half.',
         solution: P(st.slice(0, k).map((s, i) => 'merge ' + (i + 1) + ': ' + fmtArr(s)).join('<br>')) + P('Answer: <b>' + fmtArr(st[k - 1]) + '</b>'),
         _chk: { a, k } });
@@ -4775,7 +4781,7 @@
           P('Give: the total number of bits of the Huffman-encoded message, the number of bits with the shortest fixed-length code (same number of bits for every symbol), and the average Huffman bits per symbol as an exact fraction.'),
         hint: 'Total = Σ count × code length. A fixed-length code for ' + S.k + ' symbols needs ⌈log₂ ' + S.k + '⌉ bits each.',
         solution: P('Merges: ' + S.h.merges.join('; ') + '.') + P('Code lengths: ' + S.syms.map(s => s + ' ' + S.h.codes[s].length).join(', ') + '. Total = ' + S.syms.map((s, i) => S.freqs[i] + '·' + S.h.codes[s].length).join(' + ') + ' = ' + tot + '.') +
-          P('Fixed length: ' + N + ' symbols × ' + fixedL + ' bits = ' + fixed + '. Average = ' + tot + '/' + N + ' = ' + avg + ' bits per symbol.') + P('Answer: <b>' + tot + ', ' + fixed + ', ' + avg + '</b>'),
+          P('Fixed length: ' + N + ' symbols × ' + fixedL + ' bits = ' + fixed + '. Average = ' + tot + '/' + N + (avg !== tot + '/' + N ? ' = ' + avg : '') + ' bits per symbol.') + P('Answer: <b>' + tot + ', ' + fixed + ', ' + avg + '</b>'),
         _chk: { freqs: S.freqs, syms: S.syms } });
     });
   } }));

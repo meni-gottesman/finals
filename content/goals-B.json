@@ -271,7 +271,7 @@
     "<code>if (L.first == x) return removeAll(L.rest, x); if (L == null) return null; L.rest = removeAll(L.rest, x); return L;</code>"
    ],
    "answer": 0,
-   "why": "Option A trusts the recursive result in both branches. B returns L.rest instead of the recursive result, so on [5 5 1] it returns [5 1]. C skips only one x (gives [5 1]) and throws NullPointerException on [1 5] when L becomes null. D reads L.first before the null check, so it throws on the empty list (and at the end of every list)."
+   "why": "The correct version returns the recursive result when L.first == x and otherwise sets L.rest = removeAll(L.rest, x): it trusts the recursive result in both branches. The version that returns L.rest throws the recursive result away, so on [5 5 1] it returns [5 1]. The version with L = L.rest skips only one x (gives [5 1]) and throws NullPointerException on [1 5] when L becomes null. The version that reads L.first before the null check throws on the empty list (and at the end of every list)."
   }
  ],
  "B-2": [
@@ -370,7 +370,7 @@
     "addFirst(1); addFirst(2); removeFirst(); addLast(3)"
    ],
    "answer": 2,
-   "why": "Only C empties the list (two removes after two adds) and then calls addLast, whose loop dereferences p = first = null. A sentinel would give every node a non-null predecessor, removing the special case."
+   "why": "Only addFirst(1); addFirst(2); removeFirst(); removeFirst(); addLast(3) empties the list (two removes after two adds) and then calls addLast, whose loop dereferences p = first = null. A sentinel would give every node a non-null predecessor, removing the special case."
   },
   {
    "sec": 1,
@@ -518,7 +518,7 @@
     3,
     5
    ],
-   "why": "Trigger: get, which resize also uses. T1, T2 never call get. T3 reads the empty slot at nextFirst. In T4/T5 the 9th add resizes with the shifted get: a[i] = items[(3 + i) mod 8] copies 8 7…: index 0 gets item 8 and items 1…7 land at 1…7. removeLast reads index nextLast − 1 = 8, where 9 was written after the resize, so T4 passes; removeFirst reads index 0 = 8, so T5 fails."
+   "why": "Trigger: get, which resize also uses. T1, T2 never call get. T3 reads the empty slot at nextFirst. In T4/T5 the 9th add resizes with the shifted get: a[i] = items[(3 + i) mod 8] builds [8, 1, 2, 3, 4, 5, 6, 7]: index 0 gets item 8 and items 1…7 land at 1…7. removeLast reads index nextLast − 1 = 8, where 9 was written after the resize, so T4 passes; removeFirst reads index 0 = 8, so T5 fails."
   },
   {
    "sec": 5,
@@ -536,9 +536,9 @@
    "block": 1,
    "type": "Definition: is-a (subtype polymorphism)",
    "kind": "num",
-   "prompt": "Shape is an interface and <code>class Sq implements Shape</code>. Which numbered line is the FIRST compile error?<br><code>/*1*/ Shape s = new Sq();<br>/*2*/ Shape[] arr = new Sq[3];<br>/*3*/ Object o = arr;<br>/*4*/ Sq q = s;<br>/*5*/ arr[0] = s;</code>",
+   "prompt": "Shape is an interface and <code>class Sq implements Shape</code>. Which numbered line is the FIRST compile error?<br><code>/*1*/ Shape s = new Sq();<br>/*2*/ Sq t = new Sq();<br>/*3*/ Object o = t;<br>/*4*/ Sq q = s;<br>/*5*/ s = t;</code>",
    "answer": 4,
-   "why": "is-a goes one way: a Sq is a Shape, so lines 1–3 are upward assignments (a Sq[] is also a Shape[] and an Object). Line 4 assigns a Shape to a Sq variable without a cast: not every Shape is a Sq. (Line 5 would compile.)"
+   "why": "is-a goes one way: a Sq is a Shape (and every object is an Object), so lines 1–3 are fine. Line 4 assigns a Shape to a Sq variable without a cast: not every Shape is a Sq. (Line 5, Sq into Shape, would compile.)"
   },
   {
    "sec": 0,
@@ -591,7 +591,7 @@
     "<code>class Sub extends Base { Sub() { v = 3; super(3); } }</code>"
    ],
    "answer": 2,
-   "why": "A and B get an inserted super() (B via the default constructor), but Base has no no-argument constructor. D puts super(…) after another statement; it must be first. C chains this(5) → super(10), which exists."
+   "why": "The empty Sub and the Sub whose constructor only prints both get an inserted super() (the empty one via its default constructor), but Base has no no-argument constructor. The version with <code>v = 3; super(3);</code> puts super(…) after another statement; it must be first. The version with <code>this(5)</code> chains this(5) → super(10), which exists."
   },
   {
    "sec": 1,
@@ -640,7 +640,7 @@
     "<code>Object o = \"hi\"; int n = (String) o.length();</code>"
    ],
    "answer": 1,
-   "why": "The compiler only knows static types. o's static type is Object (no length()); the cast in B makes that one expression a String. (Object) \"hi\" has static type Object, which cannot go into a String. In E the cast binds after o.length(), which is looked up on Object."
+   "why": "The compiler only knows static types. o's static type is Object (no length()); the cast in <code>((String) o).length()</code> makes that one expression a String. <code>(Object) \"hi\"</code> has static type Object, which cannot go into a String (nor can o without a cast). In <code>(String) o.length()</code> the cast binds after o.length(), which is looked up on Object."
   },
   {
    "sec": 2,
@@ -721,7 +721,7 @@
     "<code>Object o = a; Dog d3 = (Dog) o;</code>"
    ],
    "answer": 1,
-   "why": "Compile time: the cast type must be related to the static type. Cat vs Animal is related, so B compiles; at runtime the object is a Dog → ClassCastException. Cat vs Dog and String vs Animal are unrelated classes → compile errors. A and E succeed."
+   "why": "Compile time: the cast type must be related to the static type. Cat vs Animal is related, so <code>(Cat) a</code> compiles; at runtime the object is a Dog → ClassCastException. Cat vs Dog and String vs Animal are unrelated classes → compile errors. <code>(Dog) a</code> and <code>(Dog) o</code> succeed (the object is a Dog)."
   },
   {
    "sec": 4,
@@ -760,6 +760,21 @@
     "17 21 15"
    ],
    "why": "compose(f, g)(2) = f(g(2)) = f(6) = 17 (inner runs first). compose(g, f)(x) = 3x + 3, applied twice: 3(3x + 3) + 3 = 9x + 12 → 21. h reads box[0] when CALLED, after it became 10 → 15."
+  },
+  {
+   "sec": 0,
+   "block": 4,
+   "type": "Rule: Interface rules",
+   "kind": "mc",
+   "prompt": "Which of these compiles?",
+   "choices": [
+    "<code>interface I { void m(); } interface J { void n(); }<br>class C implements I, J { public void m() { } public void n() { } }</code>",
+    "<code>class A { } class B { }<br>class C extends A, B { }</code>",
+    "<code>interface I { void m(); }<br>class C implements I { void m() { } }</code>",
+    "<code>interface I { void m(); }<br>class C { I f() { return new I(); } }</code>"
+   ],
+   "answer": 0,
+   "why": "A class may implement any number of interfaces but extend only one class (extends A, B is a syntax error). Interface methods are implicitly public, so implementing m() without <code>public</code> gives weaker access → compile error. An interface cannot be instantiated with <code>new</code>. (Each verified with javac.)"
   }
  ],
  "B-4": [
@@ -1134,6 +1149,37 @@
    ],
    "answer": 2,
    "why": "remove(0) shifts the whole current list: N + (N − 1) + ⋯ = Θ(N²). The string has only N/100 appends of growing length ≤ N/100: Θ(N²/10⁴), also Θ(N²) but with a tiny constant. The adds are Θ(N). Dominant: Θ(N²)."
+  },
+  {
+   "sec": 0,
+   "block": 10,
+   "type": "Rule: O and Ω are bounds, not cases",
+   "kind": "mc",
+   "prompt": "An algorithm’s worst-case runtime is Θ(N²) and its best-case runtime is Θ(N). Which statement is correct?",
+   "choices": [
+    "Every input of size N takes Θ(N²) time",
+    "Over all inputs its runtime is O(N²) and Ω(N), but no single Θ bound covers every input",
+    "Its runtime is Θ(N), because Ω describes the best case",
+    "“The best-case runtime is O(N²)” is false, because O may only describe the worst case"
+   ],
+   "answer": 1,
+   "why": "O and Ω are bounds on a function, not names for cases. Each input costs between the best case (Θ(N)) and the worst case (Θ(N²)), so the runtime is O(N²) and Ω(N); since the two differ, there is no single Θ. A best case of Θ(N) is also O(N²) (true, just not tight)."
+  },
+  {
+   "sec": 2,
+   "block": 12,
+   "type": "Tip: variables that persist across iterations",
+   "kind": "mc",
+   "prompt": "What is the order of growth of the count?<br><code>int j = 0;<br>for (int i = 0; i &lt; N; i++)<br>    while (j &lt; i) {<br>        j++;<br>        count++;<br>    }</code>",
+   "choices": [
+    "Θ(N)",
+    "Θ(N log N)",
+    "Θ(N²)",
+    "Θ(√N)",
+    "Θ(log N)"
+   ],
+   "answer": 0,
+   "why": "j is declared outside the for loop and is never reset, so across the whole run the while loop body runs only until j reaches N − 1: N − 1 times in total (e.g. 99 for N = 100), not up to i times per i. Θ(N)."
   }
  ],
  "B-6": [
@@ -1305,7 +1351,7 @@
     "8(3(4, 6), 10(9, 12))"
    ],
    "answer": 3,
-   "why": "The property is about whole subtrees: in A, 9 sits in 8's left subtree; in B, 2 is under 6 but in 3's right subtree (must be > 3); in C, 7 is in 10's right subtree; in E, 4 is 3's left child. Only D keeps every key inside its allowed interval."
+   "why": "The property is about whole subtrees: in 8(3(1, 6(4, 9)), 10), 9 sits in 8’s left subtree; in 8(3(1, 6(2, 7)), 10), 2 is under 6 but in 3’s right subtree (must be > 3); in 8(3(1, 6(4, 7)), 10(9, 7)), 7 is in 10’s right subtree; in 8(3(4, 6), 10(9, 12)), 4 is 3’s left child. Only 8(3(1, 6(4, 7)), 10(9, 12)) keeps every key inside its allowed interval."
   },
   {
    "sec": 0,
@@ -1341,7 +1387,7 @@
     "1, 2, 3, 4, 5, 6, 7"
    ],
    "answer": 2,
-   "why": "Height 2 needs a perfect tree: 4 at the root and 2, 6 as its children before any other key arrives under them. C inserts 4, 6, 5, 2, … — 2 and 6 become 4's children, and every later key lands at depth 2. In A, 1 takes 4's left-child spot (2, 3 then hang below it); B and D put the wrong key at the root; E builds a chain of height 6."
+   "why": "Height 2 needs a perfect tree: 4 at the root and 2, 6 as its children before any other key arrives under them. The order 4, 6, 5, 2, 1, 7, 3 inserts 4, then 6 and 2 become 4’s children, and every later key lands at depth 2. In 4, 1, 2, 3, …, 1 takes 4’s left-child spot (2, 3 then hang below it, height 3); 2, 1, 4, … and 5, 3, 7, … put the wrong key at the root (height 3); 1, 2, …, 7 builds a chain of height 6."
   },
   {
    "sec": 1,
@@ -2570,6 +2616,22 @@
    ],
    "answer": 2,
    "why": "Insertion: the first 3 input items sorted, rest untouched. Mergesort's first merge sorts a[0..1] → 2, 5 and leaves the rest, which also matches (8 untouched). Selection would put 1 first; heapsort would put large items at the end."
+  },
+  {
+   "sec": 3,
+   "block": 4,
+   "type": "Rule: Heapsort runtime",
+   "kind": "mc",
+   "prompt": "Heapsort (0-indexed max-heap, bottom-up heapify, then sort-down) on n items. On which input does it run in Θ(n)?",
+   "choices": [
+    "Already sorted in increasing order",
+    "Sorted in decreasing order (the array is already a max-heap)",
+    "All keys equal",
+    "A random permutation",
+    "None: it is always Θ(n log n)"
+   ],
+   "answer": 2,
+   "why": "With all keys equal no child is ever strictly larger, so heapify and every sink stop at once: Θ(n). Sorted input (either direction) does not help: each removal swaps a small item to the root and it sinks Θ(log n) levels, so Θ(n log n) even when the array starts as a max-heap."
   }
  ],
  "B-14": [
@@ -2587,7 +2649,7 @@
     "[3, 1, 2, 9, 5, 7, 8], pivot at index 4"
    ],
    "answer": 1,
-   "why": "Partition only needs everything left of the pivot ≤ 5 and everything right ≥ 5; the sides need not be sorted, and items EQUAL to the pivot may sit on either side. A has 6 on the left, C has 4 on the right, D has 1, 2, 3 right of it, E has 9 on the left."
+   "why": "Partition only needs everything left of the pivot ≤ 5 and everything right ≥ 5; the sides need not be sorted, and items EQUAL to the pivot may sit on either side. The wrong arrays: [3, 1, 6, 5, …] has 6 on the left; [3, 1, 2, 5, 4, …] has 4 on the right; [5, 3, 1, 2, …] has 1, 2, 3 right of the pivot; [3, 1, 2, 9, 5, …] has 9 on the left."
   },
   {
    "sec": 0,
@@ -2678,12 +2740,12 @@
    "block": 4,
    "type": "Rule: Quickselect runtime",
    "kind": "list",
-   "prompt": "Quickselect with leftmost pivot on the sorted array [1, 2, …, 9]. Give [partition calls to find k = 0 (the minimum), partition calls to find k = 8 (the maximum)].",
+   "prompt": "Quickselect with leftmost pivot and the 3-way list partition on the sorted array [1, 2, …, 9] (count every round as one partition call, including a round on a 1-item part). Give [partition calls to find k = 0 (the minimum), partition calls to find k = 8 (the maximum)].",
    "answer": [
     1,
     9
    ],
-   "why": "k = 0: the first pivot 1 lands at index 0 = k: one call. k = 8: each pivot is the minimum, removing one item per call: 9 calls, Θ(N²) total work. Same algorithm, same input, very different cost."
+   "why": "k = 0: the first pivot 1 lands at index 0 = k: one call. k = 8: each pivot is the minimum, removing one item per call, and the 9th call (on [9]) finds it: 9 calls, Θ(N²) total work. Same algorithm, same input, very different cost."
   },
   {
    "sec": 4,
@@ -2753,6 +2815,21 @@
    "prompt": "LSD radix sort on N 64-bit integers, using digits of 16 bits (R = 2¹⁶). How many counting-sort passes are needed?",
    "answer": 4,
    "why": "W = 64 / 16 = 4 digits, each pass is a counting sort Θ(N + R): Θ(W(N + R)) = Θ(4(N + 65536)), linear in N for large N."
+  },
+  {
+   "sec": 1,
+   "block": 5,
+   "type": "Rule: Hoare partitioning is in place but not stable",
+   "kind": "mc",
+   "prompt": "Hoare-partition [2a, 3, 2b, 1] (letters are tags; compare keys only; pivot = leftmost item 2a). What is the array afterwards, and what does it show?",
+   "choices": [
+    "[2b, 1, 2a, 3]: the two 2s swapped their order, so Hoare partitioning is not stable",
+    "[2a, 1, 2b, 3]: equal keys keep their order, so Hoare partitioning is stable",
+    "[1, 2a, 2b, 3]: equal keys keep their order, so Hoare partitioning is stable",
+    "[1, 2b, 2a, 3]: the two 2s swapped their order, so Hoare partitioning is not stable"
+   ],
+   "answer": 0,
+   "why": "L stops at 3 (index 1), G stops at 1 (index 3): swap → [2a, 1, 2b, 3]. L stops at 2b (index 2, since 2 ≥ 2) and G stops there too (2 ≤ 2): L ≥ G, so the pivot swaps with index 2 → [2b, 1, 2a, 3]. It works in place (only swaps), but long-distance swaps reorder equal keys: not stable."
   }
  ],
  "B-15": [
@@ -2914,6 +2991,60 @@
    ],
    "answer": 1,
    "why": "One design decision (the file format) is reflected in two modules, so a single change must be made in both. Putting the format in one module (e.g. a CsvFormat class used by both) hides it."
+  },
+  {
+   "sec": 3,
+   "block": 2,
+   "type": "Rule: Symptoms of complexity",
+   "kind": "mc",
+   "prompt": "After the format of a cache file is changed in one class, a second, unrelated class that also reads that file starts returning wrong results. Nothing in the code or its names hinted that the second class depended on the format. Which symptom of complexity is this?",
+   "choices": [
+    "Unknown unknowns: it was not obvious what had to change, which makes it the worst symptom",
+    "Change amplification: one change needed edits in many known places",
+    "Cognitive load: the developer had to learn a lot before making the change",
+    "None: the bug is caused by the file format, not by complexity"
+   ],
+   "answer": 0,
+   "why": "The developer could not have known that the second class needed changing: nothing pointed to it. Not knowing WHAT must change is unknown unknowns, the worst symptom. With change amplification you at least know where to edit; with cognitive load the information exists but takes effort to learn."
+  },
+  {
+   "sec": 5,
+   "block": 3,
+   "type": "Rule: Verifying generated code",
+   "kind": "mc",
+   "prompt": "An AI assistant writes a method and unit tests for it, the code compiles and all the generated tests pass. What should you do before submitting it?",
+   "choices": [
+    "Submit it: compiling and passing tests is enough",
+    "Check the behaviour against the specification yourself (e.g. your own edge-case tests) and read the code: generated tests can share the generated code’s misunderstanding, and you are responsible for what you submit",
+    "Ask the assistant whether the code is correct and submit if it says yes",
+    "Nothing more: responsibility for generated code lies with the tool’s vendor"
+   ],
+   "answer": 1,
+   "why": "Tests written by the same tool can encode the same wrong assumption, so passing them is not verification. Treat generated code like code from an unknown colleague: read it, test it against the spec, and remember that the person submitting it is accountable for correctness, privacy and attribution."
+  },
+  {
+   "sec": 6,
+   "block": 1,
+   "type": "Rule: Social implications of design choices",
+   "kind": "mc",
+   "prompt": "A bank trains a loan-approval model on its past approval decisions. On a test set it is 95% accurate overall. Which conclusion matches the course’s view of social implications?",
+   "choices": [
+    "The model is fair because it is 95% accurate",
+    "Past decisions may contain bias that the model reproduces or amplifies; fairness must be measured (e.g. error rates for different groups), not assumed",
+    "Fairness is a legal question, so the engineers need not consider it",
+    "Bias only matters if the training data was collected illegally"
+   ],
+   "answer": 1,
+   "why": "An algorithm trained on historical data can reproduce or amplify the bias in that data, and a high overall accuracy can hide much worse results for some groups. Engineers are responsible for foreseeable harms, so fairness has to be checked explicitly."
+  },
+  {
+   "sec": 2,
+   "block": 6,
+   "type": "Rule: Limits of Huffman coding",
+   "kind": "tf",
+   "prompt": "True or false: Huffman coding (one codeword per symbol) can encode the long message “abababab…ab” using fewer than 1 bit per symbol.",
+   "answer": false,
+   "why": "Every Huffman codeword has at least 1 bit, so a symbol-by-symbol code never goes below 1 bit per symbol. Exploiting the repeated pattern “ab” needs a dictionary method such as LZW, which codes repeated substrings."
   }
  ]
 }

@@ -91,7 +91,7 @@
     },
     {
      "type": "warn",
-     "text": "Modifying a Java collection while a for-each loop iterates over it usually throws ConcurrentModificationException (e.g. removing 2 from [1, 2, 3, 4] inside the loop). Use <code>it.remove()</code> on an explicit iterator instead: removing evens that way gives [1, 3]."
+     "text": "Modifying a Java collection while a for-each loop iterates over it usually throws ConcurrentModificationException (e.g. removing 2 from [1, 2, 3, 4] inside the loop). The check happens inside <code>next()</code>; ArrayList’s <code>hasNext()</code> is just <code>cursor != size</code>, so removing the second-to-last item (3 from [1, 2, 3, 4]) makes hasNext() false and the loop ends silently, skipping 4, with no exception. Use <code>it.remove()</code> on an explicit iterator instead: removing evens that way gives [1, 3]."
     },
     {
      "type": "tip",
@@ -283,7 +283,7 @@
     {
      "type": "code",
      "lang": "java",
-     "text": "class Pt {\n    int x, y;\n    @Override\n    public boolean equals(Object o) {          // parameter MUST be Object\n        if (this == o) return true;\n        if (!(o instanceof Pt other)) return false;   // handles null too\n        return x == other.x && y == other.y;\n    }\n    @Override\n    public int hashCode() { return 31 * x + y; }     // uses the same fields\n}"
+     "text": "class Pt {\n    int x, y;\n    @Override\n    public boolean equals(Object o) {          // parameter MUST be Object\n        if (this == o) return true;\n        if (!(o instanceof Pt)) return false;   // handles null too\n        Pt other = (Pt) o;\n        return x == other.x && y == other.y;\n    }\n    @Override\n    public int hashCode() { return 31 * x + y; }     // uses the same fields\n}"
     },
     {
      "type": "thm",
@@ -787,7 +787,7 @@
    "prompt": [
     {
      "type": "p",
-     "text": "For <code>List&lt;Integer> L = new ArrayList&lt;>(List.of(1, 2, 3, 4))</code>, predict: (a) <code>for (int x : L) if (x == 2) L.remove(Integer.valueOf(x));</code> (b) the same with x == 3. (c) Using an explicit iterator, remove the even numbers. Explain (b)."
+     "text": "For <code>List&lt;Integer> L = new ArrayList&lt;>(Arrays.asList(1, 2, 3, 4))</code>, predict: (a) <code>for (int x : L) if (x == 2) L.remove(Integer.valueOf(x));</code> (b) the same with x == 3. (c) Using an explicit iterator, remove the even numbers. Explain (b)."
     }
    ],
    "answer": "(a) ConcurrentModificationException (b) no exception, L = [1, 2, 4] (c) [1, 3]",
@@ -812,7 +812,7 @@
    "prompt": [
     {
      "type": "p",
-     "text": "Dog compares by size only. What do <code>new TreeSet&lt;>(List.of(Rex30, Ada5, Bo30))</code> and its size print? How would you fix the class so both dogs are kept while still sorting primarily by size?"
+     "text": "Dog compares by size only. What do <code>new TreeSet&lt;>(Arrays.asList(Rex30, Ada5, Bo30))</code> and its size print? How would you fix the class so both dogs are kept while still sorting primarily by size?"
     }
    ],
    "answer": "[Ada5, Rex30], size 2; break ties by name",

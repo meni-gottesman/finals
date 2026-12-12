@@ -397,7 +397,7 @@
       "Work at a node of size m is log m (the halving loop).",
       "Level k: 2ᵏ nodes of size n^(1/2ᵏ), each doing log(n^(1/2ᵏ)) = (log n)/2ᵏ: every level costs log n.",
       "Height: n^(1/2ᵏ) ≤ 2 ⇔ log n / 2ᵏ ≤ 1 ⇔ k = log log n.",
-      "Total log n · log log n. Counts: 80 for n = 2¹⁶ (16·4 = 64 predicted), 192 for 2³² (32·5 = 160), 384 for 2⁶² (62·6 = 372): ratio to the formula approaches 1."
+      "Total log n · log log n. Counts (work() calls): 64 for n = 2¹⁶ (16·4 = 64 predicted), 160 for 2³² (32·5 = 160), 320 for 2⁶² (62·log₂ 62 ≈ 369): the same growth (for 2⁶² the square roots stop being powers of 2, so the count falls a little below the formula)."
      ],
      "answer": "Θ(log n · log log n)"
     },
@@ -1213,7 +1213,7 @@
    ],
    "distractors": [
     "    while (lo &lt; hi) {",
-    "        else if (a[mid] &lt; x) hi = mid - 1;",
+    "        else if (a[mid] > x) lo = mid + 1;",
     "    int lo = 0, hi = a.length;"
    ],
    "test": {
@@ -1236,7 +1236,7 @@
    "distractors": [
     "    long half = pow(b, n - 1);",
     "    if (n % 2 == 1) return half * half;",
-    "    if (n == 0) return b;"
+    "    if (n == 1) return 1;"
    ],
    "test": {
     "starter": "static long pow(long b, int n) {\n    // TODO\n}",
@@ -1260,7 +1260,7 @@
     "}"
    ],
    "distractors": [
-    "        else if (s &lt; 0) j--;",
+    "        else if (s > 0) i++;",
     "    while (i &lt;= j) {",
     "        if (s == 0) count++;"
    ],

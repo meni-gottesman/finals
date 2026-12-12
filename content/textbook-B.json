@@ -37,6 +37,79 @@
    ],
    "answer": 1,
    "why": "A Java array has a fixed length chosen at creation and unused slots keep the default 0, so Q’s array still has length 5. Unlike a Python list, you must know the final size first (or build a List and convert). (Verified by running both.)"
+  },
+  {
+   "sec": 1,
+   "type": "Lecture: Instance method via class name",
+   "kind": "mc",
+   "prompt": "<code>class Human {<br>    int age = 3;<br>    int consider(int x) { return x * age; }<br>    static int ponder(int y) { return y + 1; }<br>}<br>// in main:<br>Human h = new Human();<br>System.out.println(Human.consider(10));</code><br>What happens?",
+   "choices": [
+    "Compile error: consider is an instance method, so it must be called on an object (“non-static method cannot be referenced from a static context”)",
+    "Prints 30",
+    "Prints 0, because no object is involved and age defaults to 0",
+    "Compiles, then throws a NullPointerException because there is no object"
+   ],
+   "answer": 0,
+   "why": "An instance method needs a <code>this</code> (here, to read age). <code>Human.consider(10)</code> names no object, so javac rejects it before anything runs. <code>h.consider(10)</code> would print 30. (Verified by compiling.)"
+  },
+  {
+   "sec": 1,
+   "type": "Lecture: Instance method via class name",
+   "kind": "text",
+   "prompt": "<code>class Cat {<br>    int lives = 9;<br>    void meow() { }<br>    static void purr() { }<br>}<br>// in main:<br>/*1*/ Cat c = new Cat();<br>/*2*/ c.meow();<br>/*3*/ Cat.meow();<br>/*4*/ c.purr();<br>/*5*/ Cat.purr();<br>/*6*/ int n = Cat.lives;<br>/*7*/ int m = c.lives;</code><br>Which numbered lines fail to compile? Enter the line numbers in increasing order, comma-separated (e.g. <code>2,5</code>).",
+   "answer": [
+    "3,6",
+    "3, 6"
+   ],
+   "why": "Instance members (meow, lives) need an object, so reaching them through the class name (lines 3 and 6) is a compile error. Static members can be reached through the class (line 5) and, legally though in bad style, through an instance (line 4). (Verified by compiling: errors on exactly those two lines.)"
+  },
+  {
+   "sec": 1,
+   "type": "Lecture: Static method via an instance",
+   "kind": "text",
+   "prompt": "<code>class Counter {<br>    static int total = 0;<br>    int mine = 0;<br>    static void bump() { total += 1; }<br>    void inc() { mine += 1; bump(); }<br>}<br>// in main:<br>Counter a = new Counter(), b = new Counter();<br>a.bump();<br>b.inc();<br>Counter.bump();<br>a.inc();<br>System.out.println(a.mine + \" \" + b.mine + \" \" + Counter.total);</code><br>What is printed? Enter it exactly, e.g. <code>0 0 0</code>.",
+   "answer": [
+    "1 1 4"
+   ],
+   "why": "<code>a.bump()</code> compiles even though bump is static: it just runs Counter.bump(), so total = 1. b.inc(): b.mine = 1, total = 2. Counter.bump(): total = 3. a.inc(): a.mine = 1, total = 4. (Verified by running.)"
+  },
+  {
+   "sec": 1,
+   "type": "Lecture: Static method via an instance",
+   "kind": "mc",
+   "prompt": "<code>class Dog {<br>    int size;<br>    static String sound = \"bark\";<br>    Dog(int s) { size = s; }<br>    static void quiet() { sound = \"yip\"; }<br>    void speak() { System.out.print(sound + size + \" \"); }<br>}<br>// in main:<br>Dog a = new Dog(5), b = new Dog(50);<br>a.speak(); b.quiet(); a.speak(); b.speak();</code><br>What is printed?",
+   "choices": [
+    "bark5 yip5 yip50",
+    "bark5 bark5 yip50",
+    "bark5 yip5 bark50",
+    "Compile error: the static method quiet cannot be called on the instance b"
+   ],
+   "answer": 0,
+   "why": "Calling a static method through an instance is legal (just poor style): <code>b.quiet()</code> runs Dog.quiet(), which changes the one shared static variable sound. Every Dog, including a, then prints yip. (Verified by running.)"
+  },
+  {
+   "sec": 3,
+   "type": "Lecture: How many arrays does new int[r][c] create",
+   "kind": "text",
+   "prompt": "How many array objects in total do these two lines create?<br><code>int[][] a = new int[3][5];<br>int[][] b = new int[3][];</code><br>Enter a single number.",
+   "answer": [
+    "5"
+   ],
+   "why": "<code>new int[3][5]</code> builds the outer array of 3 references plus 3 row arrays of length 5: 4 arrays. <code>new int[3][]</code> builds only the outer array, whose 3 slots hold null: 1 array. Total 5. (Same rule: <code>new int[4][4]</code> makes 5, <code>new int[4][]</code> makes 1. Verified by running.)"
+  },
+  {
+   "sec": 3,
+   "type": "Lecture: How many arrays does new int[r][c] create",
+   "kind": "mc",
+   "prompt": "<code>int[][] m = new int[4][];<br>System.out.println(m[0]);<br>m[0][0] = 7;</code><br>What happens?",
+   "choices": [
+    "Prints null, then throws a NullPointerException on the last line",
+    "Compile error: the second dimension of new int[4][] must be given",
+    "Prints null, then throws ArrayIndexOutOfBoundsException because row 0 has length 0",
+    "Prints a row address, then stores 7 in row 0"
+   ],
+   "answer": 0,
+   "why": "<code>new int[4][]</code> creates only the outer array; its four slots are references that default to null. Printing m[0] prints null, and m[0][0] dereferences null: NullPointerException at runtime. (Verified by running.)"
   }
  ],
  "B-2": [
@@ -103,6 +176,30 @@
    ],
    "answer": 1,
    "why": "javac: “non-static variable this cannot be referenced from a static context”. An inner class instance is created through an outer instance (this). Adding static to IntNode makes the same program print 5. (Both versions verified by compiling and running.)"
+  },
+  {
+   "sec": 3,
+   "type": "Lecture: Array boxes created by resizing",
+   "kind": "text",
+   "prompt": "An AList uses this (bad) resizing rule:<br><code>public void addLast(int x) {<br>    if (size == items.length) resize(size + 1);<br>    items[size] = x;<br>    size += 1;<br>}</code><br>where <code>resize(cap)</code> creates a new array of length cap and copies the items over. The array currently has length 100 and is full (size 100). We call addLast <b>3</b> times. How many new array memory boxes are created in total? Enter a single number.",
+   "answer": [
+    "306"
+   ],
+   "why": "Each call finds the array full, so it creates arrays of length 101, then 102, then 103: 101 + 102 + 103 = 306 boxes (and copies 100 + 101 + 102 items). Growing by +1 makes every add a full copy. (Simulated.)"
+  },
+  {
+   "sec": 3,
+   "type": "Lecture: Array boxes created by resizing",
+   "kind": "mc",
+   "prompt": "Same AList with <code>resize(size + 1)</code> when full. The array has length 1000 and is full. We call addLast until size = 2000. Roughly how many new array memory boxes are created in total?",
+   "choices": [
+    "About 1,500,000",
+    "About 2,000",
+    "About 3,000",
+    "About 4,000,000,000"
+   ],
+   "answer": 0,
+   "why": "Arrays of length 1001, 1002, …, 2000 are created: 1001 + … + 2000 = 1,500,500 ≈ 1.5 million, quadratic in the number of adds. With <code>resize(size * 2)</code> the same adds would create a single array of 2000 boxes. (Simulated.)"
   }
  ],
  "B-3": [
@@ -149,6 +246,20 @@
    "prompt": "True or false: <code>class Lab extends Dog implements Barker, Fetcher { … }</code> is legal Java (Dog a class, Barker and Fetcher interfaces), and Lab can be stored in variables of all four types Lab, Dog, Barker and Fetcher.",
    "answer": true,
    "why": "A class extends at most one class but may implement any number of interfaces; it is-a each of them. (Verified by compiling and running.)"
+  },
+  {
+   "sec": 0,
+   "type": "Lecture: Missing interface method",
+   "kind": "mc",
+   "prompt": "<code>// Shape.java<br>interface Shape { double area(); String name(); }<br>// Sq.java<br>class Sq implements Shape {<br>    public double area() { return 1; }<br>}<br>// Main.java<br>Shape s = new Sq();<br>System.out.println(s.area());</code><br>What happens?",
+   "choices": [
+    "Sq.java fails to compile: a class that implements Shape must define every abstract method, and name() is missing",
+    "Main.java fails to compile, because Shape s might hold an object with no name()",
+    "Everything compiles; it prints 1.0 since name() is never called",
+    "Everything compiles, but creating the Sq throws an exception at runtime"
+   ],
+   "answer": 0,
+   "why": "“implements Shape” is a promise to provide every abstract method of Shape. Sq breaks it, so javac reports “Sq is not abstract and does not override abstract method name() in Shape”, whether or not anyone calls name(). (Verified by compiling.)"
   }
  ],
  "B-4": [
@@ -192,6 +303,20 @@
    "prompt": "True or false: a <code>Dog</code> class overriding the <code>makeNoise()</code> method it inherits from <code>Animal</code>, so that <code>Animal a = new Dog(); a.makeNoise();</code> runs Dog’s version, is subtype polymorphism.",
    "answer": true,
    "why": "The call is written against the supertype Animal and dynamic method selection picks the Dog override at runtime: exactly subtype polymorphism."
+  },
+  {
+   "sec": 4,
+   "type": "Lecture: Missing interface method",
+   "kind": "mc",
+   "prompt": "<code>// Dog.java<br>public class Dog implements Comparable&lt;Dog> {<br>    int size;<br>    Dog(int s) { size = s; }<br>    // compareTo was forgotten<br>}<br>// DogLauncher.java<br>List&lt;Dog> dogs = new ArrayList&lt;>();<br>dogs.add(new Dog(3)); dogs.add(new Dog(9));<br>System.out.println(Collections.max(dogs).size);</code><br>Which file fails to compile?",
+   "choices": [
+    "Dog.java",
+    "DogLauncher.java",
+    "Both Dog.java and DogLauncher.java",
+    "Neither: it compiles and throws an exception when max compares two Dogs"
+   ],
+   "answer": 0,
+   "why": "Dog declares that it is a Comparable&lt;Dog>, so DogLauncher’s call to Collections.max type-checks. The broken promise is in Dog: “Dog is not abstract and does not override abstract method compareTo(Dog) in Comparable”. (Verified by compiling both files: only Dog.java errors.)"
   }
  ],
  "B-5": [
@@ -319,7 +444,7 @@
     "60, 30, 55, 56, 50"
    ],
    "answer": 2,
-   "why": "Every step narrows an interval: going right after k means all later keys exceed k; going left means all later keys are below k. Option 3: (10,∞) → (10,80) → (20,80) → (20,70) → (20,60) → (30,60) → 50 ✓. Option 1 breaks at 95 (must be &lt; 85), option 2 at 70 (must be &lt; 60), option 4 at 56 (must be &lt; 55). (Checked with a script.)"
+   "why": "Every step narrows an interval: going right after k means all later keys exceed k; going left means all later keys are below k. 10, 80, 20, 70, 60, 30, 50: (10,∞) → (10,80) → (20,80) → (20,70) → (20,60) → (30,60) → 50 ✓. 90, 20, 85, 30, 95, 50 breaks at 95 (must be &lt; 85); 40, 60, 45, 70, 50 breaks at 70 (must be &lt; 60); 60, 30, 55, 56, 50 breaks at 56 (must be &lt; 55). (Checked with a script.)"
   },
   {
    "sec": 0,
@@ -470,6 +595,104 @@
    ],
    "answer": 0,
    "why": "The oldest item has the smallest counter, so it leaves first. Heap add and removeSmallest are Θ(log N), so this is slower than a real queue’s Θ(1), but correct."
+  },
+  {
+   "sec": 0,
+   "type": "Lecture: Naive priority-queue implementations",
+   "kind": "mc",
+   "prompt": "A MinPQ of N items is stored in an array kept in <b>sorted order</b> (binary search finds the right spot). What is the worst-case runtime of <code>add</code>?",
+   "choices": [
+    "Θ(N)",
+    "Θ(log N)",
+    "Θ(1)",
+    "Θ(N log N)"
+   ],
+   "answer": 0,
+   "why": "Binary search finds the spot in Θ(log N), but the items after it must shift over one place, which is Θ(N) in the worst case. getSmallest is Θ(1), but the slow add is why a heap (Θ(log N) add and removeSmallest) is used instead."
+  },
+  {
+   "sec": 0,
+   "type": "Lecture: Naive priority-queue implementations",
+   "kind": "mc",
+   "prompt": "Why is a hash table a poor way to implement a MinPQ?",
+   "choices": [
+    "Items land in buckets by hash code, not by priority, so finding the smallest means scanning all N items: Θ(N)",
+    "Adding an item to a hash table takes Θ(N) on average because of collisions",
+    "It is a good choice: add, getSmallest and removeSmallest are all Θ(1) on average",
+    "A hash table can only hold up to as many items as it has buckets"
+   ],
+   "answer": 0,
+   "why": "Hashing scatters items with no regard to order, so no bucket is known to hold the minimum; getSmallest and removeSmallest must look at everything. Average add stays Θ(1) with resizing. A heap keeps the minimum at the root."
+  }
+ ],
+ "B-9": [
+  {
+   "sec": 0,
+   "type": "Lecture: Easy vs hard graph problems",
+   "kind": "tf",
+   "prompt": "True or false: there is a known algorithm that decides, in time polynomial in V, whether a graph has a <b>Hamilton tour</b> (a cycle that visits every vertex exactly once).",
+   "answer": false,
+   "why": "Despite decades of study, the best known Hamilton-tour algorithms take exponential time. Its look-alike, the Euler tour (a cycle that uses every edge exactly once), is easy: it can be found in O(E) time. Two problems that sound alike can differ enormously in difficulty."
+  },
+  {
+   "sec": 0,
+   "type": "Lecture: Easy vs hard graph problems",
+   "kind": "mc",
+   "prompt": "Fact: a connected undirected graph has an <b>Euler tour</b> (a cycle using every edge exactly once) exactly when every vertex has even degree. Which of these graphs has an Euler tour?",
+   "choices": [
+    "A cycle on 5 vertices",
+    "The complete graph on 4 vertices (every pair joined)",
+    "A path on 4 vertices",
+    "A star: one center joined to 3 leaves"
+   ],
+   "answer": 0,
+   "why": "In a 5-cycle every vertex has degree 2 (even), so an Euler tour exists: go around the cycle. In the complete graph on 4 vertices every vertex has degree 3. A path has two endpoints of degree 1. The star's center has degree 3 and its leaves degree 1. Checking all the degrees is O(V + E), unlike the Hamilton tour, for which no efficient test is known."
+  },
+  {
+   "sec": 2,
+   "type": "Lecture: DFS runtime bounds",
+   "kind": "mc",
+   "prompt": "DepthFirstPaths(G, s) on an adjacency-list graph creates and fills <code>marked</code> and <code>edgeTo</code> arrays of length V, then runs recursive DFS from s. Which bound is correct for <b>every</b> graph and as tight as possible?",
+   "choices": [
+    "O(V + E)",
+    "O(E)",
+    "Θ(V + E)",
+    "O(V²)"
+   ],
+   "answer": 0,
+   "why": "Creating the length-V arrays costs Θ(V), there are at most V dfs calls, and each edge is checked at most twice: O(V + E). O(E) is wrong: a graph with no edges still costs Θ(V) to set up the arrays. Θ(V + E) is wrong: if s is isolated but the rest of the graph has many edges, DFS does only Θ(V) work. O(V²) holds for simple graphs but is not tight when the graph is sparse."
+  },
+  {
+   "sec": 2,
+   "type": "Lecture: DFS runtime bounds",
+   "kind": "tf",
+   "prompt": "True or false: DepthFirstPaths from s on an adjacency-list graph always takes Θ(V + E) time, even if the graph is not connected.",
+   "answer": false,
+   "why": "DFS only explores the edges in s’s component. If s has no neighbors, the run does Θ(V) work (setting up the arrays) no matter how large E is. The bound O(V + E) always holds. Θ(V + E) holds when every vertex is reachable from s."
+  },
+  {
+   "sec": 3,
+   "type": "Lecture: BFS fringe invariant",
+   "kind": "mc",
+   "prompt": "BFS runs from s on an unweighted graph. At one moment you list the <code>distTo</code> values of the vertices in its queue from front to back. Which list could you see?",
+   "choices": [
+    "2, 2, 3, 3",
+    "2, 3, 2",
+    "1, 3",
+    "3, 2, 2"
+   ],
+   "answer": 0,
+   "why": "BFS removes vertices in order of distance, and each vertex it adds has distance (removed vertex’s distance) + 1. So the queue always holds a run of distance k followed by a run of distance k + 1. “2, 3, 2” and “3, 2, 2” are out of order, and “1, 3” has a gap of 2."
+  },
+  {
+   "sec": 3,
+   "type": "Lecture: BFS fringe invariant",
+   "kind": "text",
+   "prompt": "BFS runs from s on an unweighted graph. At some moment the vertex at the front of the queue has <code>distTo</code> = 4. What is the largest <code>distTo</code> any vertex in the queue can have at that moment? Answer with a single integer.",
+   "answer": [
+    "5"
+   ],
+   "why": "The queue always holds distances k, …, k followed by k + 1, …, k + 1, where k is the distance at the front. With k = 4, nothing in the queue is farther than 5."
   }
  ],
  "B-10": [
@@ -532,6 +755,33 @@
    "prompt": "True or false: longest simple paths in a <b>general</b> graph (cycles allowed) reduce the same way: negate all weights and run Dijkstra.",
    "answer": false,
    "why": "Negated weights are negative, and Dijkstra is only correct for non-negative weights; worse, a positive cycle becomes a negative cycle, so “shortest” is not even defined. The reduction works in DAGs because the topological-order algorithm does not care about signs."
+  },
+  {
+   "sec": 6,
+   "type": "Lecture: Cycle detection with union-find",
+   "kind": "text",
+   "prompt": "To test whether an undirected graph on vertices 0–5 has a cycle, process its edges in this order: 0–1, 2–3, 1–2, 3–4, 4–1, 0–5. For each edge v–w: if <code>isConnected(v, w)</code> is true, report a cycle and stop; otherwise <code>connect(v, w)</code>. Which edge first reports a cycle? Answer like <code>3-4</code> (the edge as listed, with a hyphen).",
+   "answer": [
+    "4-1",
+    "1-4",
+    "4–1",
+    "1–4"
+   ],
+   "why": "0–1 joins {0,1}. 2–3 joins {2,3}. 1–2 merges them into {0,1,2,3}. 3–4 adds 4. Edge 4–1: 4 and 1 are already in the same set, so this edge closes a cycle (1–2–3–4–1). It is the same test Kruskal’s algorithm uses to reject an edge."
+  },
+  {
+   "sec": 6,
+   "type": "Lecture: Cycle detection with union-find",
+   "kind": "mc",
+   "prompt": "The union-find cycle test (for each edge v–w: cycle if <code>isConnected(v, w)</code>, else <code>connect(v, w)</code>) runs on a graph with V vertices and possibly far more edges, using weighted quick union <b>without</b> path compression. It stops at the first cycle. Which is the best worst-case bound in terms of V alone?",
+   "choices": [
+    "O(V log V)",
+    "O(V² log V)",
+    "O(V²)",
+    "O(log V)"
+   ],
+   "answer": 0,
+   "why": "Every edge that is accepted joins two different sets, and an acyclic graph on V vertices has at most V − 1 edges, so at most V edges are processed before the test either finishes or finds a cycle. Each operation on a WQU tree of height ≤ log V costs O(log V), so the total is O(V log V), however large E is."
   }
  ],
  "B-11": [
@@ -562,6 +812,60 @@
    "prompt": "True or false: with linear probing, deleting 42 from that table by simply emptying its slot (index 3) would make <code>contains(12)</code> wrongly return false.",
    "answer": true,
    "why": "The search for 12 starts at slot 2 and stops at the first empty slot; with slot 3 emptied it stops before reaching 12 at slot 4. Deletion needs a “deleted” marker (tombstone) or re-inserting the rest of the cluster."
+  },
+  {
+   "sec": 1,
+   "type": "Lecture: Choosing the hash base",
+   "kind": "text",
+   "prompt": "Treat a lowercase word as a base-26 number with a = 1, b = 2, …, z = 26. For example, “cat” = 3·26² + 1·26 + 20 = 2074. What number does “bee” get? Answer with a single integer.",
+   "answer": [
+    "1487"
+   ],
+   "why": "b = 2, e = 5: 2·26² + 5·26 + 5 = 1352 + 130 + 5 = 1487. Because no letter is 0 and the base is at least 26, different lowercase words get different numbers. Only Java’s int overflow (codes must fit in 32 bits) forces collisions."
+  },
+  {
+   "sec": 1,
+   "type": "Lecture: Choosing the hash base",
+   "kind": "mc",
+   "prompt": "A programmer computes a String’s hash code with <code>h = 126 * h + s.charAt(i)</code> over all characters (int arithmetic, overflow wraps). Which pair of strings is <b>guaranteed</b> to get equal hash codes?",
+   "choices": [
+    "Two strings of length ≥ 32 that end in the same 32 characters",
+    "Two strings that are anagrams of each other",
+    "Two strings of length ≥ 32 that begin with the same 32 characters",
+    "Any two strings of the same length"
+   ],
+   "answer": 0,
+   "why": "Character i from the end is multiplied by 126^i, and 126 = 2·63, so 126^32 contains the factor 2^32, which is 0 in 32-bit int arithmetic. Every character before the last 32 is multiplied by 0, so only the last 32 characters matter (checked in Java: “flan…” and “geocronite…” with the same 32-character tail hash equally). Anagrams like “ab” and “ba” differ, and strings that share a prefix but differ at the end differ too. An odd base such as 31 or 127 does not have this problem."
+  },
+  {
+   "sec": 1,
+   "type": "Lecture: Choosing the hash base",
+   "kind": "tf",
+   "prompt": "True or false: in int arithmetic, the hash code <code>h = 127 * h + c</code> still ignores every character except the last 32, just as base 126 does.",
+   "answer": false,
+   "why": "127 is odd, so no power of 127 is divisible by 2. No power of 127 becomes 0 mod 2^32, so every character still affects the result (checked in Java: two strings with the same 32-character tail get different base-127 codes). That is why hash bases are small odd primes."
+  },
+  {
+   "sec": 3,
+   "type": "Lecture: Immutable classes",
+   "kind": "mc",
+   "prompt": "A class is <i>immutable</i> if no instance can change in any observable way after it is constructed. Which class is immutable?<br><code>class A { public int w; A(int x) { w = x; } }</code><br><code>class B { public final int[] a; B(int[] x) { a = x; } }</code><br><code>class C { private final int[] a; C(int[] x) { a = x; } int get(int i) { return a[i]; } }</code><br><code>class D { private final int[] a; D(int[] x) { a = x.clone(); } int get(int i) { return a[i]; } }</code>",
+   "choices": [
+    "D",
+    "A",
+    "B",
+    "C"
+   ],
+   "answer": 0,
+   "why": "A: anyone can assign <code>obj.w = 2</code>. B: final stops reassigning <code>a</code>, but <code>obj.a[0] = 9</code> still changes the contents. C: the caller still holds the array it passed in, so <code>x[0] = 9</code> changes what <code>get(0)</code> returns (checked in Java). D keeps its own private copy and never exposes it, so nothing outside can change it."
+  },
+  {
+   "sec": 3,
+   "type": "Lecture: Immutable classes",
+   "kind": "tf",
+   "prompt": "True or false: if every field of a class is declared <code>final</code>, the class is immutable.",
+   "answer": false,
+   "why": "final only stops a field from being reassigned. A final field can point to a mutable object, such as an array or list, whose contents can still change, like <code>public final int[] a</code>. final is not necessary either: a class with private non-final fields that no method ever changes is immutable. Immutable objects are the safe choice for HashMap keys."
   }
  ],
  "B-13": [
@@ -600,6 +904,55 @@
     "greater than"
    ],
    "why": "Pass 2 left ● at index 1, so ● was the smallest of indices 1–7 at that time, and ■ was among them: ● &lt; ■, i.e. ■ > ●. (Checked over all 8! orderings.)"
+  },
+  {
+   "sec": 0,
+   "type": "Lecture: Total orders",
+   "kind": "mc",
+   "prompt": "To sort, the relation must be a total order: for any a, b exactly one of a &lt; b, a = b, b &lt; a holds (here “=” means equivalent under the relation), and it must be transitive. Which relation on positive integers can <b>not</b> be used to sort?",
+   "choices": [
+    "a comes before b when a divides b (a ≠ b)",
+    "a comes before b when a &lt; b",
+    "a comes before b when a has fewer decimal digits than b",
+    "a comes before b when (a mod 10) &lt; (b mod 10)"
+   ],
+   "answer": 0,
+   "why": "With divisibility, 2 and 3 fail trichotomy: neither divides the other, and they are not equivalent, so there is no consistent place to put them. The digit-count and last-digit relations are fine: items with equal keys are simply treated as equivalent, the way strings of equal length are under a length comparator."
+  },
+  {
+   "sec": 0,
+   "type": "Lecture: Total orders",
+   "kind": "text",
+   "prompt": "Sort [“cows”, “get”, “going”, “the”] by string length, where equal-length strings may appear in either order. How many different outputs are valid sorts? Answer with a single integer.",
+   "answer": [
+    "2"
+   ],
+   "why": "Lengths are 4, 3, 5, 3. “get” and “the” (length 3) must come first in either order, then “cows”, then “going”: [the, get, cows, going] or [get, the, cows, going]. Under this relation “get” and “the” are equivalent even though they are not .equals."
+  },
+  {
+   "sec": 2,
+   "type": "Lecture: One changed element in a sorted array",
+   "kind": "text",
+   "prompt": "Start with a sorted array of N = 1,000,000 distinct integers, then change one entry to some other value (the entries stay distinct). What is the largest number of inversions the array can now have? Answer with a single integer.",
+   "answer": [
+    "999999",
+    "999,999"
+   ],
+   "why": "Only pairs involving the changed entry can be out of order, and it is in a pair with each of the other N − 1 entries. Changing the first entry to something larger than all the others makes all N − 1 of those pairs inversions. That is 999,999 (a brute-force check for small N gives N − 1)."
+  },
+  {
+   "sec": 2,
+   "type": "Lecture: One changed element in a sorted array",
+   "kind": "mc",
+   "prompt": "A sorted array of N distinct integers has one entry changed to a random new value. Which sort has the best worst-case runtime on arrays like this?",
+   "choices": [
+    "Insertion sort, Θ(N)",
+    "Mergesort, Θ(N log N)",
+    "Heapsort, Θ(N log N)",
+    "Selection sort, Θ(N²)"
+   ],
+   "answer": 0,
+   "why": "The array has at most N − 1 inversions, and insertion sort runs in Θ(N + K) for K inversions, so it is Θ(N) here. Mergesort and heapsort still do Θ(N log N) work, and selection sort always scans for the minimum, which is Θ(N²)."
   }
  ],
  "B-14": [
@@ -630,6 +983,48 @@
    ],
    "answer": 1,
    "why": "Copying items into smaller / equal / larger lists in arrival order never reorders equal keys, and concatenation keeps that. Hoare partitioning swaps items across long distances (unstable), and shuffling first destroys the original order of equal keys."
+  },
+  {
+   "sec": 2,
+   "type": "Lecture: Quicksort is BST sort",
+   "kind": "text",
+   "prompt": "Quicksort always uses the <b>leftmost</b> item as the pivot and partitions stably (smaller items keep their order on the left, larger items keep their order on the right), so a subarray of size s costs s − 1 comparisons. Hint: this makes exactly the same comparisons as inserting the items into a BST in array order. How many comparisons in total does it make on [5, 3, 8, 1, 4, 7, 9, 2, 6]? Answer with a single integer.",
+   "answer": [
+    "16"
+   ],
+   "why": "Insert 5, 3, 8, 1, 4, 7, 9, 2, 6 into a BST. The depths are 5:0, 3:1, 8:1, 1:2, 4:2, 7:2, 9:2, 2:3, 6:3, and they sum to 16. Each item is compared once with every ancestor, just as in quicksort each item is compared with every pivot whose subarray contains it. Directly: 8 + (3 + 3) + (1 + 0) + (1 + 0) + 0 = 16 (checked by simulation)."
+  },
+  {
+   "sec": 2,
+   "type": "Lecture: Quicksort is BST sort",
+   "kind": "text",
+   "prompt": "Same quicksort (leftmost pivot, stable partition) on [5, 3, 8, 1, 4, 7, 9, 2, 6]. How many comparisons involve the item 4, counting both comparisons against 4 as the pivot and comparisons of 4 against other pivots? Answer with a single integer.",
+   "answer": [
+    "2"
+   ],
+   "why": "4 is compared with pivot 5, which sends it left into [3, 1, 4, 2], and then with pivot 3, which sends it right into [4]. A subarray of size 1 needs no comparisons. In the matching BST, 4 sits under 5 and 3 and has no descendants: 2 ancestors, 0 descendants, so 2 comparisons (checked by simulation)."
+  },
+  {
+   "sec": 2,
+   "type": "Lecture: Avoiding quicksort’s worst case",
+   "kind": "mc",
+   "prompt": "An adversary has read your quicksort code and chooses the input. Which pivot strategy still gives Θ(N log N) expected time on <b>every</b> input?",
+   "choices": [
+    "Pick the pivot uniformly at random",
+    "Pick the median of the first, middle and last items",
+    "Always pick the middle item",
+    "Always pick the leftmost item, but first check whether the array is sorted"
+   ],
+   "answer": 0,
+   "why": "Any pivot rule that is deterministic and takes constant time has a family of inputs that make it Θ(N²), and an adversary who knows the rule can build one. That includes median-of-three, the middle item, and leftmost with a “sorted?” check, since a nearly sorted array passes that check. With a random pivot, the expected time is Θ(N log N) on every input, because no single input is bad for most random choices."
+  },
+  {
+   "sec": 2,
+   "type": "Lecture: Avoiding quicksort’s worst case",
+   "kind": "tf",
+   "prompt": "True or false: a quicksort that switches to heapsort whenever its recursion depth goes beyond c·log N (for a constant c) has worst-case runtime O(N log N).",
+   "answer": true,
+   "why": "This is the “introspection” approach. Down to depth c·log N, each level does O(N) partitioning work, so that part costs O(N log N). Any subarray still unsorted at that depth is heapsorted in O(n log n), and these subarrays are disjoint, so their total is O(N log N) as well. The Θ(N²) worst case can no longer happen."
   }
  ]
 }
