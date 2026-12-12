@@ -765,14 +765,18 @@ async function runView(c){ VIEW='run'; chrome('',false); const g=runState(c), fl
   const inp=$('ga'); if(inp&&!g.q.answered){ inp.oninput=()=>{ g.q.draft=inp.value; save(); }; inp.focus(); }
   const missNote=()=>(g.q.sp&&(g.q.sp.gp||g.q.sp.pf||g.q.sp.hp||g.q.sp.syn||g.q.sp.pz||g.q.sp.wr||g.q.sp.mq))?'It comes back once, a few questions from now. Get it right then and you’re through.':'A fresh hard version of this type comes back soon. Get that right and you’re through.';
   const after=()=>{ document.querySelectorAll('#gf input,#gf button,#gf select,#gf textarea').forEach(x=>x.disabled=true); if($('gff')) $('gff').remove();
-    const head=g.q.forfeit?`<b>Explanation</b> · counted as missed. ${missNote()}`:(g.q.firstOk?`<b>Correct ✓</b>${g.q.focus&&!g.focus?' <b>Weak spot proven ✓</b>':''}`:`<b>Right on attempt ${g.q.tries}.</b> It still counts as a miss. ${missNote()}`);
+    const head=g.q.forfeit?`<b>Explanation</b> · counted as missed. ${missNote()}`:(g.q.firstOk?`<b>Correct ✓</b>${g.q.tries>1?' (second try)':''}${g.q.focus&&!g.focus?' <b>Weak spot proven ✓</b>':''}`:`<b>Right on attempt ${g.q.tries}.</b> It still counts as a miss. ${missNote()}`);
     $('gfb').innerHTML=`<div class="fb ${g.q.firstOk?'ok':'bad'}">${head}<div style="margin-top:8px"><b>Solution:</b> ${Q.solution||''}</div></div>${fastHTML(Q)}
       ${g.q.forfeit&&!g.q.fixed?`<div id="gfix"><p class="small"><b>Now enter the correct answer</b> to continue:</p>${inputHTML(Q,'gx',null)}<button class="btn ghost" id="gfx" type="button">Confirm</button><p class="small muted" id="gfm" role="status"></p></div>`:''}
       <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn go" id="gn" ${g.q.forfeit&&!g.q.fixed?'disabled':''}>Next →</button>${g.q.firstOk?'':`<button class="btn ghost" id="gst2" ${g.q.forfeit&&!g.q.fixed?'disabled':''}>Study this sub-chapter first</button>`}</div>`;
     if($('gfx')) $('gfx').onclick=()=>{ const v=readInput(Q,'gx'); logQ(Q,{ctx:'run correction',a:ansStr(v),ok:v!=null&&grade(Q,v)}); if(v!=null&&grade(Q,v)){ g.q.fixed=true; save(); after(); $('gn').focus(); } else $('gfm').textContent='Not yet — read the solution again.'; };
     if($('gst2')) $('gst2').onclick=()=>{ const x=g.q.review||flat[g.q.seg]; g.q=null; save(); studySection(c,x.u,x.k); };
     $('gn').onclick=()=>{ g.q=null; save(); runView(c); window.scrollTo(0,0); }; if(!$('gn').disabled) $('gn').focus(); };
-  // first attempt decides credit; later attempts only unlock the explanation
+  // two chances: credit is decided by the 2nd attempt (or the 1st if right / if guessable)
+  const twoTry=!(guessable(Q)||(Q.kind==='mc'&&(Q.choices||[]).length<4));
+  const decide=(ok,v)=>{ if(decided()) return; if(ok||g.q.tries>=1||!twoTry){ g.q.scored=1; score(ok,v); } };
+  const decided=()=>!!g.q.scored||(g.q.tries>=1&&g.q.scored==null&&g.q.firstOk!=null);
+  const notRight=extra=>`<div class="fb bad"><b>Not right.</b>${extra||''} ${decided()?'Try again, or show the explanation. This one counts as a miss.':'You have <b>one more try</b> before it counts as a miss (or show the explanation).'}</div>`;
   const score=(ok,v)=>{ g.q.firstOk=ok; g.n++;
     const unpass=!ok&&g.q.focus&&g.focus&&g.focus.review&&g.focus.unpassOnMiss;
     if(g.q.focus&&g.focus){ if(ok){ g.focus.got+=1; if(g.focus.got>=g.focus.need) g.focus=(g.focusQ||[]).shift()||null; } else g.focus.got=0; }
@@ -800,8 +804,8 @@ async function runView(c){ VIEW='run'; chrome('',false); const g=runState(c), fl
   $('gf').insertAdjacentHTML('beforeend',`<button type="button" class="ghostlink" id="gff" style="display:block;margin-top:10px">I don’t know: show me the explanation (counts as missed)</button>`);
   $('gf').insertAdjacentHTML('beforeend',`<button type="button" class="ghostlink small" id="gdis" style="display:block;color:var(--muted)">Think the answer key is wrong? Report it</button>`);
   $('gdis').onclick=()=>{ S.disputes=S.disputes||[]; S.disputes.push({at:new Date().toISOString(),u:Q.unit,type:Q.type,spec:g.q.sp,q:plain(Q.prompt).slice(0,500),given:ansStr(g.q.v),key:ansStr(Q.answer)}); save(); $('gdis').outerHTML='<p class="small muted">Reported. It’s in your answer export (Readiness → Download all my answers); send it to me and I’ll check it.</p>'; };
-  $('gff').onclick=()=>{ if(g.q.running) return; logQ(Q,{ctx:'run forfeit',a:'',ok:false,forfeit:true,afterTries:g.q.tries||0}); if(!g.q.tries) score(false,null); g.q.forfeit=true; g.q.answered=true; if(Q.kind==='pz'||Q.kind==='hp'||Q.kind==='wr') g.q.fixed=true; save(); after(); };
-  if(g.q.tries&&!g.q.answered) $('gfb').innerHTML=`<div class="fb bad"><b>Not right.</b> Try again, or show the explanation. No credit for this one now: it already counts as a miss.</div>`;
+  $('gff').onclick=()=>{ if(g.q.running) return; logQ(Q,{ctx:'run forfeit',a:'',ok:false,forfeit:true,afterTries:g.q.tries||0}); if(!g.q.scored&&!decided()){ g.q.scored=1; score(false,null); } g.q.forfeit=true; g.q.answered=true; if(Q.kind==='pz'||Q.kind==='hp'||Q.kind==='wr') g.q.fixed=true; save(); after(); };
+  if(g.q.tries&&!g.q.answered) $('gfb').innerHTML=notRight('');
   $('gf').onsubmit=async e=>{ e.preventDefault(); if(g.q.answered||g.q.running) return;
     if(Q.kind==='wr'){ const code=$('gcode').value; const bad=code.match(/System\s*\.\s*(setOut|setErr|setIn|exit)|Runtime\b|\bstatic\s*\{|java\s*\.\s*lang\s*\.\s*reflect|getDeclared|setAccessible|ProcessBuilder|\bThread\b|class\s+Main\b|PrintStream|FileDescriptor/);
       if(bad){ if($('gwo')) $('gwo').innerHTML=`<div class="fb bad">Not allowed here: <code>${esc(bad[0])}</code>. Write only the method.</div>`; return; }
@@ -812,19 +816,19 @@ async function runView(c){ VIEW='run'; chrome('',false); const g=runState(c), fl
       const ok=r.status==='OUTPUT'&&normOut(r.out)===normOut(Q.expected);
       if($('gwo')) $('gwo').innerHTML=ok?'':(r.status==='COMPILE_ERROR'?`<div class="fb bad"><b>Doesn’t compile.</b><pre class="code">${esc(r.out.slice(0,1200))}</pre></div>`:(r.status==='TIMEOUT'?'<div class="fb bad"><b>Timed out</b> (infinite loop?).</div>':`<div class="fb bad"><b>A hidden test fails.</b> Your program printed:<pre class="code">${esc(normOut(r.out).slice(0,800)||'(nothing)')}</pre></div>`));
       logAns({ctx:'run'+(g.q.tries?' retry':''),...qData(Q),a:code.slice(0,4000),ok,status:r.status});
-      if(!g.q.tries) score(ok,code); g.q.tries=(g.q.tries||0)+1; g.q.v='(code)';
+      decide(ok,code); g.q.tries=(g.q.tries||0)+1; g.q.v='(code)';
       if(ok){ g.q.answered=true; save(); return after(); }
-      save(); $('gfb').innerHTML='<div class="fb bad"><b>Not right.</b> Fix it and run again, or show the explanation. No credit for this one now: it already counts as a miss.</div>'; return; }
+      save(); $('gfb').innerHTML=notRight(' Fix it and run again.'); return; }
     const v=Q.kind==='pz'?(g.q.pick||[]):Q.kind==='hp'?Q.parts.map((p,i)=>readInput(p,'gp'+i)):readInput(Q,'ga'); if(Q.kind==='hp'&&v.some(x=>x==null)) { $('gfb').innerHTML='<div class="fb bad">Answer every part first.</div>'; return; } if(v==null||g.q.answered||(Q.kind==='pz'&&!v.length)) return;
     const ok=Q.kind==='pz'?(v.length===Q.lines.length&&v.every((k,i)=>k===i)):Q.kind==='hp'?Q.parts.every((p,i)=>v[i]!=null&&grade(p,v[i])):grade(Q,v);
     if(Q.kind==='hp'){ g.q.pv=v; g.q.partsRight=Q.parts.filter((p,i)=>v[i]!=null&&grade(p,v[i])).length; }
     if(Q.kind==='pz') logAns({ctx:'run'+(g.q.tries?' retry':''),...qData(Q),a:ansStr(v.map(k=>plain(unent(Q.all[k])))),ok});
     else if(Q.kind==='hp'){ logAns({ctx:'run'+(g.q.tries?' retry':''),...qData(Q),a:ansStr(v),ok}); if(!g.q.tries){ S.stat=S.stat||{}; const e=S.stat[Q.unit+'|'+Q.type]=S.stat[Q.unit+'|'+Q.type]||{a:0,c:0,recent:[]}; e.a++; if(ok) e.c++; e.recent.push(ok?1:0); if(e.recent.length>8) e.recent.shift(); } }
     else if(!g.q.tries) track(Q,ok,v,'run'); else logAns({ctx:'run retry',...qData(Q),a:ansStr(v),ok});
-    if(!g.q.tries) score(ok,v); g.q.tries=(g.q.tries||0)+1; g.q.v=v;
+    decide(ok,v); g.q.tries=(g.q.tries||0)+1; g.q.v=v;
     if(ok){ g.q.answered=true; save(); return after(); }
     if(Q.kind==='pz') g.q.pick=[]; save(); if(Q.kind==='pz') return runView(c);
-    $('gfb').innerHTML=`<div class="fb bad"><b>Not right.</b>${Q.kind==='hp'?` ${g.q.partsRight} of ${Q.parts.length} parts are correct.`:''} Try again, or show the explanation. No credit for this one now: it already counts as a miss.</div>`; };
+    $('gfb').innerHTML=notRight(Q.kind==='hp'?` ${g.q.partsRight} of ${Q.parts.length} parts are correct.`:''); };
   focusMain(); }
 const qHash=sp=>{ const Q=qFrom(sp); return Q?String(hashStr(plain(String(Q.prompt||''))+'|'+(Q.choices||[]).map(c=>plain(String(c))).join('|'))):''; };
 // build a question for a requirement that you haven't seen in this sub-chapter (new numbers / another item), when possible
