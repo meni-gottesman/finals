@@ -58,7 +58,7 @@ h3{font-size:1.02rem;margin:14px 0 6px}
 .rail span.on{background:var(--accent);color:var(--on-accent)}.rail span.ok{background:var(--ok-bg);color:var(--ok)}
 .prog{display:flex;gap:4px;margin:12px 0}.prog i{flex:1;height:5px;border-radius:99px;background:var(--rule)}.prog i.ok{background:var(--ok)}.prog i.on{background:var(--accent)}
 .lesson{font-family:var(--serif);font-size:1.07rem;line-height:1.7}
-.lesson p{margin:10px 0}
+.lesson p,.bp{margin:10px 0}
 .b-def,.b-thm,.b-formula,.b-example,.b-steps,.b-warn,.b-tip{border-radius:14px;padding:12px 14px;margin:14px 0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;font-size:.98rem;line-height:1.6;overflow-x:auto}
 .b-def{background:var(--accent-bg)}.b-thm{background:var(--c54-bg)}.b-formula{background:var(--code);font-family:var(--math);font-size:1.12rem;text-align:center}
 .b-example{border:1px solid var(--rule);background:var(--surface)}.b-steps{background:var(--code)}.b-warn{background:var(--bad-bg)}.b-tip{background:var(--ok-bg)}
@@ -213,7 +213,7 @@ details.fold>summary::before{content:"›";display:inline-block;width:14px;color
 .pxh{margin:4px 0 0;line-height:1.25}
 .pxsteps{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:12px 0 6px;font-size:.78rem;font-weight:600}
 .pxsteps li{padding:5px 11px;border-radius:99px;background:var(--bg);color:var(--muted)}.pxsteps li.on{background:var(--ink);color:var(--surface)}.pxsteps li.ok{background:var(--ok-bg);color:var(--ok)}
-.pxl{margin-top:6px}.pxl>p:first-child{font-size:1.08rem}
+.pxl{margin-top:6px}.pxl>p:first-child,.pxl>.bp:first-child{font-size:1.08rem}
 .pxexp{border:1px solid var(--rule);border-radius:14px;padding:12px 16px;margin:14px 0;background:var(--surface);font-size:.98rem;line-height:1.55}.pxexp ol{margin:6px 0 0;padding-left:1.3em}.pxexp li{margin:4px 0}
 .pxdots{display:flex;gap:4px;flex-wrap:wrap;margin:14px 0 4px}.pxdots i{flex:0 0 22px;height:6px;border-radius:99px;background:var(--rule)}.pxdots i.ok{background:var(--ok)}.pxdots i.bad{background:var(--bad)}.pxdots i.on{background:var(--accent)}
 .pxqh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:8px 0 10px}.pxqh b{font-size:.95rem}
@@ -575,7 +575,7 @@ if(typeof module!=='undefined'&&module.exports) module.exports=FIG; else root.FI
 // </fig.js>
 const richT=FIG.rt, egBox=FIG.egHTML, figBox=FIG.figHTML, itemT=s=>typeof s==='string'?richT(s):(s&&typeof s==='object')?richT(s.text)+egBox(s.eg,s.fig):'', stepT=s=>typeof s==='string'?richT(s):(s&&typeof s==='object')?richT(s.text)+(s.fig?figBox(s.fig):''):'', egOf=b=>egBox(b.eg,b.fig);
 function blocks(arr,L){ return (arr||[]).map(b=>{ switch(b.type){
-  case 'p': return `<p>${richT(b.text)}</p>${egOf(b)}`;
+  case 'p': { const h=richT(b.text); return (/<table/.test(h)?`<div class="bp">${h}</div>`:`<p>${h}</p>`)+egOf(b); }
   case 'def': return `<div class="b-def"><span class="lab">Definition</span><b>${richT(b.term)}.</b> ${richT(b.text)}${egOf(b)}</div>`;
   case 'thm': return `<div class="b-thm"><span class="lab">${b.name||'Theorem'}</span>${richT(b.text)}${egOf(b)}${b.proof?`<details class="proof"><summary>Why it’s true</summary>${blocks(b.proof)}</details>`:''}</div>`;
   case 'formula': return `<div class="b-formula">${richT(b.text)}${egOf(b)}</div>`;
