@@ -242,6 +242,7 @@ details.fold>summary::before{content:"›";display:inline-block;width:14px;color
 li>.eg{margin-top:5px}
 .fig{margin:10px 0 6px;text-align:center}.fig svg{max-width:100%;height:auto;overflow:visible}.fig figcaption{font-size:.84em;color:var(--muted);margin-top:4px;line-height:1.4}
 .eg .fig{margin:8px 0 2px}
+details.egx{margin:4px 0 2px}details.egx>summary{cursor:pointer;color:var(--f-green);font-weight:700;font-size:.82em;letter-spacing:.02em;width:max-content;padding:2px 0}details.egx[open]>summary{margin-bottom:3px}details.egx>.eg{margin-top:0}.eg details.egx{margin:2px 0 4px}
 .fig text{font-family:inherit}.fig .gr{stroke:var(--rule);stroke-width:1}.fig .ax{stroke:var(--muted);stroke-width:1.4}
 .fig .ft{fill:var(--muted);font-size:10px}.fig .fl{fill:var(--ink);font-size:12px}.fig .fw{fill:var(--ink);font-size:11px;font-weight:650;paint-order:stroke;stroke:var(--bg);stroke-width:3px}
 .fig .nd{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}.fig .nd.hl{fill:var(--accent-bg);stroke:var(--accent);stroke-width:2.2}
@@ -263,7 +264,7 @@ li>.eg{margin-top:5px}
 <div id="ov"></div>
 <script src="course.js?v=1796976951"></script>
 <script src="gen54.js?v=1797241775"></script>
-<script src="gen55.js?v=1797246734"></script>
+<script src="gen55.js?v=1797249689"></script>
 <script src="gen61b.js?v=1797034003"></script>
 <script>
 "use strict";
@@ -467,7 +468,7 @@ function legacy(seg){ return seg.replace(/\[([^\[\]]{3,})\]/g,(m,inner)=>{ const
     const bal=t=>{ let d=0; for(const ch of t.replace(/<[^>]+>/g,'')){ if(ch==='('||ch==='[') d++; else if(ch===')'||ch===']'){ d--; if(d<0) return false; } } return d===0; }; if(rows.some(r=>r.some(t=>!bal(t)))) return m;
     if(parseMat(inner).errs.length) return m; return matHTML(inner); }); }
 function rt(s){ if(s==null) return ''; s=String(s); return s.split(/(<code>[\s\S]*?<\/code>|<pre[\s\S]*?<\/pre>)/).map((seg,i)=>i%2?seg:legacy(seg.replace(/⟦([^⟦⟧]*)⟧/g,(m,inner)=>matHTML(inner)))).join(''); }
-function egHTML(eg,fig){ if(!eg&&!fig) return ''; return '<div class="eg"><span class="eglab">e.g.</span>'+(eg?'<span class="egt">'+rt(eg)+'</span>':'')+(fig?figHTML(fig):'')+'</div>'; }
+function egHTML(eg,fig,egx){ if(!eg&&!fig&&!egx) return ''; const tx=s=>'<span class="egt">'+rt(s)+'</span>'; if(egx&&!eg&&!fig) return '<details class="egx"><summary>e.g.</summary><div class="eg">'+tx(egx)+'</div></details>'; return '<div class="eg"><span class="eglab">e.g.</span>'+(eg?tx(eg):'')+(egx?'<details class="egx"><summary>show example</summary>'+tx(egx)+'</details>':'')+(fig?figHTML(fig):'')+'</div>'; }
 function figHTML(f){ let svg=''; try{ if(!figErrs(f).length&&KINDS[f.kind]) svg=KINDS[f.kind](f); }catch(e){ svg=''; } if(!svg) return ''; return '<figure class="fig">'+svg+(f.caption?'<figcaption>'+rt(f.caption)+'</figcaption>':'')+'</figure>'; }
 const svgOpen=(w,h,lab)=>'<svg viewBox="0 0 '+r2(w)+' '+r2(h)+'" width="'+r2(w)+'" height="'+r2(h)+'" role="img" aria-label="'+svgT(lab||'diagram').replace(/"/g,'&quot;')+'" xmlns="http://www.w3.org/2000/svg">';
 function arrowHead(x1,y1,x2,y2,col,a){ a=a||8; const dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy)||1, ux=dx/L, uy=dy/L, nx=-uy, ny=ux; const bx=x2-a*ux, by=y2-a*uy;
@@ -574,7 +575,7 @@ const FIG={COLORS,parseMat,matErrs,compileF,figErrs,rt,egHTML,figHTML,matHTML};
 if(typeof module!=='undefined'&&module.exports) module.exports=FIG; else root.FIG=FIG;
 })(typeof window!=='undefined'?window:globalThis);
 // </fig.js>
-const richT=FIG.rt, egBox=FIG.egHTML, figBox=FIG.figHTML, itemT=s=>typeof s==='string'?richT(s):(s&&typeof s==='object')?richT(s.text)+egBox(s.eg,s.fig):'', stepT=s=>typeof s==='string'?richT(s):(s&&typeof s==='object')?richT(s.text)+(s.fig?figBox(s.fig):''):'', egOf=b=>egBox(b.eg,b.fig);
+const richT=FIG.rt, egBox=FIG.egHTML, figBox=FIG.figHTML, itemT=s=>typeof s==='string'?richT(s):(s&&typeof s==='object')?richT(s.text)+egBox(s.eg,s.fig,s.egx):'', stepT=s=>typeof s==='string'?richT(s):(s&&typeof s==='object')?richT(s.text)+(s.fig?figBox(s.fig):''):'', egOf=b=>egBox(b.eg,b.fig,b.egx);
 function blocks(arr,L){ return (arr||[]).map(b=>{ switch(b.type){
   case 'p': { const h=richT(b.text); return (/<table/.test(h)?`<div class="bp">${h}</div>`:`<p>${h}</p>`)+egOf(b); }
   case 'def': return `<div class="b-def"><span class="lab">Definition</span><b>${richT(b.term)}.</b> ${richT(b.text)}${egOf(b)}</div>`;

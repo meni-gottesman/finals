@@ -1861,11 +1861,11 @@ SX('55-K-state','55-K',XK,[
   ['E₁, …, Eₙ are mutually independent if p(E₁ ∩ ⋯ ∩ Eₙ) = p(E₁)⋯p(Eₙ) for the whole collection.','every subcollection must factor, not just the whole one'],
   ['E₁, …, Eₙ are mutually independent if Eᵢ ∩ Eⱼ = ∅ for all i ≠ j.','that is mutually disjoint'],
   ['E₁, …, Eₙ are mutually independent if p(E<sub>i₁</sub> ∪ ⋯ ∪ E<sub>iₘ</sub>) = p(E<sub>i₁</sub>) + ⋯ + p(E<sub>iₘ</sub>) for all distinct i₁, …, iₘ ≤ n.','unions and sums describe disjointness']]],
- ['Which statement is exactly <b>Bayes’s theorem</b> (the version on the info sheet)?','If E and F are events with p(E) &gt; 0 and p(F) &gt; 0, then p(F | E) = p(E | F)p(F)/p(E).',[
-  ['If E and F are events with p(E) &gt; 0 and p(F) &gt; 0, then p(F | E) = p(E | F)p(E)/p(F).','p(F) and p(E) swapped'],
-  ['If E and F are events with p(F) &gt; 0, then p(F | E) = p(E | F)p(F)/p(E).','p(E) &gt; 0 is missing (we divide by p(E))'],
-  ['If E and F are events with p(E) &gt; 0 and p(F) &gt; 0, then p(F | E) = p(E | F), always.','conditional probabilities are not symmetric'],
-  ['If E and F are events with p(E) &gt; 0 and p(F) &gt; 0, then p(F | E) = p(E ∩ F)p(F)/p(E).','p(E | F), not p(E ∩ F), multiplies p(F)']]],
+ ['Which statement is exactly <b>Bayes’s theorem</b> (the version on the info sheet)?','If E and F are events with p(E) &gt; 0 and 0 &lt; p(F) &lt; 1, then p(F | E) = p(E | F)p(F)/p(E).',[
+  ['If E and F are events with p(E) &gt; 0 and 0 &lt; p(F) &lt; 1, then p(F | E) = p(E | F)p(E)/p(F).','p(F) and p(E) swapped'],
+  ['If E and F are events with 0 &lt; p(F) &lt; 1, then p(F | E) = p(E | F)p(F)/p(E).','p(E) &gt; 0 is missing (we divide by p(E))'],
+  ['If E and F are events with p(E) &gt; 0 and 0 &lt; p(F) &lt; 1, then p(F | E) = p(E | F), always.','conditional probabilities are not symmetric'],
+  ['If E and F are events with p(E) &gt; 0 and 0 &lt; p(F) &lt; 1, then p(F | E) = p(E ∩ F)p(F)/p(E).','p(E | F), not p(E ∩ F), multiplies p(F)']]],
  ['Which statement is exactly the definition of <b>conditional probability</b>?','For events E and F with p(F) &gt; 0, p(E | F) = p(E ∩ F)/p(F).',[
   ['For events E and F with p(F) &gt; 0, p(E | F) = p(E ∩ F)/p(E).','divide by the probability of the condition F'],
   ['For events E and F with p(F) &gt; 0, p(E | F) = p(E ∪ F)/p(F).','intersection, not union'],
