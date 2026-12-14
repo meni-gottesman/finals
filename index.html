@@ -222,6 +222,34 @@ details.fold>summary::before{content:"›";display:inline-block;width:14px;color
 .pxfull{margin-top:14px}
 .srow.lock{cursor:default;opacity:.5}.srow.lock:hover{background:none}
 @media (max-width:560px){.px .card{padding:18px 16px 20px}.pxbar small{font-size:.72rem}.pxbar .meter{width:56px}.pxjump{order:3;flex-basis:100%;max-width:none}}
+/* ===== inline matrices, examples, figures (fig.js) ===== */
+:root{--f-blue:#2563eb;--f-red:#dc2626;--f-green:#15803d;--f-orange:#c2410c;--f-purple:#7c3aed;--f-gray:#8a93a3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--f-blue:#7aa2ff;--f-red:#ff8a80;--f-green:#6fd08c;--f-orange:#ffb26b;--f-purple:#c4a5ff;--f-gray:#7d8696}}
+:root[data-theme="dark"]{--f-blue:#7aa2ff;--f-red:#ff8a80;--f-green:#6fd08c;--f-orange:#ffb26b;--f-purple:#c4a5ff;--f-gray:#7d8696}
+.imat{display:inline-block;vertical-align:middle;margin:3px 3px;line-height:1.15;max-width:100%;overflow-x:auto}
+.imat table{border-collapse:separate;border-spacing:0;font-size:.95em}
+.imat td{padding:2px 7px;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+.imat td.lb,.imat td.rb{width:3px;min-width:3px;padding:0}
+.imat td.lb{border-left:1.6px solid var(--ink)}.imat td.rb{border-right:1.6px solid var(--ink)}
+.imat td.lb.t,.imat td.rb.t{border-top:1.6px solid var(--ink)}.imat td.lb.b,.imat td.rb.b{border-bottom:1.6px solid var(--ink)}
+.imat td.ab{border-left:1.3px dashed var(--muted)}
+.imat td.pv{box-shadow:inset 0 0 0 1.6px var(--f-blue);border-radius:6px;color:var(--f-blue);font-weight:700}
+.imat td.al{box-shadow:inset 0 0 0 1.6px var(--f-red);border-radius:6px;color:var(--f-red);font-weight:700}
+.imat td.an{padding-left:12px;text-align:left;color:var(--muted);font-size:.86em}
+.eg{margin:8px 0 4px;padding:7px 12px 8px;border-left:3px solid var(--f-green);background:var(--bg);border-radius:0 10px 10px 0;font-size:.95em;line-height:1.5}
+.eg .eglab{display:inline-block;font-weight:700;color:var(--f-green);margin-right:7px;font-size:.82em;letter-spacing:.02em}
+li>.eg{margin-top:5px}
+.fig{margin:10px 0 6px;text-align:center}.fig svg{max-width:100%;height:auto;overflow:visible}.fig figcaption{font-size:.84em;color:var(--muted);margin-top:4px;line-height:1.4}
+.eg .fig{margin:8px 0 2px}
+.fig text{font-family:inherit}.fig .gr{stroke:var(--rule);stroke-width:1}.fig .ax{stroke:var(--muted);stroke-width:1.4}
+.fig .ft{fill:var(--muted);font-size:10px}.fig .fl{fill:var(--ink);font-size:12px}.fig .fw{fill:var(--ink);font-size:11px;font-weight:650;paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+.fig .nd{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}.fig .nd.hl{fill:var(--accent-bg);stroke:var(--accent);stroke-width:2.2}
+.fig .nl{fill:var(--ink);font-size:12px;font-weight:650}.fig .nl.hl{fill:var(--accent)}.fig .sep{stroke:var(--ink);stroke-width:1}
+.fig .cell{fill:var(--surface);stroke:var(--ink);stroke-width:1.2}.fig .cell.hl{fill:var(--accent-bg);stroke:var(--accent);stroke-width:2}.fig .cell.sent{fill:var(--bg);stroke-dasharray:4 3}.fig .cell.var{fill:var(--bg)}
+.fig .pt{stroke:var(--ink);stroke-width:1.4;fill:none}.fig .df{stroke:var(--f-gray);stroke-width:1}.fig .ev{stroke:var(--f-purple);stroke-width:1.6;stroke-dasharray:6 4}
+.fig .tj{fill:none;stroke:var(--f-blue);stroke-width:1.7}.fig .o{fill:var(--ink)}
+.fig .vs{fill:var(--f-blue);fill-opacity:.26}.fig .vu{fill:none;stroke:var(--muted);stroke-width:1.2}.fig .vc{fill:none;stroke:var(--ink);stroke-width:1.5}.fig .vn{fill:var(--ink);font-size:13px;font-weight:700}.fig .lg{font-size:11px}
+/* ===== end fig.js ===== */
 </style>
 </head>
 <body>
@@ -363,18 +391,202 @@ const secTypes=(u,k)=>((SECMAP[u]||[])[k]||[]).filter(t=>typesOf(u).includes(t))
 async function content(u){ if(CONTENT[u]) return CONTENT[u];
   let r; try{ r=await fetch('content/'+u+'.json',{cache:'no-cache'}); }catch(e){ throw {net:true}; }
   if(r.status===404) throw {missing:true}; if(!r.ok) throw {net:true}; return CONTENT[u]=await r.json(); }
+// <fig.js> (source: plan/fig.js)
+// fig.js: inline matrices ⟦…⟧ and figure specs (see FIGSPEC.md). Parser, validator and renderer; works in node (require) and in the app.
+(function(root){
+const COLORS={blue:'#2563eb',red:'#dc2626',green:'#16a34a',orange:'#ea580c',purple:'#7c3aed',gray:'#6b7280'};
+function parseMat(src){ const errs=[]; const rows=[]; let bar;
+  String(src).split(';').forEach((r0,i)=>{ let r=r0.trim(), ann=''; const at=r.indexOf('@'); if(at>=0){ ann=r.slice(at+1).trim(); r=r.slice(0,at).trim(); }
+    const cells=[]; let b=null;
+    r.split(/\s+/).filter(Boolean).forEach(t=>{ if(t==='|'){ if(b!=null) errs.push('row '+(i+1)+': two bars'); b=cells.length; return; }
+      if(t.includes('|')) errs.push('put spaces around | in "'+t+'"');
+      let hl=0; if(t.length>1&&t.endsWith('*')){ hl=1; t=t.slice(0,-1); } else if(t.length>1&&t.endsWith('!')){ hl=2; t=t.slice(0,-1); }
+      cells.push({t,hl}); });
+    if(i===0) bar=b; else if(b!==bar) errs.push('the bar | must be in the same column in every row');
+    rows.push({cells,ann}); });
+  const n=rows.length?rows[0].cells.length:0;
+  if(!n) errs.push('empty matrix or empty first row'); else if(rows.some(r=>r.cells.length!==n)) errs.push('rows have different numbers of entries: '+rows.map(r=>r.cells.length).join(','));
+  return {rows,bar:bar==null?null:bar,errs}; }
+function matErrs(s){ const errs=[]; if(typeof s!=='string') return errs;
+  if((s.match(/⟦/g)||[]).length!==(s.match(/⟧/g)||[]).length) errs.push('unmatched ⟦ ⟧');
+  s.replace(/⟦([^⟦⟧]*)⟧/g,(m,inner)=>{ parseMat(inner).errs.forEach(e=>errs.push('⟦'+inner.slice(0,40)+'⟧: '+e)); return m; });
+  return errs; }
+const FN_OK=['sin','cos','tan','exp','log','sqrt','abs','floor','ceil','sign','min','max','mod','heav','pi','e','atan','asin','acos','sinh','cosh','pow'];
+const MATH={sin:Math.sin,cos:Math.cos,tan:Math.tan,exp:Math.exp,log:Math.log,sqrt:Math.sqrt,abs:Math.abs,floor:Math.floor,ceil:Math.ceil,sign:Math.sign,min:Math.min,max:Math.max,atan:Math.atan,asin:Math.asin,acos:Math.acos,sinh:Math.sinh,cosh:Math.cosh,pow:Math.pow,pi:Math.PI,e:Math.E,mod:(a,b)=>((a%b)+b)%b,heav:x=>x>=0?1:0};
+function compileF(f){ if(typeof f!=='string'||!f.trim()) throw new Error('empty f');
+  if(!/^[\sx0-9.+\-*/^()<>=!?:,&|a-z]*$/i.test(f)) throw new Error('bad character in f "'+f+'" (use - not −, no other symbols)');
+  for(const id of (f.match(/[a-z_]+/gi)||[])) if(id!=='x'&&!FN_OK.includes(id)) throw new Error('unknown name "'+id+'" in f');
+  const js=f.replace(/\^/g,'**').replace(/[a-z_]+/gi,id=>id==='x'?'x':'M.'+id);
+  let fn; try{ fn=new Function('x','M','return ('+js+');'); }catch(e){ throw new Error('cannot read f "'+f+'": '+e.message+' (write -(x^2), not -x^2)'); }
+  return x=>fn(x,MATH); }
+const num=v=>typeof v==='number'&&isFinite(v), pt=v=>Array.isArray(v)&&v.length===2&&v.every(num);
+function figErrs(f){ const e=[]; if(!f||typeof f!=='object'||Array.isArray(f)) return ['fig: must be an object'];
+  const col=(c,w)=>{ if(c!=null&&!COLORS[c]) e.push(w+': unknown color '+c); };
+  switch(f.kind){
+  case 'plane': { const X=f.x||[-5,5], Y=f.y||[-5,5]; if(!(pt(X)&&X[0]<X[1])) e.push('plane.x: [min,max]'); if(!(pt(Y)&&Y[0]<Y[1])) e.push('plane.y: [min,max]'); if(X[1]-X[0]>24||Y[1]-Y[0]>24) e.push('plane: range too wide (max 24)');
+    if(!Array.isArray(f.items)||!f.items.length) e.push('plane.items: non-empty array'); else f.items.forEach((it,i)=>{ const w='plane.items['+i+']'; col(it.color,w);
+      if(it.vec!=null){ if(!pt(it.vec)) e.push(w+'.vec: [x,y]'); if(it.from!=null&&!pt(it.from)) e.push(w+'.from: [x,y]'); }
+      else if(it.line!=null){ if(!(Array.isArray(it.line)&&it.line.length===2&&it.line.every(pt))||it.line[0][0]===it.line[1][0]&&it.line[0][1]===it.line[1][1]) e.push(w+'.line: two different points'); }
+      else if(it.seg!=null){ if(!(Array.isArray(it.seg)&&it.seg.length===2&&it.seg.every(pt))) e.push(w+'.seg: two points'); }
+      else if(it.pt!=null){ if(!pt(it.pt)) e.push(w+'.pt: [x,y]'); }
+      else if(it.poly!=null){ if(!(Array.isArray(it.poly)&&it.poly.length>=3&&it.poly.every(pt))) e.push(w+'.poly: 3+ points'); }
+      else if(it.text!=null){ if(!pt(it.at)) e.push(w+'.at: [x,y]'); }
+      else e.push(w+': unknown item'); }); break; }
+  case 'phase': { const A=f.A; if(!(Array.isArray(A)&&A.length===2&&A.every(r=>Array.isArray(r)&&r.length===2&&r.every(num)))) e.push('phase.A: 2×2 numbers'); if(f.r!=null&&!(num(f.r)&&f.r>0&&f.r<=20)) e.push('phase.r'); break; }
+  case 'fplot': { if(!(pt(f.x)&&f.x[0]<f.x[1])) e.push('fplot.x: [min,max]'); if(!(pt(f.y)&&f.y[0]<f.y[1])) e.push('fplot.y: [min,max]');
+    if(!Array.isArray(f.fns)||!f.fns.length) e.push('fplot.fns: non-empty array'); else f.fns.forEach((g,i)=>{ col(g.color,'fplot.fns['+i+']'); try{ const fn=compileF(g.f); let ok=0; if(pt(f.x)) for(let k=0;k<=40;k++){ const y=fn(f.x[0]+(f.x[1]-f.x[0])*k/40); if(num(y)) ok++; } if(ok<10) e.push('fplot.fns['+i+']: f gives no finite values on x'); }catch(x){ e.push('fplot.fns['+i+']: '+x.message); } });
+    (f.pts||[]).forEach((p,i)=>{ if(!pt(p&&p.at)) e.push('fplot.pts['+i+'].at: [x,y]'); }); if(f.xticks!=null&&f.xticks!=='pi'&&!num(f.xticks)) e.push('fplot.xticks: "pi" or a number'); break; }
+  case 'graph': { const ids=new Set(); if(!Array.isArray(f.nodes)||!f.nodes.length) e.push('graph.nodes: non-empty array'); else { if(f.nodes.length>30) e.push('graph: at most 30 nodes'); f.nodes.forEach((n,i)=>{ if(n.id==null) e.push('graph.nodes['+i+'].id'); if(ids.has(String(n.id))) e.push('graph: duplicate id '+n.id); ids.add(String(n.id)); if(!num(n.x)||!num(n.y)) e.push('graph.nodes['+i+']: x and y must be numbers'); }); }
+    (f.edges||[]).forEach((g,i)=>{ if(!ids.has(String(g.from))||!ids.has(String(g.to))) e.push('graph.edges['+i+']: unknown node '+g.from+'→'+g.to); col(g.color,'graph.edges['+i+']'); }); break; }
+  case 'tree': { let n=0, d=0; const walk=(t,dep)=>{ if(t===null) return; if(!t||typeof t!=='object'||Array.isArray(t)){ e.push('tree: each node is an object or null'); return; } n++; d=Math.max(d,dep);
+      if(t.k==null&&!(Array.isArray(t.keys)&&t.keys.length)) e.push('tree: node needs k or keys'); if(t.c!=null&&!Array.isArray(t.c)) e.push('tree: c must be an array'); (t.c||[]).forEach(ch=>walk(ch,dep+1)); };
+    if(!f.root) e.push('tree.root'); else walk(f.root,0); if(n>63) e.push('tree: at most 63 nodes'); if(d>7) e.push('tree: depth at most 7'); break; }
+  case 'array': { const rows=f.rows||[{cells:f.cells,hl:f.hl,labels:f.labels}]; if(!Array.isArray(rows)||!rows.length) e.push('array.rows'); else rows.forEach((r,i)=>{ if(!Array.isArray(r.cells)||!r.cells.length) e.push('array row '+i+': cells'); else if(r.cells.length>24) e.push('array row '+i+': at most 24 cells');
+      (r.hl||[]).forEach(h=>{ if(!(Number.isInteger(h)&&h>=0&&h<(r.cells||[]).length)) e.push('array row '+i+': hl '+h+' must be a 0-based position in cells'); });
+      Object.keys(r.labels||{}).forEach(h=>{ if(!(+h>=0&&+h<(r.cells||[]).length)) e.push('array row '+i+': label key '+h+' must be a 0-based position in cells'); }); }); break; }
+  case 'list': { if(!Array.isArray(f.nodes)) e.push('list.nodes: array'); else if(f.nodes.length>10) e.push('list: at most 10 nodes'); break; }
+  case 'venn': { const S=f.sets; if(!(Array.isArray(S)&&(S.length===2||S.length===3)&&S.every(s=>typeof s==='string'&&s.length>=1&&s.length<=4)&&new Set(S.map(s=>s[0])).size===S.length)) e.push('venn.sets: 2 or 3 short names with different first letters');
+    else { const L=S.map(s=>s[0]); const ok=r=>r==='U'||(r.length>=1&&[...r].every(ch=>L.includes(ch))&&new Set(r).size===r.length); (f.shade||[]).forEach(r=>{ if(!ok(r)) e.push('venn.shade: bad region '+r); }); Object.keys(f.labels||{}).forEach(r=>{ if(!ok(r)) e.push('venn.labels: bad region '+r); }); } break; }
+  default: e.push('fig.kind: unknown "'+f.kind+'"'); }
+  if(f.caption!=null&&typeof f.caption!=='string') e.push('fig.caption: string'); else if(f.caption) matErrs(f.caption).forEach(x=>e.push('caption '+x));
+  return e; }
+
+// ---------- rendering (strings only; styled by the app's CSS) ----------
+let NID=0; const uid=()=>'fg'+(++NID)+'_'+Math.floor(Math.random()*1e6);
+const r2=v=>Math.round(v*10)/10;
+const svgT=t=>String(t==null?'':t).replace(/<\/?(b|i|code|br)\s*\/?>/g,'').replace(/<sub>([^<]*)<\/sub>/g,(m,x)=>x.split('').map(ch=>'₀₁₂₃₄₅₆₇₈₉'['0123456789'.indexOf(ch)]||ch).join('')).replace(/<sup>([^<]*)<\/sup>/g,(m,x)=>x.split('').map(ch=>'⁰¹²³⁴⁵⁶⁷⁸⁹'['0123456789'.indexOf(ch)]||ch).join('')).replace(/&(?![a-z#0-9]+;)/gi,'&amp;').replace(/</g,'&lt;');
+const cv=c=>'var(--f-'+(COLORS[c]?c:'blue')+')';
+function matHTML(inner){ const m=parseMat(inner); if(m.errs.length) return '⟦'+inner+'⟧'; const anns=m.rows.some(r=>r.ann); const n=m.rows.length;
+  return '<span class="imat"><table role="presentation">'+m.rows.map((r,i)=>'<tr><td class="lb'+(i===0?' t':'')+(i===n-1?' b':'')+'"></td>'+r.cells.map((c,j)=>'<td class="'+(m.bar!=null&&j===m.bar?'ab':'')+(c.hl===1?' pv':c.hl===2?' al':'')+'">'+c.t+'</td>').join('')+'<td class="rb'+(i===0?' t':'')+(i===n-1?' b':'')+'"></td>'+(anns?'<td class="an">'+(r.ann||'')+'</td>':'')+'</tr>').join('')+'</table></span>'; }
+// old inline matrices like [1 −2 | 4; 0 1 | 2] are drawn too (only when every row has the same number of short tokens)
+function legacy(seg){ return seg.replace(/\[([^\[\]]{3,})\]/g,(m,inner)=>{ const multi=inner.includes(';'); if(!multi&&!/\s\|\s/.test(inner)) return m; if(/,/.test(inner.replace(/<[^>]+>/g,''))) return m;
+    const rows=inner.split(';').map(r=>r.trim().split(/\s+/).filter(Boolean)); if(rows.some(r=>!r.length)) return m; const k=rows[0].filter(t=>t!=='|').length; if(!k) return m;
+    if(rows.some(r=>r.filter(t=>t!=='|').length!==k||r.some(t=>t.replace(/<[^>]+>/g,'').length>9||/^(and|or|the|if|then|is|are|of|to|for|with|so|not|an|in|on)$/i.test(t)))) return m; const bars=rows.map(r=>r.indexOf('|')); if(bars.some(b=>b!==bars[0])) return m;
+    if(rows.length===1&&k<2) return m; if(rows.some(r=>r.filter(t=>t==='|').length>1)) return m; if(rows.some(r=>r.some(t=>/^[−\-+·×=\/<>≤≥:]$/.test(t)))) return m;
+    const bal=t=>{ let d=0; for(const ch of t.replace(/<[^>]+>/g,'')){ if(ch==='('||ch==='[') d++; else if(ch===')'||ch===']'){ d--; if(d<0) return false; } } return d===0; }; if(rows.some(r=>r.some(t=>!bal(t)))) return m;
+    if(parseMat(inner).errs.length) return m; return matHTML(inner); }); }
+function rt(s){ if(s==null) return ''; s=String(s); return s.split(/(<code>[\s\S]*?<\/code>|<pre[\s\S]*?<\/pre>)/).map((seg,i)=>i%2?seg:legacy(seg.replace(/⟦([^⟦⟧]*)⟧/g,(m,inner)=>matHTML(inner)))).join(''); }
+function egHTML(eg,fig){ if(!eg&&!fig) return ''; return '<div class="eg"><span class="eglab">e.g.</span>'+(eg?'<span class="egt">'+rt(eg)+'</span>':'')+(fig?figHTML(fig):'')+'</div>'; }
+function figHTML(f){ let svg=''; try{ if(!figErrs(f).length&&KINDS[f.kind]) svg=KINDS[f.kind](f); }catch(e){ svg=''; } if(!svg) return ''; return '<figure class="fig">'+svg+(f.caption?'<figcaption>'+rt(f.caption)+'</figcaption>':'')+'</figure>'; }
+const svgOpen=(w,h,lab)=>'<svg viewBox="0 0 '+r2(w)+' '+r2(h)+'" width="'+r2(w)+'" height="'+r2(h)+'" role="img" aria-label="'+svgT(lab||'diagram').replace(/"/g,'&quot;')+'" xmlns="http://www.w3.org/2000/svg">';
+function arrowHead(x1,y1,x2,y2,col,a){ a=a||8; const dx=x2-x1, dy=y2-y1, L=Math.hypot(dx,dy)||1, ux=dx/L, uy=dy/L, nx=-uy, ny=ux; const bx=x2-a*ux, by=y2-a*uy;
+  return '<polygon points="'+r2(x2)+','+r2(y2)+' '+r2(bx+nx*a*.42)+','+r2(by+ny*a*.42)+' '+r2(bx-nx*a*.42)+','+r2(by-ny*a*.42)+'" style="fill:'+col+'"/>'; }
+function label(x,y,t,cls,anchor){ return '<text x="'+r2(x)+'" y="'+r2(y)+'" class="'+(cls||'fl')+'" text-anchor="'+(anchor||'middle')+'" dominant-baseline="middle">'+svgT(t)+'</text>'; }
+function niceStep(range,target){ const raw=range/(target||6), p=Math.pow(10,Math.floor(Math.log10(raw))), m=raw/p; return (m<1.5?1:m<3?2:m<7?5:10)*p; }
+function fmtN(v){ const r=Math.round(v*1000)/1000; return (r<0?'−':'')+String(Math.abs(r)); }
+function clipLine(p,q,X,Y){ const dx=q[0]-p[0], dy=q[1]-p[1]; let t0=-1e9, t1=1e9; const cl=(num,den)=>{ if(Math.abs(den)<1e-12) return num>=0; const t=num/den; if(den>0){ if(t<t1) t1=t; } else { if(t>t0) t0=t; } return true; };
+  if(!cl(X[1]-p[0],dx)||!cl(p[0]-X[0],-dx)||!cl(Y[1]-p[1],dy)||!cl(p[1]-Y[0],-dy)) return null; if(t0>t1) return null; return [[p[0]+t0*dx,p[1]+t0*dy],[p[0]+t1*dx,p[1]+t1*dy]]; }
+function grid(X,Y,px,py,step){ let g=''; const s=step||1;
+  for(let x=Math.ceil(X[0]/s)*s;x<=X[1]+1e-9;x+=s) g+='<line class="gr" x1="'+r2(px(x))+'" y1="'+r2(py(Y[0]))+'" x2="'+r2(px(x))+'" y2="'+r2(py(Y[1]))+'"/>';
+  for(let y=Math.ceil(Y[0]/s)*s;y<=Y[1]+1e-9;y+=s) g+='<line class="gr" x1="'+r2(px(X[0]))+'" y1="'+r2(py(y))+'" x2="'+r2(px(X[1]))+'" y2="'+r2(py(y))+'"/>';
+  if(X[0]<=0&&X[1]>=0) g+='<line class="ax" x1="'+r2(px(0))+'" y1="'+r2(py(Y[0]))+'" x2="'+r2(px(0))+'" y2="'+r2(py(Y[1]))+'"/>';
+  if(Y[0]<=0&&Y[1]>=0) g+='<line class="ax" x1="'+r2(px(X[0]))+'" y1="'+r2(py(0))+'" x2="'+r2(px(X[1]))+'" y2="'+r2(py(0))+'"/>'; return g; }
+const KINDS={};
+KINDS.plane=f=>{ const X=f.x||[-5,5], Y=f.y||[-5,5], pad=16, s=Math.min(300/(X[1]-X[0]),260/(Y[1]-Y[0])), W=(X[1]-X[0])*s+2*pad, H=(Y[1]-Y[0])*s+2*pad;
+  const px=x=>pad+(x-X[0])*s, py=y=>pad+(Y[1]-y)*s; let g=svgOpen(W,H,f.caption)+grid(X,Y,px,py,1);
+  const tick=(X[1]-X[0])>10?2:1; const yl=(Y[0]<=0&&Y[1]>=0)?py(0):py(Y[0]), xl=(X[0]<=0&&X[1]>=0)?px(0):px(X[0]);
+  for(let x=Math.ceil(X[0]/tick)*tick;x<=X[1];x+=tick) if(x!==0) g+=label(px(x),Math.min(H-6,yl+9),fmtN(x),'ft');
+  for(let y=Math.ceil(Y[0]/tick)*tick;y<=Y[1];y+=tick) if(y!==0) g+=label(Math.max(6,xl-8),py(y),fmtN(y),'ft','end');
+  const its=f.items||[], ord=it=>it.poly?0:it.line?1:it.seg?2:it.vec?3:it.pt?4:5;
+  its.slice().sort((a,b)=>ord(a)-ord(b)).forEach(it=>{ const c=cv(it.color), dash=it.dash?' stroke-dasharray="5 4"':'';
+    if(it.poly){ g+='<polygon points="'+it.poly.map(p=>r2(px(p[0]))+','+r2(py(p[1]))).join(' ')+'" style="fill:'+c+';fill-opacity:.16;stroke:'+c+';stroke-width:1.2"/>'; if(it.label){ const cx=it.poly.reduce((a,p)=>a+p[0],0)/it.poly.length, cy=it.poly.reduce((a,p)=>a+p[1],0)/it.poly.length; g+=label(px(cx),py(cy),it.label); } }
+    else if(it.line){ const L=clipLine(it.line[0],it.line[1],X,Y); if(L){ g+='<line x1="'+r2(px(L[0][0]))+'" y1="'+r2(py(L[0][1]))+'" x2="'+r2(px(L[1][0]))+'" y2="'+r2(py(L[1][1]))+'" style="stroke:'+c+';stroke-width:1.6"'+dash+'/>'; if(it.label){ const e=L[1], dx=L[1][0]-L[0][0], dy=L[1][1]-L[0][1], d=Math.hypot(dx,dy)||1; g+=label(px(e[0]-dx/d*.5)+(-dy/d)*10,py(e[1]-dy/d*.5)-(dx/d)*10,it.label,'fl','middle'); } } }
+    else if(it.seg){ const [a,b]=it.seg; g+='<line x1="'+r2(px(a[0]))+'" y1="'+r2(py(a[1]))+'" x2="'+r2(px(b[0]))+'" y2="'+r2(py(b[1]))+'" style="stroke:'+c+';stroke-width:1.6"'+dash+'/>'; if(it.label) g+=label((px(a[0])+px(b[0]))/2+8,(py(a[1])+py(b[1]))/2-8,it.label); }
+    else if(it.vec){ const o=it.from||[0,0], x1=px(o[0]), y1=py(o[1]), x2=px(o[0]+it.vec[0]), y2=py(o[1]+it.vec[1]), L=Math.hypot(x2-x1,y2-y1)||1, ux=(x2-x1)/L, uy=(y2-y1)/L;
+      g+='<line x1="'+r2(x1)+'" y1="'+r2(y1)+'" x2="'+r2(x2-ux*6)+'" y2="'+r2(y2-uy*6)+'" style="stroke:'+c+';stroke-width:2.2"'+dash+'/>'+arrowHead(x1,y1,x2,y2,c,9); if(it.label) g+=label(x2+ux*13-uy*9,y2+uy*13+ux*9,it.label,'fl','middle'); }
+    else if(it.pt){ g+='<circle cx="'+r2(px(it.pt[0]))+'" cy="'+r2(py(it.pt[1]))+'" r="3.6" style="fill:'+c+'"/>'; if(it.label) g+=label(px(it.pt[0])+7,py(it.pt[1])-9,it.label,'fl','start'); }
+    else if(it.text!=null){ g+=label(px(it.at[0]),py(it.at[1]),it.text,'fl'); } });
+  return g+'</svg>'; };
+KINDS.phase=f=>{ const A=f.A, R=f.r||3, W=300, s=W/(2*R), pad=8, px=x=>pad+(x+R)*s, py=y=>pad+(R-y)*s, X=[-R,R], Y=[-R,R];
+  const F=p=>[A[0][0]*p[0]+A[0][1]*p[1],A[1][0]*p[0]+A[1][1]*p[1]]; const cid=uid();
+  let g=svgOpen(W+2*pad,W+2*pad,f.caption||'phase portrait')+'<defs><clipPath id="'+cid+'"><rect x="'+pad+'" y="'+pad+'" width="'+W+'" height="'+W+'"/></clipPath></defs>'+grid(X,Y,px,py,R>4?2:1)+'<g clip-path="url(#'+cid+')">';
+  const n=10; for(let i=0;i<=n;i++) for(let j=0;j<=n;j++){ const p=[-R+2*R*i/n,-R+2*R*j/n], v=F(p), L=Math.hypot(v[0],v[1]); if(L<1e-9) continue; const h=R/n*.55, x1=px(p[0]-v[0]/L*h/2), y1=py(p[1]-v[1]/L*h/2), x2=px(p[0]+v[0]/L*h/2), y2=py(p[1]+v[1]/L*h/2); g+='<line class="df" x1="'+r2(x1)+'" y1="'+r2(y1)+'" x2="'+r2(x2)+'" y2="'+r2(y2)+'"/>'+arrowHead(x1,y1,x2,y2,'var(--f-gray)',4); }
+  const tr=A[0][0]+A[1][1], det=A[0][0]*A[1][1]-A[0][1]*A[1][0], disc=tr*tr-4*det;
+  if(disc>1e-12){ [(tr+Math.sqrt(disc))/2,(tr-Math.sqrt(disc))/2].forEach(l=>{ let v=Math.abs(A[0][1])>1e-12?[A[0][1],l-A[0][0]]:Math.abs(A[1][0])>1e-12?[l-A[1][1],A[1][0]]:(Math.abs(A[0][0]-l)<1e-12?[1,0]:[0,1]); const L=clipLine([0,0],v,X,Y); if(L) g+='<line x1="'+r2(px(L[0][0]))+'" y1="'+r2(py(L[0][1]))+'" x2="'+r2(px(L[1][0]))+'" y2="'+r2(py(L[1][1]))+'" class="ev"/>'; }); }
+  const nA=Math.max(1,Math.abs(A[0][0])+Math.abs(A[0][1])+Math.abs(A[1][0])+Math.abs(A[1][1])), dt=0.012/nA*4;
+  const rk=(p,h)=>{ const k1=F(p), k2=F([p[0]+h/2*k1[0],p[1]+h/2*k1[1]]), k3=F([p[0]+h/2*k2[0],p[1]+h/2*k2[1]]), k4=F([p[0]+h*k3[0],p[1]+h*k3[1]]); return [p[0]+h/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]),p[1]+h/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1])]; };
+  const run=(p0,h)=>{ const pts=[p0]; let p=p0; for(let k=0;k<1500;k++){ p=rk(p,h); if(!isFinite(p[0])||Math.abs(p[0])>R*1.08||Math.abs(p[1])>R*1.08) { pts.push(p); break; } pts.push(p); if(Math.hypot(p[0],p[1])<R*.01) break; const v=F(p); if(Math.hypot(v[0],v[1])<1e-6) break; } return pts; };
+  const starts=[]; if(disc<-1e-12){ [.3,.6,.9].forEach(t=>starts.push([R*t,0])); if(Math.abs(tr)>1e-9) [.45,.75].forEach(t=>starts.push([-R*t,0])); } else { for(let k=0;k<16;k++){ const a=2*Math.PI*(k+.5)/16; starts.push([R*.95*Math.cos(a),R*.95*Math.sin(a)]); } }
+  starts.forEach(p0=>{ const fw=run(p0,dt), bw=run(p0,-dt).reverse(); const pts=bw.concat(fw.slice(1)); if(pts.length<3) return; const d='M'+pts.filter((p,i)=>i%2===0||i===pts.length-1).map(p=>r2(px(Math.max(-R*1.3,Math.min(R*1.3,p[0]))))+','+r2(py(Math.max(-R*1.3,Math.min(R*1.3,p[1]))))).join('L'); g+='<path d="'+d+'" class="tj"/>';
+    const m=bw.length+Math.min(fw.length-2,Math.max(1,Math.floor(fw.length/3))); if(m>0&&m<pts.length){ const a=pts[m-1], b=pts[m]; if(Math.abs(b[0])<R&&Math.abs(b[1])<R) g+=arrowHead(px(a[0]),py(a[1]),px(b[0]),py(b[1]),'var(--f-blue)',8); } });
+  return g+'</g><circle cx="'+r2(px(0))+'" cy="'+r2(py(0))+'" r="3" class="o"/></svg>'; };
+KINDS.fplot=f=>{ const X=f.x, Y=f.y, W=320, H=190, padL=30, padB=20, padT=10, padR=10, px=x=>padL+(x-X[0])/(X[1]-X[0])*(W-padL-padR), py=y=>padT+(Y[1]-y)/(Y[1]-Y[0])*(H-padT-padB); const id=uid();
+  let g=svgOpen(W,H,f.caption||'graph')+'<defs><clipPath id="'+id+'"><rect x="'+padL+'" y="'+padT+'" width="'+(W-padL-padR)+'" height="'+(H-padT-padB)+'"/></clipPath></defs>';
+  const xs=[]; if(f.xticks==='pi'){ for(let k=Math.ceil(X[0]/(Math.PI/2));k*Math.PI/2<=X[1]+1e-9;k++) xs.push([k*Math.PI/2,k===0?'0':(k%2===0?((k/2===1?'':k/2===-1?'−':fmtN(k/2))+'π'):((k<0?'−':'')+(Math.abs(k)===1?'':Math.abs(k))+'π/2'))]); } else { const st=typeof f.xticks==='number'?f.xticks:niceStep(X[1]-X[0],7); for(let x=Math.ceil(X[0]/st)*st;x<=X[1]+1e-9;x+=st) xs.push([x,fmtN(x)]); }
+  const yst=niceStep(Y[1]-Y[0],5); const ys=[]; for(let y=Math.ceil(Y[0]/yst)*yst;y<=Y[1]+1e-9;y+=yst) ys.push(y);
+  xs.forEach(([x])=>{ g+='<line class="gr" x1="'+r2(px(x))+'" y1="'+padT+'" x2="'+r2(px(x))+'" y2="'+(H-padB)+'"/>'; }); ys.forEach(y=>{ g+='<line class="gr" x1="'+padL+'" y1="'+r2(py(y))+'" x2="'+(W-padR)+'" y2="'+r2(py(y))+'"/>'; });
+  const y0=(Y[0]<=0&&Y[1]>=0)?py(0):H-padB, x0=(X[0]<=0&&X[1]>=0)?px(0):padL;
+  g+='<line class="ax" x1="'+padL+'" y1="'+r2(y0)+'" x2="'+(W-padR)+'" y2="'+r2(y0)+'"/><line class="ax" x1="'+r2(x0)+'" y1="'+padT+'" x2="'+r2(x0)+'" y2="'+(H-padB)+'"/>';
+  xs.forEach(([x,t])=>{ if(Math.abs(x)>1e-9) g+=label(px(x),Math.min(H-7,y0+10),t,'ft'); }); ys.forEach(y=>{ if(Math.abs(y)>1e-9) g+=label(x0-4,py(y),fmtN(y),'ft','end'); });
+  let leg=''; f.fns.forEach((h,i)=>{ const fn=compileF(h.f), c=cv(h.color||['blue','red','green','orange','purple'][i%5]), N=500; let d='', pen=false, prev=null;
+    for(let k=0;k<=N;k++){ const x=X[0]+(X[1]-X[0])*k/N; let y; try{ y=fn(x); }catch(e){ y=NaN; } if(typeof y!=='number'||!isFinite(y)||Math.abs(y)>1e6){ pen=false; prev=null; continue; } if(prev!=null&&Math.abs(y-prev)>(Y[1]-Y[0])*.6) pen=false; d+=(pen?'L':'M')+r2(px(x))+','+r2(py(y)); pen=true; prev=y; }
+    g+='<path d="'+d+'" clip-path="url(#'+id+')" style="fill:none;stroke:'+c+';stroke-width:2'+(h.dash?';stroke-dasharray:6 4':'')+'"/>'; if(h.label) leg+='<tspan style="fill:'+c+'">━ '+svgT(h.label)+'</tspan>  '; });
+  (f.pts||[]).forEach(p=>{ g+='<circle cx="'+r2(px(p.at[0]))+'" cy="'+r2(py(p.at[1]))+'" r="3.4" style="fill:'+cv(p.color)+'"/>'+(p.label?label(px(p.at[0])+6,py(p.at[1])-9,p.label,'fl','start'):''); });
+  if(leg) g+='<text x="'+(padL+6)+'" y="'+(padT+9)+'" class="fl lg" dominant-baseline="middle">'+leg+'</text>'; return g+'</svg>'; };
+KINDS.graph=f=>{ const ns=f.nodes, xs=ns.map(n=>n.x), ys=ns.map(n=>n.y), minX=Math.min(...xs), maxX=Math.max(...xs), minY=Math.min(...ys), maxY=Math.max(...ys), M=24;
+  const loop=(f.edges||[]).some(e=>e.from===e.to), oy=loop?14:0;
+  const s=Math.min(maxX>minX?(320-2*M)/(maxX-minX):70,maxY>minY?(240-2*M)/(maxY-minY):70,72), W=(maxX-minX)*s+2*M, H=(maxY-minY)*s+2*M+oy;
+  const P={}; ns.forEach(n=>{ const lab=String(n.label!=null?n.label:n.id); P[n.id]={x:M+(n.x-minX)*s,y:M+oy+(n.y-minY)*s,w:Math.max(13,svgT(lab).length*4+7),lab,hl:n.hl}; });
+  let g=svgOpen(W,H,f.caption||'graph'); const has=(a,b)=>(f.edges||[]).some(e=>String(e.from)===String(a)&&String(e.to)===String(b));
+  (f.edges||[]).forEach(e=>{ const a=P[e.from], b=P[e.to], c=e.color?cv(e.color):e.hl?'var(--accent)':'var(--ink)', sw=e.hl?3:1.5, dash=e.dash?';stroke-dasharray:5 4':'';
+    if(e.from===e.to){ const x=a.x, y=a.y-a.w+1; g+='<path d="M'+r2(x-7)+','+r2(y+3)+' C'+r2(x-26)+','+r2(y-30)+' '+r2(x+26)+','+r2(y-30)+' '+r2(x+7)+','+r2(y+3)+'" style="fill:none;stroke:'+c+';stroke-width:'+sw+dash+'"/>'+(f.directed?arrowHead(x+12,y-6,x+7,y+3,c,7):'')+(e.w!=null?label(x,y-26,e.w,'fw'):''); return; }
+    const dx=b.x-a.x, dy=b.y-a.y, L=Math.hypot(dx,dy)||1, ux=dx/L, uy=dy/L, curve=f.directed&&has(e.to,e.from), bend=curve?16:0, nx=-uy, ny=ux;
+    const sx=a.x+ux*a.w, sy=a.y+uy*a.w, ex=b.x-ux*b.w, ey=b.y-uy*b.w, cx=(sx+ex)/2+nx*bend*2, cy=(sy+ey)/2+ny*bend*2;
+    if(curve){ g+='<path d="M'+r2(sx+nx*5)+','+r2(sy+ny*5)+' Q'+r2(cx)+','+r2(cy)+' '+r2(ex+nx*5)+','+r2(ey+ny*5)+'" style="fill:none;stroke:'+c+';stroke-width:'+sw+dash+'"/>'+arrowHead(cx,cy,ex+nx*5,ey+ny*5,c,8); if(e.w!=null) g+=label((sx+ex)/2+nx*(bend+10),(sy+ey)/2+ny*(bend+10),e.w,'fw'); }
+    else { g+='<line x1="'+r2(sx)+'" y1="'+r2(sy)+'" x2="'+r2(f.directed?ex-ux*4:ex)+'" y2="'+r2(f.directed?ey-uy*4:ey)+'" style="stroke:'+c+';stroke-width:'+sw+dash+'"/>'+(f.directed?arrowHead(sx,sy,ex,ey,c,8):''); if(e.w!=null) g+=label((sx+ex)/2+nx*10,(sy+ey)/2+ny*10,e.w,'fw'); } });
+  Object.values(P).forEach(p=>{ g+=(p.w>14?'<rect x="'+r2(p.x-p.w)+'" y="'+r2(p.y-13)+'" width="'+r2(2*p.w)+'" height="26" rx="13"':'<circle cx="'+r2(p.x)+'" cy="'+r2(p.y)+'" r="13"')+' class="nd'+(p.hl?' hl':'')+'"/>'+label(p.x,p.y+.5,p.lab,'nl'+(p.hl?' hl':'')); });
+  return g+'</svg>'; };
+KINDS.tree=f=>{ const SL=36, DY=54, M=18; let slot=0, maxD=0; const nodes=[], edges=[];
+  const keysOf=t=>Array.isArray(t.keys)&&t.keys.length?t.keys.map(String):[String(t.k)];
+  const lay=(t,d)=>{ if(t===null){ const x=(slot+.5)*SL; slot++; return {x,empty:true}; }
+    maxD=Math.max(maxD,d); const ks=keysOf(t), ch=t.c||[], kids=[]; let x;
+    if(!ch.length){ const w=ks.length>1?Math.max(1,ks.length*.75):1; x=(slot+w/2)*SL; slot+=w; }
+    else { ch.forEach(c=>kids.push(lay(c,d+1))); x=(kids[0].x+kids[kids.length-1].x)/2; }
+    const me={x,d,ks,t}; nodes.push(me); kids.forEach((k,i)=>{ if(!k.empty) edges.push({p:me,c:k,red:!!(ch[i]&&ch[i].red),i,n:ch.length}); }); return me; };
+  lay(f.root,0); const W=Math.max(slot*SL,60)+2*M, H=maxD*DY+2*M+30; let g=svgOpen(W,H,f.caption||'tree'); const X=x=>x+M, Y=d=>M+14+d*DY;
+  const wOf=n=>n.ks.length>1?n.ks.length*20+6:Math.max(28,svgT(n.ks[0]).length*8+12);
+  edges.forEach(e=>{ const pw=wOf(e.p), bx=e.p.ks.length>1&&e.n===e.p.ks.length+1?X(e.p.x)-pw/2+3+e.i*(pw-6)/e.p.ks.length:X(e.p.x); g+='<line x1="'+r2(bx)+'" y1="'+r2(Y(e.p.d)+13)+'" x2="'+r2(X(e.c.x))+'" y2="'+r2(Y(e.c.d)-13)+'" style="stroke:'+(e.red?'var(--f-red)':'var(--ink)')+';stroke-width:'+(e.red?3.2:1.5)+'"/>'; });
+  nodes.forEach(n=>{ const w=wOf(n), x=X(n.x), y=Y(n.d), hl=n.t.hl; if(n.ks.length>1){ g+='<rect x="'+r2(x-w/2)+'" y="'+r2(y-13)+'" width="'+r2(w)+'" height="26" rx="5" class="nd'+(hl?' hl':'')+'"/>'; n.ks.forEach((k,i)=>{ const cx=x-w/2+3+(i+.5)*(w-6)/n.ks.length; g+=label(cx,y+.5,k,'nl'+(hl?' hl':'')); if(i) g+='<line x1="'+r2(x-w/2+3+i*(w-6)/n.ks.length)+'" y1="'+r2(y-13)+'" x2="'+r2(x-w/2+3+i*(w-6)/n.ks.length)+'" y2="'+r2(y+13)+'" class="sep"/>'; }); }
+    else g+=(w>28?'<rect x="'+r2(x-w/2)+'" y="'+r2(y-13)+'" width="'+r2(w)+'" height="26" rx="13"':'<circle cx="'+r2(x)+'" cy="'+r2(y)+'" r="14"')+' class="nd'+(hl?' hl':'')+'"/>'+label(x,y+.5,n.ks[0],'nl'+(hl?' hl':''));
+    if(n.t.note) g+=label(x,y+24,n.t.note,'ft'); });
+  return g+'</svg>'; };
+KINDS.array=f=>{ const rows=f.rows||[{cells:f.cells,hl:f.hl,labels:f.labels,name:f.name}], st=f.start||0, idx=f.idx!==false, CH=26; const nameW=rows.some(r=>r.name)?Math.min(150,Math.max(...rows.map(r=>svgT(r.name||'').length))*6.2+10):0;
+  const cw=Math.max(28,...rows.flatMap(r=>r.cells.map(c=>svgT(c).length*7.5+10))); const maxN=Math.max(...rows.map(r=>r.cells.length)); const rowH=CH+(idx?14:0)+(rows.some(r=>r.labels&&Object.keys(r.labels).length)?14:0)+6;
+  const W=nameW+maxN*cw+12, H=rows.length*rowH+6; let g=svgOpen(W,H,f.caption||'array');
+  rows.forEach((r,ri)=>{ const y0=ri*rowH+(idx?14:4); if(r.name) g+=label(nameW-8,y0+CH/2,r.name,'ft','end'); r.cells.forEach((c,i)=>{ const x=nameW+6+i*cw, hl=(r.hl||[]).includes(i); g+='<rect x="'+r2(x)+'" y="'+r2(y0)+'" width="'+r2(cw)+'" height="'+CH+'" class="cell'+(hl?' hl':'')+'"/>'+label(x+cw/2,y0+CH/2+.5,c,'nl'+(hl?' hl':'')); if(idx) g+=label(x+cw/2,y0-7,String(st+i),'ft'); const lb=(r.labels||{})[i]; if(lb!=null) g+=label(x+cw/2,y0+CH+9,lb,'ft'); }); });
+  return g+'</svg>'; };
+KINDS.list=f=>{ const ns=f.nodes||[], BW=34, PW=16, GAP=26, M=8, hw=f.head?Math.max(24,svgT(f.head).length*8+10):0, H=f.double?70:48; const W=M+(hw?hw+GAP:0)+ns.length*(BW+PW+GAP)+24; let g=svgOpen(W,H,f.caption||'linked list'); const y=f.double?18:12, ym=y+13;
+  let x=M; if(f.head){ g+='<rect x="'+x+'" y="'+y+'" width="'+hw+'" height="26" class="cell var"/>'+label(x+hw/2,ym,f.head,'nl'); const sx=x+hw, ex=x+hw+GAP; if(ns.length){ g+='<line x1="'+sx+'" y1="'+ym+'" x2="'+(ex-6)+'" y2="'+ym+'" class="pt"/>'+arrowHead(sx,ym,ex,ym,'var(--ink)',7); } x=ex; }
+  ns.forEach((v,i)=>{ const sent=f.sentinel&&i===0; g+='<rect x="'+x+'" y="'+y+'" width="'+BW+'" height="26" class="cell'+(sent?' sent':'')+'"/>'+label(x+BW/2,ym,sent&&(v===''||v==null)?'S':v,'nl')+'<rect x="'+(x+BW)+'" y="'+y+'" width="'+PW+'" height="26" class="cell"/><circle cx="'+(x+BW+PW/2)+'" cy="'+ym+'" r="2.6" class="o"/>';
+    const sx=x+BW+PW/2, ex=x+BW+PW+GAP; if(i<ns.length-1){ g+='<line x1="'+sx+'" y1="'+ym+'" x2="'+(ex-6)+'" y2="'+ym+'" class="pt"/>'+arrowHead(sx,ym,ex,ym,'var(--ink)',7); if(f.double){ const by=y+30, bx1=ex+6, bx0=x+BW/2; g+='<path d="M'+bx1+','+(y+26)+' L'+bx1+','+(by+12)+' L'+bx0+','+(by+12)+' L'+bx0+','+(y+30)+'" class="pt" style="fill:none"/>'+arrowHead(bx0,by+12,bx0,y+27,'var(--ink)',7); } }
+    else g+='<line x1="'+sx+'" y1="'+ym+'" x2="'+(sx+16)+'" y2="'+ym+'" class="pt"/>'+label(sx+22,ym,'∅','nl');
+    x=ex; }); return g+'</svg>'; };
+KINDS.venn=f=>{ const S=f.sets, L=S.map(s=>s[0]), three=S.length===3, W=300, H=three?235:190, r=three?64:72; const C=three?[[112,92],[188,92],[150,158]]:[[112,97],[188,97]]; const id=uid();
+  let defs='<defs>'; C.forEach((c,i)=>{ defs+='<clipPath id="'+id+'c'+i+'"><circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+r+'"/></clipPath>'; }); let body='';
+  (f.shade||[]).forEach((reg,k)=>{ const inn=reg==='U'?[]:[...reg].map(ch=>L.indexOf(ch)), out=[0,1,2].slice(0,S.length).filter(i=>!inn.includes(i)); const mid=id+'m'+k; defs+='<mask id="'+mid+'"><rect x="0" y="0" width="'+W+'" height="'+H+'" fill="white"/>'+out.map(i=>'<circle cx="'+C[i][0]+'" cy="'+C[i][1]+'" r="'+r+'" fill="black"/>').join('')+'</mask>';
+    let el='<rect x="4" y="4" width="'+(W-8)+'" height="'+(H-8)+'" class="vs" mask="url(#'+mid+')"/>'; inn.forEach(i=>{ el='<g clip-path="url(#'+id+'c'+i+')">'+el+'</g>'; }); body+=el; });
+  defs+='</defs>'; let g=svgOpen(W,H,f.caption||'Venn diagram')+defs+body+'<rect x="4" y="4" width="'+(W-8)+'" height="'+(H-8)+'" rx="6" class="vu"/>'+C.map(c=>'<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+r+'" class="vc"/>').join('');
+  const nameP=three?[[52,30],[248,30],[226,214]]:[[48,32],[252,32]]; S.forEach((s,i)=>{ g+=label(nameP[i][0],nameP[i][1],s,'vn'); }); g+=label(W-18,18,'U','ft');
+  const pos=three?{A:[92,78],B:[208,78],C:[150,188],AB:[150,70],AC:[114,140],BC:[186,140],ABC:[150,116],U:[34,212]}:{A:[78,97],B:[222,97],AB:[150,97],U:[30,170]};
+  const key=reg=>reg==='U'?'U':[...reg].map(ch=>'ABC'[L.indexOf(ch)]).sort().join(''); Object.entries(f.labels||{}).forEach(([reg,t])=>{ const p=pos[key(reg)]; if(p) g+=label(p[0],p[1],t,'nl'); }); return g+'</svg>'; };
+const FIG={COLORS,parseMat,matErrs,compileF,figErrs,rt,egHTML,figHTML,matHTML};
+if(typeof module!=='undefined'&&module.exports) module.exports=FIG; else root.FIG=FIG;
+})(typeof window!=='undefined'?window:globalThis);
+// </fig.js>
+const richT=FIG.rt, egBox=FIG.egHTML, figBox=FIG.figHTML, itemT=s=>typeof s==='string'?richT(s):(s&&typeof s==='object')?richT(s.text)+egBox(s.eg,s.fig):'', stepT=s=>typeof s==='string'?richT(s):(s&&typeof s==='object')?richT(s.text)+(s.fig?figBox(s.fig):''):'', egOf=b=>egBox(b.eg,b.fig);
 function blocks(arr,L){ return (arr||[]).map(b=>{ switch(b.type){
-  case 'p': return `<p>${b.text}</p>`;
-  case 'def': return `<div class="b-def"><span class="lab">Definition</span><b>${b.term}.</b> ${b.text}</div>`;
-  case 'thm': return `<div class="b-thm"><span class="lab">${b.name||'Theorem'}</span>${b.text}${b.proof?`<details class="proof"><summary>Why it’s true</summary>${blocks(b.proof)}</details>`:''}</div>`;
-  case 'formula': return `<div class="b-formula">${b.text}</div>`;
-  case 'example': return `<div class="b-example"><span class="lab">Worked example${b.title?' · '+b.title:''}</span><div>${b.prompt}</div><ol>${(b.steps||[]).map(s=>`<li>${s}</li>`).join('')}</ol><span class="ansline">${b.answer}</span></div>`;
-  case 'steps': return `<div class="b-steps"><span class="lab">${b.title||'Method'}</span><ol>${b.items.map(s=>`<li>${s}</li>`).join('')}</ol></div>`;
-  case 'list': return `<ul class="b-list">${b.items.map(s=>`<li>${s}</li>`).join('')}</ul>`;
-  case 'warn': return `<div class="b-warn"><span class="lab">Trap</span>${b.text}</div>`;
-  case 'tip': return `<div class="b-tip"><span class="lab">${(L&&L.tip)||'Why it works'}</span>${b.text}</div>`;
+  case 'p': return `<p>${richT(b.text)}</p>${egOf(b)}`;
+  case 'def': return `<div class="b-def"><span class="lab">Definition</span><b>${richT(b.term)}.</b> ${richT(b.text)}${egOf(b)}</div>`;
+  case 'thm': return `<div class="b-thm"><span class="lab">${b.name||'Theorem'}</span>${richT(b.text)}${egOf(b)}${b.proof?`<details class="proof"><summary>Why it’s true</summary>${blocks(b.proof)}</details>`:''}</div>`;
+  case 'formula': return `<div class="b-formula">${richT(b.text)}${egOf(b)}</div>`;
+  case 'example': return `<div class="b-example"><span class="lab">Worked example${b.title?' · '+b.title:''}</span><div>${richT(b.prompt)}</div>${b.fig?figBox(b.fig):''}<ol>${(b.steps||[]).map(s=>`<li>${stepT(s)}</li>`).join('')}</ol><span class="ansline">${richT(b.answer)}</span></div>`;
+  case 'steps': return `<div class="b-steps"><span class="lab">${b.title||'Method'}</span><ol>${b.items.map(s=>`<li>${itemT(s)}</li>`).join('')}</ol></div>`;
+  case 'list': return `<ul class="b-list">${b.items.map(s=>`<li>${itemT(s)}</li>`).join('')}</ul>${egOf(b)}`;
+  case 'warn': return `<div class="b-warn"><span class="lab">Trap</span>${richT(b.text)}${egOf(b)}</div>`;
+  case 'tip': return `<div class="b-tip"><span class="lab">${(L&&L.tip)||'Why it works'}</span>${richT(b.text)}${egOf(b)}</div>`;
+  case 'fig': return figBox(b.fig||b);
   case 'matrix': return `<div class="mw"><table class="mat" role="presentation">${b.rows.map(r=>`<tr>${r.map((x,j)=>`<td class="${b.aug!=null&&j===b.aug?'aug':''}">${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
-  case 'table': return `<div class="tw"><table class="tbl"><tr>${b.head.map(h=>`<th>${h}</th>`).join('')}</tr>${b.rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
+  case 'table': return `<div class="tw"><table class="tbl"><tr>${b.head.map(x=>`<th>${richT(x)}</th>`).join('')}</tr>${b.rows.map(r=>`<tr>${r.map(x=>`<td>${richT(x)}</td>`).join('')}</tr>`).join('')}</table></div>`;
   case 'code': return `<pre class="code">${esc(b.text)}</pre>`;
   default: return ''; } }).join(''); }
 
@@ -448,7 +660,7 @@ function gpQ(sp){ const it=((sp.src==='goal'?GOALS:sp.src==='tb'?TEXTB:sp.src===
 function pfQ(sp){ const it=(PROOFS[sp.u]||[])[sp.i]; if(!it) return null; return {kind:'mc',unit:sp.u,sec:it.sec,type:it.type||'Proof',prompt:it.prompt,choices:it.choices,answer:it.answer,order:/^Line \d/.test(it.choices[0])?it.choices.map((c,k)=>k):makeRng(sp.s1).shuffle(it.choices.map((c,k)=>k)),solution:it.why||'',gen:null,full:1}; }
 function wrQ(sp){ const D=CONTENT[sp.u], p=D&&(D.parsons||[])[sp.pi]; if(!p||!p.test) return null;
   return {kind:'wr',unit:sp.u,type:'Write: '+plain(p.title),prompt:`<b>${p.title}</b><p>${p.goal}</p><p class="small muted">Write the code from scratch. It is compiled and run against hidden tests.</p>`,starter:unent(p.test.starter),harness:unent(p.test.harness),expected:p.test.expected,solution:'<pre class="code">'+esc(p.lines.map(unent).join('\n'))+'</pre>',gen:null,full:1}; }
-function qFrom(sp){ const Q=qFrom0(sp); if(Q&&typeof Q==='object') Q.sp=sp; return Q; }
+function qFrom(sp){ const Q=qFrom0(sp); if(Q&&typeof Q==='object'){ Q.sp=sp; if(typeof Q.prompt==='string') Q.prompt=richT(Q.prompt); if(typeof Q.solution==='string') Q.solution=richT(Q.solution); } return Q; }
 function qFrom0(sp){ if(!sp) return null; if(sp.gp) return gpQ(sp); if(sp.wr) return wrQ(sp); if(sp.hp) return hpQ(sp); if(sp.pf) return pfQ(sp); if(sp.pz) return pzFrom(sp); if(sp.syn) return synQ(sp); if(sp.mq) return mqQ(sp); const g=(G[sp.u]||[]).find(x=>x.id===sp.g); if(!g) return null;
   try{ const Q=g.make(makeRng(sp.s1)); if(!Q||!Q.prompt) return null; Q.gen=g.id; Q.unit=sp.u; Q.type=g.type; if(Q.kind==='mc') Q.order=makeRng(sp.s2).shuffle(Q.choices.map((c,i)=>i)); return Q; }catch(e){ return null; } }
 function posOf(u,k){ const c=courseOfUnit(u); return unitsOf(c).indexOf(u)*1000+k; }
