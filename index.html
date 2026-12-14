@@ -957,7 +957,7 @@ var PATHD={}; const PATHP={}, PATHOK={};
 // <book-layout> (Dec 14): Math 54 sub-chapters = the textbook's sections
 const BOOKF={'54':'book-54','55':'book-55'}; var PXWANT=null;
 // 6-hour versions (Dec 14): same sections, only the most likely question types; own progress, full-version completions count too
-const BOOKC={'54':'book-54-6h'}; const CMODE=c=>!!(BOOKC[c]&&S.cmode&&S.cmode[c]);
+const BOOKC={'54':'book-54-6h','B':'book-B-6h'}; const CMODE=c=>!!(BOOKC[c]&&S.cmode&&S.cmode[c]);
 const pathGet=f=>fetch('content/'+f+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
 function pathLoad(c){ return PATHP[c]=PATHP[c]||(CMODE(c)?pathGet(BOOKC[c]):Promise.resolve(null)).then(j=>j&&j.units?j:(BOOKF[c]?pathGet(BOOKF[c]).then(j=>j&&j.units?j:pathGet('path-'+c)):pathGet('path-'+c))).then(j=>{ if(j&&j.units) PATHD[c]=j; PATHOK[c]=1; return PATHD[c]||null; }); }
 const isBook=c=>!!(PATHD[c]&&PATHD[c].book), isCompact=c=>!!(PATHD[c]&&PATHD[c].compact);
