@@ -284,16 +284,22 @@ function bkPaint(){ const el=document.getElementById('bkline'); if(el) el.innerH
 function bkStatus(){ const parts=['✓ Saved in this browser'+(BKLAST?' + backup copy':'')]; if(FH) parts.push(FHOK?'auto-saving to file “'+esc(FHNAME)+'”':'<a href="#/readiness">resume file auto-save</a>'); else parts.push(S.dlAt?'last backup download '+fmt(new Date(S.dlAt).toISOString().slice(0,10)):'<a href="#/readiness">no off-browser backup yet</a>'); return parts.join(' · ')+(BKERR?' · <b style="color:var(--bad)">backup copy failed: '+esc(BKERR)+'</b>':''); }
 // restore the newest copy at boot if the browser copy is missing, older, or emptier (cleared site data, eviction, failed writes)
 async function recoverAtBoot(){ try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+    if(RESTART_SNAP){ try{ const L0=JSON.parse(await idbGet(KEY+'|log')||'[]'); if(Array.isArray(L0)&&L0.length>JSON.parse(RESTART_SNAP.log).length) RESTART_SNAP.log=JSON.stringify(L0);
+        const oldN=JSON.parse(RESTART_SNAP.log).length-postLog(JSON.parse(RESTART_SNAP.log)).length;
+        const cur0=await idbGet(KEY+'|cur'), post=!!(cur0&&cur0.s&&(JSON.parse(cur0.s).resetAt||0)>=RESET_AT);
+        if(RESTART_SNAP.done>0||oldN>0) await idbSet(KEY+'|safe|'+new Date().toISOString(),RESTART_SNAP);
+        await idbSet(KEY+'|log',JSON.stringify(postLog(L0)));
+        if(!post&&(!cur0||cur0.s===RESTART_SNAP.s||!(cur0.done>RESTART_SNAP.done))) await idbSet(KEY+'|cur',backupRec()); }catch(e){} }
     try{ const L=JSON.parse(await idbGet(KEY+'|log')||'[]'); if(Array.isArray(L)&&L.length>LOG.length){ LOG.splice(0,LOG.length,...L); try{ localStorage.setItem(LOGKEY,JSON.stringify(LOG)); }catch(e){} } }catch(e){}
     const cur=await idbGet(KEY+'|cur'); FH=await idbGet(KEY+'|fh')||null; if(FH){ FHNAME=FH.name; try{ FHOK=(await FH.queryPermission({mode:'readwrite'}))==='granted'; }catch(e){ FHOK=false; } }
-    if(cur&&cur.s&&((cur.savedAt||0)>(S.savedAt||0)+1500||nDone(S)===0&&cur.done>0)){ applyBackup(cur,false); }
+    if(cur&&cur.s&&(JSON.parse(cur.s).resetAt||0)>=RESET_AT&&((cur.savedAt||0)>(S.savedAt||0)+1500||nDone(S)===0&&cur.done>0)){ applyBackup(cur,false); }
     else scheduleBackup();
   }catch(e){ BKERR=String(e&&e.message||e); } }
 function applyBackup(rec,keepOld){ const o=JSON.parse(rec.s); Object.keys(S).forEach(k=>delete S[k]); Object.assign(S,o);
   for(const [k,v] of Object.entries(DEF)) if(S[k]==null) S[k]=JSON.parse(JSON.stringify(v));
   if(rec.log) try{ const l=JSON.parse(rec.log||'[]'); if(Array.isArray(l)&&typeof LOG!=='undefined'){ const seen=new Set(LOG.map(x=>x.at+'|'+x.ctx)); const merged=LOG.concat(l.filter(x=>!seen.has(x.at+'|'+x.ctx))).sort((a,b)=>String(a.at).localeCompare(String(b.at))); LOG.splice(0,LOG.length,...merged); persistLog(); } }catch(e){}
   save(); }
-async function restoreRec(rec){ try{ await idbSet(KEY+'|safe|'+new Date().toISOString(),backupRec()); }catch(e){} applyBackup(rec); await backupNow(); render(); }
+async function restoreRec(rec){ try{ await idbSet(KEY+'|safe|'+new Date().toISOString(),backupRec()); }catch(e){} applyBackup(rec); S.resetAt=Math.max(S.resetAt||0,RESET_AT); save(); await backupNow(); render(); }
 function downloadBackup(){ const rec=backupRec(true); const blob=new Blob([JSON.stringify(rec)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='finals-prep-backup-'+today()+'.json'; document.body.appendChild(a); a.click(); a.remove(); S.dlAt=Date.now(); save(); }
 async function linkFile(){ try{ const h=await window.showSaveFilePicker({suggestedName:'finals-prep-backup.json',types:[{description:'Backup',accept:{'application/json':['.json']}}]}); FH=h; FHNAME=h.name; FHOK=true; await idbSet(KEY+'|fh',h); await backupNow(); render(); }catch(e){} }
 async function resumeFile(){ try{ FHOK=(await FH.requestPermission({mode:'readwrite'}))==='granted'; }catch(e){} await backupNow(); render(); }
@@ -342,6 +348,15 @@ function cstats(c){ const us=courseTasks(c).filter(t=>t.t==='L').map(t=>t.u); le
 
 // ---------- content: one uniform format, rendered natively ----------
 let BOOTED=false; const CONTENT={}; let SECMAP={}; const MAPS_READY=[]; MAPS_READY[0]=fetch('content/sections.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{ SECMAP=j||{}; if(!BOOTED) return; if(VIEW==='home'||VIEW==='course') render(); if(VIEW==='task'&&!(S.check[S.open||'']&&S.check[S.open||''].phase)) render(); }).catch(()=>{});
+// One-time restart of all progress (asked for on Dec 13, 2026). The earlier progress is kept as a safety copy (Backup → Restore).
+const RESET_AT=Date.parse('2026-12-14T05:00:00Z'); let RESTART_SNAP=null;
+const postLog=l=>(Array.isArray(l)?l:[]).filter(x=>!(Date.parse(x&&x.at)<RESET_AT));
+if((S.resetAt||0)<RESET_AT){ const ss=JSON.stringify(S); let lg='[]'; try{ lg=localStorage.getItem(KEY+'-log')||'[]'; JSON.parse(lg); }catch(e){ lg='[]'; }
+  RESTART_SNAP={kind:'finals-prep-backup',v:3,key:KEY,savedAt:S.savedAt||Date.now(),done:nDone(S),s:ss,sig:sig(ss),log:lg};
+  const keep={dlAt:S.dlAt,fileAt:S.fileAt}; Object.keys(S).forEach(k=>delete S[k]);
+  for(const [k,v] of Object.entries(DEF)) S[k]=JSON.parse(JSON.stringify(v));
+  for(const k in keep) if(keep[k]!=null) S[k]=keep[k];
+  S.imported=1; S.resetAt=RESET_AT; try{ localStorage.setItem(KEY+'-log',JSON.stringify(postLog(JSON.parse(lg)))); }catch(e){} save(); }
 MAPS_READY[2]=new Promise(r=>setTimeout(r,0)).then(recoverAtBoot);
 let CARDSEC={}; MAPS_READY[1]=fetch('content/cardsec.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{ CARDSEC=j||{}; }).catch(()=>{});
 const secTypes=(u,k)=>((SECMAP[u]||[])[k]||[]).filter(t=>typesOf(u).includes(t));
@@ -600,7 +615,7 @@ function home(){ chrome('',false); const td=today(), fin={}; exams.forEach(k=>fi
   document.querySelectorAll('[data-run]').forEach(b=>b.onclick=()=>{ S.course=b.dataset.run; save(); go('run'); });
   document.querySelectorAll('[data-px]').forEach(b=>b.onclick=()=>{ const c=b.dataset.px, t=pxTarget(c); if(t) pxS(c).at=pxK(t); S.course=c; save(); go('path'); });
   $('ex').onclick=async()=>{ const ss=JSON.stringify(S), code=btoa(unescape(encodeURIComponent(JSON.stringify({s:ss,sig:sig(ss)})))); try{ await navigator.clipboard.writeText(code); alert('Copied. Open the app on the other device and use “Paste a code”.'); }catch(e){ prompt('Copy this code:',code); } };
-  $('im').onclick=()=>{ const c=prompt('Paste your progress code:'); if(!c) return; try{ const w=JSON.parse(decodeURIComponent(escape(atob(c.trim())))); if(!w||!w.s||w.sig!==sig(w.s)) throw 0; const o=JSON.parse(w.s); if(!o||!o.done) throw 0; if(!confirm('Replace the progress on this device with the pasted progress?')) return; S=o; save(); location.reload(); }catch(e){ alert('That code didn’t work.'); } };
+  $('im').onclick=()=>{ const c=prompt('Paste your progress code:'); if(!c) return; try{ const w=JSON.parse(decodeURIComponent(escape(atob(c.trim())))); if(!w||!w.s||w.sig!==sig(w.s)) throw 0; const o=JSON.parse(w.s); if(!o||!o.done) throw 0; if(!confirm('Replace the progress on this device with the pasted progress?')) return; o.resetAt=Math.max(o.resetAt||0,RESET_AT); S=o; save(); location.reload(); }catch(e){ alert('That code didn’t work.'); } };
   focusMain(); }
 
 // ----- plan & mistakes -----
