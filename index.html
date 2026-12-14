@@ -261,7 +261,7 @@ li>.eg{margin-top:5px}
 <main id="main" tabindex="-1"></main>
 <div id="ov"></div>
 <script src="course.js?v=1796976951"></script>
-<script src="gen54.js?v=1797030840"></script>
+<script src="gen54.js?v=1797241775"></script>
 <script src="gen55.js?v=1797031323"></script>
 <script src="gen61b.js?v=1797034003"></script>
 <script>
@@ -763,7 +763,7 @@ function leaveCheck(key){ const C=S.check[key]; if(C&&C.phase==='check'&&byKey[k
     delete S.check[key]; if(myQ) S.q=null; save(); } }
 function resumeOr(key,i,fresh){ const P=(S.paused||{})[key+'|'+i]; if(P){ delete S.paused[key+'|'+i]; S.check[key]=P.C; S.q=P.q; } else { S.check[key]=fresh; S.q=null; } }
 function hashFor(){ if(VIEW==='home') return '#/';
-  if(VIEW==='path'){ const at=(((S.px||{})[S.course||'54'])||{}).at, x=at?pxX(at):null; return '#/path/'+(S.course||'54')+(x?'/'+encodeURIComponent(x.u)+'/'+(x.k+1):''); }
+  if(VIEW==='path'){ const c=S.course||'54', at=PATHD[c]?pxSt(c).at:null, x=at?pxX(at):null; return '#/path/'+c+(x?'/'+encodeURIComponent(x.u)+'/'+(isBook(c)?'s':'')+(x.k+1):''); }
   if(VIEW==='course'||VIEW==='plan') return '#/course/'+(S.course||'54');
   if(VIEW==='mist') return '#/mistakes';
   if(VIEW==='ready') return '#/readiness';
@@ -783,7 +783,7 @@ function applyHash(){ const h=decodeURIComponent(location.hash||'#/'); let m;
   else if((m=h.match(/^#\/drill\/([^/]+)\/(.+)$/))){ S.drill={u:m[1],ty:m[2]}; VIEW='drill'; }
   else if((m=h.match(/^#\/review\/([^/]+)(?:\/(\d+))?$/))&&byKey[m[1]]){ S.review=m[1]; S.reviewSec=m[2]?(+m[2])-1:0; S.course=byKey[m[1]].c; VIEW='review'; }
   else if((m=h.match(/^#\/task\/([^/]+)(?:\/(\d+))?$/))&&byKey[m[1]]){ const t=byKey[m[1]]; S.course=t.c; if(isDone(t)){ S.review=t.key; VIEW='review'; } else { S.open=t.key; VIEW='task'; if(m[2]&&t.t==='L'){ leaveCheck(t.key); S.stage[t.key]='lesson'; S.sec[t.key]=(+m[2])-1; } } }
-  else if((m=h.match(/^#\/path\/(54|55|B)(?:\/([^/]+)\/(\d+))?$/))){ S.course=m[1]; VIEW='path'; if(m[2]) pxS(m[1]).at=m[2]+'|'+((+m[3])-1); }
+  else if((m=h.match(/^#\/path\/(54|55|B)(?:\/([^/]+)\/(s?)(\d+))?$/))){ S.course=m[1]; VIEW='path'; if(m[2]) PXWANT={c:m[1],key:decodeURIComponent(m[2])+'|'+((+m[4])-1),book:!!m[3]}; }
   else VIEW='home'; }
 addEventListener('popstate',()=>{ ROUTING=true; applyHash(); render(); ROUTING=false; window.scrollTo(0,0); });
 function render(){ { const h=hashFor(); if(!ROUTING&&h!==location.hash){ if(location.hash) history.pushState(null,'',h); else history.replaceState(null,'',h); } }
@@ -953,25 +953,49 @@ function subReqsBase(u,i){ const D=CONTENT[u]; if(!D||!D.lesson[i]||/not on the 
 function specFor(r){ return r.gp?{gp:1,src:r.src,u:r.unit,i:r.items?makeRng(seed()).pick(r.items):r.gi,s1:seed()}:r.wr?{wr:1,u:r.unit,pi:r.pi}:r.hp?{hp:1,u:r.unit,hi:r.hi,s1:seed()}:r.pf?{pf:1,u:r.unit,i:r.pi,s1:seed()}:r.pz?{pz:1,u:r.unit,pi:r.pi,s1:seed()}:r.syn?{syn:1,u:r.unit,k:r.k,j:r.j,s1:seed()}:r.mq?mqSpec(r.unit,r.mq,r.qi):(makeSpec(r.unit,r.type,r.gid,r.at,r.hardOnly)||makeSpec(r.unit,r.type,null,r.at,r.hardOnly)); }
 // ===== The Course (Dec 13): each sub-chapter = a notes page, then a quiz (fresh questions of every most-seen type); jump to any sub-chapter =====
 var PATHD={}; const PATHP={}, PATHOK={};
-function pathLoad(c){ return PATHP[c]=PATHP[c]||fetch('content/path-'+c+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{ if(j&&j.units) PATHD[c]=j; PATHOK[c]=1; return PATHD[c]||null; }).catch(()=>{ PATHOK[c]=1; return null; }); }
+// <book-layout> (Dec 14): Math 54 sub-chapters = the textbook's sections
+const BOOKF={'54':'book-54','55':'book-55'}; var PXWANT=null;
+const pathGet=f=>fetch('content/'+f+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
+function pathLoad(c){ return PATHP[c]=PATHP[c]||(BOOKF[c]?pathGet(BOOKF[c]).then(j=>j&&j.units?j:pathGet('path-'+c)):pathGet('path-'+c)).then(j=>{ if(j&&j.units) PATHD[c]=j; PATHOK[c]=1; return PATHD[c]||null; }); }
+const isBook=c=>!!(PATHD[c]&&PATHD[c].book);
+const pxPart=id=>{ const m=String(id).match(/@([^#:]+#\d+)/); return m?m[1]:null; };
+function pxMig(c){ const P=PATHD[c], o=(S.px||{})[c]||{}, st={ok:{},man:{},rev:{},subs:{},pre:{},at:null,mig:Date.now()}, oat=o.at||null;
+  const how=f=>{ const i=f.lastIndexOf('#'), key=f.slice(0,i)+'|'+f.slice(i+1); return (o.ok||{})[key]||tokOf(f.slice(0,i),+f.slice(i+1))?'ok':((o.man||{})[key]?'man':''); };
+  Object.keys(P.units).forEach(u=>(P.units[u]||[]).forEach((sec,k)=>{ const key=u+'|'+k, fr=sec.from||[]; if(!fr.length) return;
+    const h=fr.map(how), dn=fr.filter((f,i)=>h[i]);
+    if(dn.length===fr.length) st[h.every(x=>x==='ok')?'ok':'man'][key]=today(); else if(dn.length) st.pre[key]=dn;
+    if(fr.some(f=>{ const i=f.lastIndexOf('#'); return (o.rev||{})[f.slice(0,i)+'|'+f.slice(i+1)]; })) st.rev[key]=today();
+    if(oat&&(sec.home||[]).includes(oat.replace(/\|(\d+)$/,'#$1'))) st.at=key; }));
+  return st; }
+const pxNS=(c,u)=>isBook(c)?((PATHD[c].units[u]||[]).length):nSubs(u);
+function pxFlat(c){ if(!isBook(c)) return runFlat(c); const out=[]; unitsOf(c).forEach(u=>{ for(let k=0;k<pxNS(c,u);k++) out.push({u,k}); }); return out; }
+function pxSt(c){ return isBook(c)?pxS(c):((S.px||{})[c]||{}); }
+const pxT=(c,u,k)=>{ if(isBook(c)){ const x=pxSec(c,u,k); return x?plain(x.title):''; } return pxTitle(u,k); };
+const pxN=(c,u,k)=>{ if(isBook(c)){ const x=pxSec(c,u,k); return x?x.num:''; } return chapNo(c,u)+'.'+(k+1); };
+const pxLab=(c,u,k)=>isBook(c)?pxN(c,u,k)+' '+pxT(c,u,k):chapLabel(c,u,k);
+function pxChaps(c){ if(isBook(c)){ const P=PATHD[c], out=(P.chapters||[]).map((h,i)=>({id:'ch'+i,name:h.n,secs:[]})); pxFlat(c).forEach(x=>{ const z=pxSec(c,x.u,x.k); if(z&&out[z.ch]) out[z.ch].secs.push(x); }); return out.filter(h=>h.secs.length); }
+  return unitsOf(c).map((u,ci)=>({id:u,name:(ci+1)+'. '+uname(u),secs:Array.from({length:nSubs(u)},(_,k)=>({u,k}))})); }
+const pxChapOf=(c,x)=>pxChaps(c).find(h=>h.secs.some(y=>y.u===x.u&&y.k===x.k))||null;
+const pxKick=(c,u,k)=>{ if(isBook(c)){ const h=pxChapOf(c,{u,k}); return h?h.name:''; } return 'Chapter '+chapNo(c,u)+' · '+uname(u); };
 COURSES.forEach(c=>pathLoad(c).then(p=>{ if(BOOTED&&(VIEW==='home'||(p&&VIEW==='course'))) render(); }));
-function pxS(c){ S.px=S.px||{}; const st=S.px[c]=S.px[c]||{}; st.ok=st.ok||{}; st.subs=st.subs||{}; st.man=st.man||{}; st.rev=st.rev||{}; return st; }
-const pxDone=(c,u,k)=>{ const st=(S.px||{})[c]||{}, key=u+'|'+k; return !!((st.ok||{})[key]||(st.man||{})[key])||tokOf(u,k); };
-const pxRev=(c,u,k)=>!!((((S.px||{})[c]||{}).rev||{})[u+'|'+k]);
+function pxS(c){ let st; if(isBook(c)){ S.pxb=S.pxb||{}; st=S.pxb[c]=S.pxb[c]||pxMig(c); st.pre=st.pre||{}; } else { S.px=S.px||{}; st=S.px[c]=S.px[c]||{}; } st.ok=st.ok||{}; st.subs=st.subs||{}; st.man=st.man||{}; st.rev=st.rev||{}; return st; }
+const pxDone=(c,u,k)=>{ const st=pxSt(c), key=u+'|'+k; return !!((st.ok||{})[key]||(st.man||{})[key])||(!isBook(c)&&tokOf(u,k)); };
+const pxRev=(c,u,k)=>!!((pxSt(c).rev||{})[u+'|'+k]);
 const pxSec=(c,u,k)=>{ const P=PATHD[c]; return P&&P.units[u]&&P.units[u][k]||null; };
 const pxK=x=>x.u+'|'+x.k, pxX=key=>{ const i=String(key).lastIndexOf('|'); return {u:key.slice(0,i),k:+key.slice(i+1)}; };
-const pxValid=(c,x)=>!!x&&unitsOf(c).includes(x.u)&&x.k>=0&&x.k<nSubs(x.u);
-function pxNext(c){ return runFlat(c).find(x=>!pxDone(c,x.u,x.k))||null; }
-function pxAfter(c,x){ const f=runFlat(c), i=f.findIndex(y=>y.u===x.u&&y.k===x.k); return f.slice(i+1).find(y=>!pxDone(c,y.u,y.k))||f.find(y=>!pxDone(c,y.u,y.k))||null; }
+const pxValid=(c,x)=>!!x&&unitsOf(c).includes(x.u)&&x.k>=0&&x.k<pxNS(c,x.u);
+function pxNext(c){ return pxFlat(c).find(x=>!pxDone(c,x.u,x.k))||null; }
+function pxAfter(c,x){ const f=pxFlat(c), i=f.findIndex(y=>y.u===x.u&&y.k===x.k); return f.slice(i+1).find(y=>!pxDone(c,y.u,y.k))||f.find(y=>!pxDone(c,y.u,y.k))||null; }
 function pxTarget(c){ const st=pxS(c), x=st.at?pxX(st.at):null; if(!pxValid(c,x)) return pxNext(c); return pxDone(c,x.u,x.k)?pxAfter(c,x):x; }
-function pxCount(c){ const f=runFlat(c); return {n:f.length,d:f.filter(x=>pxDone(c,x.u,x.k)).length}; }
+function pxCount(c){ const f=pxFlat(c); return {n:f.length,d:f.filter(x=>pxDone(c,x.u,x.k)).length}; }
 function pxPct(c){ const {n,d}=pxCount(c); return d>=n?100:(d?Math.min(99,Math.max(1,Math.round(100*d/n))):0); }
-function pxLeft(c){ const subs=((S.px||{})[c]||{}).subs||{}; let m=0; runFlat(c).forEach(x=>{ if(pxDone(c,x.u,x.k)) return; const s=pxSec(c,x.u,x.k); if(!s) return; const cur=subs[pxK(x)];
-    if(cur&&cur.stage==='check'){ const n=Math.max(1,(cur.main||cur.list).length); m+=(s.estQ||0)*Math.max(0,Math.min(1,(cur.list.length-cur.qi+(cur.miss||[]).length)/n)); } else m+=s.est||0; }); return m; }
+function pxLeft(c){ const st0=pxSt(c), subs=st0.subs||{}; let m=0; pxFlat(c).forEach(x=>{ if(pxDone(c,x.u,x.k)) return; const s=pxSec(c,x.u,x.k); if(!s) return; const cur=subs[pxK(x)], pre=(st0.pre||{})[pxK(x)];
+    if(cur&&cur.stage==='check'){ const n=Math.max(1,(cur.main||cur.list).length); m+=(s.estQ||0)*Math.max(0,Math.min(1,(cur.list.length-cur.qi+(cur.miss||[]).length)/n)); } else m+=(s.est||0)-(pre?(s.checks||[]).reduce((a,id,i)=>a+(pre.includes(pxPart(id))?((s.cm||[])[i]||0):0),0):0); }); return m; }
 const fmtLeft=m=>m<55?Math.max(5,Math.round(m/5)*5)+' min':(Math.round(m/30)/2)+' h';
 const chapNo=(c,u)=>unitsOf(c).indexOf(u)+1;
 const pxTitle=(u,k)=>{ const D=CONTENT[u]; return D&&D.lesson[k]?plain(D.lesson[k].title):''; };
-function pxReq(u,k,id){ const here=u+'#'+k, i=id.indexOf(':'), kind=i<0?id:id.slice(0,i), arg=i<0?'':id.slice(i+1), D=CONTENT[u];
+function pxReq(u,k,id){ const q=String(id).match(/^(\w+)@([^#:]+)#(\d+)(?=:|$)/); if(q){ u=q[2]; k=+q[3]; id=q[1]+id.slice(q[0].length); } return pxReq0(u,k,id); }
+function pxReq0(u,k,id){ const here=u+'#'+k, i=id.indexOf(':'), kind=i<0?id:id.slice(0,i), arg=i<0?'':id.slice(i+1), D=CONTENT[u];
   if(kind==='gen'){ const r={unit:u,type:arg,at:here}; r.hardOnly=hasHard(r); return (G[u]||[]).some(g=>g.type===arg)?r:null; }
   if(kind==='mq') return ((FASTD[u+'|'+arg]||{}).quiz||[]).length?{unit:u,type:MQP+arg,mq:arg,at:here}:null;
   if(kind==='syn'){ const p=synPool(u,k)[+arg]; return p?{unit:u,type:p.t==='tf'?'True/False traps':(p.t==='def'?'Definitions':'Recall'),syn:true,k,j:+arg,at:here}:null; }
@@ -984,34 +1008,35 @@ function pxReq(u,k,id){ const here=u+'#'+k, i=id.indexOf(':'), kind=i<0?id:id.sl
   if(kind==='xt'){ const j=arg.indexOf('|'), ou=arg.slice(0,j), ty=arg.slice(j+1); return (G[ou]||[]).some(g=>g.type===ty)?{unit:ou,type:ty,at:here}:null; }
   if(kind==='pz'||kind==='wr'){ const p=((D&&D.parsons)||[])[+arg]; if(!p||(kind==='wr'&&!p.test)) return null; return {unit:u,type:(kind==='pz'?'Build: ':'Write: ')+plain(p.title),[kind]:true,pi:+arg,at:here}; }
   return null; }
-function pxIds(u,k,arr){ const out=[]; (arr||[]).forEach(id=>{ if(id==='syn'){ const pool=synPool(u,k); makeRng(seed()).sample(pool.map((p,j)=>j),Math.min(1,pool.length)).forEach(j=>out.push('syn:'+j)); } else out.push(id); }); return out; }
-function pxStart(c,x,again){ const s=pxSec(c,x.u,x.k), st=pxS(c); return st.subs[pxK(x)]={u:x.u,k:x.k,stage:again?'check':'lesson',again:again?1:0,list:pxIds(x.u,x.k,s&&s.checks),qi:0,miss:[],round:0,right:0,q:null,seen:[],usedGen:[]}; }
-function pxType(c,u,k,id){ const s=pxSec(c,u,k), t=s&&(s.types||[]).find(t=>(t.try||[]).includes(id)); return t?{name:t.name,ex:s.lesson[t.ex]}:null; }
+function pxIds(u,k,arr){ const out=[]; (arr||[]).forEach(id=>{ const m=String(id).match(/^syn(?:@([^#:]+)#(\d+))?$/); if(m){ const pool=m[1]?synPool(m[1],+m[2]):synPool(u,k); makeRng(seed()).sample(pool.map((p,j)=>j),Math.min(1,pool.length)).forEach(j=>out.push(id+':'+j)); } else out.push(id); }); return out; }
+function pxStart(c,x,again){ const s=pxSec(c,x.u,x.k), st=pxS(c), pre=again?[]:((st.pre||{})[pxK(x)]||[]), ch=((s&&s.checks)||[]).filter(id=>!pre.includes(pxPart(id))); return st.subs[pxK(x)]={u:x.u,k:x.k,stage:again?'check':'lesson',again:again?1:0,list:pxIds(x.u,x.k,ch),qi:0,miss:[],round:0,right:0,q:null,seen:[],usedGen:[]}; }
+function pxType(c,u,k,id){ const s=pxSec(c,u,k), t=s&&(s.types||[]).find(t=>(t.try||[]).some(y=>y===id||(/^syn(@|$)/.test(y)&&String(id).startsWith(y+':')))); return t?{name:t.name,ex:s.lesson[t.ex]}:null; }
 function pxNotesHTML(c,u,k){ const s=pxSec(c,u,k), D=CONTENT[u], full=D&&D.lesson[k];
   if(!s) return full?`<div class="lesson pxl">${blocks(full.blocks)}</div>`:'';
   const L=s.lesson||[], T=s.types||[], first=L[0]&&L[0].type==='p'?1:0;
   const exp=T.length?`<div class="pxexp"><span class="lab">Questions to expect on the final</span><ol>${T.map(t=>`<li>${t.name}</li>`).join('')}</ol></div>`:'';
   return `<div class="lesson pxl">${blocks(L.slice(0,first),{tip:'Tip'})}${exp}${blocks(L.slice(first),{tip:'Tip'})}</div>`; }
-function pxJumpHTML(c,x){ return `<select class="pxjump" id="pxjump" aria-label="Jump to a sub-chapter">${unitsOf(c).map((u,ci)=>`<optgroup label="${ci+1}. ${esc(uname(u))}">${Array.from({length:nSubs(u)},(_,k)=>`<option value="${esc(u+'|'+k)}" ${x&&x.u===u&&x.k===k?'selected':''}>${pxDone(c,u,k)?'✓ ':''}${pxRev(c,u,k)?'⚑ ':''}${ci+1}.${k+1} ${esc(pxTitle(u,k))}</option>`).join('')}</optgroup>`).join('')}</select>`; }
+function pxJumpHTML(c,x){ return `<select class="pxjump" id="pxjump" aria-label="Jump to a sub-chapter">${pxChaps(c).map(h=>`<optgroup label="${esc(h.name)}">${h.secs.map(y=>`<option value="${esc(pxK(y))}" ${x&&x.u===y.u&&x.k===y.k?'selected':''}>${pxDone(c,y.u,y.k)?'✓ ':''}${pxRev(c,y.u,y.k)?'⚑ ':''}${esc(pxN(c,y.u,y.k))} ${esc(pxT(c,y.u,y.k))}</option>`).join('')}</optgroup>`).join('')}</select>`; }
 function pxTop(c,x){ const left=pxLeft(c), p=pxPct(c); return `<div class="pxbar"><button class="ghostlink" id="pxall">← Chapters</button>${pxJumpHTML(c,x)}<div class="pxm"><span class="meter"><i style="width:${p}%"></i></span><small>${p}%${left>0?' · '+fmtLeft(left)+' left':''}</small></div></div>`; }
-function pxNavHTML(c,x){ const f=runFlat(c), i=f.findIndex(y=>y.u===x.u&&y.k===x.k), pv=f[i-1], nx=f[i+1], lab=y=>`${chapNo(c,y.u)}.${y.k+1} ${esc(pxTitle(y.u,y.k))}`;
+function pxNavHTML(c,x){ const f=pxFlat(c), i=f.findIndex(y=>y.u===x.u&&y.k===x.k), pv=f[i-1], nx=f[i+1], lab=y=>`${esc(pxN(c,y.u,y.k))} ${esc(pxT(c,y.u,y.k))}`;
   return `<div class="pxnav">${pv?`<button class="ghostlink" data-jump="${esc(pxK(pv))}">← ${lab(pv)}</button>`:'<span></span>'}${nx?`<button class="ghostlink" data-jump="${esc(pxK(nx))}">${lab(nx)} →</button>`:''}</div>`; }
 function pxGo(c,x){ if(!x) return; const st=pxS(c); st.at=pxK(x); S.course=c; save(); go('path'); }
 function pxWire(c,x){ if(x){ const st=pxS(c), key=pxK(x);
     if($('pxrev')) $('pxrev').onclick=()=>{ if(st.rev[key]) delete st.rev[key]; else st.rev[key]=today(); save(); pathView(c); };
     if($('pxman')) $('pxman').onclick=()=>{ if(st.man[key]) delete st.man[key]; else st.man[key]=today(); save(); pathView(c); }; }
   if($('pxall')) $('pxall').onclick=()=>{ S.course=c; save(); go('course'); }; if($('pxjump')) $('pxjump').onchange=e=>pxGo(c,pxX(e.target.value)); document.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>pxGo(c,pxX(b.dataset.jump))); }
-function pxMarks(c,u,k){ const st=pxS(c), key=u+'|'+k, quiz=!!st.ok[key]||tokOf(u,k), man=!!st.man[key], rev=!!st.rev[key];
+function pxMarks(c,u,k){ const st=pxS(c), key=u+'|'+k, quiz=!!st.ok[key]||(!isBook(c)&&tokOf(u,k)), man=!!st.man[key], rev=!!st.rev[key];
   return `<div class="pxmarks"><button type="button" class="chip ${rev?'on':''}" id="pxrev" aria-pressed="${rev}">⚑ ${rev?'Marked for review':'Mark for review'}</button>${quiz?'<span class="chip ok">✓ Done</span>':`<button type="button" class="chip ${man?'ok':''}" id="pxman" aria-pressed="${man}">✓ ${man?'Marked complete':'Mark complete'}</button>`}</div>`; }
-function pxHead(c,u,k,cur,done){ const ci=chapNo(c,u), n=cur?(cur.main||cur.list).length:0;
-  return `<div class="kicker">Chapter ${ci} · ${esc(uname(u))}</div><h1 class="pxh">${ci}.${k+1} ${esc(pxTitle(u,k))}</h1>
+function pxHead(c,u,k,cur,done){ const n=cur?(cur.main||cur.list).length:0;
+  return `<div class="kicker">${esc(pxKick(c,u,k))}</div><h1 class="pxh">${esc(pxN(c,u,k))} ${esc(pxT(c,u,k))}</h1>
     ${done?'':(cur?`<ol class="pxsteps"><li class="${cur.stage==='lesson'?'on':'ok'}">${cur.stage==='lesson'?'1 · Notes':'✓ Notes'}</li>${n||cur.stage==='lesson'?`<li class="${cur.stage==='check'?'on':(cur.stage==='done'?'ok':'')}">${cur.stage==='done'?'✓ Your turn':'2 · Your turn'}${n?` · ${n} question${n>1?'s':''}`:''}</li>`:''}</ol>`:'')}${pxMarks(c,u,k)}`; }
 async function pathView(c){ VIEW='path'; S.course=c; chrome('',false);
   if(!PATHD[c]||unitsOf(c).some(u=>!CONTENT[u])) $('main').innerHTML='<div class="narrow"><div class="card"><p class="muted">Loading…</p></div></div>';
   await pathLoad(c); await Promise.all(unitsOf(c).map(u=>content(u).catch(()=>null))); await Promise.all([EXTRAREADY,FASTREADY,MAPS_READY[0]].map(p=>Promise.resolve(p).catch(()=>null)));
   if(VIEW!=='path'||S.course!==c) return; if(!PATHD[c]){ go('course'); return; }
   const st=pxS(c); let x=st.at?pxX(st.at):null;
-  if(!pxValid(c,x)||!(CONTENT[x.u]&&CONTENT[x.u].lesson[x.k])){ x=pxTarget(c); if(!x) return pxFinished(c); st.at=pxK(x); save(); }
+  if(PXWANT&&PXWANT.c===c){ const w=PXWANT; PXWANT=null; if(isBook(c)===w.book) st.at=w.key; else if(isBook(c)){ const o=pxX(w.key), h=pxFlat(c).find(y=>((pxSec(c,y.u,y.k)||{}).home||[]).includes(o.u+'#'+o.k)); if(h) st.at=pxK(h); } x=st.at?pxX(st.at):null; }
+  if(!pxValid(c,x)||!(isBook(c)?pxSec(c,x.u,x.k):(CONTENT[x.u]&&CONTENT[x.u].lesson[x.k]))){ x=pxTarget(c); if(!x) return pxFinished(c); st.at=pxK(x); save(); }
   let cur=st.subs[pxK(x)];
   if(!cur){ if(pxDone(c,x.u,x.k)) return pxReview(c,x); cur=pxStart(c,x); save(); }
   if(cur.stage==='done') return pxDoneView(c,cur);
@@ -1025,16 +1050,16 @@ function pxAdvance(c,cur){ if(cur.miss.length){ cur.round=(cur.round||0)+1; cur.
   if(cur.main){ cur.list=cur.main; delete cur.main; } return pxFinish(c,cur); }
 function pxReview(c,x){ const nx=pxAfter(c,x), s=pxSec(c,x.u,x.k);
   $('main').innerHTML=`<div class="narrow c${c} px">${pxTop(c,x)}<div class="card">${pxHead(c,x.u,x.k,null,true)}${pxNotesHTML(c,x.u,x.k)}
-    ${nx?`<button class="cta" id="pxnext" style="margin-top:18px">Continue →<small>${esc(chapLabel(c,nx.u,nx.k))}</small></button>`:''}
+    ${nx?`<button class="cta" id="pxnext" style="margin-top:18px">Continue →<small>${esc(pxLab(c,nx.u,nx.k))}</small></button>`:''}
     ${s&&(s.checks||[]).length?`<button class="btn ghost" id="pxagain" style="width:100%;margin-top:10px">Try fresh questions again</button>`:''}</div>${pxNavHTML(c,x)}</div>`;
   pxWire(c,x); if($('pxnext')) $('pxnext').onclick=()=>pxGo(c,nx);
   if($('pxagain')) $('pxagain').onclick=()=>{ pxStart(c,x,true); save(); pathView(c); window.scrollTo(0,0); };
   focusMain(); }
-function pxDoneView(c,cur){ const x={u:cur.u,k:cur.k}, nx=pxAfter(c,x), n=(cur.main||cur.list).length, chDone=Array.from({length:nSubs(cur.u)},(_,j)=>pxDone(c,cur.u,j)).every(Boolean);
+function pxDoneView(c,cur){ const x={u:cur.u,k:cur.k}, nx=pxAfter(c,x), n=(cur.main||cur.list).length, chO=pxChapOf(c,x), chDone=!!chO&&chO.secs.every(y=>pxDone(c,y.u,y.k));
   $('main').innerHTML=`<div class="narrow c${c} px">${pxTop(c,x)}<div class="card pxdone">${pxHead(c,cur.u,cur.k,cur)}
     <div class="pxbig">✓ Done</div><p>${n?`<b>${cur.right} of ${n}</b> right the first time${cur.right<n?`; you fixed the other ${n-cur.right}`:''}.`:'Nothing to answer here.'}</p>
-    ${chDone?`<div class="note ok"><b>Chapter ${chapNo(c,cur.u)} complete ✓</b> ${esc(uname(cur.u))}</div>`:''}
-    ${nx?`<button class="cta" id="pxnext" style="margin-top:12px">Next →<small>${esc(chapLabel(c,nx.u,nx.k))}</small></button>`:`<button class="cta" id="pxnext" style="margin-top:12px">Finish →<small>Every sub-chapter is done</small></button>`}
+    ${chDone?`<div class="note ok"><b>${isBook(c)?esc(chO.name)+' complete ✓':`Chapter ${chapNo(c,cur.u)} complete ✓`}</b>${isBook(c)?'':' '+esc(uname(cur.u))}</div>`:''}
+    ${nx?`<button class="cta" id="pxnext" style="margin-top:12px">Next →<small>${esc(pxLab(c,nx.u,nx.k))}</small></button>`:`<button class="cta" id="pxnext" style="margin-top:12px">Finish →<small>Every sub-chapter is done</small></button>`}
     <button class="btn ghost" id="pxre" style="width:100%;margin-top:10px">Read the notes again</button></div>${pxNavHTML(c,x)}</div>`;
   pxWire(c,x);
   $('pxnext').onclick=()=>{ const st=pxS(c); delete st.subs[pxK(x)]; if(nx) pxGo(c,nx); else { st.at=null; save(); go('path'); } };
@@ -1053,7 +1078,7 @@ function pxQuestion(c,cur){ const x={u:cur.u,k:cur.k};
   const dots=fix?'':`<div class="pxdots" aria-hidden="true">${cur.list.map((id,i)=>`<i class="${i<cur.qi?(cur.miss.includes(id)?'bad':'ok'):(i===cur.qi?'on':'')}"></i>`).join('')}</div>`;
   const label=fix?`Fixing what you missed · ${cur.qi+1} of ${N}`:`Your turn · ${cur.qi+1} of ${N}`;
   $('main').innerHTML=`<div class="narrow c${c} px">${pxTop(c,x)}<div class="card">${pxHead(c,cur.u,cur.k,cur)}
-    ${fix&&cur.qi===0&&!q.tries?`<div class="note warn small" style="margin-top:10px"><b>Almost done.</b> A fresh version of ${N>1?'each question':'the question'} you missed. Get ${N>1?'each one':'it'} right to finish ${chapNo(c,cur.u)}.${cur.k+1}.</div>`:''}
+    ${fix&&cur.qi===0&&!q.tries?`<div class="note warn small" style="margin-top:10px"><b>Almost done.</b> A fresh version of ${N>1?'each question':'the question'} you missed. Get ${N>1?'each one':'it'} right to finish ${esc(pxN(c,cur.u,cur.k))}.</div>`:''}
     ${dots}<div class="pxqh"><b>${label}</b><span class="small muted">${ty?ty.name:esc(Q.type||'')}</span></div>
     <form id="pf"><div class="q">${Q.prompt}</div>${Q.kind==='wr'?`<textarea class="in code" id="pcode" style="min-height:260px" spellcheck="false">${esc(q.code!=null?q.code:Q.starter)}</textarea><div id="pwo"></div>`:Q.kind==='hp'?Q.parts.map((p,i)=>`<div class="part"><div class="plabel">${p.label}</div>${inputHTML(p,'pp'+i,(q.pv||[])[i])}</div>`).join(''):Q.kind==='pz'?(()=>{ const pick=q.pick||[]; return `<p class="small muted">Tap the lines in order; leave the wrong ones out. Tap a chosen line to remove it.</p><div class="pz ans ${Q.code?'code':''}" id="ppa">${pick.map((k,i)=>`<button type="button" data-j="${i}">${Q.code?esc(unent(Q.all[k])):Q.all[k]}</button>`).join('')||'<span class="small muted" style="padding:8px">Nothing yet.</span>'}</div><div class="pz ${Q.code?'code':''}" id="ppl">${Q.order.filter(k=>!pick.includes(k)).map((k,pp)=>`<button type="button" data-p="${pp}">${Q.code?esc(unent(Q.all[k])):Q.all[k]}</button>`).join('')}</div>`; })():inputHTML(Q,'pa',q.answered?q.v:q.draft)}<button class="btn" id="psub" type="submit">${Q.kind==='wr'?'Run the hidden tests':'Check my answer'}</button></form><div id="pfb"></div>
     <div class="pxaux">${ty&&ty.ex?`<details class="fold"><summary><b>Worked example</b> <span class="small muted">· this type, every step</span></summary><div class="lesson">${blocks([ty.ex])}</div></details>`:''}<details class="fold"><summary><b>Notes</b> <span class="small muted">· this sub-chapter</span></summary>${pxNotesHTML(c,cur.u,cur.k)}</details>
@@ -1111,23 +1136,24 @@ function pxQuestion(c,cur){ const x={u:cur.u,k:cur.k};
 function pxCourse(c){ const td=today(), k=exams.find(y=>y.c===c), cnt=pxCount(c), nx=pxTarget(c), left=pxLeft(c), p=pxPct(c), us=unitsOf(c), subs=pxS(c).subs;
   $('main').innerHTML=`<div class="narrow c${c} px"><div class="card"><div class="kicker">${k?fmt(k.d)+' · '+esc(k.title.replace(/^.*FINAL · /,''))+' · '+(d=>d+(d===1?' day':' days')+' to go')(Math.max(0,daysBetween(td,k.d))):''}</div>
       <div class="ringrow"><div class="ring" style="--p:${p}"><b>${p}%</b></div><div><h1 style="margin:0">${CN[c]}</h1><div class="stats"><b>${cnt.d}/${cnt.n}</b> sub-chapters done${left>0?` · about <b>${fmtLeft(left)}</b> left`:''}<br><span class="muted">Each sub-chapter: short notes with fully solved examples, then one fresh question per type.</span></div></div></div>
-      ${nx?`<button class="cta" id="pxc" style="margin-top:14px">${cnt.d||Object.keys(subs).length?'Continue':'Start'} →<small>${esc(chapLabel(c,nx.u,nx.k))}</small></button>`:''}</div>
-    ${(()=>{ const R=runFlat(c).filter(y=>pxRev(c,y.u,y.k)); return R.length?`<div class="card"><div class="kicker">⚑ Marked for review · ${R.length}</div>${R.map(y=>`<button class="srow pxs" data-jump="${esc(pxK(y))}"><span class="num ${pxDone(c,y.u,y.k)?'done':''}">${pxDone(c,y.u,y.k)?'✓':chapNo(c,y.u)+'.'+(y.k+1)}</span><span class="name">${chapNo(c,y.u)}.${y.k+1} ${esc(pxTitle(y.u,y.k))}</span><span class="small muted">⚑</span></button>`).join('')}</div>`:''; })()}
+      ${nx?`<button class="cta" id="pxc" style="margin-top:14px">${cnt.d||Object.keys(subs).length?'Continue':'Start'} →<small>${esc(pxLab(c,nx.u,nx.k))}</small></button>`:''}</div>
+    ${(()=>{ const R=pxFlat(c).filter(y=>pxRev(c,y.u,y.k)); return R.length?`<div class="card"><div class="kicker">⚑ Marked for review · ${R.length}</div>${R.map(y=>`<button class="srow pxs" data-jump="${esc(pxK(y))}"><span class="num ${pxDone(c,y.u,y.k)?'done':''}">${pxDone(c,y.u,y.k)?'✓':esc(pxN(c,y.u,y.k))}</span><span class="name">${esc(pxN(c,y.u,y.k))} ${esc(pxT(c,y.u,y.k))}</span><span class="small muted">⚑</span></button>`).join('')}</div>`:''; })()}
     <div class="card"><div class="kicker">Chapters · tap any sub-chapter</div>
-      ${us.map((u,ci)=>{ const n=nSubs(u), dn=Array.from({length:n},(_,j)=>pxDone(c,u,j)).filter(Boolean).length;
-        return `<details class="fold" ${nx&&nx.u===u?'open':''}><summary><b>${ci+1}. ${esc(uname(u))}</b> <span class="small muted">· ${dn===n&&n?'done ✓':dn+' of '+n}</span>${Array.from({length:n},(_,j)=>pxRev(c,u,j)).some(Boolean)?' <span class="small">⚑</span>':''}</summary><div class="pxchm"><button type="button" class="chip ${Array.from({length:n},(_,j)=>pxRev(c,u,j)).every(Boolean)?'on':''}" data-chrev="${esc(u)}">⚑ ${Array.from({length:n},(_,j)=>pxRev(c,u,j)).every(Boolean)?'Chapter marked for review':'Mark chapter for review'}</button><button type="button" class="chip ${dn===n?'ok':''}" data-chman="${esc(u)}">✓ ${dn===n?'Chapter complete':'Mark chapter complete'}</button></div>${Array.from({length:n},(_,j)=>{ const ok=pxDone(c,u,j), here=nx&&nx.u===u&&nx.k===j, sb=subs[u+'|'+j], prog=!ok&&sb&&sb.stage==='check';
-          return `<button class="srow pxs ${ok?'done':''} ${here?'cur':''}" data-jump="${esc(u+'|'+j)}"><span class="num ${ok?'done':''}">${ok?'✓':(ci+1)+'.'+(j+1)}</span><span class="name">${ok?`<span class="muted">${ci+1}.${j+1}</span> `:''}${esc(pxTitle(u,j))}</span><span class="small muted">${pxRev(c,u,j)?'⚑ ':''}${here?'▶ continue':(prog?'quiz in progress':'')}</span></button>`; }).join('')}</details>`; }).join('')}</div></div>`;
+      ${pxChaps(c).map(h=>{ const L=h.secs, n=L.length, dn=L.filter(y=>pxDone(c,y.u,y.k)).length;
+        return `<details class="fold" ${nx&&L.some(y=>y.u===nx.u&&y.k===nx.k)?'open':''}><summary><b>${esc(h.name)}</b> <span class="small muted">· ${dn===n&&n?'done ✓':dn+' of '+n}</span>${L.some(y=>pxRev(c,y.u,y.k))?' <span class="small">⚑</span>':''}</summary><div class="pxchm"><button type="button" class="chip ${L.every(y=>pxRev(c,y.u,y.k))?'on':''}" data-chrev="${esc(h.id)}">⚑ ${L.every(y=>pxRev(c,y.u,y.k))?'Chapter marked for review':'Mark chapter for review'}</button><button type="button" class="chip ${dn===n?'ok':''}" data-chman="${esc(h.id)}">✓ ${dn===n?'Chapter complete':'Mark chapter complete'}</button></div>${L.map(({u,k:j})=>{ const ok=pxDone(c,u,j), here=nx&&nx.u===u&&nx.k===j, sb=subs[u+'|'+j], prog=!ok&&sb&&sb.stage==='check';
+          return `<button class="srow pxs ${ok?'done':''} ${here?'cur':''}" data-jump="${esc(u+'|'+j)}"><span class="num ${ok?'done':''}">${ok?'✓':esc(pxN(c,u,j))}</span><span class="name">${ok?`<span class="muted">${esc(pxN(c,u,j))}</span> `:''}${esc(pxT(c,u,j))}</span><span class="small muted">${pxRev(c,u,j)?'⚑ ':''}${here?'▶ continue':(prog?'quiz in progress':'')}</span></button>`; }).join('')}</details>`; }).join('')}</div></div>`;
   if($('pxc')) $('pxc').onclick=()=>pxGo(c,nx);
   document.querySelectorAll('.srow.pxs').forEach(b=>b.onclick=()=>pxGo(c,pxX(b.dataset.jump)));
   const st=pxS(c), keep=()=>{ const open=[...document.querySelectorAll('#main details.fold')].map(d=>d.open); save(); pxCourse(c); [...document.querySelectorAll('#main details.fold')].forEach((d,i)=>{ if(open[i]!=null) d.open=open[i]; }); };
-  document.querySelectorAll('[data-chrev]').forEach(b=>b.onclick=()=>{ const u=b.dataset.chrev, n=nSubs(u), all=Array.from({length:n},(_,j)=>pxRev(c,u,j)).every(Boolean); for(let j=0;j<n;j++){ if(all) delete st.rev[u+'|'+j]; else st.rev[u+'|'+j]=st.rev[u+'|'+j]||today(); } keep(); });
-  document.querySelectorAll('[data-chman]').forEach(b=>b.onclick=()=>{ const u=b.dataset.chman, n=nSubs(u), all=Array.from({length:n},(_,j)=>pxDone(c,u,j)).every(Boolean);
-    if(all){ const man=Array.from({length:n},(_,j)=>!!st.man[u+'|'+j]); if(!man.some(Boolean)) return; for(let j=0;j<n;j++) delete st.man[u+'|'+j]; } else for(let j=0;j<n;j++){ if(!pxDone(c,u,j)) st.man[u+'|'+j]=today(); } keep(); });
+  const chL=id=>(pxChaps(c).find(h=>h.id===id)||{secs:[]}).secs;
+  document.querySelectorAll('[data-chrev]').forEach(b=>b.onclick=()=>{ const L=chL(b.dataset.chrev), all=L.every(y=>pxRev(c,y.u,y.k)); L.forEach(y=>{ const key=pxK(y); if(all) delete st.rev[key]; else st.rev[key]=st.rev[key]||today(); }); keep(); });
+  document.querySelectorAll('[data-chman]').forEach(b=>b.onclick=()=>{ const L=chL(b.dataset.chman), all=L.every(y=>pxDone(c,y.u,y.k));
+    if(all){ if(!L.some(y=>st.man[pxK(y)])) return; L.forEach(y=>delete st.man[pxK(y)]); } else L.forEach(y=>{ if(!pxDone(c,y.u,y.k)) st.man[pxK(y)]=today(); }); keep(); });
   focusMain(); }
 function pxTile(c,fin,td){ const k=fin[c], days=k?Math.max(0,daysBetween(td,k.d)):null, cnt=pxCount(c), nx=pxTarget(c), left=pxLeft(c), p=pxPct(c);
   return `<section class="tile c${c}"><div><div class="kicker">${k?fmt(k.d)+' · '+esc(k.title.replace(/^.*FINAL · /,'')):''}</div><h2>${CN[c]}</h2></div>
     <div class="ringrow"><div class="ring" style="--p:${p}"><b>${p}%</b></div><div class="stats"><b>${cnt.d}/${cnt.n}</b> sub-chapters done${left>0?`<br>about <b>${fmtLeft(left)}</b> of work left`:''}${days!=null?`<br><b>${days}</b> day${days===1?'':'s'} to the final`:''}</div></div>
-    <button class="cta" data-px="${c}">${cnt.d||Object.keys(pxS(c).subs).length?'Continue':'Start'} →<small>${nx?esc(chapLabel(c,nx.u,nx.k)):'Complete ✓'}</small></button>
+    <button class="cta" data-px="${c}">${cnt.d||Object.keys(pxS(c).subs).length?'Continue':'Start'} →<small>${nx?esc(pxLab(c,nx.u,nx.k)):'Complete ✓'}</small></button>
     <button class="ghostlink" data-open="${c}">All chapters</button></section>`; }
 // ===== The Run: every sub-chapter from the very start, in order, cumulative; it stops at your first miss =====
 function runFlat(c){ const out=[]; unitsOf(c).forEach(u=>{ for(let k=0;k<nSubs(u);k++) out.push({u,k}); }); return out; }

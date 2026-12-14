@@ -236,7 +236,8 @@ const TY = {
 "Determinant via row reduction, tracking swaps and scalings",
 "det(AB), det(Aᵀ), det(A⁻¹), det(cA)=cⁿdet A",
 "Parameter values making det 0 (non-invertible)",
-"Area/volume of parallelograms/parallelepipeds and of their images under T (|det|·area)"
+"Area/volume of parallelograms/parallelepipeds and of their images under T (|det|·area)",
+"Cramer's rule: one unknown xᵢ = det Aᵢ(b)/det A"
 ],
 "54-5": [
 "Is it a subspace? (zero vector, closed under + and scalar ·) in ℝⁿ, ℙₙ, matrices, functions",
@@ -801,6 +802,17 @@ mk('54-4-volume','54-4',4,r=>{
   return { prompt:`<p>A parallelepiped S has one vertex at the origin and adjacent vertices ${V.map(tup).join(', ')}.${useT?` Let T(x) = Ax with A = ${mat(A)}.`:''} Find the volume of ${useT?'T(S)':'S'}.</p>`, kind:'num', answer: vol,
     hint:'Volume = |det[v₁ v₂ v₃]|; under T it gets multiplied by |det A|.',
     solution:`<p>det[v₁ v₂ v₃] = ${fs(dv)} ⇒ vol(S) = ${Math.abs(dv.n)}.${useT?` det A = ${fs(dA)} ⇒ vol(T(S)) = |${fs(dA)}|·${Math.abs(dv.n)} = ${vol}.`:''}</p>`, _d:{V, A} };
+}),
+mk('54-4-cramer','54-4',5,r=>{
+  const n = r.pick([2,3,3]); const A = Array.from({length:n},()=>rvec(r,n,-4,5)); const d = det(A);
+  need(!d.isZero() && Math.abs(d.n)<=40 && A.flat().filter(x=>x===0).length<=(n===3?3:1));
+  const b = rvec(r,n,-6,6); need(b.filter(x=>x!==0).length>=2);
+  const i = r.int(0,n-1); const Ai = A.map((row,k)=>row.map((x,j)=>j===i?b[k]:x)); const di = det(Ai); const xi = di.div(d);
+  need(!di.isZero() && xi.d<=15 && Math.abs(xi.n)<=60);
+  const nm = ['x₁','x₂','x₃'][i];
+  return { prompt:`<p>Use Cramer's rule to find ${nm} in the solution of Ax = b, where</p><p>A = ${mat(A)} and b = ${col(b)}</p>`, kind:'num', answer: ans(xi),
+    hint:"xᵢ = det Aᵢ(b)/det A, where Aᵢ(b) is A with column i replaced by b. Compute det A first: the rule needs det A ≠ 0.",
+    solution:`<p>det A = ${detNWork(A)} ≠ 0. Replace column ${i+1} of A by b: A${sub(i+1)}(b) = ${mat(Ai)}, and det A${sub(i+1)}(b) = ${detNWork(Ai)}. So ${nm} = ${fs(di)}/${fs(d)} = ${fs(xi)}.</p>`, _d:{A,b,i} };
 }),
 ];
 
