@@ -59,6 +59,7 @@ h3{font-size:1.02rem;margin:14px 0 6px}
 .prog{display:flex;gap:4px;margin:12px 0}.prog i{flex:1;height:5px;border-radius:99px;background:var(--rule)}.prog i.ok{background:var(--ok)}.prog i.on{background:var(--accent)}
 .lesson{font-family:var(--serif);font-size:1.07rem;line-height:1.7}
 .lesson p,.bp{margin:10px 0}
+.cmsw{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .b-def,.b-thm,.b-formula,.b-example,.b-steps,.b-warn,.b-tip{border-radius:14px;padding:12px 14px;margin:14px 0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;font-size:.98rem;line-height:1.6;overflow-x:auto}
 .b-def{background:var(--accent-bg)}.b-thm{background:var(--c54-bg)}.b-formula{background:var(--code);font-family:var(--math);font-size:1.12rem;text-align:center}
 .b-example{border:1px solid var(--rule);background:var(--surface)}.b-steps{background:var(--code)}.b-warn{background:var(--bad-bg)}.b-tip{background:var(--ok-bg)}
@@ -825,7 +826,7 @@ function home(){ chrome('',false); const td=today(), fin={}; exams.forEach(k=>fi
   document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{ S.course=b.dataset.open; save(); go('course'); });
   if($('rdy')) $('rdy').onclick=()=>go('ready');
   document.querySelectorAll('[data-run]').forEach(b=>b.onclick=()=>{ S.course=b.dataset.run; save(); go('run'); });
-  document.querySelectorAll('[data-px]').forEach(b=>b.onclick=()=>{ const c=b.dataset.px, t=pxTarget(c); if(t) pxS(c).at=pxK(t); S.course=c; save(); go('path'); });
+  document.querySelectorAll('[data-px]').forEach(b=>b.onclick=()=>{ const c=b.dataset.px, t=pxTarget(c); if(t) pxS(c).at=pxK(t); S.course=c; save(); go('path'); }); cmWire();
   $('ex').onclick=async()=>{ const ss=JSON.stringify(S), code=btoa(unescape(encodeURIComponent(JSON.stringify({s:ss,sig:sig(ss)})))); try{ await navigator.clipboard.writeText(code); alert('Copied. Open the app on the other device and use “Paste a code”.'); }catch(e){ prompt('Copy this code:',code); } };
   $('im').onclick=()=>{ const c=prompt('Paste your progress code:'); if(!c) return; try{ const w=JSON.parse(decodeURIComponent(escape(atob(c.trim())))); if(!w||!w.s||w.sig!==sig(w.s)) throw 0; const o=JSON.parse(w.s); if(!o||!o.done) throw 0; if(!confirm('Replace the progress on this device with the pasted progress?')) return; o.resetAt=Math.max(o.resetAt||0,RESET_AT); S=o; save(); location.reload(); }catch(e){ alert('That code didn’t work.'); } };
   focusMain(); }
@@ -955,9 +956,16 @@ function specFor(r){ return r.gp?{gp:1,src:r.src,u:r.unit,i:r.items?makeRng(seed
 var PATHD={}; const PATHP={}, PATHOK={};
 // <book-layout> (Dec 14): Math 54 sub-chapters = the textbook's sections
 const BOOKF={'54':'book-54','55':'book-55'}; var PXWANT=null;
+// 6-hour versions (Dec 14): same sections, only the most likely question types; own progress, full-version completions count too
+const BOOKC={'54':'book-54-6h'}; const CMODE=c=>!!(BOOKC[c]&&S.cmode&&S.cmode[c]);
 const pathGet=f=>fetch('content/'+f+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
-function pathLoad(c){ return PATHP[c]=PATHP[c]||(BOOKF[c]?pathGet(BOOKF[c]).then(j=>j&&j.units?j:pathGet('path-'+c)):pathGet('path-'+c)).then(j=>{ if(j&&j.units) PATHD[c]=j; PATHOK[c]=1; return PATHD[c]||null; }); }
-const isBook=c=>!!(PATHD[c]&&PATHD[c].book);
+function pathLoad(c){ return PATHP[c]=PATHP[c]||(CMODE(c)?pathGet(BOOKC[c]):Promise.resolve(null)).then(j=>j&&j.units?j:(BOOKF[c]?pathGet(BOOKF[c]).then(j=>j&&j.units?j:pathGet('path-'+c)):pathGet('path-'+c))).then(j=>{ if(j&&j.units) PATHD[c]=j; PATHOK[c]=1; return PATHD[c]||null; }); }
+const isBook=c=>!!(PATHD[c]&&PATHD[c].book), isCompact=c=>!!(PATHD[c]&&PATHD[c].compact);
+function pxSeedC(c){ const F=(S.pxb||{})[c], cp=x=>JSON.parse(JSON.stringify(x||{})); return F?{ok:cp(F.ok),man:cp(F.man),rev:cp(F.rev),subs:{},pre:cp(F.pre),at:F.at||null,mig:Date.now()}:pxMig(c); }
+function pxSyncC(c,st){ [(S.pxb||{})[c],BOOKF[c]?null:(S.px||{})[c]].forEach(F=>{ if(!F) return; for(const k in (F.ok||{})) if(!st.ok[k]&&!st.man[k]) st.ok[k]=F.ok[k]; for(const k in (F.man||{})) if(!st.ok[k]&&!st.man[k]) st.man[k]=F.man[k]; }); }
+function setCM(c,on){ S.cmode=S.cmode||{}; S.cmode[c]=!!on; save(); delete PATHP[c]; pathLoad(c).then(()=>render()); }
+const cmSw=c=>BOOKC[c]?`<div class="cmsw" role="group" aria-label="Version"><button type="button" class="chip ${isCompact(c)?'':'on'}" data-cmc="${c}" data-cm="0">Full</button><button type="button" class="chip ${isCompact(c)?'on':''}" data-cmc="${c}" data-cm="1">6-hour version</button></div>`:'';
+const cmWire=()=>document.querySelectorAll('[data-cmc]').forEach(b=>b.onclick=()=>setCM(b.dataset.cmc,b.dataset.cm==='1'));
 const pxPart=id=>{ const m=String(id).match(/@([^#:]+#\d+)/); return m?m[1]:null; };
 function pxMig(c){ const P=PATHD[c], o=(S.px||{})[c]||{}, st={ok:{},man:{},rev:{},subs:{},pre:{},at:null,mig:Date.now()}, oat=o.at||null;
   const how=f=>{ const i=f.lastIndexOf('#'), key=f.slice(0,i)+'|'+f.slice(i+1); return (o.ok||{})[key]||tokOf(f.slice(0,i),+f.slice(i+1))?'ok':((o.man||{})[key]?'man':''); };
@@ -978,7 +986,7 @@ function pxChaps(c){ if(isBook(c)){ const P=PATHD[c], out=(P.chapters||[]).map((
 const pxChapOf=(c,x)=>pxChaps(c).find(h=>h.secs.some(y=>y.u===x.u&&y.k===x.k))||null;
 const pxKick=(c,u,k)=>{ if(isBook(c)){ const h=pxChapOf(c,{u,k}); return h?h.name:''; } return 'Chapter '+chapNo(c,u)+' · '+uname(u); };
 COURSES.forEach(c=>pathLoad(c).then(p=>{ if(BOOTED&&(VIEW==='home'||(p&&VIEW==='course'))) render(); }));
-function pxS(c){ let st; if(isBook(c)){ S.pxb=S.pxb||{}; st=S.pxb[c]=S.pxb[c]||pxMig(c); st.pre=st.pre||{}; } else { S.px=S.px||{}; st=S.px[c]=S.px[c]||{}; } st.ok=st.ok||{}; st.subs=st.subs||{}; st.man=st.man||{}; st.rev=st.rev||{}; return st; }
+function pxS(c){ let st; if(isBook(c)){ S.pxb=S.pxb||{}; const cm=isCompact(c), key=cm?c+'~6h':c; st=S.pxb[key]=S.pxb[key]||(cm?pxSeedC(c):pxMig(c)); st.pre=st.pre||{}; st.ok=st.ok||{}; st.man=st.man||{}; if(cm) pxSyncC(c,st); } else { S.px=S.px||{}; st=S.px[c]=S.px[c]||{}; } st.ok=st.ok||{}; st.subs=st.subs||{}; st.man=st.man||{}; st.rev=st.rev||{}; return st; }
 const pxDone=(c,u,k)=>{ const st=pxSt(c), key=u+'|'+k; return !!((st.ok||{})[key]||(st.man||{})[key])||(!isBook(c)&&tokOf(u,k)); };
 const pxRev=(c,u,k)=>!!((pxSt(c).rev||{})[u+'|'+k]);
 const pxSec=(c,u,k)=>{ const P=PATHD[c]; return P&&P.units[u]&&P.units[u][k]||null; };
@@ -1028,7 +1036,7 @@ function pxWire(c,x){ if(x){ const st=pxS(c), key=pxK(x);
 function pxMarks(c,u,k){ const st=pxS(c), key=u+'|'+k, quiz=!!st.ok[key]||(!isBook(c)&&tokOf(u,k)), man=!!st.man[key], rev=!!st.rev[key];
   return `<div class="pxmarks"><button type="button" class="chip ${rev?'on':''}" id="pxrev" aria-pressed="${rev}">⚑ ${rev?'Marked for review':'Mark for review'}</button>${quiz?'<span class="chip ok">✓ Done</span>':`<button type="button" class="chip ${man?'ok':''}" id="pxman" aria-pressed="${man}">✓ ${man?'Marked complete':'Mark complete'}</button>`}</div>`; }
 function pxHead(c,u,k,cur,done){ const n=cur?(cur.main||cur.list).length:0;
-  return `<div class="kicker">${esc(pxKick(c,u,k))}</div><h1 class="pxh">${esc(pxN(c,u,k))} ${esc(pxT(c,u,k))}</h1>
+  return `<div class="kicker">${esc(pxKick(c,u,k))}${isCompact(c)?' · 6-hour version':''}</div><h1 class="pxh">${esc(pxN(c,u,k))} ${esc(pxT(c,u,k))}</h1>
     ${done?'':(cur?`<ol class="pxsteps"><li class="${cur.stage==='lesson'?'on':'ok'}">${cur.stage==='lesson'?'1 · Notes':'✓ Notes'}</li>${n||cur.stage==='lesson'?`<li class="${cur.stage==='check'?'on':(cur.stage==='done'?'ok':'')}">${cur.stage==='done'?'✓ Your turn':'2 · Your turn'}${n?` · ${n} question${n>1?'s':''}`:''}</li>`:''}</ol>`:'')}${pxMarks(c,u,k)}`; }
 async function pathView(c){ VIEW='path'; S.course=c; chrome('',false);
   if(!PATHD[c]||unitsOf(c).some(u=>!CONTENT[u])) $('main').innerHTML='<div class="narrow"><div class="card"><p class="muted">Loading…</p></div></div>';
@@ -1135,14 +1143,14 @@ function pxQuestion(c,cur){ const x={u:cur.u,k:cur.k};
   focusMain(); }
 function pxCourse(c){ const td=today(), k=exams.find(y=>y.c===c), cnt=pxCount(c), nx=pxTarget(c), left=pxLeft(c), p=pxPct(c), us=unitsOf(c), subs=pxS(c).subs;
   $('main').innerHTML=`<div class="narrow c${c} px"><div class="card"><div class="kicker">${k?fmt(k.d)+' · '+esc(k.title.replace(/^.*FINAL · /,''))+' · '+(d=>d+(d===1?' day':' days')+' to go')(Math.max(0,daysBetween(td,k.d))):''}</div>
-      <div class="ringrow"><div class="ring" style="--p:${p}"><b>${p}%</b></div><div><h1 style="margin:0">${CN[c]}</h1><div class="stats"><b>${cnt.d}/${cnt.n}</b> sub-chapters done${left>0?` · about <b>${fmtLeft(left)}</b> left`:''}<br><span class="muted">Each sub-chapter: short notes with fully solved examples, then one fresh question per type.</span></div></div></div>
+      <div class="ringrow"><div class="ring" style="--p:${p}"><b>${p}%</b></div><div><h1 style="margin:0">${CN[c]}</h1><div class="stats"><b>${cnt.d}/${cnt.n}</b> sub-chapters done${left>0?` · about <b>${fmtLeft(left)}</b> left`:''}<br><span class="muted">${isCompact(c)?'6-hour version: only the most likely question types, with key notes, a solved example and one fresh question each. Sub-chapters you finish in the full version count here too.':'Each sub-chapter: short notes with fully solved examples, then one fresh question per type.'}</span>${cmSw(c)}</div></div></div>
       ${nx?`<button class="cta" id="pxc" style="margin-top:14px">${cnt.d||Object.keys(subs).length?'Continue':'Start'} →<small>${esc(pxLab(c,nx.u,nx.k))}</small></button>`:''}</div>
     ${(()=>{ const R=pxFlat(c).filter(y=>pxRev(c,y.u,y.k)); return R.length?`<div class="card"><div class="kicker">⚑ Marked for review · ${R.length}</div>${R.map(y=>`<button class="srow pxs" data-jump="${esc(pxK(y))}"><span class="num ${pxDone(c,y.u,y.k)?'done':''}">${pxDone(c,y.u,y.k)?'✓':esc(pxN(c,y.u,y.k))}</span><span class="name">${esc(pxN(c,y.u,y.k))} ${esc(pxT(c,y.u,y.k))}</span><span class="small muted">⚑</span></button>`).join('')}</div>`:''; })()}
     <div class="card"><div class="kicker">Chapters · tap any sub-chapter</div>
       ${pxChaps(c).map(h=>{ const L=h.secs, n=L.length, dn=L.filter(y=>pxDone(c,y.u,y.k)).length;
         return `<details class="fold" ${nx&&L.some(y=>y.u===nx.u&&y.k===nx.k)?'open':''}><summary><b>${esc(h.name)}</b> <span class="small muted">· ${dn===n&&n?'done ✓':dn+' of '+n}</span>${L.some(y=>pxRev(c,y.u,y.k))?' <span class="small">⚑</span>':''}</summary><div class="pxchm"><button type="button" class="chip ${L.every(y=>pxRev(c,y.u,y.k))?'on':''}" data-chrev="${esc(h.id)}">⚑ ${L.every(y=>pxRev(c,y.u,y.k))?'Chapter marked for review':'Mark chapter for review'}</button><button type="button" class="chip ${dn===n?'ok':''}" data-chman="${esc(h.id)}">✓ ${dn===n?'Chapter complete':'Mark chapter complete'}</button></div>${L.map(({u,k:j})=>{ const ok=pxDone(c,u,j), here=nx&&nx.u===u&&nx.k===j, sb=subs[u+'|'+j], prog=!ok&&sb&&sb.stage==='check';
           return `<button class="srow pxs ${ok?'done':''} ${here?'cur':''}" data-jump="${esc(u+'|'+j)}"><span class="num ${ok?'done':''}">${ok?'✓':esc(pxN(c,u,j))}</span><span class="name">${ok?`<span class="muted">${esc(pxN(c,u,j))}</span> `:''}${esc(pxT(c,u,j))}</span><span class="small muted">${pxRev(c,u,j)?'⚑ ':''}${here?'▶ continue':(prog?'quiz in progress':'')}</span></button>`; }).join('')}</details>`; }).join('')}</div></div>`;
-  if($('pxc')) $('pxc').onclick=()=>pxGo(c,nx);
+  if($('pxc')) $('pxc').onclick=()=>pxGo(c,nx); cmWire();
   document.querySelectorAll('.srow.pxs').forEach(b=>b.onclick=()=>pxGo(c,pxX(b.dataset.jump)));
   const st=pxS(c), keep=()=>{ const open=[...document.querySelectorAll('#main details.fold')].map(d=>d.open); save(); pxCourse(c); [...document.querySelectorAll('#main details.fold')].forEach((d,i)=>{ if(open[i]!=null) d.open=open[i]; }); };
   const chL=id=>(pxChaps(c).find(h=>h.id===id)||{secs:[]}).secs;
@@ -1152,7 +1160,7 @@ function pxCourse(c){ const td=today(), k=exams.find(y=>y.c===c), cnt=pxCount(c)
   focusMain(); }
 function pxTile(c,fin,td){ const k=fin[c], days=k?Math.max(0,daysBetween(td,k.d)):null, cnt=pxCount(c), nx=pxTarget(c), left=pxLeft(c), p=pxPct(c);
   return `<section class="tile c${c}"><div><div class="kicker">${k?fmt(k.d)+' · '+esc(k.title.replace(/^.*FINAL · /,'')):''}</div><h2>${CN[c]}</h2></div>
-    <div class="ringrow"><div class="ring" style="--p:${p}"><b>${p}%</b></div><div class="stats"><b>${cnt.d}/${cnt.n}</b> sub-chapters done${left>0?`<br>about <b>${fmtLeft(left)}</b> of work left`:''}${days!=null?`<br><b>${days}</b> day${days===1?'':'s'} to the final`:''}</div></div>
+    <div class="ringrow"><div class="ring" style="--p:${p}"><b>${p}%</b></div><div class="stats"><b>${cnt.d}/${cnt.n}</b> sub-chapters done${left>0?`<br>about <b>${fmtLeft(left)}</b> of work left`:''}${days!=null?`<br><b>${days}</b> day${days===1?'':'s'} to the final`:''}</div></div>${cmSw(c)}
     <button class="cta" data-px="${c}">${cnt.d||Object.keys(pxS(c).subs).length?'Continue':'Start'} →<small>${nx?esc(pxLab(c,nx.u,nx.k)):'Complete ✓'}</small></button>
     <button class="ghostlink" data-open="${c}">All chapters</button></section>`; }
 // ===== The Run: every sub-chapter from the very start, in order, cumulative; it stops at your first miss =====
