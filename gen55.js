@@ -1749,11 +1749,11 @@ SX('55-E-state','55-E',XE,[
   ['An inverse of a modulo m is an integer ā with ā + a ≡ 0 (mod m); one exists when gcd(a, m) = 1.','that is an additive inverse'],
   ['An inverse of a modulo m is an integer ā with āa ≡ 1 (mod m); one exists for every integer a.','missing hypothesis gcd(a, m) = 1 (2 has no inverse mod 4)'],
   ['An inverse of a modulo m is an integer ā with āa ≡ 1 (mod m); one exists when gcd(a, m) &gt; 1.','the condition is reversed']]],
- ['Which statement is exactly <b>Bézout’s theorem</b>?','If a and b are positive integers, then there exist integers s and t such that gcd(a, b) = sa + tb.',[
-  ['If a and b are positive integers, then there exist positive integers s and t such that gcd(a, b) = sa + tb.','s and t usually need opposite signs (gcd(2, 3) = 1 needs a negative coefficient)'],
-  ['If a and b are positive integers, then there exist integers s and t such that lcm(a, b) = sa + tb.','it is the gcd that is a combination'],
-  ['If a and b are positive integers, then every integer of the form sa + tb with s, t integers equals gcd(a, b).','gcd(a, b) is one such combination; the others are its multiples'],
-  ['If a and b are positive integers, then there exist integers s and t such that gcd(a, b) = sa · tb.','a sum, not a product']]]]);
+ ['Which statement is exactly <b>Bézout’s theorem</b>?','If a and b are integers, not both 0, then there exist integers s and t such that gcd(a, b) = sa + tb.',[
+  ['If a and b are integers, not both 0, then there exist positive integers s and t such that gcd(a, b) = sa + tb.','s and t usually need opposite signs (gcd(2, 3) = 1 needs a negative coefficient)'],
+  ['If a and b are integers, not both 0, then there exist integers s and t such that lcm(a, b) = sa + tb.','it is the gcd that is a combination'],
+  ['If a and b are integers, not both 0, then every integer of the form sa + tb with s, t integers equals gcd(a, b).','gcd(a, b) is one such combination; the others are its multiples'],
+  ['If a and b are integers, not both 0, then there exist integers s and t such that gcd(a, b) = sa · tb.','a sum, not a product']]]]);
 const XF='State it exactly: Chinese remainder theorem and Fermat';
 SX('55-F-state','55-F',XF,[
  ['Which statement is exactly the <b>Chinese remainder theorem</b>?','If m₁, …, mₙ are pairwise relatively prime positive integers greater than 1 and a₁, …, aₙ are integers, then the system x ≡ aᵢ (mod mᵢ), i = 1, …, n, has a unique solution modulo m = m₁m₂⋯mₙ.',[
