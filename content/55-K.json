@@ -1819,6 +1819,640 @@
      "text": "<b>Tests:</b> the probabilistic method via “a nonnegative integer variable with mean &lt; 1 is sometimes 0”. <b>Common mistake:</b> using 1 + 10 (distance ≤ 1) or forgetting the string itself in the ball."
     }
    ]
+  },
+  {
+   "title": "True or false: probability basics",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Decide whether each statement is true or false. E and F are events in a finite sample space S."
+    }
+   ],
+   "answer": "(a) T (b) F (c) T (d) F (e) T",
+   "solution": [
+    {
+     "type": "list",
+     "items": [
+      "(a) True: disjoint events have p(E ∩ F) = 0, so the union rule gives p(E) + p(F) − 0.",
+      "(b) False: flip one coin and take E = F = “heads”; then p(E ∪ F) = 1/2. The overlap must be subtracted.",
+      "(c) True: a bit string of length 9 is a subset of {1, …, 9} (the positions of its 1s), and half of the subsets of a nonempty set have even size: 2⁸ = 256 of the 512 strings.",
+      "(d) False: there are two ordered outcomes, (2, 5) and (5, 2), so the probability is 2/36 = 1/18.",
+      "(e) True: p(E ∩ F) ≥ p(E) + p(F) − 1 = 0.2 > 0, so E ∩ F is not empty."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Five doors, two cars",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "A game show has 5 closed doors: 2 hide a car and 3 hide a goat. You pick a door uniformly at random. The host knows what is behind every door; he never opens your door and only opens doors with goats, choosing at random when he has several such doors. Answers may be left as expressions."
+    }
+   ],
+   "answer": "(a) 2/5 (b) 8/15 (c) 4/5",
+   "solution": [
+    {
+     "type": "p",
+     "text": "Split into cases on your first pick (car or goat), then add: what the host opens does not change which case you are in."
+    },
+    {
+     "type": "list",
+     "items": [
+      "(a) Keeping wins exactly when the first pick is a car: 2 of the 5 doors, so p = 2/5.",
+      "(b) First pick a car (probability 2/5): the other 4 doors hide 1 car and 3 goats; after one goat is opened, the 3 closed doors hide 1 car, so the switch wins with 1/3. First pick a goat (3/5): the other 4 doors hide 2 cars and 2 goats; after one goat is opened, the 3 closed doors hide 2 cars, so the switch wins with 2/3. Total: (2/5)(1/3) + (3/5)(2/3) = 2/15 + 6/15 = 8/15.",
+      "(c) First pick a car (2/5): after two goats are opened, the 2 closed doors hide 1 car and 1 goat: 1/2. First pick a goat (3/5): the only 2 goats among the other doors are both opened, so both closed doors hide cars: 1. Total: (2/5)(1/2) + (3/5)(1) = 1/5 + 3/5 = 4/5."
+     ]
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "graph",
+      "nodes": [
+       {
+        "id": "r",
+        "x": 0,
+        "y": 1.5,
+        "label": ""
+       },
+       {
+        "id": "c0k0",
+        "x": 4,
+        "y": 0,
+        "label": "2/15",
+        "hl": true
+       },
+       {
+        "id": "c0k1",
+        "x": 4,
+        "y": 1,
+        "label": "4/15"
+       },
+       {
+        "id": "c0",
+        "x": 2,
+        "y": 0.5,
+        "label": "car"
+       },
+       {
+        "id": "c1k0",
+        "x": 4,
+        "y": 2,
+        "label": "2/5",
+        "hl": true
+       },
+       {
+        "id": "c1k1",
+        "x": 4,
+        "y": 3,
+        "label": "1/5"
+       },
+       {
+        "id": "c1",
+        "x": 2,
+        "y": 2.5,
+        "label": "goat"
+       }
+      ],
+      "edges": [
+       {
+        "from": "r",
+        "to": "c1",
+        "w": "3/5"
+       },
+       {
+        "from": "r",
+        "to": "c0",
+        "w": "2/5"
+       },
+       {
+        "from": "c0",
+        "to": "c0k0",
+        "w": "wins 1/3"
+       },
+       {
+        "from": "c0",
+        "to": "c0k1",
+        "w": "loses 2/3"
+       },
+       {
+        "from": "c1",
+        "to": "c1k0",
+        "w": "wins 2/3"
+       },
+       {
+        "from": "c1",
+        "to": "c1k1",
+        "w": "loses 1/3"
+       }
+      ],
+      "caption": "Part (b): first pick, then the random switch; the highlighted winning ends add to 2/15 + 2/5 = 2/15 + 6/15 = 8/15."
+     }
+    }
+   ]
+  },
+  {
+   "title": "Who comes first?",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "A permutation of {1, 2, …, 9} is chosen uniformly at random and read from left to right; “a is before b” means a appears to the left of b. Answers may be left as expressions."
+    }
+   ],
+   "answer": "(a) 1/4 (b) 5/6 (c) 2/3 (d) false",
+   "solution": [
+    {
+     "type": "p",
+     "text": "Key fact: the k! possible orders of any k chosen numbers are equally likely, whatever the other numbers do. The table lists the 3! = 6 orders of 1, 2, 3."
+    },
+    {
+     "type": "table",
+     "head": [
+      "order of 1, 2, 3",
+      "1 before 2",
+      "2 before 3"
+     ],
+     "rows": [
+      [
+       "1 2 3",
+       "yes",
+       "yes"
+      ],
+      [
+       "1 3 2",
+       "yes",
+       "no"
+      ],
+      [
+       "2 1 3",
+       "no",
+       "yes"
+      ],
+      [
+       "2 3 1",
+       "no",
+       "yes"
+      ],
+      [
+       "3 1 2",
+       "yes",
+       "no"
+      ],
+      [
+       "3 2 1",
+       "no",
+       "no"
+      ]
+     ]
+    },
+    {
+     "type": "list",
+     "items": [
+      "(a) Among 4, 5, 6, 7, each of the 4 numbers is equally likely to come first: p = 1/4.",
+      "(b) Let E = “1 before 2” and F = “2 before 3”. In the table E holds in 3 of the 6 rows, F in 3 rows, and both only in the row 1 2 3. Union rule: p(E ∪ F) = 3/6 + 3/6 − 1/6 = 5/6.",
+      "(c) Look at the 6 orders of 6, 7, 8. “6 before 7” holds in 3 of them (6 7 8, 6 8 7, 8 6 7); “6 before 7 and 6 before 8” means 6 comes first, 2 of them. So p = (2/6)/(3/6) = 2/3.",
+      "(d) False: p(E ∩ F) = 1/6, but p(E)p(F) = (1/2)(1/2) = 1/4."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Three coins that agree",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Three fair coins are flipped independently. Let A = “coins 1 and 2 show the same side”, B = “coins 2 and 3 show the same side” and C = “coins 1 and 3 show the same side”. Answers may be left as expressions."
+    }
+   ],
+   "answer": "(a) 1/2 (b) 1/4 (c) true (d) false",
+   "solution": [
+    {
+     "type": "table",
+     "head": [
+      "outcome",
+      "A",
+      "B",
+      "C"
+     ],
+     "rows": [
+      [
+       "HHH",
+       "yes",
+       "yes",
+       "yes"
+      ],
+      [
+       "HHT",
+       "yes",
+       "no",
+       "no"
+      ],
+      [
+       "HTH",
+       "no",
+       "no",
+       "yes"
+      ],
+      [
+       "HTT",
+       "no",
+       "yes",
+       "no"
+      ],
+      [
+       "THH",
+       "no",
+       "yes",
+       "no"
+      ],
+      [
+       "THT",
+       "no",
+       "no",
+       "yes"
+      ],
+      [
+       "TTH",
+       "yes",
+       "no",
+       "no"
+      ],
+      [
+       "TTT",
+       "yes",
+       "yes",
+       "yes"
+      ]
+     ]
+    },
+    {
+     "type": "list",
+     "items": [
+      "(a) A holds in HHH, HHT, TTH, TTT: 4 of the 8 equally likely outcomes, so p(A) = 1/2. In the same way p(B) = p(C) = 1/2.",
+      "(b) A ∩ B means all three coins agree: HHH and TTT, so p(A ∩ B) = 2/8 = 1/4.",
+      "(c) True: any two of the events hold together exactly when all three coins agree, so p(A ∩ B) = p(A ∩ C) = p(B ∩ C) = 1/4 = (1/2)(1/2).",
+      "(d) False: A ∩ B ∩ C is also “all three agree”, so p(A ∩ B ∩ C) = 1/4, but p(A)p(B)p(C) = 1/8. (A and B together force C.)"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "A coin that favours tails",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "A coin lands heads with probability 1/4. It is flipped 6 times, independently. Answers may be left as expressions."
+    }
+   ],
+   "answer": "(a) C(6, 2)(1/4)²(3/4)⁴ = 1215/4096 (b) C(5, 2)(1/4)²(3/4)³ = 135/512 (c) 1215/3367",
+   "solution": [
+    {
+     "type": "list",
+     "items": [
+      "(a) Bernoulli trials with n = 6, p = 1/4, q = 3/4: C(6, 2)(1/4)²(3/4)⁴ = 15·(1/16)·(81/256) = 1215/4096 ≈ 0.297.",
+      "(b) The flips are independent, so given that flip 6 is tails we need exactly 2 heads among flips 1 to 5: C(5, 2)(1/4)²(3/4)³ = 10·(1/16)·(27/64) = 270/1024 = 135/512.",
+      "(c) “Exactly 2 heads” lies inside “at least one head”, so p = p(exactly 2)/p(at least 1). Here p(at least 1) = 1 − (3/4)⁶ = 1 − 729/4096 = 3367/4096, so p = 1215/3367 ≈ 0.361."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Matching dice",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Each of n players rolls a fair 20-sided die (faces 1 to 20), independently. Answers may be left as expressions."
+    }
+   ],
+   "answer": "(a) 1 − 20·19·18·17·16·15/20⁶ = 11279/20000 (b) 1 (c) 1 − (19/20)⁶",
+   "solution": [
+    {
+     "type": "list",
+     "items": [
+      "(a) Complement: all 6 numbers different, 20·19·18·17·16·15 = 27907200 of the 20⁶ = 64000000 equally likely outcomes. So p = 1 − 27907200/64000000 = 11279/20000 ≈ 0.564.",
+      "(b) 21 players but only 20 numbers: by the pigeonhole principle two players must match, so p = 1.",
+      "(c) Complement: nobody rolls a 20. Each player misses 20 with probability 19/20, independently, so p = 1 − (19/20)⁶ ≈ 0.265."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Colouring without long progressions",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Prove that the numbers 1, 2, …, 20 can be coloured red and blue so that no 7-term arithmetic progression a, a + d, …, a + 6d (with d ≥ 1 and all terms between 1 and 20) has all its terms the same colour. Plan: colour each number red or blue with probability 1/2 each, independently, and use the union bound. Answers may be left as expressions."
+    }
+   ],
+   "answer": "(a) 1/64 (b) 24 (c) 3/8 (d) p(good colouring) ≥ 5/8 > 0",
+   "solution": [
+    {
+     "type": "table",
+     "head": [
+      "difference d",
+      "first term a",
+      "number of progressions"
+     ],
+     "rows": [
+      [
+       "1",
+       "1 to 14",
+       "14"
+      ],
+      [
+       "2",
+       "1 to 8",
+       "8"
+      ],
+      [
+       "3",
+       "1 to 2",
+       "2"
+      ],
+      [
+       "4 or more",
+       "none (a + 6d > 20)",
+       "0"
+      ]
+     ]
+    },
+    {
+     "type": "list",
+     "items": [
+      "(a) All red: (1/2)⁷; all blue: (1/2)⁷. These are disjoint, so p = 2/128 = 1/64.",
+      "(b) The last term a + 6d must be at most 20, so a ≤ 20 − 6d. Count by d (table): 14 + 8 + 2 = 24.",
+      "(c) Union bound over the 24 progressions: p ≤ 24·(1/64) = 3/8.",
+      "(d) The complement has probability ≥ 1 − 3/8 = 5/8 > 0, and an event of positive probability contains at least one outcome: a colouring with no one-coloured progression. The union bound gives only “at most”, and the events are not independent (progressions share numbers)."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "True or false: independence",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Decide whether each statement is true or false. All events are in one finite sample space S."
+    }
+   ],
+   "answer": "(a) F (b) T (c) T (d) F (e) T",
+   "solution": [
+    {
+     "type": "list",
+     "items": [
+      "(a) False: mutual independence also needs every pair. Flip one coin, let A = B = “heads” and C = ∅: both sides of the triple rule are 0, but p(A ∩ B) = 1/2 ≠ 1/4.",
+      "(b) True: p(E ∩ F) = p(∅) = 0, but p(E)p(F) > 0.",
+      "(c) True: p(Ē) = 0, so p(F ∩ Ē) = 0 and p(E ∩ F) = p(F) − p(F ∩ Ē) = p(F) = p(E)p(F).",
+      "(d) False: C(6, 3)/2⁶ = 20/64 = 5/16.",
+      "(e) True: p(E₁ ∩ E₂ ∩ E₃) = p(E₁)p(E₂)p(E₃) = p(E₁)·p(E₂ ∩ E₃), by the triple rule and then the pair rule for E₂ and E₃."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Two people pick flavours",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Ann and Ben each pick one of 3 ice-cream flavours, independently. Ann picks flavour i with probability aᵢ and Ben with probability bᵢ (i = 1, 2, 3), where a₁ + a₂ + a₃ = 1 and b₁ + b₂ + b₃ = 1. Parts (b) to (d) prove the general fact: p(they pick the same flavour) ≤ (a₁² + a₂² + a₃² + b₁² + b₂² + b₃²)/2, with equality exactly when aᵢ = bᵢ for every i. Answers may be left as expressions."
+    }
+   ],
+   "answer": "(a) 5/16 (b) a₁b₁ + a₂b₂ + a₃b₃ (c) Σ (aᵢ − bᵢ)² = Σ aᵢ² − 2Σ aᵢbᵢ + Σ bᵢ² (d) true",
+   "solution": [
+    {
+     "type": "list",
+     "items": [
+      "(a) Add the matching cases: (1/2)(1/4) + (1/4)(1/4) + (1/4)(1/2) = 2/16 + 1/16 + 2/16 = 5/16. The bound is (6/16 + 6/16)/2 = 6/16, and 5/16 ≤ 6/16.",
+      "(b) “Both pick flavour i” has probability aᵢbᵢ by independence, and these 3 events are disjoint, so p = a₁b₁ + a₂b₂ + a₃b₃.",
+      "(c) The left side is a sum of squares, so it is ≥ 0. Hence Σ aᵢ² + Σ bᵢ² ≥ 2Σ aᵢbᵢ, that is, (Σ aᵢ² + Σ bᵢ²)/2 ≥ Σ aᵢbᵢ = p(same flavour).",
+      "(d) True: equality means Σ (aᵢ − bᵢ)² = 0, and a sum of squares is 0 only when every square is 0, that is, aᵢ = bᵢ for every i."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Coin first, then a number",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Flip a fair coin. On heads, pick a number uniformly from {1, 2, 3, 4}; on tails, pick a number uniformly from {1, 2, …, 8}. Answers may be left as expressions."
+    }
+   ],
+   "answer": "(a) 3/16 (b) 1/16 (c) false (d) 2/3",
+   "solution": [
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "graph",
+      "nodes": [
+       {
+        "id": "r",
+        "x": 0,
+        "y": 1.5,
+        "label": ""
+       },
+       {
+        "id": "c0k0",
+        "x": 4,
+        "y": 0,
+        "label": "1/8",
+        "hl": true
+       },
+       {
+        "id": "c0k1",
+        "x": 4,
+        "y": 1,
+        "label": "3/8"
+       },
+       {
+        "id": "c0",
+        "x": 2,
+        "y": 0.5,
+        "label": "heads"
+       },
+       {
+        "id": "c1k0",
+        "x": 4,
+        "y": 2,
+        "label": "1/16",
+        "hl": true
+       },
+       {
+        "id": "c1k1",
+        "x": 4,
+        "y": 3,
+        "label": "7/16"
+       },
+       {
+        "id": "c1",
+        "x": 2,
+        "y": 2.5,
+        "label": "tails"
+       }
+      ],
+      "edges": [
+       {
+        "from": "r",
+        "to": "c1",
+        "w": "1/2"
+       },
+       {
+        "from": "r",
+        "to": "c0",
+        "w": "1/2"
+       },
+       {
+        "from": "c0",
+        "to": "c0k0",
+        "w": "3: 1/4"
+       },
+       {
+        "from": "c0",
+        "to": "c0k1",
+        "w": "not 3: 3/4"
+       },
+       {
+        "from": "c1",
+        "to": "c1k0",
+        "w": "3: 1/8"
+       },
+       {
+        "from": "c1",
+        "to": "c1k1",
+        "w": "not 3: 7/8"
+       }
+      ],
+      "caption": "Multiply along each path: the two highlighted ends give the number 3, so p(3) = 1/8 + 1/16 = 3/16, and the heads end is (1/8)/(3/16) = 2/3 of it."
+     }
+    },
+    {
+     "type": "list",
+     "items": [
+      "(a) Split by the coin (law of total probability): p(3) = p(3 | heads)p(heads) + p(3 | tails)p(tails) = (1/4)(1/2) + (1/8)(1/2) = 1/8 + 1/16 = 3/16.",
+      "(b) Heads never gives 7: p(7) = 0·(1/2) + (1/8)(1/2) = 1/16.",
+      "(c) False: each of 1 to 4 has probability 3/16 and each of 5 to 8 has 1/16 (check: 4·(3/16) + 4·(1/16) = 1).",
+      "(d) Bayes: p(heads | 3) = p(3 | heads)p(heads)/p(3) = (1/8)/(3/16) = 2/3."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Socks from three drawers",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Drawer 1 has 3 red and 2 blue socks, drawer 2 has 1 red and 4 blue socks, and drawer 3 has 2 red and 4 blue socks. A drawer is chosen: drawer 1 with probability 1/2, drawers 2 and 3 with probability 1/4 each. Two socks are drawn from it without replacement. Answers may be left as expressions."
+    }
+   ],
+   "answer": "(a) 3/10 (b) 1/6 (c) drawer 2 (d) 9/16 (e) 1/2",
+   "solution": [
+    {
+     "type": "table",
+     "head": [
+      "drawer",
+      "p(drawer)",
+      "p(both blue | drawer)",
+      "product",
+      "p(drawer | both blue)"
+     ],
+     "rows": [
+      [
+       "1",
+       "1/2",
+       "(2/5)(1/4) = 1/10",
+       "1/20",
+       "1/6"
+      ],
+      [
+       "2",
+       "1/4",
+       "(4/5)(3/4) = 3/5",
+       "3/20",
+       "1/2"
+      ],
+      [
+       "3",
+       "1/4",
+       "(4/6)(3/5) = 2/5",
+       "2/20",
+       "1/3"
+      ],
+      [
+       "sum",
+       "1",
+       "",
+       "6/20 = 3/10",
+       "1"
+      ]
+     ]
+    },
+    {
+     "type": "list",
+     "items": [
+      "(a) Total probability: add the products, 1/20 + 3/20 + 2/20 = 6/20 = 3/10.",
+      "(b) Bayes: drawer 1’s product over the sum, (1/20)/(6/20) = 1/6.",
+      "(c) Given both blue the drawers have probabilities 1/6, 1/2 and 1/3: drawer 2 is most likely.",
+      "(d) “Exactly one red” is red then blue or blue then red. Drawer 1: 2·(3/5)(2/4) = 3/5; drawer 2: 2·(1/5)(4/4) = 2/5; drawer 3: 2·(2/6)(4/5) = 8/15. Products: 3/10, 1/10, 2/15, which add to 8/15. So p(drawer 1 | one red) = (3/10)/(8/15) = 9/16.",
+      "(e) Given both blue, the drawer is 1, 2 or 3 with probabilities 1/6, 1/2, 1/3. After two blue socks leave, the next sock is red with probability 3/3 = 1 (drawer 1: 3 red, 0 blue left), 1/3 (drawer 2: 1 red, 2 blue left) or 2/4 = 1/2 (drawer 3: 2 red, 2 blue left). Total: (1/6)(1) + (1/2)(1/3) + (1/3)(1/2) = 1/6 + 1/6 + 1/6 = 1/2."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Definitions: independence, union bound, Bayes",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "E, F, E₁, …, Eₙ are events in a finite sample space S. Which of these is the exact definition or statement? Pick one choice in each part."
+    }
+   ],
+   "answer": "(a) p(E ∩ F) = p(E)p(F) (b) the product rule for every subcollection of at least two of the events (c) p(E₁ ∪ ⋯ ∪ Eₙ) ≤ p(E₁) + ⋯ + p(Eₙ) (d) p(E | F)p(F)/p(E)",
+   "solution": [
+    {
+     "type": "list",
+     "items": [
+      "(a) The definition is p(E ∩ F) = p(E)p(F). Disjoint events with positive probabilities are never independent, and p(E | F) = p(F | E) is a different condition.",
+      "(b) Every subcollection of at least two of the events must pass the product test. The test for all n events at once is not enough, and pairs alone give only pairwise independence.",
+      "(c) The union bound holds for any events, independent or not; equality holds when the events are pairwise disjoint. A product of probabilities does not bound a union.",
+      "(d) p(F | E) = p(E | F)p(F)/p(E): p(F) goes on top and p(E) at the bottom."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "True or false: Bayes",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Decide whether each statement is true or false. E, F, F₁, F₂ are events in a finite sample space S."
+    }
+   ],
+   "answer": "(a) T (b) F (c) F (d) T (e) T",
+   "solution": [
+    {
+     "type": "list",
+     "items": [
+      "(a) True: this is Bayes’ theorem, and its hypotheses hold.",
+      "(b) False: one die, F = {6}, E = {5, 6}: p(E | F) = 1 but p(F | E) = 1/2. The two are equal only when p(E) = p(F).",
+      "(c) False: the cases must also make up S. One die, F₁ = {1, 2, 3}, F₂ = {4, 5}, E = {6}: the right side is 0 but p(E) = 1/6.",
+      "(d) True: p(F | E)/p(F) = p(E ∩ F)/(p(E)p(F)) = p(E | F)/p(E) > 1.",
+      "(e) True: p(E) = p(E | F)p(F) + p(E | F̄)p(F̄) = p(E | F)(p(F) + p(F̄)) = p(E | F)."
+     ]
+    }
+   ]
   }
  ],
  "keyFacts": [
@@ -1865,6 +2499,58 @@
     "E is the disjoint union of F and F̄, so p(E) = p(F) + p(F̄) = 1.",
     "Since p(E | F) = p(F | E), the formula follows directly."
    ]
+  },
+  {
+   "title": "Independence of a union",
+   "goal": "Let E₁, E₂, E₃ be mutually independent events. Prove that E₁ and E₂ ∪ E₃ are independent. Put the lines of the proof in order.",
+   "lines": [
+    "By the distributive law, E₁ ∩ (E₂ ∪ E₃) = (E₁ ∩ E₂) ∪ (E₁ ∩ E₃), and these two pieces overlap in E₁ ∩ E₂ ∩ E₃.",
+    "So by the union rule, p(E₁ ∩ (E₂ ∪ E₃)) = p(E₁ ∩ E₂) + p(E₁ ∩ E₃) − p(E₁ ∩ E₂ ∩ E₃).",
+    "By mutual independence, this equals p(E₁)p(E₂) + p(E₁)p(E₃) − p(E₁)p(E₂)p(E₃) = p(E₁)[p(E₂) + p(E₃) − p(E₂)p(E₃)].",
+    "Since p(E₂ ∩ E₃) = p(E₂)p(E₃) (mutual independence includes pairs), the union rule shows that the bracket equals p(E₂ ∪ E₃).",
+    "Hence p(E₁ ∩ (E₂ ∪ E₃)) = p(E₁)p(E₂ ∪ E₃), so E₁ and E₂ ∪ E₃ are independent."
+   ],
+   "distractors": [
+    "The pieces E₁ ∩ E₂ and E₁ ∩ E₃ are disjoint, so p(E₁ ∩ (E₂ ∪ E₃)) = p(E₁ ∩ E₂) + p(E₁ ∩ E₃).",
+    "Pairwise independence alone gives p(E₁ ∩ E₂ ∩ E₃) = p(E₁)p(E₂)p(E₃).",
+    "Since E₂ and E₃ are independent, p(E₂ ∪ E₃) = p(E₂) + p(E₃)."
+   ],
+   "why": "Split E₁ ∩ (E₂ ∪ E₃) with the distributive law, apply the union rule (the two pieces overlap in E₁ ∩ E₂ ∩ E₃), turn every intersection into a product by mutual independence, factor out p(E₁), and recognize the bracket as p(E₂ ∪ E₃). The two pieces are not disjoint in general; pairwise independence says nothing about the triple intersection; and independence does not remove the last term of the union rule."
+  },
+  {
+   "title": "Close picks",
+   "goal": "Each of n ≥ 2 people picks a whole number from 1 to 100, uniformly at random and independently. Prove that p(some two people pick numbers that differ by at most 1) ≤ 3C(n, 2)/100. Put the lines of the proof in order.",
+   "lines": [
+    "For people i &lt; j, let A<sub>ij</sub> be the event that the picks of i and j differ by at most 1.",
+    "Whatever person i picks, say x, person j (independent of i) must pick x − 1, x or x + 1: at most 3 of the 100 equally likely numbers.",
+    "So p(A<sub>ij</sub>) ≤ 3/100 for every pair i &lt; j.",
+    "The event “some two people pick numbers that differ by at most 1” is the union of the C(n, 2) events A<sub>ij</sub>, so by the union bound its probability is at most C(n, 2)·3/100."
+   ],
+   "distractors": [
+    "The events A<sub>ij</sub> are independent, so p(no two picks are close) = (97/100)<sup>C(n, 2)</sup>.",
+    "So p(A<sub>ij</sub>) = 3/100 exactly, for every pair i &lt; j.",
+    "There is one event for each person, so the union bound gives at most n·3/100."
+   ],
+   "why": "One event per pair, a bound for each pair (a pick of 1 or 100 has only one neighbour, so the bound is “at most”), then add with the union bound, which needs no independence. The events A<sub>ij</sub> are not independent: they share people."
+  },
+  {
+   "title": "Bayes with three cases",
+   "goal": "Let F₁, F₂, F₃ be disjoint events with positive probabilities whose union is the whole sample space S, and let E be an event with p(E) > 0. Prove that p(F₁ | E) = p(E | F₁)p(F₁)/[p(E | F₁)p(F₁) + p(E | F₂)p(F₂) + p(E | F₃)p(F₃)]. Put the lines of the proof in order.",
+   "lines": [
+    "Since p(E) > 0, the definition of conditional probability gives p(F₁ | E) = p(E ∩ F₁)/p(E).",
+    "In this fraction, the numerator is p(E ∩ F₁) = p(E | F₁)p(F₁), by the definition of p(E | F₁) (p(F₁) > 0).",
+    "It remains to rewrite the denominator p(E).",
+    "The events F₁, F₂, F₃ are disjoint and make up S, so E is the disjoint union of E ∩ F₁, E ∩ F₂ and E ∩ F₃.",
+    "Hence p(E) = p(E ∩ F₁) + p(E ∩ F₂) + p(E ∩ F₃).",
+    "Each term is p(E ∩ Fᵢ) = p(E | Fᵢ)p(Fᵢ), as in the numerator (each p(Fᵢ) > 0).",
+    "Substituting into p(F₁ | E) = p(E ∩ F₁)/p(E) gives the formula."
+   ],
+   "distractors": [
+    "Hence p(E) = p(E | F₁) + p(E | F₂) + p(E | F₃).",
+    "Since E and F₁ are independent, p(E ∩ F₁) = p(E)p(F₁).",
+    "By symmetry, p(F₁ | E) = p(E | F₁)."
+   ],
+   "why": "Start from the definition of p(F₁ | E), turn the numerator into p(E | F₁)p(F₁), split E along the cases to get p(E) as a sum, and rewrite each piece the same way. Conditional probabilities given different cases do not add up to p(E) without the weights p(Fᵢ); nothing says E and F₁ are independent; and p(F₁ | E) is in general not p(E | F₁)."
   }
  ]
 }

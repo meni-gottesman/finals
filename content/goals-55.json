@@ -485,6 +485,36 @@
    "prompt": "True or false: from the premises ∃x P(x) and ∃x Q(x) one may validly conclude ∃x (P(x) ∧ Q(x)).",
    "answer": false,
    "why": "Existential instantiation needs a brand-new name for each ∃: P(a) and Q(b), and nothing says a = b. Over the integers, ‘even’ and ‘odd’ each have instances, but nothing is both."
+  },
+  {
+   "sec": 2,
+   "type": "State the exact definition: tautology, contradiction, contingency, logically equivalent",
+   "kind": "mc",
+   "prompt": "Which of these is the exact definition of a tautology?",
+   "choices": [
+    "A compound proposition that is true for every assignment of truth values to its propositional variables.",
+    "A compound proposition that is true for at least one assignment of truth values to its propositional variables.",
+    "A compound proposition that is false for every assignment of truth values to its propositional variables.",
+    "A compound proposition that is true when all of its propositional variables are true.",
+    "Two compound propositions that have the same truth value for every assignment of truth values to their variables."
+   ],
+   "answer": 0,
+   "why": "A tautology is true in every row of its truth table. “At least one assignment” is too weak: p ∨ q is true for some assignments but is not a tautology. “False for every assignment” defines a contradiction. “True when all variables are true” is too weak: p ∧ q is true then, but it is not a tautology. “Two compound propositions that have the same truth value for every assignment” is the definition of logically equivalent propositions."
+  },
+  {
+   "sec": 4,
+   "type": "Write “exactly one”, “at most one” or “at least two” with quantifiers (and negate it)",
+   "kind": "mc",
+   "prompt": "Let P(x) be a predicate. Which formula says that there is exactly one x such that P(x) is true (written ∃!x P(x)), using only ∀, ∃, = and logical connectives?",
+   "choices": [
+    "∃x (P(x) ∧ ∀y (P(y) → y = x))",
+    "∃x ∀y (P(y) → y = x)",
+    "∃x (P(x) ∧ ∀y (y = x → P(y)))",
+    "∀x ∀y ((P(x) ∧ P(y)) → x = y)",
+    "∃x ∃y (x ≠ y ∧ P(x) ∧ P(y))"
+   ],
+   "answer": 0,
+   "why": "Exactly one = at least one x has P, and every y with P is that same x. ∀y (P(y) → y = x) is the contrapositive form of ∀y (y ≠ x → ¬P(y)) from the notes. ∃x ∀y (P(y) → y = x) lacks “P(x) ∧”, so it is also true when nothing has P. In ∃x (P(x) ∧ ∀y (y = x → P(y))) the ∀y part only repeats P(x), so it says “at least one”. ∀x ∀y ((P(x) ∧ P(y)) → x = y) says “at most one”, and ∃x ∃y (x ≠ y ∧ P(x) ∧ P(y)) says “at least two”."
   }
  ],
  "55-B": [
@@ -1160,6 +1190,21 @@
    ],
    "why": "Label 0 as L; n is W if some move reaches an L position. Working up: L positions are 0, 2, 7, 9, 14, … (n ≡ 0 or 2 mod 7).",
    "unordered": true
+  },
+  {
+   "sec": 1,
+   "type": "Find and prove an irrational number between two rationals",
+   "kind": "mc",
+   "prompt": "Which number is irrational and lies strictly between 3/4 and 4/5?",
+   "choices": [
+    "3/4 + √2/40",
+    "3/4 + √2/20",
+    "31/40",
+    "4/5 − √2/10",
+    "√2/2"
+   ],
+   "answer": 0,
+   "why": "4/5 − 3/4 = 1/20, and 0 &lt; √2/2 &lt; 1, so 3/4 + (1/20)(√2/2) = 3/4 + √2/40 ≈ 0.785 lies between 3/4 = 0.75 and 4/5 = 0.8. It is irrational: if it equaled a rational q, then √2 = 40(q − 3/4) would be rational. 3/4 + √2/20 ≈ 0.821 is too big, 31/40 is rational, and 4/5 − √2/10 ≈ 0.659 and √2/2 ≈ 0.707 are too small."
   }
  ],
  "55-C": [
@@ -3296,6 +3341,21 @@
    "prompt": "power(a, 0) = 1; for n ≥ 1, power(a, n) = power(a, ⌊n/2⌋)², multiplied by a when n is odd. True or false: ordinary induction with IH “the algorithm is correct on input k” is enough to prove it correct on input k + 1.",
    "answer": false,
    "why": "The call on input k + 1 is on ⌊(k + 1)/2⌋, which is usually far below k, so the IH about k says nothing about it. Strong induction (correct for all 0 ≤ j ≤ k) is required."
+  },
+  {
+   "sec": 0,
+   "type": "State the definition of the Fibonacci numbers",
+   "kind": "mc",
+   "prompt": "Which of these is the exact definition of the Fibonacci numbers used in this course?",
+   "choices": [
+    "f₀ = 1, f₁ = 1, and fₙ = fₙ₋₁ + fₙ₋₂ for every integer n ≥ 2",
+    "f₀ = 0, f₁ = 1, and fₙ = fₙ₋₁ + fₙ₋₂ for every integer n ≥ 2",
+    "f₀ = 1, f₁ = 1, and fₙ = fₙ₋₁ + fₙ₋₂ for every integer n ≥ 1",
+    "f₀ = 1, and fₙ = fₙ₋₁ + fₙ₋₂ for every integer n ≥ 1",
+    "f₀ = 1, f₁ = 1, and fₙ = fₙ₋₁ + fₙ₋₂ for every integer n ≥ 3"
+   ],
+   "answer": 0,
+   "why": "Two starting values are needed because the rule uses two earlier terms, and the rule starts at n = 2. With n ≥ 1 the rule would need f₋₁, which does not exist; with n ≥ 3, f₂ is never defined; f₀ = 0 is Rosen’s convention, not this course’s."
   }
  ],
  "55-I": [
@@ -3529,6 +3589,46 @@
    "prompt": "7 people A, B, C, D, E, F, G sit in a row. A and B must sit next to each other, and C may not sit at either end. How many arrangements?",
    "answer": 960,
    "why": "A, B adjacent: glue them, 2·6! = 1440. Of these, C sits at an end in 2·(2·5!) = 480 (C fixed at one end, the AB block and 4 others fill the remaining 6 seats). 1440 − 480 = 960."
+  },
+  {
+   "sec": 0,
+   "type": "Count with the product and sum rules (slots, disjoint cases)",
+   "kind": "num",
+   "prompt": "A locker code has 4 or 5 symbols. Each symbol is one of the 26 letters or one of the 10 digits, and symbols may repeat. The first symbol must be a letter and the last symbol must be a digit. How many locker codes are there? You may leave your answer as an expression.",
+   "answer": "12467520",
+   "why": "Split by length (sum rule: no code has both lengths). 4 symbols: 26 choices for the first, 36 for each of the 2 middle ones, 10 for the last: 26·36²·10 = 336,960. 5 symbols: 26·36³·10 = 12,130,560. Total: 336,960 + 12,130,560 = 12,467,520."
+  },
+  {
+   "sec": 0,
+   "type": "Use the division rule: subsets, round tables, pairings",
+   "kind": "num",
+   "prompt": "Eight people, including Ana and Ben, sit at a round table. Two seatings count as the same when one is a rotation of the other. In how many seatings are Ana and Ben not next to each other? You may leave your answer as an expression.",
+   "answer": "3600",
+   "why": "All seatings: 8! line-ups, and each seating comes from 8 rotations, so 8!/8 = 7! = 5040. Ana and Ben together: glue them into one block; the block and the other 6 people are 7 units around the table, 7!/7 = 6! = 720, times 2 orders inside the block: 1440. Not next to each other: 5040 − 1440 = 3600."
+  },
+  {
+   "sec": 0,
+   "type": "How many integers in 1, …, N are divisible by a or b (or by neither)?",
+   "kind": "num",
+   "prompt": "How many integers in 1, 2, …, 1500 are divisible by neither 12 nor 18? You may leave your answer as an expression.",
+   "answer": "1333",
+   "why": "Multiples of 12: ⌊1500/12⌋ = 125. Multiples of 18: ⌊1500/18⌋ = 83. Divisible by both means divisible by lcm(12, 18) = 36 (not 12·18 = 216): ⌊1500/36⌋ = 41. Divisible by 12 or 18: 125 + 83 − 41 = 167. Neither: 1500 − 167 = 1333."
+  },
+  {
+   "sec": 2,
+   "type": "Committees and arrangements with restrictions (at least, not together, roles, adjacent, order)",
+   "kind": "num",
+   "prompt": "How many 5-card hands from a standard 52-card deck have three cards of one suit and two cards of another suit? You may leave your answer as an expression.",
+   "answer": "267696",
+   "why": "Choose the suit of the three cards (4 ways) and those three cards (C(13, 3) = 286 ways). Then choose a different suit for the two cards (3 ways) and those two cards (C(13, 2) = 78 ways). The two suits play different roles (three cards and two cards), so choosing them in order is right: 4·286·3·78 = 267,696."
+  },
+  {
+   "sec": 2,
+   "type": "Count with inclusion–exclusion and complements (contains, starts or ends with, no two adjacent)",
+   "kind": "num",
+   "prompt": "A club has 4 freshmen, 5 sophomores and 6 juniors. How many 5-person committees include at least one freshman, at least one sophomore and at least one junior? You may leave your answer as an expression.",
+   "answer": "2170",
+   "why": "Complement: remove the committees that miss some class. All: C(15, 5) = 3003. No freshman: C(11, 5) = 462; no sophomore: C(10, 5) = 252; no junior: C(9, 5) = 126. Missing two classes: only juniors C(6, 5) = 6, only sophomores C(5, 5) = 1, only freshmen C(4, 5) = 0; missing all three: 0. Inclusion–exclusion: bad = 462 + 252 + 126 − 6 − 1 − 0 = 833, so 3003 − 833 = 2170."
   }
  ],
  "55-J": [
@@ -3751,6 +3851,38 @@
    "prompt": "In how many ways can 5 distinguishable balls be put into 3 <b>indistinguishable</b> boxes with no box empty?",
    "answer": 25,
    "why": "This is S(5, 3). Onto functions to 3 labeled boxes: 3⁵ − 3·2⁵ + 3·1⁵ = 150; divide by 3! for unlabeled boxes: 25."
+  },
+  {
+   "sec": 0,
+   "type": "Find the coefficient of xᵏ in a product of two binomial powers",
+   "kind": "num",
+   "prompt": "Find the coefficient of x⁵ in (2 + x)⁶(1 + x³)². You may leave your answer as an expression.",
+   "answer": "492",
+   "why": "Expand the short factor: (1 + x³)² = 1 + 2x³ + x⁶. In (2 + x)⁶ the coefficient of xᵏ is C(6, k)·2⁶⁻ᵏ. To make x⁵: 1 times the x⁵ term, C(6, 5)·2 = 12; 2x³ times the x² term, 2·C(6, 2)·2⁴ = 480; x⁶ would need x⁻¹, impossible. Total: 12 + 480 = 492."
+  },
+  {
+   "sec": 1,
+   "type": "Count integer solutions of x₁ + ⋯ + xₙ = r (or ≤ r) with lower and upper bounds (or parity)",
+   "kind": "num",
+   "prompt": "How many solutions in integers does x₁ + x₂ + x₃ ≤ 10 have with x₁ ≥ 1, 0 ≤ x₂ ≤ 3 and 0 ≤ x₃ ≤ 3? You may leave your answer as an expression.",
+   "answer": "112",
+   "why": "Add a slack variable x₄ ≥ 0 for the leftover: x₁ + x₂ + x₃ + x₄ = 10. Hand out x₁’s minimum: y₁ = x₁ − 1 ≥ 0 gives y₁ + x₂ + x₃ + x₄ = 9, with C(12, 3) = 220 solutions if we ignore the upper bounds. Bad: x₂ ≥ 4 leaves 5 to share, C(8, 3) = 56; likewise x₃ ≥ 4: 56; both ≥ 4 leaves 1, C(4, 3) = 4. Inclusion–exclusion: 220 − 56 − 56 + 4 = 112."
+  },
+  {
+   "sec": 1,
+   "type": "Arrangements of a word with repeated letters (plain, no two adjacent, short strings)",
+   "kind": "num",
+   "prompt": "How many different strings can be made by rearranging all the letters of COMMITTEE? You may leave your answer as an expression.",
+   "answer": "45360",
+   "why": "COMMITTEE has 9 letters: C 1, O 1, M 2, I 1, T 2, E 2. Swapping two equal letters gives the same string, so divide 9! by 2! for each repeated letter: 9!/(2!·2!·2!) = 362,880/8 = 45,360."
+  },
+  {
+   "sec": 1,
+   "type": "Count lattice paths through or avoiding points (or steps)",
+   "kind": "num",
+   "prompt": "A lattice path goes from (0, 0) to (8, 4) in steps of one unit right or one unit up. How many such paths pass through (2, 1) but do not pass through (5, 3)? You may leave your answer as an expression.",
+   "answer": "132",
+   "why": "Through (2, 1): to (2, 1) is 2 right and 1 up, C(3, 1) = 3; from (2, 1) to (8, 4) is 6 right and 3 up, C(9, 3) = 84; so 3·84 = 252. Through both (2, 1) and (5, 3): 3·C(5, 2)·C(4, 1) = 3·10·4 = 120 ((2, 1) to (5, 3) is 3 right and 2 up; (5, 3) to (8, 4) is 3 right and 1 up). Through (2, 1) but not (5, 3): 252 − 120 = 132."
   }
  ],
  "55-K": [
@@ -4000,6 +4132,30 @@
    "prompt": "People pick independently and uniformly from 20 values. What is the smallest number of people for which p(some two pick the same value) exceeds 1/2?",
    "answer": 6,
    "why": "p(all different) = 20·19⋯(20 − n + 1)/20ⁿ. n = 5: collision 1 − 0.581 ≈ 0.419; n = 6: 1 − 0.436 ≈ 0.564 > 1/2. So 6."
+  },
+  {
+   "sec": 0,
+   "type": "Poker hands: full house, two pair, flush",
+   "kind": "num",
+   "prompt": "A 5-card hand is dealt from a standard 52-card deck (13 ranks, 4 suits); all C(52, 5) hands are equally likely. What is the probability of <b>three of a kind</b>: three cards of one rank, and the other two cards of two different ranks, both different from the first rank? You may leave your answer as an expression.",
+   "answer": "88/4165",
+   "why": "Rank of the triple: 13 ways. Its suits: C(4, 3) = 4. The two single ranks play the same role, so choose them together: C(12, 2) = 66. A suit for each single card: 4·4 = 16. So 13·4·66·16 = 54912 hands, and p = 54912/C(52, 5) = 54912/2598960 = 88/4165 ≈ 0.021. (Choosing the single ranks as 12·11 would count every hand twice.)"
+  },
+  {
+   "sec": 0,
+   "type": "Draws without replacement: lottery, urn, committee",
+   "kind": "num",
+   "prompt": "A committee of 6 people is chosen from a club of 12 women and 10 men; all C(22, 6) committees are equally likely. What is the probability that the committee has exactly 2 men? You may leave your answer as an expression.",
+   "answer": "675/2261",
+   "why": "Choose the 2 men from the 10 men, C(10, 2) = 45 ways, and the other 4 members from the 12 women, C(12, 4) = 495 ways. So p = 45·495/C(22, 6) = 22275/74613 = 675/2261 ≈ 0.30."
+  },
+  {
+   "sec": 1,
+   "type": "Items next to each other in a random permutation",
+   "kind": "num",
+   "prompt": "Eight people, including Dana and Eli, stand in a row in a uniformly random order. What is the probability that Dana and Eli are <b>not</b> next to each other? You may leave your answer as an expression.",
+   "answer": "3/4",
+   "why": "Glue Dana and Eli into one block: the block and the other 6 people are 7 units (7! orders), and the block can be Dana–Eli or Eli–Dana. So 2·7! of the 8! orders have them together: p = 2·7!/8! = 2/8 = 1/4. Complement: 1 − 1/4 = 3/4."
   }
  ],
  "55-L": [
@@ -4236,6 +4392,14 @@
    "prompt": "Flip a fair coin. On heads, roll one fair die; on tails, roll two fair dice and add them. What is the expected value of the result? Enter a decimal or a/b.",
    "answer": "21/4",
    "why": "Condition on the coin: E = ½·E(one die) + ½·E(two dice) = ½·7/2 + ½·7 = 21/4."
+  },
+  {
+   "sec": 0,
+   "type": "Chebyshev bound for a binomial count",
+   "kind": "num",
+   "prompt": "A fair die is rolled 120 times, independently. Let X be the number of sixes. Use Chebyshev’s inequality, p(|X − E(X)| ≥ r) ≤ V(X)/r² for r > 0, to give an upper bound on p(X ≤ 10 or X ≥ 30). You may leave your answer as an expression.",
+   "answer": "1/6",
+   "why": "X is binomial with n = 120 and p = 1/6: E(X) = np = 20 and V(X) = np(1 − p) = 120·(1/6)·(5/6) = 50/3. “X ≤ 10 or X ≥ 30” is exactly |X − 20| ≥ 10. Chebyshev with r = 10: p ≤ (50/3)/100 = 1/6."
   }
  ],
  "55-M": [
@@ -4434,6 +4598,22 @@
    "prompt": "How many positive integers n satisfy φ(n) = 12?",
    "answer": 6,
    "why": "Only primes with (p − 1) | 12 can divide n: 2, 3, 5, 7, 13. Checking combinations gives n = 13, 21, 26, 28, 36, 42."
+  },
+  {
+   "sec": 1,
+   "type": "Exactly k fixed points; hat-check probabilities",
+   "kind": "num",
+   "prompt": "A permutation of {1, 2, …, 7} is chosen uniformly at random. What is the probability that exactly two of the numbers are in their own positions (number i in position i)? You may leave your answer as an expression.",
+   "answer": "11/60",
+   "why": "Choose the two numbers that stay: C(7, 2) = 21 ways. The other 5 must all move, a derangement: D₅ = 44 ways. So 21·44 = 924 of the 7! = 5040 permutations work: 924/5040 = 11/60."
+  },
+  {
+   "sec": 1,
+   "type": "Use the recurrence Dₙ = (n − 1)(Dₙ₋₁ + Dₙ₋₂)",
+   "kind": "num",
+   "prompt": "Let Dₙ be the number of derangements of {1, …, n} (permutations with no number in its own position); they satisfy Dₙ = (n − 1)(Dₙ₋₁ + Dₙ₋₂) for n ≥ 2. Given D₇ = 1854 and D₈ = 14833, use the recurrence to compute D₁₀. You may leave your answer as an expression.",
+   "answer": "1334961",
+   "why": "D₉ = 8(D₈ + D₇) = 8(14833 + 1854) = 8·16687 = 133496. D₁₀ = 9(D₉ + D₈) = 9(133496 + 14833) = 9·148329 = 1334961. Check with the formula: 10!(1/2! − 1/3! + 1/4! − ⋯ + 1/10!) = 1814400 − 604800 + 151200 − 30240 + 5040 − 720 + 90 − 10 + 1 = 1334961 ✓."
   }
  ],
  "55-O": [
@@ -4628,6 +4808,14 @@
    "prompt": "How many topological sorts (orderings compatible with divisibility) does the poset of divisors of 12 have?",
    "answer": 5,
    "why": "1 is first and 12 last. In the middle, 2 must come before 4 and 6, and 3 before 6. Listing gives 2346, 2436, 3246, 3264, 2364: 5 orderings."
+  },
+  {
+   "sec": 0,
+   "type": "How many relations on an n-element set have the given properties?",
+   "kind": "num",
+   "prompt": "How many symmetric relations on a set with 4 elements contain at least one pair of the form (a, a)? You may leave your answer as an expression.",
+   "answer": "960",
+   "why": "A symmetric relation is fixed by its 4 pairs (a, a) (each in or out: 2⁴ ways) and, for each of the C(4, 2) = 6 pairs {a, b} of different elements, both (a, b) and (b, a) or neither (2⁶ ways): 2¹⁰ = 1024 symmetric relations. Those with no pair (a, a) at all: 2⁶ = 64. Subtract: 2¹⁰ − 2⁶ = 960."
   }
  ],
  "55-P": [
@@ -4990,6 +5178,21 @@
    "prompt": "True or false: the 3 × 3 grid graph (9 vertices, 12 edges) has a Hamilton circuit.",
    "answer": false,
    "why": "The grid is bipartite with 5 and 4 vertices (checkerboard colours). A Hamilton circuit alternates colours, so it needs equal sides; there is none."
+  },
+  {
+   "sec": 0,
+   "type": "State the definition of a simple graph",
+   "kind": "mc",
+   "prompt": "Which of these is the exact definition of a simple graph G = (V, E)?",
+   "choices": [
+    "A nonempty set V of vertices and a set E of edges, where each edge is an ordered pair (u, v) of distinct vertices u, v ∈ V.",
+    "A nonempty set V of vertices and a set E of edges, where each edge is an unordered pair {u, v} of vertices u, v ∈ V, possibly with u = v.",
+    "A nonempty set V of vertices and a set E of edges, where each edge is an unordered pair {u, v} of distinct vertices u, v ∈ V.",
+    "A nonempty set V of vertices and a list E of edges, where each edge is an unordered pair {u, v} of distinct vertices, and the same pair may appear more than once.",
+    "A nonempty set V of vertices and a set E of edges, where every two distinct vertices u, v ∈ V form an edge {u, v}."
+   ],
+   "answer": 2,
+   "why": "Each wrong choice changes one condition: ordered pairs give a directed graph, u = v allows loops (a pseudograph), a list with repeats allows multiple edges (a multigraph), and “every two vertices form an edge” describes only the complete graph."
   }
  ]
 }

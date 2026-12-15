@@ -2508,6 +2508,596 @@
      "text": "<b>Tests:</b> proving that something is impossible by finding an <i>invariant</i> that every buildable formula keeps. <b>Common mistake:</b> trying a few formulas, failing, and calling that a proof."
     }
    ]
+  },
+  {
+   "title": "Truth table, then a simpler equivalent",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Construct the truth table of the proposition (p ∨ q) ∧ (q → p). Then use your table to answer the questions."
+    }
+   ],
+   "answer": "(a) 2; (b) p",
+   "solution": [
+    {
+     "type": "table",
+     "head": [
+      "p",
+      "q",
+      "p ∨ q",
+      "q → p",
+      "(p ∨ q) ∧ (q → p)"
+     ],
+     "rows": [
+      [
+       "T",
+       "T",
+       "T",
+       "T",
+       "T"
+      ],
+      [
+       "T",
+       "F",
+       "T",
+       "T",
+       "T"
+      ],
+      [
+       "F",
+       "T",
+       "T",
+       "F",
+       "F"
+      ],
+      [
+       "F",
+       "F",
+       "F",
+       "T",
+       "F"
+      ]
+     ]
+    },
+    {
+     "type": "p",
+     "text": "(a) The last column is T in 2 rows. (b) It is T exactly in the rows where p is T, so it has the same column as p: (p ∨ q) ∧ (q → p) ≡ p. None of the other choices has the column T, T, F, F."
+    }
+   ]
+  },
+  {
+   "title": "English and logic, both ways",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Let p, q and r be the propositions<br>p: “The store is open.”<br>q: “It is a holiday.”<br>r: “The manager is in.”"
+    }
+   ],
+   "answer": "(a) If it is a holiday, then the store is not open; (b) p → (r ∧ ¬q); (c) ¬r → ¬p",
+   "solution": [
+    {
+     "type": "list",
+     "items": [
+      "(a) q → ¬p is “if q, then not p”: “If it is a holiday, then the store is not open.” “If the store is not open, then it is a holiday” is the converse ¬p → q, and “If it is not a holiday, then the store is open” is the inverse ¬q → p; neither is equivalent to q → ¬p.",
+      "(b) “X only if Y” is X → Y, and the requirement Y is “the manager is in and it is not a holiday”, r ∧ ¬q. So p → (r ∧ ¬q).",
+      "(c) “X unless Y” is ¬Y → X (“if not Y, then X”). Here X is ¬p and Y is r, so ¬r → ¬p. By the contrapositive this is p → r: “the store is open only if the manager is in”."
+     ]
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "graph",
+      "directed": true,
+      "nodes": [
+       {
+        "id": "p",
+        "x": 0,
+        "y": 0,
+        "label": "p"
+       },
+       {
+        "id": "rq",
+        "x": 2.5,
+        "y": 0,
+        "label": "r ∧ ¬q"
+       },
+       {
+        "id": "nr",
+        "x": 0,
+        "y": 1,
+        "label": "¬r"
+       },
+       {
+        "id": "np",
+        "x": 2.9,
+        "y": 1,
+        "label": "¬p"
+       }
+      ],
+      "edges": [
+       {
+        "from": "p",
+        "to": "rq",
+        "w": "(b) only if"
+       },
+       {
+        "from": "nr",
+        "to": "np",
+        "w": "(c) unless"
+       }
+      ],
+      "caption": "In (b) the requirement r ∧ ¬q is at the head of the arrow; in (c) the arrow starts from ¬r, “if the manager is not in”."
+     }
+    }
+   ]
+  },
+  {
+   "title": "True or false: connectives and conditionals",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Here p and q are propositions. Decide whether each statement is true or false."
+    }
+   ],
+   "answer": "(a) true; (b) false; (c) true; (d) false",
+   "solution": [
+    {
+     "type": "list",
+     "items": [
+      "(a) True. p → q is false only when p is true and q is false. When q is true, that case cannot happen.",
+      "(b) False. “p only if q” is p → q: q is the requirement, so it goes on the right of the arrow.",
+      "(c) True. “p unless q” means “if not q, then p”.",
+      "(d) False. p ⊕ q (exclusive or) is true when exactly one of p and q is true. With both true it is false."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Is it a tautology?",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Make a truth table for (p → q) ∨ (q → p) and use it to answer (a) and (b). Then decide whether each statement in (c) and (d) is true or false."
+    }
+   ],
+   "answer": "(a) 4; (b) a tautology; (c) false; (d) true",
+   "solution": [
+    {
+     "type": "table",
+     "head": [
+      "p",
+      "q",
+      "p → q",
+      "q → p",
+      "(p → q) ∨ (q → p)"
+     ],
+     "rows": [
+      [
+       "T",
+       "T",
+       "T",
+       "T",
+       "T"
+      ],
+      [
+       "T",
+       "F",
+       "F",
+       "T",
+       "T"
+      ],
+      [
+       "F",
+       "T",
+       "T",
+       "F",
+       "T"
+      ],
+      [
+       "F",
+       "F",
+       "T",
+       "T",
+       "T"
+      ]
+     ]
+    },
+    {
+     "type": "list",
+     "items": [
+      "(a) The last column is T in all 4 rows.",
+      "(b) It is true for every assignment of truth values, so it is a tautology.",
+      "(c) False. At p = F, q = T, p → q is T but q → p is F, so the whole is T → F = F. One false row is enough.",
+      "(d) True. To make it false we need ¬p false, so p = T, and ¬q ∧ (p → q) true, so q = F and p → q = T. But p = T and q = F make p → q = T → F = F: a clash. No row makes it false."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "True or false: equivalences and tautologies",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Here p, q and r are propositions. Decide whether each statement is true or false."
+    }
+   ],
+   "answer": "(a) true; (b) false; (c) true; (d) false",
+   "solution": [
+    {
+     "type": "list",
+     "items": [
+      "(a) True. Both sides are ¬p ∨ q ∨ r: p → (q ∨ r) ≡ ¬p ∨ q ∨ r, and (p ∧ ¬q) → r ≡ ¬(p ∧ ¬q) ∨ r ≡ ¬p ∨ q ∨ r (conditional law, De Morgan, double negation).",
+      "(b) False. ¬(p → q) ≡ p ∧ ¬q. At p = q = F, ¬(p → q) is F, but ¬p → ¬q is T → T = T.",
+      "(c) True. p ∧ q is true only in the row p = q = T, and there p ↔ q is true as well. So the conditional is never T → F.",
+      "(d) False. At p = F, q = T: p → q is T and q is T, so the part before the main → is T, but p is F."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Truth values of quantified statements",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Let P(x) be the statement “x² &lt; 3x”, where the domain consists of all integers. Determine the truth value of each statement."
+    }
+   ],
+   "answer": "(a) true; (b) false; (c) true; (d) false; (e) true",
+   "solution": [
+    {
+     "type": "p",
+     "text": "First find where P(x) is true. If x ≤ 0, then x² ≥ 0 ≥ 3x, so P(x) is false. If x ≥ 3, then x² = x · x ≥ 3x, so P(x) is false. P(1) is 1 &lt; 3 and P(2) is 4 &lt; 6, both true. So P(x) is true exactly for x = 1 and x = 2."
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "array",
+      "idx": false,
+      "rows": [
+       {
+        "name": "x",
+        "cells": [
+         "−2",
+         "−1",
+         "0",
+         "1",
+         "2",
+         "3",
+         "4",
+         "5"
+        ]
+       },
+       {
+        "name": "P(x)",
+        "cells": [
+         "F",
+         "F",
+         "F",
+         "T",
+         "T",
+         "F",
+         "F",
+         "F"
+        ],
+        "hl": [
+         3,
+         4
+        ]
+       }
+      ],
+      "caption": "P(x) is true only at x = 1 and x = 2: these are witnesses for ∃, and x = 0 is a counterexample for ∀."
+     }
+    },
+    {
+     "type": "list",
+     "items": [
+      "(a) True: 4 &lt; 6.",
+      "(b) False: x = 0 is a counterexample (0 &lt; 0 is false).",
+      "(c) True: x = 0 is a witness, because P(0) is false.",
+      "(d) False: P(x) holds only for x = 1 and x = 2, and neither is greater than 2.",
+      "(e) True: over the empty set, “for every” is vacuously true, because there is no x that could fail."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "True or false: quantifier facts",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "In (a)–(c), P(x) and Q(x) are any predicates on any nonempty domain; a statement is true only if it holds for all of them. Decide whether each statement is true or false."
+    }
+   ],
+   "answer": "(a) true; (b) false; (c) true; (d) false",
+   "solution": [
+    {
+     "type": "list",
+     "items": [
+      "(a) True: “no x has P” says the same as “every x lacks P”. Moving ¬ past a quantifier flips ∃ to ∀.",
+      "(b) False: on the integers, let P(x) be “x is even” and Q(x) be “x is odd”. Every integer is even or odd, so the left side is true, but “every integer is even” and “every integer is odd” are both false.",
+      "(c) True: ∀ splits over ∧. Every x has both P and Q exactly when every x has P and every x has Q.",
+      "(d) False: the empty set has no elements, so there is no witness, even though x + 1 > x holds for every number x. An ∃ statement over ∅ is always false."
+     ]
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "array",
+      "idx": false,
+      "rows": [
+       {
+        "name": "x",
+        "cells": [
+         "1",
+         "2",
+         "3",
+         "4"
+        ]
+       },
+       {
+        "name": "x is even",
+        "cells": [
+         "F",
+         "T",
+         "F",
+         "T"
+        ]
+       },
+       {
+        "name": "x is odd",
+        "cells": [
+         "T",
+         "F",
+         "T",
+         "F"
+        ]
+       },
+       {
+        "name": "even or odd",
+        "cells": [
+         "T",
+         "T",
+         "T",
+         "T"
+        ],
+        "hl": [
+         0,
+         1,
+         2,
+         3
+        ]
+       }
+      ],
+      "caption": "(b) The last row is T for every x, but neither the “even” row nor the “odd” row is all T, so ∀ does not split over ∨."
+     }
+    }
+   ]
+  },
+  {
+   "title": "Truth values of nested quantifiers",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Determine the truth value of each statement. Here ℕ = {0, 1, 2, …} is the set of natural numbers, ℤ is the set of integers and ℝ is the set of real numbers."
+    }
+   ],
+   "answer": "(a) false; (b) true; (c) false; (d) true",
+   "solution": [
+    {
+     "type": "list",
+     "items": [
+      "(a) False: for x = −1, no integer y has y² = −1, because y² ≥ 0 for every integer y.",
+      "(b) True: take y = 0. Every natural number x satisfies x ≥ 0.",
+      "(c) False: for x = 0, xy = 0 ≠ 1 for every real y.",
+      "(d) True: for any integer x, take y = |x| + 1. It is a natural number, and x ≤ |x| &lt; |x| + 1 = y."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Push the negation all the way in",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Rewrite each statement so that every negation symbol ¬ immediately precedes a predicate."
+    }
+   ],
+   "answer": "(a) ∀x ∃y [P(x, y) ∧ Q(y) ∧ ¬R(x)]; (b) ∃x [¬P(x) ∧ ∀y Q(x, y)]",
+   "solution": [
+    {
+     "type": "list",
+     "items": [
+      "(a) Move ¬ past both quantifiers, flipping each: ∀x ∃y ¬[(P(x, y) ∧ Q(y)) → R(x)]. Then ¬(A → B) ≡ A ∧ ¬B gives ∀x ∃y [P(x, y) ∧ Q(y) ∧ ¬R(x)].",
+      "(b) Move ¬ past ∀x, which becomes ∃x: ∃x ¬[P(x) ∨ ∃y ¬Q(x, y)]. De Morgan’s law: ∃x [¬P(x) ∧ ¬∃y ¬Q(x, y)]. Move ¬ past ∃y, which becomes ∀y, and cancel the double negation: ∃x [¬P(x) ∧ ∀y Q(x, y)]."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Nested quantifiers: English and logic",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Let R be a set of runners, let M be a set of marathons, and let F(x, y) mean that runner x has finished marathon y. In every formula, x ranges over R and y ranges over M."
+    }
+   ],
+   "answer": "(a) (∃x ∈ R)(∀y ∈ M) F(x, y); (b) (∀y ∈ M)(∃x ∈ R) F(x, y); (c) there is a marathon that no runner has finished",
+   "solution": [
+    {
+     "type": "list",
+     "items": [
+      "(a) One runner x, named first, must work for every marathon y: (∃x ∈ R)(∀y ∈ M) F(x, y).",
+      "(b) For each marathon y there is a runner x, who may be different for each y: (∀y ∈ M)(∃x ∈ R) F(x, y). The runner still goes in the first slot of F.",
+      "(c) Read left to right: there is a marathon y such that every runner x has not finished y. In other words, some marathon was finished by nobody."
+     ]
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "graph",
+      "directed": true,
+      "nodes": [
+       {
+        "id": "a",
+        "x": 0,
+        "y": 0,
+        "label": "a"
+       },
+       {
+        "id": "b",
+        "x": 0,
+        "y": 1,
+        "label": "b"
+       },
+       {
+        "id": "c",
+        "x": 0,
+        "y": 2,
+        "label": "c"
+       },
+       {
+        "id": "m1",
+        "x": 2,
+        "y": 0.5,
+        "label": "m₁"
+       },
+       {
+        "id": "m2",
+        "x": 2,
+        "y": 1.5,
+        "label": "m₂"
+       }
+      ],
+      "edges": [
+       {
+        "from": "a",
+        "to": "m1"
+       },
+       {
+        "from": "b",
+        "to": "m2"
+       },
+       {
+        "from": "c",
+        "to": "m2"
+       }
+      ],
+      "caption": "Runners a, b, c on the left, marathons m₁, m₂ on the right, an arrow when the runner finished that marathon: every marathon has an arrow in, so (∀y ∈ M)(∃x ∈ R) F(x, y) is true here, but no runner has arrows to both marathons, so (∃x ∈ R)(∀y ∈ M) F(x, y) is false."
+     }
+    }
+   ]
+  },
+  {
+   "title": "True or false: quantifier order",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "In each statement, P(x, y) is any predicate on any nonempty domain; a statement is true only if it holds for every such P and domain. Decide whether each statement is true or false."
+    }
+   ],
+   "answer": "(a) false; (b) true; (c) false; (d) true",
+   "solution": [
+    {
+     "type": "list",
+     "items": [
+      "(a) False: the two statements swap the roles of x and y. On ℕ, let P(x, y) be “x ≤ y”. Then ∃x ∀y P(x, y) is true (x = 0 is at most every y), but ∃y ∀x P(x, y) would need a natural number y that is at least every x, and there is none.",
+      "(b) True: two quantifiers of the same kind can be swapped. Both say that P(x, y) holds for every pair.",
+      "(c) False: ∃x ∀y P(x, y) implies ∀y ∃x P(x, y), but not the other way. On the domain {1, 2}, let P(x, y) be “x = y”. Every y has the witness x = y, so ∀y ∃x P(x, y) is true; but no single x equals both 1 and 2, so ∃x ∀y P(x, y) is false.",
+      "(d) True: this is the contrapositive of the true implication “if ∃x ∀y P(x, y), then ∀y ∃x P(x, y)”: one x that works for every y is a witness for each y."
+     ]
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "array",
+      "idx": false,
+      "rows": [
+       {
+        "cells": [
+         "y = 1",
+         "y = 2"
+        ]
+       },
+       {
+        "name": "x = 1",
+        "cells": [
+         "T",
+         "F"
+        ],
+        "hl": [
+         0
+        ]
+       },
+       {
+        "name": "x = 2",
+        "cells": [
+         "F",
+         "T"
+        ],
+        "hl": [
+         1
+        ]
+       }
+      ],
+      "caption": "(c) P(x, y) is “x = y” on {1, 2}, rows x and columns y: every column has a T, so ∀y ∃x P(x, y) is true, but no row is all T, so ∃x ∀y P(x, y) is false."
+     }
+    }
+   ]
+  },
+  {
+   "title": "Name the rule of inference",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "For each argument, state the rule of inference used, or say that the argument is not valid."
+    }
+   ],
+   "answer": "(a) disjunctive syllogism; (b) addition; (c) modus tollens; (d) not valid (affirming the conclusion)",
+   "solution": [
+    {
+     "type": "list",
+     "items": [
+      "(a) With p: “the meeting is on Tuesday” and q: “the meeting is on Thursday”, it goes from p ∨ q and ¬p to q: disjunctive syllogism.",
+      "(b) From p (“Kai is a chemistry major”) it concludes p ∨ q: addition.",
+      "(c) With p: “the printer is out of paper” and q: “its light blinks”, it goes from p → q and ¬q to ¬p: modus tollens.",
+      "(d) With p: “Maya studied” and q: “she passed the quiz”, it goes from p → q and q to p: the fallacy of affirming the conclusion. Maya could have passed without studying (p false, q true)."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "True or false: valid argument forms",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Here p, q and r are propositions. Decide whether each statement is true or false."
+    }
+   ],
+   "answer": "(a) true; (b) false; (c) false; (d) true",
+   "solution": [
+    {
+     "type": "list",
+     "items": [
+      "(a) True: modus tollens. If p were true, p → q would force q to be true, contradicting ¬q.",
+      "(b) False: affirming the conclusion. At p = F, q = T both premises are true and the conclusion p is false.",
+      "(c) False: “or” allows both. At p = T, q = T both premises are true and the conclusion ¬q is false.",
+      "(d) True: resolution. If p is true, ¬p ∨ r gives r; if p is false, p ∨ q gives q. Either way q ∨ r is true."
+     ]
+    }
+   ]
   }
  ],
  "keyFacts": [
@@ -2575,6 +3165,40 @@
     "≡ (p ∨ ¬q) ∧ (p ∨ ¬r) — conditional as “or”",
     "≡ ¬p ∧ (q ∨ r) — distributive law"
    ]
+  },
+  {
+   "title": "Equivalence by laws, no truth table",
+   "goal": "Prove that (p ∧ q) → r and (p ∧ ¬r) → ¬q are logically equivalent by using the laws of logic, not a truth table. Put the lines of the proof in order.",
+   "lines": [
+    "(p ∧ q) → r ≡ ¬(p ∧ q) ∨ r   (conditional law: a → b ≡ ¬a ∨ b)",
+    "≡ (¬p ∨ ¬q) ∨ r   (De Morgan’s law)",
+    "≡ (¬p ∨ r) ∨ ¬q   (commutative and associative laws)",
+    "≡ ¬(p ∧ ¬r) ∨ ¬q   (De Morgan’s law and double negation: ¬p ∨ r ≡ ¬p ∨ ¬(¬r) ≡ ¬(p ∧ ¬r))",
+    "≡ (p ∧ ¬r) → ¬q   (conditional law, read from right to left)"
+   ],
+   "distractors": [
+    "(p ∧ q) → r ≡ (p → r) ∧ (q → r)   (distributive law)",
+    "≡ ¬(p ∨ ¬r) ∨ ¬q   (De Morgan’s law)",
+    "≡ (p ∧ ¬r) ∨ ¬q   (De Morgan’s law)"
+   ],
+   "why": "Write → as “or”: (p ∧ q) → r ≡ ¬(p ∧ q) ∨ r, and De Morgan’s law turns ¬(p ∧ q) into ¬p ∨ ¬q. Regroup ¬p ∨ ¬q ∨ r as (¬p ∨ r) ∨ ¬q. By De Morgan’s law and double negation, ¬p ∨ r ≡ ¬(p ∧ ¬r). So the whole is ¬(p ∧ ¬r) ∨ ¬q, which is (p ∧ ¬r) → ¬q. The wrong lines: (p → r) ∧ (q → r) is (p ∨ q) → r, not (p ∧ q) → r (they differ at p = T, q = F, r = F); De Morgan turns ∨ into ∧, so ¬p ∨ r is ¬(p ∧ ¬r), not ¬(p ∨ ¬r); and dropping the ¬ in front of (p ∧ ¬r) changes the meaning."
+  },
+  {
+   "title": "Hypotheses imply the conclusion",
+   "goal": "Use rules of inference to show that the hypotheses H1: “If the café is open, then Nora buys coffee”, H2: “If Nora buys coffee, then she buys neither tea nor cake”, H3: “Nora buys tea or she buys juice” and H4: “The café is open” imply the conclusion “Nora buys juice”. Give the rule used at each step. Use the letters o (the café is open), b (Nora buys coffee), t (Nora buys tea), k (Nora buys cake) and j (Nora buys juice), so that H1 is o → b, H2 is b → (¬t ∧ ¬k) and H3 is t ∨ j. Put the lines of the argument in order.",
+   "lines": [
+    "o   (hypothesis H4)",
+    "b   (modus ponens, from o and H1)",
+    "¬t ∧ ¬k   (modus ponens, from b and H2)",
+    "¬t   (simplification, from ¬t ∧ ¬k)",
+    "j   (disjunctive syllogism, from ¬t and H3)"
+   ],
+   "distractors": [
+    "¬b   (modus tollens, from o and H1)",
+    "t   (modus tollens, from b and H2)",
+    "j   (addition, from ¬t)"
+   ],
+   "why": "Start from the fact H4: o. With H1 (o → b), modus ponens gives b. With H2 (b → (¬t ∧ ¬k)), modus ponens gives ¬t ∧ ¬k, and simplification keeps ¬t. H3 says t ∨ j; since t is false, disjunctive syllogism gives j. The wrong lines misuse the rules: modus tollens needs the negation of the “then” part, and addition from ¬t gives ¬t ∨ j, not j."
   }
  ]
 }

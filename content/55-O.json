@@ -2658,6 +2658,970 @@
      "text": "<b>Tests:</b> proving each property with arbitrary elements, and finding a minimal counterexample. <b>Common mistake:</b> “proving” transitivity of R ∪ S by assuming both pairs lie in the same relation."
     }
    ]
+  },
+  {
+   "title": "Relations with given properties",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Let A = {1, 2, 3}. In (a)–(c), pick the relation on A that has the properties asked for (properties not mentioned may hold or fail)."
+    }
+   ],
+   "answer": "(a) {(1,1), (2,2), (3,3), (1,2)}; (b) {(1,2), (2,3), (1,3)}; (c) {(1,1)}; (d) true.",
+   "solution": [
+    {
+     "type": "p",
+     "text": "Check each property on each choice. Reflexive needs all three loops (1,1), (2,2), (3,3). Symmetric needs a return arrow for every arrow. Antisymmetric forbids a two-way pair between different elements. Transitive needs the shortcut a → c for every chain a → b → c."
+    },
+    {
+     "type": "table",
+     "head": [
+      "Answer",
+      "Refl",
+      "Sym",
+      "Anti",
+      "Trans"
+     ],
+     "rows": [
+      [
+       "(a) {(1,1), (2,2), (3,3), (1,2)}",
+       "✓",
+       "✗",
+       "—",
+       "✓"
+      ],
+      [
+       "(b) {(1,2), (2,3), (1,3)}",
+       "✗",
+       "—",
+       "✓",
+       "✓"
+      ],
+      [
+       "(c) {(1,1)}",
+       "✗",
+       "✓",
+       "✓",
+       "—"
+      ]
+     ]
+    },
+    {
+     "type": "p",
+     "text": "Refl = reflexive, Sym = symmetric, Anti = antisymmetric, Trans = transitive; — = not asked. (a) lacks (2,1), and each of its chains, such as 1 → 1 → 2, has its shortcut. (b) has no loops, and its only chain 1 → 2 → 3 has its shortcut 1 → 3. (c) lacks the loop (2,2)."
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "graph",
+      "directed": true,
+      "nodes": [
+       {
+        "id": "1",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "id": "2",
+        "x": 2,
+        "y": 0
+       },
+       {
+        "id": "3",
+        "x": 1,
+        "y": 1.2
+       }
+      ],
+      "edges": [
+       {
+        "from": "1",
+        "to": "1"
+       },
+       {
+        "from": "2",
+        "to": "2"
+       },
+       {
+        "from": "3",
+        "to": "3"
+       },
+       {
+        "from": "1",
+        "to": "2"
+       }
+      ],
+      "caption": "(a): a loop at every point and one arrow 1 → 2 with no return arrow."
+     }
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "graph",
+      "directed": true,
+      "nodes": [
+       {
+        "id": "1",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "id": "2",
+        "x": 2,
+        "y": 0
+       },
+       {
+        "id": "3",
+        "x": 1,
+        "y": 1.2
+       }
+      ],
+      "edges": [
+       {
+        "from": "1",
+        "to": "2"
+       },
+       {
+        "from": "2",
+        "to": "3"
+       },
+       {
+        "from": "1",
+        "to": "3"
+       }
+      ],
+      "caption": "(b): no loops, no two-way pair, and the chain 1 → 2 → 3 has its shortcut 1 → 3."
+     }
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "graph",
+      "directed": true,
+      "nodes": [
+       {
+        "id": "1",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "id": "2",
+        "x": 2,
+        "y": 0
+       },
+       {
+        "id": "3",
+        "x": 1,
+        "y": 1.2
+       }
+      ],
+      "edges": [
+       {
+        "from": "1",
+        "to": "1"
+       }
+      ],
+      "caption": "(c): a single loop at 1, which is its own return arrow."
+     }
+    },
+    {
+     "type": "p",
+     "text": "Why the other choices fail. (a): {(1,1), (2,2), (3,3), (1,2), (2,1)} is symmetric; {(1,2), (2,3), (1,3)} has no loops; {(1,1), (2,2), (3,3), (1,2), (2,3)} lacks the shortcut (1,3). (b): {(1,2), (2,3)} lacks (1,3); {(1,1), (2,2), (3,3), (1,2)} is reflexive; {(1,1), (1,2), (2,1), (2,2)} has the two-way pair 1 ⇄ 2. (c): {(1,1), (2,2), (3,3)} is reflexive; {(1,2), (2,1)} is not antisymmetric; {(1,2)} is not symmetric."
+    },
+    {
+     "type": "p",
+     "text": "(d) True: a chain a → b → c in {(1,2)} would need a pair starting at 2, and there is none. So the condition “if (a, b) ∈ R and (b, c) ∈ R, then (a, c) ∈ R” holds vacuously (there is nothing to check)."
+    }
+   ]
+  },
+  {
+   "title": "Square of a relation",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Let R = {(1,2), (2,3), (3,1), (3,4), (4,4)} on {1, 2, 3, 4}."
+    }
+   ],
+   "answer": "R² = {(1,3), (2,1), (2,4), (3,2), (3,4), (4,4)}; R is not transitive.",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a, c) ∈ R² exactly when some b has (a, b) ∈ R and (b, c) ∈ R: a path of two arrows a → b → c. From each start a, follow every arrow, then every arrow out of where you land."
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "graph",
+      "directed": true,
+      "nodes": [
+       {
+        "id": "1",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "id": "2",
+        "x": 2,
+        "y": 0
+       },
+       {
+        "id": "3",
+        "x": 1,
+        "y": 1.4
+       },
+       {
+        "id": "4",
+        "x": 2.6,
+        "y": 1.4
+       }
+      ],
+      "edges": [
+       {
+        "from": "1",
+        "to": "2"
+       },
+       {
+        "from": "2",
+        "to": "3"
+       },
+       {
+        "from": "3",
+        "to": "1"
+       },
+       {
+        "from": "3",
+        "to": "4"
+       },
+       {
+        "from": "4",
+        "to": "4"
+       }
+      ],
+      "caption": "R as arrows: each pair of R² is a path of two arrows, for example 2 → 3 → 4 gives (2,4)."
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      "Start a",
+      "First arrow a → b",
+      "Second arrow b → c",
+      "Pairs (a, c) of R²"
+     ],
+     "rows": [
+      [
+       "1",
+       "1 → 2",
+       "2 → 3",
+       "(1,3)"
+      ],
+      [
+       "2",
+       "2 → 3",
+       "3 → 1, 3 → 4",
+       "(2,1), (2,4)"
+      ],
+      [
+       "3",
+       "3 → 1, 3 → 4",
+       "1 → 2; 4 → 4",
+       "(3,2), (3,4)"
+      ],
+      [
+       "4",
+       "4 → 4",
+       "4 → 4",
+       "(4,4)"
+      ]
+     ]
+    },
+    {
+     "type": "p",
+     "text": "(b) False: (1,3) ∈ R² (path 1 → 2 → 3), but (1,3) ∉ R. A transitive relation has R² ⊆ R, so R is not transitive."
+    }
+   ]
+  },
+  {
+   "title": "Definitions: relations and their properties",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "A and B are sets, and R is a relation. Which of these is the exact definition? Pick one choice in each part."
+    }
+   ],
+   "answer": "(a) a subset of A × B; (b) (a, a) ∈ R for every a ∈ A; (c) (a, b), (b, a) ∈ R ⇒ a = b; (d) (a, b), (b, c) ∈ R ⇒ (a, c) ∈ R.",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) Any set of pairs from A × B is a relation; a function is the special case with exactly one pair for each a. (b) “For every a”, not “for some a”; “(a, a) ∉ R for every a” is irreflexive. (c) “If (a, b) ∈ R, then (b, a) ∉ R” is asymmetric, which also forbids loops; “not symmetric” is a different property (a set of loops is both symmetric and antisymmetric). (d) Transitive closes a chain a → b → c with the shortcut a → c; the other choices force a different pair or say “for some”."
+    }
+   ]
+  },
+  {
+   "title": "True/false: relations",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "R and S are relations on a finite set A. Decide each statement."
+    }
+   ],
+   "answer": "(a) T, (b) T, (c) F, (d) T, (e) F",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) True: a pair of R ∪ S lies in R or in S; that relation is symmetric, so the reversed pair lies in it too, hence in R ∪ S."
+    },
+    {
+     "type": "p",
+     "text": "(b) True: if (a, b) ∈ R, then (a, a) ∈ R (reflexive), and the path a → a → b puts (a, b) in R²."
+    },
+    {
+     "type": "p",
+     "text": "(c) False: on {1, 2, 3}, R = {(1,2)} and S = {(2,3)} give S ∘ R = {(1,3)} (R-step 1 → 2, then S-step 2 → 3), but R ∘ S = ∅ (the only S-step ends at 3, and no R-step starts at 3)."
+    },
+    {
+     "type": "p",
+     "text": "(d) True: if (a, c) ∈ R², some b has (a, b), (b, c) ∈ R. By symmetry (c, b), (b, a) ∈ R, so the path c → b → a gives (c, a) ∈ R²."
+    },
+    {
+     "type": "p",
+     "text": "(e) False: the 4-cycle R = {(1,2), (2,3), (3,4), (4,1)} on {1, 2, 3, 4} is antisymmetric, but R² = {(1,3), (2,4), (3,1), (4,2)} contains both (1,3) and (3,1)."
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "graph",
+      "directed": true,
+      "nodes": [
+       {
+        "id": "r1",
+        "x": 0,
+        "y": 0,
+        "label": "1"
+       },
+       {
+        "id": "r2",
+        "x": 1.4,
+        "y": 0,
+        "label": "2"
+       },
+       {
+        "id": "r3",
+        "x": 1.4,
+        "y": 1.4,
+        "label": "3"
+       },
+       {
+        "id": "r4",
+        "x": 0,
+        "y": 1.4,
+        "label": "4"
+       },
+       {
+        "id": "s1",
+        "x": 2.6,
+        "y": 0,
+        "label": "1"
+       },
+       {
+        "id": "s3",
+        "x": 2.6,
+        "y": 1.4,
+        "label": "3"
+       },
+       {
+        "id": "s2",
+        "x": 3.6,
+        "y": 0,
+        "label": "2"
+       },
+       {
+        "id": "s4",
+        "x": 3.6,
+        "y": 1.4,
+        "label": "4"
+       }
+      ],
+      "edges": [
+       {
+        "from": "r1",
+        "to": "r2"
+       },
+       {
+        "from": "r2",
+        "to": "r3"
+       },
+       {
+        "from": "r3",
+        "to": "r4"
+       },
+       {
+        "from": "r4",
+        "to": "r1"
+       },
+       {
+        "from": "s1",
+        "to": "s3",
+        "color": "red",
+        "dash": true
+       },
+       {
+        "from": "s3",
+        "to": "s1",
+        "color": "red",
+        "dash": true
+       },
+       {
+        "from": "s2",
+        "to": "s4",
+        "color": "red",
+        "dash": true
+       },
+       {
+        "from": "s4",
+        "to": "s2",
+        "color": "red",
+        "dash": true
+       }
+      ],
+      "caption": "Left: the 4-cycle R, with no two-way pair. Right (red dashed): R², two steps along the cycle, where 1 ⇄ 3 and 2 ⇄ 4 are two-way pairs."
+     }
+    }
+   ]
+  },
+  {
+   "title": "Connectivity relation",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Let R = {(1,2), (2,3), (3,1), (3,4), (5,4)} on A = {1, 2, 3, 4, 5}. Find the connectivity relation R* (the transitive closure: (a, b) ∈ R* when some path of one or more arrows goes from a to b)."
+    }
+   ],
+   "answer": "|R*| = 13; loops at 1, 2, 3 only; R* is transitive but neither reflexive nor symmetric.",
+   "solution": [
+    {
+     "type": "p",
+     "text": "Draw R and list, for each a, everything reachable from a by one or more arrows."
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "graph",
+      "directed": true,
+      "nodes": [
+       {
+        "id": "1",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "id": "2",
+        "x": 2,
+        "y": 0
+       },
+       {
+        "id": "3",
+        "x": 1,
+        "y": 1.4
+       },
+       {
+        "id": "4",
+        "x": 1,
+        "y": 2.8
+       },
+       {
+        "id": "5",
+        "x": 2.6,
+        "y": 2.8
+       }
+      ],
+      "edges": [
+       {
+        "from": "1",
+        "to": "2"
+       },
+       {
+        "from": "2",
+        "to": "3"
+       },
+       {
+        "from": "3",
+        "to": "1"
+       },
+       {
+        "from": "3",
+        "to": "4"
+       },
+       {
+        "from": "5",
+        "to": "4"
+       }
+      ],
+      "caption": "R as arrows: the cycle 1 → 2 → 3 → 1 lets 1, 2 and 3 reach each other and themselves, 3 → 4 adds 4, and 5 reaches only 4."
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      "a",
+      "Reachable from a",
+      "Pairs (a, ·) in R*"
+     ],
+     "rows": [
+      [
+       "1",
+       "1, 2, 3, 4",
+       "4"
+      ],
+      [
+       "2",
+       "1, 2, 3, 4",
+       "4"
+      ],
+      [
+       "3",
+       "1, 2, 3, 4",
+       "4"
+      ],
+      [
+       "4",
+       "nothing: no arrow leaves 4",
+       "0"
+      ],
+      [
+       "5",
+       "4",
+       "1"
+      ]
+     ]
+    },
+    {
+     "type": "p",
+     "text": "(a) 4 + 4 + 4 + 0 + 1 = 13. (b) A loop (a, a) needs a path from a back to a, so a must lie on a cycle: only 1, 2 and 3 do. (c) Not reflexive: (4,4) ∉ R*. (d) Not symmetric: (5,4) ∈ R* but (4,5) ∉ R*. (e) R* is the transitive closure of R, so it is always transitive."
+    }
+   ]
+  },
+  {
+   "title": "True/false: closures",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "A is a finite set with n elements, R is a relation on A, and R* is its connectivity relation (its transitive closure). Decide each statement."
+    }
+   ],
+   "answer": "(a) T, (b) F, (c) T, (d) F",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) True: the closure only adds pairs, so all the loops of R stay."
+    },
+    {
+     "type": "p",
+     "text": "(b) False: the 3-cycle R = {(1,2), (2,3), (3,1)} is antisymmetric, but R* contains (1,2) and also (2,1), by the path 2 → 3 → 1."
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "graph",
+      "directed": true,
+      "nodes": [
+       {
+        "id": "1",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "id": "2",
+        "x": 2,
+        "y": 0
+       },
+       {
+        "id": "3",
+        "x": 1,
+        "y": 1.5
+       }
+      ],
+      "edges": [
+       {
+        "from": "1",
+        "to": "2"
+       },
+       {
+        "from": "2",
+        "to": "3"
+       },
+       {
+        "from": "3",
+        "to": "1"
+       },
+       {
+        "from": "2",
+        "to": "1",
+        "color": "red",
+        "dash": true
+       }
+      ],
+      "caption": "The 3-cycle R has no two-way pair, but the path 2 → 3 → 1 puts the red 2 → 1 into R*, beside 1 → 2."
+     }
+    },
+    {
+     "type": "p",
+     "text": "(c) True: on n elements, R* = R ∪ R² ∪ ⋯ ∪ Rⁿ (a shortest path needs at most n arrows), and here n = 3."
+    },
+    {
+     "type": "p",
+     "text": "(d) False: for the 4-cycle R = {(1,2), (2,3), (3,4), (4,1)}, a path from 1 back to 1 needs all 4 arrows, so (1,1) ∈ R⁴ ⊆ R* but (1,1) ∉ R ∪ R² ∪ R³."
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "graph",
+      "directed": true,
+      "nodes": [
+       {
+        "id": "1",
+        "x": 0,
+        "y": 0,
+        "hl": true
+       },
+       {
+        "id": "2",
+        "x": 1.6,
+        "y": 0
+       },
+       {
+        "id": "3",
+        "x": 1.6,
+        "y": 1.6
+       },
+       {
+        "id": "4",
+        "x": 0,
+        "y": 1.6
+       }
+      ],
+      "edges": [
+       {
+        "from": "1",
+        "to": "2"
+       },
+       {
+        "from": "2",
+        "to": "3"
+       },
+       {
+        "from": "3",
+        "to": "4"
+       },
+       {
+        "from": "4",
+        "to": "1"
+       }
+      ],
+      "caption": "Around the 4-cycle, the only way from 1 back to 1 uses all 4 arrows."
+     }
+    }
+   ]
+  },
+  {
+   "title": "Definitions: equivalence relations",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "R is a relation on a set A. Which of these is the exact definition? Pick one choice in each part."
+    }
+   ],
+   "answer": "(a) reflexive, symmetric and transitive; (b) [a] = {s ∈ A : (a, s) ∈ R}; (c) nonempty subsets, no two sharing an element, whose union is A.",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) All three of reflexive, symmetric and transitive, and nothing more: antisymmetric belongs to partial orders, and with it only equality would qualify. Dropping reflexive is wrong: symmetric and transitive together do not force reflexive. (b) The class of a collects every s related to a; it is a set of elements, not of pairs. (c) Each wrong choice drops one condition: the blocks must be nonempty, must not overlap, and must cover A."
+    }
+   ]
+  },
+  {
+   "title": "True/false: equivalence relations",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Decide each statement. [a] denotes the equivalence class of a."
+    }
+   ],
+   "answer": "(a) T, (b) T, (c) T, (d) F, (e) F",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) True: the pairs are the ordered pairs inside each class: 1² + 2² + 3² = 1 + 4 + 9 = 14."
+    },
+    {
+     "type": "p",
+     "text": "(b) True: equivalence relations on a set match its partitions, and a 4-element set has B₄ = 15 partitions (Bell number)."
+    },
+    {
+     "type": "p",
+     "text": "(c) True: two classes are equal or disjoint. If [a] = [b], then b ∈ [b] = [a], so (a, b) ∈ R, which is false. Hence [a] ∩ [b] = ∅."
+    },
+    {
+     "type": "p",
+     "text": "(d) False: ∅ is not reflexive, since (a, a) ∉ ∅ for every a ∈ A."
+    },
+    {
+     "type": "p",
+     "text": "(e) False: on {1, 2, 3}, let R have classes {1, 2}, {3} and S have classes {1}, {2, 3}. Then (1,3) ∈ S ∘ R (R-step 1 → 2, then S-step 2 → 3), but (3,1) ∉ S ∘ R, so S ∘ R is not symmetric."
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "graph",
+      "directed": false,
+      "nodes": [
+       {
+        "id": "1",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "id": "2",
+        "x": 1.5,
+        "y": 0
+       },
+       {
+        "id": "3",
+        "x": 3,
+        "y": 0
+       }
+      ],
+      "edges": [
+       {
+        "from": "1",
+        "to": "2",
+        "color": "blue"
+       },
+       {
+        "from": "2",
+        "to": "3",
+        "color": "green"
+       }
+      ],
+      "caption": "Blue: R joins 1 and 2; green: S joins 2 and 3 (loops not drawn): blue then green leads from 1 to 3, but from 3 the blue step stays at 3 and green then reaches only 2 or 3."
+     }
+    }
+   ]
+  },
+  {
+   "title": "Hasse diagram and extremal elements",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "On A = {1, 2, …, 6}, let a ≼ b mean that a = b or b ≥ 2a. This is a partial order on A. Draw its Hasse diagram."
+    }
+   ],
+   "answer": "6 edges; the maximal elements are 4, 5, 6; there is no greatest element; 1 is the least element.",
+   "solution": [
+    {
+     "type": "p",
+     "text": "b covers a when a ≺ b (a ≼ b and a ≠ b) and nothing fits strictly between them. Here a ≺ b means b ≥ 2a. If b ≥ 4a, then c = 2a fits between (c ≥ 2a and b ≥ 2c), so b does not cover a. If 2a ≤ b ≤ 4a − 1, a c in between would need c ≥ 2a and b ≥ 2c ≥ 4a, which is impossible. So b covers a exactly when 2a ≤ b ≤ 4a − 1."
+    },
+    {
+     "type": "table",
+     "head": [
+      "a",
+      "Elements that cover a",
+      "Edges up from a"
+     ],
+     "rows": [
+      [
+       "1",
+       "2, 3",
+       "2"
+      ],
+      [
+       "2",
+       "4, 5, 6",
+       "3"
+      ],
+      [
+       "3",
+       "6",
+       "1"
+      ],
+      [
+       "4, 5, 6",
+       "none (2a > 6)",
+       "0"
+      ]
+     ]
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "graph",
+      "directed": false,
+      "nodes": [
+       {
+        "id": "1",
+        "x": 1,
+        "y": 2
+       },
+       {
+        "id": "2",
+        "x": 0.4,
+        "y": 1
+       },
+       {
+        "id": "3",
+        "x": 1.8,
+        "y": 1
+       },
+       {
+        "id": "4",
+        "x": -0.4,
+        "y": 0,
+        "hl": true
+       },
+       {
+        "id": "5",
+        "x": 0.4,
+        "y": 0,
+        "hl": true
+       },
+       {
+        "id": "6",
+        "x": 1.4,
+        "y": 0,
+        "hl": true
+       }
+      ],
+      "edges": [
+       {
+        "from": "1",
+        "to": "2"
+       },
+       {
+        "from": "1",
+        "to": "3"
+       },
+       {
+        "from": "2",
+        "to": "4"
+       },
+       {
+        "from": "2",
+        "to": "5"
+       },
+       {
+        "from": "2",
+        "to": "6"
+       },
+       {
+        "from": "3",
+        "to": "6"
+       }
+      ],
+      "caption": "Hasse diagram of a ≼ b (a = b or b ≥ 2a) on {1, …, 6}: 6 edges, the highlighted maximal elements 4, 5, 6 have no edge going up, and 1 lies below everything."
+     }
+    },
+    {
+     "type": "p",
+     "text": "(a) 2 + 3 + 1 = 6. (b) a is maximal when no b ≠ a in A has b ≥ 2a, that is, 2a > 6, so a ≥ 4. (c) There are three maximal elements; a greatest element would be the only maximal one, so there is none. (d) 1 ≼ b for every b ∈ A (b = 1 or b ≥ 2), so 1 is the least element."
+    }
+   ]
+  },
+  {
+   "title": "True/false: partial orders",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "(S, ≼) is a poset: a set S with a partial order ≼. Decide each statement."
+    }
+   ],
+   "answer": "(a) T, (b) T, (c) F, (d) F",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) True: walk up from a. The walk ends at a maximal element m, and a ≼ m by transitivity."
+    },
+    {
+     "type": "p",
+     "text": "(b) True: a least element ℓ would lie below both minimal elements u and v; minimality then gives u = ℓ and v = ℓ, so u = v, but they are different."
+    },
+    {
+     "type": "p",
+     "text": "(c) False: a lower bound of {2, 3} must divide both 2 and 3, so it would have to be 1, which is not in the set. With no lower bound at all, there is no greatest lower bound."
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "graph",
+      "directed": false,
+      "nodes": [
+       {
+        "id": "2",
+        "x": 0,
+        "y": 2,
+        "hl": true
+       },
+       {
+        "id": "3",
+        "x": 2,
+        "y": 2,
+        "hl": true
+       },
+       {
+        "id": "4",
+        "x": 0,
+        "y": 1
+       },
+       {
+        "id": "6",
+        "x": 1.5,
+        "y": 1
+       },
+       {
+        "id": "12",
+        "x": 0.75,
+        "y": 0
+       }
+      ],
+      "edges": [
+       {
+        "from": "2",
+        "to": "4"
+       },
+       {
+        "from": "2",
+        "to": "6"
+       },
+       {
+        "from": "3",
+        "to": "6"
+       },
+       {
+        "from": "4",
+        "to": "12"
+       },
+       {
+        "from": "6",
+        "to": "12"
+       }
+      ],
+      "caption": "({2, 3, 4, 6, 12}, |): nothing lies below both 2 and 3 (highlighted), so {2, 3} has no lower bound and hence no glb."
+     }
+    },
+    {
+     "type": "p",
+     "text": "(d) False: on {a, b}, the relation {(a, a), (b, b)} is a partial order, but a and b are incomparable."
+    }
+   ]
   }
  ],
  "keyFacts": [
@@ -2772,6 +3736,95 @@
     "So (a, c) ∈ Rᵐⁿ ⊆ R*, and R* is transitive.",
     "Following the two paths gives a path of length max(m, n) from a to c."
    ]
+  },
+  {
+   "title": "Powers keep inclusion",
+   "goal": "Let R and S be relations on a set A with R ⊆ S. Prove that Rⁿ ⊆ Sⁿ for every n ≥ 1. Put the lines of the proof in order.",
+   "lines": [
+    "We use induction on n.",
+    "Base case n = 1: R¹ = R ⊆ S = S¹.",
+    "Inductive step: let n ≥ 1, assume Rⁿ ⊆ Sⁿ, and let (a, c) ∈ Rⁿ⁺¹.",
+    "Since Rⁿ⁺¹ = Rⁿ ∘ R, there is an element b with (a, b) ∈ R and (b, c) ∈ Rⁿ.",
+    "Since R ⊆ S, (a, b) ∈ S; by the inductive hypothesis, (b, c) ∈ Sⁿ.",
+    "So (a, c) ∈ Sⁿ ∘ S = Sⁿ⁺¹. This shows Rⁿ⁺¹ ⊆ Sⁿ⁺¹, which completes the induction."
+   ],
+   "distractors": [
+    "Since Rⁿ⁺¹ = Rⁿ ∘ R, there is an element b with (a, b) ∈ Rⁿ and (b, c) ∈ Rⁿ.",
+    "Since S is transitive, (a, c) ∈ S, so (a, c) ∈ Sⁿ⁺¹.",
+    "Since (a, c) ∈ Rⁿ⁺¹ ⊆ R, we get (a, c) ∈ S."
+   ],
+   "why": "Induction on n. The step splits a path of n + 1 arrows into one R-step (a, b) followed by n more steps, (b, c) ∈ Rⁿ: that is what Rⁿ⁺¹ = Rⁿ ∘ R means (in Rⁿ ∘ R the R-step comes first). R ⊆ S turns the first step into an S-step, and the inductive hypothesis turns the rest into Sⁿ. The wrong lines use facts that were not given: S need not be transitive, and Rⁿ⁺¹ ⊆ R fails in general."
+  },
+  {
+   "title": "Reflexive and transitive closure",
+   "goal": "Let R be a relation on a set A, let Δ = {(a, a) : a ∈ A}, and let R* be the transitive closure of R (the smallest transitive relation on A that contains R). Prove that R* ∪ Δ is the smallest reflexive and transitive relation on A that contains R. Put the lines of the proof in order.",
+   "lines": [
+    "R ⊆ R* ∪ Δ, since R ⊆ R*.",
+    "R* ∪ Δ is reflexive, since it contains every pair (a, a) of Δ.",
+    "R* ∪ Δ is transitive: let (a, b) and (b, c) be in it. If (a, b) ∈ Δ, then a = b and (a, c) = (b, c); if (b, c) ∈ Δ, then b = c and (a, c) = (a, b). Otherwise both pairs lie in R*, which is transitive, so (a, c) ∈ R*.",
+    "Now let Q be any reflexive and transitive relation on A with R ⊆ Q.",
+    "Q is transitive and contains R, so it contains the transitive closure: R* ⊆ Q.",
+    "Q is reflexive, so Δ ⊆ Q. Hence R* ∪ Δ ⊆ Q, and R* ∪ Δ is the smallest reflexive and transitive relation containing R."
+   ],
+   "distractors": [
+    "Now let Q be any transitive relation on A with R ⊆ Q. Then Δ ⊆ Q.",
+    "If (a, b) ∈ Δ and (b, c) ∈ R*, then (a, c) ∈ Δ.",
+    "R* ∪ Δ is symmetric, since Δ is symmetric."
+   ],
+   "why": "A closure proof has three parts: the relation contains R, it has the properties, and it lies inside every Q ⊇ R that has them. For transitivity, split off the cases where one of the two pairs is a loop (a, a). The last part uses both properties of Q: transitive gives R* ⊆ Q, reflexive gives Δ ⊆ Q. A Q that is only transitive need not contain Δ, a loop followed by (b, c) gives (b, c) itself, not a loop, and R* ∪ Δ need not be symmetric."
+  },
+  {
+   "title": "Every element lies below a maximal element",
+   "goal": "Let ≼ be a partial order on a finite set A, and let a ∈ A. Prove that a ≼ m for some maximal element m of A (an element m such that no x ∈ A has m ≺ x, where x ≺ y means x ≼ y and x ≠ y). Put the lines of the proof in order.",
+   "lines": [
+    "A chain a = c₀ ≺ c₁ ≺ ⋯ ≺ cₖ never repeats an element: cᵢ = cⱼ with i &lt; j would give cᵢ₊₁ ≼ cⱼ = cᵢ by transitivity, and with cᵢ ≼ cᵢ₊₁ antisymmetry would force cᵢ = cᵢ₊₁. So a chain has at most |A| elements.",
+    "So among the chains that start at a (the chain a alone, with k = 0, is one), choose one with k as large as possible.",
+    "Suppose cₖ ≺ x for some x ∈ A.",
+    "Then a = c₀ ≺ c₁ ≺ ⋯ ≺ cₖ ≺ x is a longer chain that starts at a, a contradiction.",
+    "So m = cₖ is maximal, and a ≼ m by transitivity (if k = 0, then m = a)."
+   ],
+   "distractors": [
+    "So among the chains that start at a, choose one with k as small as possible.",
+    "Since ≼ is a total order, m = cₖ is the greatest element of A.",
+    "Then x = cᵢ for some i, since the chain contains every element of A."
+   ],
+   "why": "Take a longest chain that starts at a: it exists because a chain never repeats an element, so its length is at most |A|. If its top element were below some x, adding x would give a longer chain. A shortest chain proves nothing, a partial order need not be total (A may have several maximal elements), and a chain need not contain every element of A."
+  },
+  {
+   "title": "Pulling back an equivalence relation",
+   "goal": "Let f : A → B be a function and let R be an equivalence relation on B. For a, a′ ∈ A, define a ∼ a′ to mean f(a) R f(a′). Prove that ∼ is an equivalence relation on A. Put the lines of the proof in order.",
+   "lines": [
+    "Reflexive: let a ∈ A. Since R is reflexive, f(a) R f(a), so a ∼ a.",
+    "Symmetric: let a ∼ a′, so f(a) R f(a′).",
+    "Since R is symmetric, f(a′) R f(a), so a′ ∼ a.",
+    "Transitive: let a ∼ a′ and a′ ∼ a″, so f(a) R f(a′) and f(a′) R f(a″).",
+    "Since R is transitive, f(a) R f(a″), so a ∼ a″.",
+    "So ∼ is reflexive, symmetric and transitive: an equivalence relation on A."
+   ],
+   "distractors": [
+    "Antisymmetric: if a ∼ a′ and a′ ∼ a, then a = a′.",
+    "Since f is one-to-one, f(a) = f(a′) gives a = a′.",
+    "Reflexive: let b ∈ B. Since R is reflexive, b R b."
+   ],
+   "why": "Check the three properties of ∼ one at a time: move to B with f and use the same property of R there. Nothing about f is needed (it need not be one-to-one), an equivalence relation need not be antisymmetric, and reflexivity must be shown for the elements of A, not of B."
+  },
+  {
+   "title": "Partitions with no singleton block",
+   "goal": "Let aₙ be the number of partitions of {1, …, n} with no block of size 1, and let a₀ = 1. Prove that aₙ = Σₖ₌₀ⁿ⁻² C(n − 1, k)·aₖ for n ≥ 1 (the sum runs over k = 0, …, n − 2). Put the lines of the proof in order.",
+   "lines": [
+    "Fix n ≥ 1 and look at the block B that contains n.",
+    "Let k be the number of elements of {1, …, n − 1} outside B. B has n − k elements and is not a singleton, so n − k ≥ 2, that is, 0 ≤ k ≤ n − 2.",
+    "For a fixed k, choose which k of the n − 1 elements other than n lie outside B: C(n − 1, k) ways. The rest, together with n, form B.",
+    "The k elements outside B must be partitioned with no singleton block: aₖ ways.",
+    "By the product rule there are C(n − 1, k)·aₖ such partitions for this k, and each partition is counted for exactly one k.",
+    "Adding over k = 0, …, n − 2 (sum rule) gives aₙ = Σₖ₌₀ⁿ⁻² C(n − 1, k)·aₖ."
+   ],
+   "distractors": [
+    "The k elements outside B can be partitioned in any way: Bₖ ways (the Bell number).",
+    "For a fixed k, choose the k elements outside B: C(n, k) ways.",
+    "So k can be any number from 0 to n − 1."
+   ],
+   "why": "Split into cases by the block B of n, using the number k of elements outside B. B is not a singleton, so k ≤ n − 2. The elements outside B are chosen from the n − 1 elements other than n, and they still need a partition with no singleton block, so the count is aₖ, not the Bell number Bₖ. Check: a₄ = C(3, 0)·1 + C(3, 1)·0 + C(3, 2)·1 = 4."
   }
  ]
 }

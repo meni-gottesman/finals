@@ -1812,6 +1812,434 @@
      "text": "Tests: indicators for E(X), and checking independence before adding variances. Common mistake: assuming overlapping indicators must be dependent; here they are pairwise independent, though the whole family is not mutually independent."
     }
    ]
+  },
+  {
+   "title": "A dice game",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "A game costs 3 dollars to play. You roll two fair dice. If they show the same number you get 12 dollars; if they differ by exactly 1 you get 4 dollars; otherwise you get nothing. Let X be your net gain in dollars (what you get minus the 3 dollars). Answers may be left as expressions."
+    }
+   ],
+   "answer": "(a) 1/6 (b) 5/18 (c) 1/9 (d) weight each value by its probability",
+   "solution": [
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "array",
+      "idx": false,
+      "rows": [
+       {
+        "name": "first = 1",
+        "cells": [
+         "9",
+         "1",
+         "−3",
+         "−3",
+         "−3",
+         "−3"
+        ],
+        "hl": [
+         0
+        ]
+       },
+       {
+        "name": "first = 2",
+        "cells": [
+         "1",
+         "9",
+         "1",
+         "−3",
+         "−3",
+         "−3"
+        ],
+        "hl": [
+         1
+        ]
+       },
+       {
+        "name": "first = 3",
+        "cells": [
+         "−3",
+         "1",
+         "9",
+         "1",
+         "−3",
+         "−3"
+        ],
+        "hl": [
+         2
+        ]
+       },
+       {
+        "name": "first = 4",
+        "cells": [
+         "−3",
+         "−3",
+         "1",
+         "9",
+         "1",
+         "−3"
+        ],
+        "hl": [
+         3
+        ]
+       },
+       {
+        "name": "first = 5",
+        "cells": [
+         "−3",
+         "−3",
+         "−3",
+         "1",
+         "9",
+         "1"
+        ],
+        "hl": [
+         4
+        ]
+       },
+       {
+        "name": "first = 6",
+        "cells": [
+         "−3",
+         "−3",
+         "−3",
+         "−3",
+         "1",
+         "9"
+        ],
+        "hl": [
+         5
+        ]
+       }
+      ],
+      "caption": "Net gain X for each of the 36 outcomes (row = first die, column = second die): the 6 highlighted diagonal cells give 9, the 10 cells next to them give 1, and the other 20 give −3."
+     }
+    },
+    {
+     "type": "table",
+     "head": [
+      "result",
+      "outcomes",
+      "x",
+      "p(X = x)"
+     ],
+     "rows": [
+      [
+       "same number",
+       "6",
+       "9",
+       "6/36"
+      ],
+      [
+       "differ by exactly 1",
+       "10",
+       "1",
+       "10/36"
+      ],
+      [
+       "otherwise",
+       "20",
+       "−3",
+       "20/36"
+      ]
+     ]
+    },
+    {
+     "type": "list",
+     "items": [
+      "(a) Doubles (1, 1), …, (6, 6): 6 of the 36 outcomes, so p(X = 9) = 6/36 = 1/6.",
+      "(b) Differ by exactly 1: the 5 pairs {1, 2}, …, {5, 6}, each in 2 orders: 10 outcomes, so p(X = 1) = 10/36 = 5/18.",
+      "(c) E(X) = 9·(6/36) + 1·(10/36) + (−3)·(20/36) = (54 + 10 − 60)/36 = 4/36 = 1/9: on average you gain about 11 cents per game.",
+      "(d) E(X) = Σ x·p(X = x): the values 9, 1 and −3 have probabilities 1/6, 5/18 and 5/9, not 1/3 each."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Heads and changes",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "A fair coin is flipped 3 times. Let X be the number of heads, and let Y be the number of times a flip differs from the flip before it (for example, HTT has Y = 1 and HTH has Y = 2). Answers may be left as expressions."
+    }
+   ],
+   "answer": "(a) 1/8 (b) 1/32 (c) false (d) true (e) true",
+   "solution": [
+    {
+     "type": "table",
+     "head": [
+      "outcome",
+      "X",
+      "Y",
+      "XY"
+     ],
+     "rows": [
+      [
+       "HHH",
+       "3",
+       "0",
+       "0"
+      ],
+      [
+       "HHT",
+       "2",
+       "1",
+       "2"
+      ],
+      [
+       "HTH",
+       "2",
+       "2",
+       "4"
+      ],
+      [
+       "HTT",
+       "1",
+       "1",
+       "1"
+      ],
+      [
+       "THH",
+       "2",
+       "1",
+       "2"
+      ],
+      [
+       "THT",
+       "1",
+       "2",
+       "2"
+      ],
+      [
+       "TTH",
+       "1",
+       "1",
+       "1"
+      ],
+      [
+       "TTT",
+       "0",
+       "0",
+       "0"
+      ]
+     ]
+    },
+    {
+     "type": "list",
+     "items": [
+      "(a) X = 3 and Y = 0 happen together only for HHH: 1/8.",
+      "(b) p(X = 3) = 1/8, and Y = 0 for HHH and TTT, so p(Y = 0) = 2/8 = 1/4. Product: 1/32.",
+      "(c) False: 1/8 ≠ 1/32, so the product rule fails for the values X = 3, Y = 0.",
+      "(d) True: from the table E(X) = 12/8 = 3/2, E(Y) = 8/8 = 1 and E(XY) = 12/8 = 3/2 = E(X)E(Y). This can happen even for dependent X and Y.",
+      "(e) True: V(X + Y) = V(X) + V(Y) + 2(E(XY) − E(X)E(Y)), and the last term is 0 here. (Check: V(X) = 3/4, V(Y) = 1/2, V(X + Y) = 5/4.)"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Dice plus coins",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "A fair die is rolled 20 times and a fair coin is flipped 12 times, all independently. Let X = (sum of the 20 rolls) + (number of heads)."
+    }
+   ],
+   "answer": "(a) 76 (b) 184/3",
+   "solution": [
+    {
+     "type": "list",
+     "items": [
+      "One roll R: E(R) = (1 + ⋯ + 6)/6 = 7/2 and E(R²) = (1 + 4 + 9 + 16 + 25 + 36)/6 = 91/6, so V(R) = 91/6 − 49/4 = 35/12.",
+      "One flip H (1 for heads, 0 for tails): E(H) = 1/2 and V(H) = 1/2 − 1/4 = 1/4.",
+      "(a) Linearity: E(X) = 20·(7/2) + 12·(1/2) = 70 + 6 = 76.",
+      "(b) The 32 parts are independent, so by Bienaymé’s formula the variances add: V(X) = 20·(35/12) + 12·(1/4) = 175/3 + 3 = 184/3 ≈ 61.3."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Overlapping heads counts",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "A fair coin is flipped 3 times. Let X be the number of heads in flips 1 and 2, and let Y be the number of heads in flips 2 and 3."
+    }
+   ],
+   "answer": "(a) 1/2 (b) 5/4 (c) 3/2 (d) false",
+   "solution": [
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "array",
+      "idx": false,
+      "rows": [
+       {
+        "name": "X counts",
+        "cells": [
+         "H₁",
+         "H₂",
+         "H₃"
+        ],
+        "hl": [
+         0,
+         1
+        ]
+       },
+       {
+        "name": "Y counts",
+        "cells": [
+         "H₁",
+         "H₂",
+         "H₃"
+        ],
+        "hl": [
+         1,
+         2
+        ]
+       }
+      ],
+      "caption": "X uses flips 1 and 2 and Y uses flips 2 and 3 (highlighted): they share flip 2, so X and Y are dependent."
+     }
+    },
+    {
+     "type": "list",
+     "items": [
+      "Let Hᵢ = 1 if flip i is heads and 0 if not. Then X = H₁ + H₂ and Y = H₂ + H₃: both use flip 2.",
+      "(a) X counts heads in 2 independent fair flips: V(X) = 2·(1/4) = 1/2. In the same way V(Y) = 1/2.",
+      "(b) E(XY) = E((H₁ + H₂)(H₂ + H₃)) = E(H₁H₂) + E(H₁H₃) + E(H₂²) + E(H₂H₃) = 1/4 + 1/4 + 1/2 + 1/4 = 5/4, since H₂² = H₂.",
+      "(c) X + Y = H₁ + 2H₂ + H₃, a sum of independent parts: V = 1/4 + 4·(1/4) + 1/4 = 3/2.",
+      "(d) False: V(X) + V(Y) = 1 but V(X + Y) = 3/2. The cross term 2(E(XY) − E(X)E(Y)) = 2(5/4 − 1) = 1/2 is not 0, because X and Y share flip 2."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Red balls without replacement",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "An urn has 4 red and 6 blue balls. Three balls are drawn one at a time without replacement. Let Iᵢ = 1 if draw i is red and 0 if not (i = 1, 2, 3), and let X = I₁ + I₂ + I₃ be the number of red balls drawn. Answers may be left as expressions."
+    }
+   ],
+   "answer": "(a) 6/5 (b) 2/15 (c) false (d) 14/25",
+   "solution": [
+    {
+     "type": "list",
+     "items": [
+      "(a) Each draw is red with probability 4/10 (every order of the balls is equally likely), so by linearity E(X) = 3·(4/10) = 6/5.",
+      "(b) I₁I₂ = 1 exactly when draws 1 and 2 are both red: E(I₁I₂) = (4/10)(3/9) = 12/90 = 2/15. Any two draws give the same value.",
+      "(c) False: p(I₁ = 1 and I₂ = 1) = 2/15, but p(I₁ = 1)p(I₂ = 1) = (2/5)² = 4/25.",
+      "(d) Iᵢ² = Iᵢ, so E(X²) = E(I₁) + E(I₂) + E(I₃) + 2[E(I₁I₂) + E(I₁I₃) + E(I₂I₃)] = 6/5 + 2·3·(2/15) = 6/5 + 4/5 = 2. Then V(X) = E(X²) − E(X)² = 2 − 36/25 = 14/25."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Definitions: random variables, expected value, Bienaymé",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "S is a finite sample space with probability function p, and X, Y, X₁, …, Xₙ are random variables on S. Which of these is the exact definition or statement? Pick one choice in each part."
+    }
+   ],
+   "answer": "(a) a function from S to the real numbers (b) the sum of p(s)X(s) over all s in S (c) the product rule for all pairs of values r₁, r₂ (d) V(X₁ + ⋯ + Xₙ) = V(X₁) + ⋯ + V(Xₙ)",
+   "solution": [
+    {
+     "type": "list",
+     "items": [
+      "(a) A random variable is a function X: S → ℝ that gives each outcome a real number. A function from S to [0, 1] whose values add up to 1 is a probability distribution, not a random variable.",
+      "(b) E(X) = Σ<sub>s∈S</sub> p(s)X(s). Dividing the plain sum by |S| is right only when all outcomes are equally likely.",
+      "(c) The product rule must hold for every pair of values r₁, r₂; one pair is not enough. E(XY) = E(X)E(Y) and V(X + Y) = V(X) + V(Y) follow from independence but do not imply it.",
+      "(d) For pairwise independent X₁, …, Xₙ the variances add. Standard deviations do not add, and nothing is multiplied or averaged."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Chebyshev versus the exact answer",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Four fair 4-sided dice (faces 1, 2, 3, 4) are rolled independently, and X is their sum. Chebyshev’s inequality: p(|X − E(X)| ≥ r) ≤ V(X)/r² for r > 0. Answers may be left as expressions."
+    }
+   ],
+   "answer": "(a) 10 (b) 5 (c) 11/16 (d) 113/128",
+   "solution": [
+    {
+     "type": "list",
+     "items": [
+      "One 4-sided die: E = (1 + 2 + 3 + 4)/4 = 5/2 and E(die²) = (1 + 4 + 9 + 16)/4 = 15/2, so V = 15/2 − 25/4 = 5/4.",
+      "(a) Linearity: E(X) = 4·(5/2) = 10.",
+      "(b) The dice are independent, so the variances add: V(X) = 4·(5/4) = 5.",
+      "(c) X is a whole number, so 7 ≤ X ≤ 13 fails exactly when |X − 10| ≥ 4. Chebyshev with r = 4: p(|X − 10| ≥ 4) ≤ 5/16, so p(7 ≤ X ≤ 13) ≥ 1 − 5/16 = 11/16.",
+      "(d) Count the 4⁴ = 256 outcomes by sum (figure). The sums 4, 5, 6 and 14, 15, 16 have 1 + 4 + 10 + 10 + 4 + 1 = 30 outcomes, so p = (256 − 30)/256 = 226/256 = 113/128 ≈ 0.88, far above the bound 11/16 ≈ 0.69."
+     ]
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "array",
+      "start": 4,
+      "cells": [
+       "1",
+       "4",
+       "10",
+       "20",
+       "31",
+       "40",
+       "44",
+       "40",
+       "31",
+       "20",
+       "10",
+       "4",
+       "1"
+      ],
+      "hl": [
+       3,
+       4,
+       5,
+       6,
+       7,
+       8,
+       9
+      ],
+      "caption": "Number of the 256 outcomes with each sum 4 to 16 (the small number above each cell): the highlighted sums 7 to 13 cover 226 outcomes."
+     }
+    }
+   ]
+  },
+  {
+   "title": "True or false: expectation and variance",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Decide whether each statement is true or false. X and Y are random variables on the same finite sample space."
+    }
+   ],
+   "answer": "(a) T (b) F (c) T (d) F (e) T",
+   "solution": [
+    {
+     "type": "list",
+     "items": [
+      "(a) True: linearity of expectation needs no independence.",
+      "(b) False: two fair coins, X = number of heads, Y = 1 if the coins differ: E(XY) = 1/2 = E(X)E(Y), but p(X = 2 and Y = 1) = 0 ≠ 1/8 = p(X = 2)p(Y = 1).",
+      "(c) True: V(aX + b) = a²V(X) with a = −3 and b = 5.",
+      "(d) False: take Y = X with V(X) > 0; then V(2X) = 4V(X), not 2V(X).",
+      "(e) True: E(X²) − E(X)² = V(X) ≥ 0."
+     ]
+    }
+   ]
   }
  ],
  "keyFacts": [
@@ -1873,6 +2301,24 @@
     "Keeping only the outcomes in A can only increase the sum: V(X) ≤ Σ<sub>s∈A</sub> (X(s) − E(X))² p(s).",
     "Since X is a sum of independent variables, V(X) = Σ V(Xᵢ)."
    ]
+  },
+  {
+   "title": "Variance of a difference",
+   "goal": "Let X and Y be independent random variables on a finite sample space. Prove that V(X − Y) = V(X) + V(Y). Put the lines of the proof in order.",
+   "lines": [
+    "By the shortcut formula, V(X − Y) = E((X − Y)²) − (E(X − Y))².",
+    "In this formula, linearity gives E((X − Y)²) = E(X²) − 2E(XY) + E(Y²) and E(X − Y) = E(X) − E(Y).",
+    "So V(X − Y) = E(X²) − 2E(XY) + E(Y²) − E(X)² + 2E(X)E(Y) − E(Y)².",
+    "Regroup: V(X − Y) = [E(X²) − E(X)²] + [E(Y²) − E(Y)²] − 2[E(XY) − E(X)E(Y)].",
+    "The first two brackets are V(X) and V(Y).",
+    "Since X and Y are independent, E(XY) = E(X)E(Y), so the last bracket is 0 and V(X − Y) = V(X) + V(Y)."
+   ],
+   "distractors": [
+    "By linearity of variance, V(X − Y) = V(X) − V(Y).",
+    "By linearity, E((X − Y)²) = E(X²) − E(Y²).",
+    "Since X and Y are independent, E(X²) = E(X)², so the first bracket is 0."
+   ],
+   "why": "Expand with the shortcut formula and linearity of expectation, regroup into V(X) + V(Y) − 2(E(XY) − E(X)E(Y)), and use E(XY) = E(X)E(Y) for independent X and Y. Variance is not linear (V(−Y) = (−1)²V(Y) = V(Y)), (X − Y)² has the cross term −2XY, and independence says nothing about E(X²)."
   }
  ]
 }

@@ -1489,6 +1489,315 @@
      "text": "Tests: complement + inclusion–exclusion, and the slack variable that turns ≤ into =. Common mistake: putting an upper bound on the slack variable too."
     }
    ]
+  },
+  {
+   "title": "Cutting off inclusion–exclusion after the triples",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Let A₁, …, Aₘ be finite sets, m ≥ 3. Prove that |A₁ ∪ ⋯ ∪ Aₘ| ≤ Σ|Aᵢ| − Σ|Aᵢ ∩ Aⱼ| + Σ|Aᵢ ∩ Aⱼ ∩ Aₖ|, where the sums run over all single sets, all pairs i &lt; j and all triples i &lt; j &lt; k. Then find exactly when equality holds. The parts follow the proof: take an element x that lies in exactly r of the sets, r ≥ 1."
+    }
+   ],
+   "answer": "(a) r − C(r, 2) + C(r, 3); (b) 2; (c) it equals 1 + C(r − 1, 3); (d) no element lies in four or more of the sets",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) x lies in C(r, k) of the intersections of k sets (all k sets must be among its r sets). With the signs, the right side counts x exactly r − C(r, 2) + C(r, 3) times; the union on the left counts it once."
+    },
+    {
+     "type": "p",
+     "text": "(b) r = 4: 4 − 6 + 4 = 2."
+    },
+    {
+     "type": "p",
+     "text": "(c) Partial alternating sums with j = 3: 1 − r + C(r, 2) − C(r, 3) = −C(r − 1, 3), so r − C(r, 2) + C(r, 3) = 1 + C(r − 1, 3) ≥ 1. Every element of the union is counted at least once on the right, and elements in no set count 0 on both sides. Adding over all elements gives the inequality."
+    },
+    {
+     "type": "table",
+     "head": [
+      "r (sets that x is in)",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+     ],
+     "rows": [
+      [
+       "r − C(r, 2) + C(r, 3)",
+       "1",
+       "1",
+       "1",
+       "2",
+       "5"
+      ],
+      [
+       "1 + C(r − 1, 3)",
+       "1",
+       "1",
+       "1",
+       "2",
+       "5"
+      ]
+     ]
+    },
+    {
+     "type": "p",
+     "text": "(d) Equality needs every element to be counted exactly once: C(r − 1, 3) = 0, so r − 1 ≤ 2, so r ≤ 3. Equality holds exactly when no element lies in four or more of the sets."
+    }
+   ]
+  },
+  {
+   "title": "Divisible by none, or by exactly one",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Among the integers 1, 2, …, 1500, how many are divisible by (a) none of 4, 10, 25? (b) exactly one of 4, 10, 25? (c) at least two of 4, 10, 25?"
+    }
+   ],
+   "answer": "(a) 1020 (b) 390 (c) 90",
+   "solution": [
+    {
+     "type": "p",
+     "text": "Singles: ⌊1500/4⌋ = 375, ⌊1500/10⌋ = 150, ⌊1500/25⌋ = 60, so S₁ = 585."
+    },
+    {
+     "type": "p",
+     "text": "Pairs use lcms, not products: lcm(4, 10) = 20 gives 75, lcm(4, 25) = 100 gives 15, lcm(10, 25) = 50 gives 30, so S₂ = 120. Triple: lcm(4, 10, 25) = 100 gives S₃ = 15."
+    },
+    {
+     "type": "p",
+     "text": "(a) None: 1500 − 585 + 120 − 15 = 1020. (b) Exactly one: S₁ − 2S₂ + 3S₃ = 585 − 240 + 45 = 390. (c) At least two: S₂ − 2S₃ = 120 − 30 = 90. Check: 390 + 90 = 480 = 1500 − 1020 ✓."
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "venn",
+      "sets": [
+       "4|n",
+       "10|n",
+       "25|n"
+      ],
+      "shade": [
+       "4",
+       "1",
+       "2"
+      ],
+      "labels": {
+       "1": "60",
+       "2": "30",
+       "4": "300",
+       "12": "15",
+       "41": "60",
+       "42": "0",
+       "412": "15",
+       "U": "1020"
+      },
+      "caption": "Shaded = exactly one: 300 + 60 + 30 = 390. The region “4 and 25 but not 10” is empty: 100 | n forces 10 | n."
+     }
+    }
+   ]
+  },
+  {
+   "title": "True or false: inclusion–exclusion",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Decide whether each statement is true or false. A, B, C are finite sets; S₁ = |A| + |B| + |C|, S₂ = |A ∩ B| + |A ∩ C| + |B ∩ C| and S₃ = |A ∩ B ∩ C|."
+    }
+   ],
+   "answer": "(a) F (b) T (c) F (d) F (e) T",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) False: divisible by 6 and by 15 means divisible by lcm(6, 15) = 30, so the count is ⌊1000/30⌋ = 33, not ⌊1000/90⌋ = 11."
+    },
+    {
+     "type": "p",
+     "text": "(b) True: then S₃ = |A ∩ B ∩ C| = 0, so |A ∪ B ∪ C| = S₁ − S₂ + S₃ = S₁ − S₂."
+    },
+    {
+     "type": "p",
+     "text": "(c) False: intersections of r sets get the sign (−1)<sup>r+1</sup>; for r = 5 that is +, so they are added. The sign depends on r, not on the number of sets."
+    },
+    {
+     "type": "p",
+     "text": "(d) False: S₁ − S₂ + S₃ counts the elements in at least one set; exactly one is S₁ − 2S₂ + 3S₃. Counterexample: A = B = {1}, C = ∅ (empty): no element is in exactly one set, but S₁ − S₂ + S₃ = 2 − 1 + 0 = 1."
+    },
+    {
+     "type": "p",
+     "text": "(e) True: |A| + |B| + |C| = 30 = |A ∪ B ∪ C|, so every element is counted exactly once in the sum of the sizes: no element is in two of the sets."
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "venn",
+      "sets": [
+       "A",
+       "B",
+       "C"
+      ],
+      "labels": {
+       "A": "10",
+       "B": "10",
+       "C": "10",
+       "AB": "0",
+       "AC": "0",
+       "BC": "0",
+       "ABC": "0"
+      },
+      "caption": "The three sizes add up to the union, 30, only when every overlap region is empty."
+     }
+    }
+   ]
+  },
+  {
+   "title": "Four dice, sum at most 14",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Four fair six-sided dice are rolled independently; dᵢ (“d sub i”) is the number on die i. Use inclusion–exclusion to find the probability that d₁ + d₂ + d₃ + d₄ ≤ 14. You may leave counts and probabilities as expressions."
+    }
+   ],
+   "answer": "(a) y₁ + y₂ + y₃ + y₄ + s = 10 with 0 ≤ yᵢ ≤ 5, s ≥ 0; (b) 70; (c) 721; (d) 721/1296",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) dᵢ from 1 to 6 becomes yᵢ = dᵢ − 1 from 0 to 5, and the sum drops by 4: y₁ + ⋯ + y₄ ≤ 10. The slack s = 10 − (y₁ + ⋯ + y₄) turns “≤ 10” into “= 10”; s has no cap."
+    },
+    {
+     "type": "p",
+     "text": "(b) y₁ ≥ 6: put z₁ = y₁ − 6, which lowers the total to 4. z₁ + y₂ + y₃ + y₄ + s = 4 has C(4 + 4, 4) = C(8, 4) = 70 solutions."
+    },
+    {
+     "type": "p",
+     "text": "(c) Without caps, 5 unknowns adding to 10 give C(10 + 4, 4) = C(14, 4) = 1001 solutions. Each bad event yᵢ ≥ 6 has 70. Two at once would need 12 &gt; 10, so those terms are 0."
+    },
+    {
+     "type": "table",
+     "head": [
+      "Inclusion–exclusion term",
+      "Count"
+     ],
+     "rows": [
+      [
+       "all solutions, no caps: C(14, 4)",
+       "1001"
+      ],
+      [
+       "minus one yᵢ ≥ 6: 4·C(8, 4)",
+       "−280"
+      ],
+      [
+       "plus two yᵢ ≥ 6 (total would be negative)",
+       "0"
+      ],
+      [
+       "outcomes with sum ≤ 14",
+       "721"
+      ]
+     ]
+    },
+    {
+     "type": "p",
+     "text": "(d) All 6⁴ = 1296 outcomes are equally likely, so the probability is 721/1296 ≈ 0.556."
+    }
+   ]
+  },
+  {
+   "title": "True or false: derangements and onto functions",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Decide whether each statement is true or false. A fixed point of a permutation of {1, …, n} is a number i in position i; Dₖ (“D sub k”) is the number of derangements of k things (permutations with no fixed point)."
+    }
+   ],
+   "answer": "(a) F (b) T (c) F (d) T (e) F",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) False: choose the fixed point (n ways), then derange the other n − 1 numbers: n·Dₙ₋₁. For n = 3 that is 3·1 = 3, not D₂ = 1."
+    },
+    {
+     "type": "p",
+     "text": "(b) True: n stays, and the other n − 1 numbers must all move: a derangement of n − 1 things."
+    },
+    {
+     "type": "p",
+     "text": "(c) False: if five numbers stay in place, the sixth has only its own position left, so it stays too. The count is C(6, 5)·D₁ = 6·0 = 0."
+    },
+    {
+     "type": "p",
+     "text": "(d) True: m inputs hit at most m &lt; n outputs, so some output is missed."
+    },
+    {
+     "type": "p",
+     "text": "(e) False: for m = 4, n = 2 it gives C(4, 2)·2! = 12, but there are 2⁴ − 2 = 14 onto functions (all functions except the two constant ones)."
+    }
+   ]
+  },
+  {
+   "title": "Teams of one, two or three",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Let sₙ be the number of ways to split n people into teams of one, two or three people (s₀ = s₁ = 1, s₂ = 2). Prove that sₙ = sₙ₋₁ + (n − 1)sₙ₋₂ + C(n − 1, 2)sₙ₋₃ for n ≥ 3. The parts follow a combinatorial proof that splits by the team of person n; if person n is alone, the other n − 1 people form any split, sₙ₋₁ ways."
+    }
+   ],
+   "answer": "(a) (n − 1)sₙ₋₂; (b) C(n − 1, 2)sₙ₋₃; (c) true; (d) 46",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) Choose the partner of person n: n − 1 ways. Take the pair away: the other n − 2 people form any split, sₙ₋₂ ways. So (n − 1)sₙ₋₂."
+    },
+    {
+     "type": "p",
+     "text": "(b) The two teammates are a set of 2 of the other n − 1 people: C(n − 1, 2) choices. ((n − 1)(n − 2) would count each pair twice, once in each order.) The other n − 3 people form any split: C(n − 1, 2)sₙ₋₃."
+    },
+    {
+     "type": "table",
+     "head": [
+      "Team of person n",
+      "Choices",
+      "People left",
+      "Count"
+     ],
+     "rows": [
+      [
+       "alone",
+       "1",
+       "n − 1",
+       "sₙ₋₁"
+      ],
+      [
+       "team of two",
+       "n − 1 partners",
+       "n − 2",
+       "(n − 1)sₙ₋₂"
+      ],
+      [
+       "team of three",
+       "C(n − 1, 2) pairs of teammates",
+       "n − 3",
+       "C(n − 1, 2)sₙ₋₃"
+      ]
+     ]
+    },
+    {
+     "type": "p",
+     "text": "(c) True: person n’s team has exactly one size, so the cases do not overlap and cover every split. Adding them gives sₙ = sₙ₋₁ + (n − 1)sₙ₋₂ + C(n − 1, 2)sₙ₋₃."
+    },
+    {
+     "type": "p",
+     "text": "(d) s₃ = 2 + 2·1 + 1·1 = 5, s₄ = 5 + 3·2 + 3·1 = 14, s₅ = 14 + 4·5 + 6·2 = 46."
+    }
+   ]
   }
  ],
  "keyFacts": [
@@ -1535,6 +1844,22 @@
     "Inclusion–exclusion: |A₁ ∪ ⋯ ∪ Aₙ| = Σ<sub>k=1</sub><sup>n</sup> n!/k!.",
     "There are C(n, k) choices of the k fixed points, so the k-th sum is C(n, k)·(n − k)!·k!."
    ]
+  },
+  {
+   "title": "Permutations that move 1, …, m",
+   "goal": "Let 1 ≤ m ≤ n. Prove that the number of permutations of {1, …, n} in which none of 1, …, m is in its own position is Σⱼ (−1)ʲC(m, j)(n − j)!, summed over j = 0, …, m. Put the lines of the proof in order.",
+   "lines": [
+    "For i = 1, …, m, let Aᵢ be the set of permutations of {1, …, n} that put i in position i. We must count the permutations in none of A₁, …, Aₘ: all n! permutations minus |A₁ ∪ ⋯ ∪ Aₘ|.",
+    "A permutation in j chosen sets Aᵢ keeps those j numbers in place and arranges the other n − j numbers in any order, so each intersection of j of the sets has (n − j)! elements; there are C(m, j) such intersections.",
+    "By inclusion–exclusion, |A₁ ∪ ⋯ ∪ Aₘ| = Σⱼ (−1)<sup>j+1</sup>C(m, j)(n − j)!, summed over j = 1, …, m.",
+    "So the count is n! − |A₁ ∪ ⋯ ∪ Aₘ| = Σⱼ (−1)ʲC(m, j)(n − j)!, summed over j = 0, …, m, because the j = 0 term is C(m, 0)·n! = n!. □"
+   ],
+   "distractors": [
+    "For i = 1, …, n, let Aᵢ be the set of permutations of {1, …, n} that put i in position i. We must count the permutations in none of A₁, …, Aₙ: all n! permutations minus |A₁ ∪ ⋯ ∪ Aₙ|.",
+    "A permutation in j chosen sets Aᵢ keeps those j numbers in place, and the other n − j numbers must also avoid their own positions, so each intersection of j of the sets has Dₙ₋ⱼ elements; there are C(m, j) such intersections.",
+    "Each intersection of j of the sets has (m − j)! elements, since only the numbers 1, …, m move; there are C(m, j) such intersections."
+   ],
+   "why": "Use bad events only for the numbers that must move, 1, …, m. Fixing j of them leaves the other n − j numbers completely free: (n − j)! permutations, for each of the C(m, j) choices. Inclusion–exclusion gives the union, and all minus the union gives the formula. With m = n it is the derangement formula."
   }
  ]
 }

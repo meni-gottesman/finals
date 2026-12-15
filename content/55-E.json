@@ -1609,6 +1609,241 @@
      "text": "<b>Tests:</b> combining two congruences 2<sup>a</sup> ≡ 2<sup>b</sup> ≡ 1 into 2<sup>gcd(a,b)</sup> ≡ 1 with Bézout. <b>Common mistake:</b> forgetting that the minimality of p is what forces g = 1."
     }
    ]
+  },
+  {
+   "title": "gcd and lcm with Euclid’s algorithm",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Use the Euclidean algorithm on a = 1577 and b = 1007."
+    }
+   ],
+   "answer": "(a) 19; (b) 6; (c) 83581",
+   "solution": [
+    {
+     "type": "table",
+     "head": [
+      "divide",
+      "by",
+      "quotient q",
+      "remainder r"
+     ],
+     "rows": [
+      [
+       "1577",
+       "1007",
+       "1",
+       "570"
+      ],
+      [
+       "1007",
+       "570",
+       "1",
+       "437"
+      ],
+      [
+       "570",
+       "437",
+       "1",
+       "133"
+      ],
+      [
+       "437",
+       "133",
+       "3",
+       "38"
+      ],
+      [
+       "133",
+       "38",
+       "3",
+       "19"
+      ],
+      [
+       "38",
+       "19",
+       "2",
+       "0"
+      ]
+     ]
+    },
+    {
+     "type": "p",
+     "text": "(a) The last nonzero remainder is 19, so gcd(1577, 1007) = 19 (indeed 1577 = 19·83 and 1007 = 19·53). (b) Six divisions, the sixth giving remainder 0. (c) gcd·lcm = ab, so lcm = 1577·1007/19 = 83·1007 = 83581."
+    }
+   ]
+  },
+  {
+   "title": "Extended Euclid: 34 and 98",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Run the extended Euclidean algorithm on 34 and 98."
+    }
+   ],
+   "answer": "(a) 2; (b) s = −23, t = 8; (c) x = 32 (y = −11)",
+   "solution": [
+    {
+     "type": "p",
+     "text": "Euclid: 98 = 2·34 + 30, 34 = 1·30 + 4, 30 = 7·4 + 2, 4 = 2·2 + 0, so gcd = 2."
+    },
+    {
+     "type": "p",
+     "text": "Back-substitute: 2 = 30 − 7·4 = 30 − 7·(34 − 30) = 8·30 − 7·34 = 8·(98 − 2·34) − 7·34 = 8·98 − 23·34. The same in table form (each row: r = (times 98)·98 + (times 34)·34):"
+    },
+    {
+     "type": "table",
+     "head": [
+      "q",
+      "r",
+      "times 98",
+      "times 34"
+     ],
+     "rows": [
+      [
+       "",
+       "98",
+       "1",
+       "0"
+      ],
+      [
+       "2",
+       "34",
+       "0",
+       "1"
+      ],
+      [
+       "1",
+       "30",
+       "1",
+       "−2"
+      ],
+      [
+       "7",
+       "4",
+       "−1",
+       "3"
+      ],
+      [
+       "2",
+       "2",
+       "8",
+       "−23"
+      ],
+      [
+       "",
+       "0",
+       "",
+       ""
+      ]
+     ]
+    },
+    {
+     "type": "p",
+     "text": "(b) s = −23, t = 8: 34·(−23) + 98·8 = −782 + 784 = 2 ✓. The others give −2, −1982 and 546."
+    },
+    {
+     "type": "p",
+     "text": "(c) 10 = 5·2, so x₀ = 5·(−23) = −115, y₀ = 5·8 = 40. All solutions: x = −115 + 49k, y = 40 − 17k (49 = 98/2, 17 = 34/2). The smallest positive x is −115 + 3·49 = 32, with y = −11: 34·32 − 98·11 = 1088 − 1078 = 10 ✓."
+    }
+   ]
+  },
+  {
+   "title": "Prove or disprove divisibility claims",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "All letters are nonzero integers (a ∤ c means a does not divide c). Decide whether each claim is true for all such integers, then pick a counterexample."
+    }
+   ],
+   "answer": "(a) T (b) F (c) T (d) F (e) a = 2, b = 1, c = 1",
+   "solution": [
+    {
+     "type": "table",
+     "head": [
+      "Claim",
+      "T/F",
+      "Reason"
+     ],
+     "rows": [
+      [
+       "(a) If a | b + c and a | b − c, then a | 2b.",
+       "T",
+       "a divides the sum (b + c) + (b − c) = 2b."
+      ],
+      [
+       "(b) If a | b + c and a | b − c, then a | b.",
+       "F",
+       "a = 2, b = c = 1: 2 | 2 and 2 | 0, but 2 ∤ 1."
+      ],
+      [
+       "(c) If a | b and a ∤ c, then a ∤ b + c.",
+       "T",
+       "If a | b + c, then a | (b + c) − b = c, a contradiction."
+      ],
+      [
+       "(d) If a | b², then a | b.",
+       "F",
+       "a = 4, b = 2: 4 | 4, but 4 ∤ 2."
+      ]
+     ]
+    },
+    {
+     "type": "p",
+     "text": "(e) For a = 2, b = 4, c = 2 the conclusion 2 | 4 holds. For a = 3, b = 2, c = 1 the hypothesis fails: 3 ∤ 2 − 1. For a = 1, b = 3, c = 2 the conclusion holds, since 1 divides everything. Only a = 2, b = 1, c = 1 meets both hypotheses and breaks the conclusion."
+    }
+   ]
+  },
+  {
+   "title": "True/false: primes, gcd, cancelling",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "True or false? All letters are positive integers."
+    }
+   ],
+   "answer": "(a) T (b) F (c) T (d) F (e) F",
+   "solution": [
+    {
+     "type": "table",
+     "head": [
+      "Statement",
+      "T/F",
+      "Reason"
+     ],
+     "rows": [
+      [
+       "(a) For every positive integer n, n! + 1 has a prime factor larger than n.",
+       "T",
+       "A prime p ≤ n divides n!, so it cannot also divide n! + 1 (it would divide 1). And n! + 1 > 1 has a prime factor, so that factor is larger than n."
+      ],
+      [
+       "(b) If p₁, …, pₖ are the first k primes, then p₁p₂⋯pₖ + 1 is prime.",
+       "F",
+       "2·3·5·7·11·13 + 1 = 30031 = 59·509."
+      ],
+      [
+       "(c) If p is prime and p | a², then p | a.",
+       "T",
+       "Euclid’s lemma with a² = a·a."
+      ],
+      [
+       "(d) If 6a ≡ 6b (mod 15), then a ≡ b (mod 15).",
+       "F",
+       "a = 1, b = 6: 6 ≡ 36 (mod 15), but 1 ≢ 6. gcd(6, 15) = 3 ≠ 1."
+      ],
+      [
+       "(e) Every integer n > 1 has a prime divisor p ≤ √n.",
+       "F",
+       "n = 7 is prime, and 7 > √7. The √n rule is for composite n."
+      ]
+     ]
+    }
+   ]
   }
  ],
  "keyFacts": [
@@ -1687,6 +1922,59 @@
     "Expanding, 5(3n + 2) − 3(5n + 3) = 19.",
     "3n + 2 and 5n + 3 are both prime, so their gcd is 1."
    ]
+  },
+  {
+   "title": "Infinitely many primes ≡ 5 (mod 6)",
+   "goal": "Prove that there are infinitely many primes p with p ≡ 5 (mod 6). Put the lines of the proof in order.",
+   "lines": [
+    "Suppose, for contradiction, that q₁, …, qₙ are all the primes that are ≡ 5 (mod 6) (5 is one of them).",
+    "Let N = 6q₁q₂⋯qₙ − 1. Then N > 1 and N ≡ −1 ≡ 5 (mod 6).",
+    "N is odd and N ≡ 2 (mod 3), so neither 2 nor 3 divides N; hence every prime factor of N is ≡ 1 or 5 (mod 6).",
+    "If every prime factor of N were ≡ 1 (mod 6), their product N would be ≡ 1 (mod 6); so N has a prime factor q ≡ 5 (mod 6).",
+    "That q is one of q₁, …, qₙ, so q divides 6q₁⋯qₙ.",
+    "So q divides both 6q₁⋯qₙ and N, hence their difference 6q₁⋯qₙ − N = 1, which is impossible. So there are infinitely many primes ≡ 5 (mod 6)."
+   ],
+   "distractors": [
+    "Let N = q₁q₂⋯qₙ + 1, which is ≡ 5 (mod 6).",
+    "N ≡ 5 (mod 6), so N itself is a prime ≡ 5 (mod 6).",
+    "Every prime factor of N is ≡ 5 (mod 6), because N ≡ 5 (mod 6)."
+   ],
+   "why": "N = 6q₁⋯qₙ − 1 is ≡ 5 (mod 6) and has no factor 2 or 3, so its prime factors are ≡ 1 or 5 (mod 6), and not all can be ≡ 1. That prime would be on the list and divide 1. N need not be prime, and not every factor is ≡ 5: for the list 5, 11, N = 329 = 7·47 with 7 ≡ 1 and 47 ≡ 5 (mod 6). And q₁⋯qₙ + 1 need not be ≡ 5: for the list 5 it is 6 ≡ 0."
+  },
+  {
+   "title": "Coprime divisors multiply",
+   "goal": "Let a, b, c be integers with a, b ≠ 0 and gcd(a, b) = 1. Prove that if a | c and b | c, then ab | c. Put the lines of the proof in order.",
+   "lines": [
+    "Since gcd(a, b) = 1, Bézout gives integers s and t with sa + tb = 1.",
+    "Multiply both sides by c: sac + tbc = c.",
+    "Substitute c = bk (from b | c) into the first term and c = aj (from a | c) into the second: sa(bk) + tb(aj) = c.",
+    "Factor out ab: ab(sk + tj) = c.",
+    "sk + tj is an integer, so ab | c."
+   ],
+   "distractors": [
+    "Write c = ak and c = bk with the same integer k.",
+    "Since gcd(a, b) = 1, Bézout gives integers s and t with sa + tb = c.",
+    "So ab | c, because a | c and b | c always give ab | c."
+   ],
+   "why": "Bézout writes 1 = sa + tb; multiplying by c and substituting c = bk and c = aj makes both terms multiples of ab. One letter k for both quotients would force a = b. Bézout gives gcd(a, b) = 1 as the combination, not c. And without gcd(a, b) = 1 the claim is false: a = b = c = 2."
+  },
+  {
+   "title": "Why the Euclidean algorithm works",
+   "goal": "Let a and b be integers with a ≥ b > 0. The Euclidean algorithm divides, a = bq + r with 0 ≤ r &lt; b, replaces the pair (a, b) by (b, r), and repeats until the second number is 0. Prove that it stops, and that when the pair is (g, 0), g = gcd(a, b). Put the lines of the proof in order.",
+   "lines": [
+    "Let d be any common divisor of a and b. Then d divides a − bq = r, so d is a common divisor of b and r.",
+    "Conversely, any common divisor of b and r divides bq + r = a, so it is a common divisor of a and b.",
+    "So the pairs (a, b) and (b, r) have exactly the same common divisors, hence the same greatest one: gcd(a, b) = gcd(b, r).",
+    "So each step keeps the gcd, and since 0 ≤ r &lt; b it also makes the second number smaller.",
+    "The second numbers form a strictly decreasing sequence of nonnegative integers, so after finitely many steps the second number is 0.",
+    "Then the pair is (g, 0) with g > 0, and gcd(a, b) = gcd(g, 0) = g, since every integer divides 0."
+   ],
+   "distractors": [
+    "Let d = gcd(a, b). Since d divides r, d is a common divisor of b and r, so d = gcd(b, r).",
+    "Then d divides a + bq = r, so d is a common divisor of b and r.",
+    "Each step makes the numbers smaller, so the gcd of the pair also gets smaller at each step."
+   ],
+   "why": "Each step keeps the gcd because the two pairs have the same common divisors: a common divisor of a and b divides r = a − bq, and a common divisor of b and r divides a = bq + r. The second numbers b > r > ⋯ ≥ 0 strictly decrease, so one of them is 0, and gcd(g, 0) = g. Knowing only that gcd(a, b) is a common divisor of b and r does not make it the greatest one; r is a − bq, not a + bq; and the gcd never changes during the algorithm."
   }
  ]
 }

@@ -264,7 +264,7 @@ details.egx{margin:4px 0 2px}details.egx>summary{cursor:pointer;color:var(--f-gr
 <div id="ov"></div>
 <script src="course.js?v=1796976951"></script>
 <script src="gen54.js?v=1797241775"></script>
-<script src="gen55.js?v=1797249689"></script>
+<script src="gen55.js?v=1797293381"></script>
 <script src="gen61b.js?v=1797034003"></script>
 <script>
 "use strict";
@@ -602,7 +602,26 @@ function makeRng(seed){ let a=seed>>>0||1; const f=()=>{a|=0;a=a+0x6D2B79F5|0;le
 const seed=()=>{const u=new Uint32Array(1);crypto.getRandomValues(u);return u[0];};
 function parseNum(s){ s=String(s).trim().replace(/−/g,'-').replace(/\s+/g,''); if(!s) return NaN;
   let m=s.match(/^([+-]?\d+(?:\.\d+)?)\/([+-]?\d+(?:\.\d+)?)$/); if(m) return parseFloat(m[1])/parseFloat(m[2]);
-  if(/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s)) return parseFloat(s); return NaN; }
+  if(/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(s)) return parseFloat(s); return evalExpr(s); }
+// Exam-style answers (Dec 14): C(10,3)·2^5, 7!/(2!·3!), 1-(5/6)^4, 10C3, P(5,2) are evaluated exactly (a small parser, no eval()).
+function evalExpr(src){
+  let s=String(src).replace(/[−–]/g,'-').replace(/[×·⋅∗]/g,'*').replace(/÷/g,'/').replace(/\*\*/g,'^').replace(/\s+/g,'').replace(/(\d+)([CP])(\d+)/g,'$2($1,$3)');
+  if(!s||!/^[0-9.+\-*/^()!,a-zA-Z]+$/.test(s)) return NaN;
+  let i=0; const eat=c=>{ if(s[i]===c){ i++; return true; } return false; };
+  const fact=n=>{ if(!Number.isInteger(n)||n<0||n>170) return NaN; let r=1; for(let k=2;k<=n;k++) r*=k; return r; };
+  const choose=(n,k)=>{ if(!Number.isInteger(n)||!Number.isInteger(k)||n<0) return NaN; if(k<0||k>n) return 0; k=Math.min(k,n-k); let r=1; for(let j=1;j<=k;j++) r=Math.round(r*(n-k+j)/j); return r; };
+  const perm=(n,k)=>{ if(!Number.isInteger(n)||!Number.isInteger(k)||n<0) return NaN; if(k<0||k>n) return 0; let r=1; for(let j=0;j<k;j++) r*=n-j; return r; };
+  const expr=()=>{ let v=term(); for(;;){ if(eat('+')) v+=term(); else if(eat('-')) v-=term(); else return v; } };
+  const term=()=>{ let v=unary(); for(;;){ if(eat('*')) v*=unary(); else if(eat('/')) v/=unary(); else if(i<s.length&&/[0-9.(a-zA-Z]/.test(s[i])) v*=unary(); else return v; } };
+  const unary=()=>{ if(eat('-')) return -unary(); if(eat('+')) return unary(); return power(); };
+  const power=()=>{ const b=postfix(); return eat('^')?Math.pow(b,unary()):b; };
+  const postfix=()=>{ let v=primary(); while(eat('!')) v=fact(v); return v; };
+  const primary=()=>{
+    if(eat('(')){ const v=expr(); if(!eat(')')) throw 0; return v; }
+    let m=s.slice(i).match(/^(\d+\.?\d*|\.\d+)/); if(m){ i+=m[0].length; return parseFloat(m[0]); }
+    m=s.slice(i).match(/^(C|P|binom|choose|nCr|nPr)\(/i); if(!m) throw 0; i+=m[0].length;
+    const a=expr(); if(!eat(',')) throw 0; const b=expr(); if(!eat(')')) throw 0; return /^(p|npr)$/i.test(m[1])?perm(a,b):choose(a,b); };
+  try{ const v=expr(); return i===s.length&&isFinite(v)?v:NaN; }catch(e){ return NaN; } }
 function numEq(g0,a0){ const a=typeof a0==='string'?parseNum(a0):a0, g=parseNum(g0); if(!isFinite(g)||!isFinite(a)) return false;
   if(Number.isInteger(a)) return Math.abs(g-a)<1e-9;
   const exact=typeof a0==='string'||Math.abs(a*1e4-Math.round(a*1e4))<1e-7;
@@ -705,7 +724,7 @@ function inputHTML(Q,name,v){
     const mm=p.match(/(\d+)\s*[×x]\s*(\d+)/); const isMat=/matri/i.test(p)&&mm&&(+mm[1])*(+mm[2])===N; const vecLike=/vector|coordinat|component|entr(y|ies)|solution|\(x|parametric|column|row/i.test(p)||!Q.unordered;
     if(isMat||vecLike){ const vals=String(v==null?'':v).split(',').map(x=>x.trim()); const cols=isMat?+mm[2]:N, rows=isMat?+mm[1]:1;
       return `<div class="gridin ${isMat?'mat':''}" style="--cols:${cols}">${Array.from({length:N},(x,k)=>`<input class="in cell" id="${name}_${k}" inputmode="text" autocomplete="off" spellcheck="false" value="${esc(vals[k]||'')}" aria-label="${isMat?'row '+(Math.floor(k/cols)+1)+', column '+(k%cols+1):'entry '+(k+1)}" placeholder="${isMat?'':(k+1)}">`).join('')}</div><p class="small muted">${isMat?`Enter the ${rows}×${cols} matrix, one entry per box (fractions like -7/3 are fine).`:`${N} entries, in order (fractions like -7/3 are fine). Tab moves to the next box.`}</p>`; } }
-  return `<input class="in" id="${name}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(v==null?'':v)}" placeholder="${Q.kind==='list'?'comma-separated, e.g. 3, -1/2, 4':Q.kind==='num'?'a number or fraction like -7/3':'your answer'}" aria-label="Your answer">`; }
+  return `<input class="in" id="${name}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(v==null?'':v)}" placeholder="${Q.kind==='list'?'comma-separated, e.g. 3, -1/2, 4':Q.kind==='num'?(/^55-/.test(Q.unit||'')?'a number, fraction or expression like C(10,3)·2^5':'a number or fraction like -7/3'):'your answer'}" aria-label="Your answer">`; }
 function readInput(Q,name){
   if(Q.kind==='mc'){ const c=document.querySelector(`input[name="${name}"]:checked`); return c?Q.order[+c.value]:null; }
   if(Q.kind==='multi'){ const xs=[...document.querySelectorAll(`input[name="${name}"]:checked`)].map(x=>x.value); if(!xs.length) return null; if(xs.includes('none')) return xs.length===1?[]:null; return xs.map(Number); }
@@ -1688,7 +1707,7 @@ async function buildExam(t){ const pool=examPool(t), n=examN(t), r=makeRng(seed(
   pz.forEach(x=>qs.push({pz:1,u:x.unit,pi:x.pi,s1:seed()}));
   return r.shuffle(qs); }
 function pzFrom(sp){ const D=CONTENT[sp.u]; if(!D||!D.parsons||!D.parsons[sp.pi]) return null; const p=D.parsons[sp.pi], all=p.lines.concat(p.distractors), code=sp.u.startsWith('B-');
-  return {kind:'pz',type:'Build: '+plain(p.title),unit:sp.u,prompt:`<b>${p.title}</b><p>${p.goal}</p>`,lines:p.lines,all,order:makeRng(sp.s1).shuffle(all.map((a,k)=>k)),code,solution:'<ol>'+p.lines.map(l=>`<li>${code?'<code>'+esc(unent(l))+'</code>':l}</li>`).join('')+'</ol>'}; }
+  return {kind:'pz',type:'Build: '+plain(p.title),unit:sp.u,prompt:`<b>${p.title}</b><p>${p.goal}</p>`,lines:p.lines,all,order:makeRng(sp.s1).shuffle(all.map((a,k)=>k)),code,solution:'<ol>'+p.lines.map(l=>`<li>${code?'<code>'+esc(unent(l))+'</code>':l}</li>`).join('')+'</ol>'+(p.why?'<p>'+p.why+'</p>':'')}; }
 async function exam(t,nx){ let C=S.check[t.key];
   if(C&&C.qs){ for(const u of [...new Set(C.qs.filter(q=>q.pz).map(q=>q.u))]){ try{ await content(u); }catch(e){} } }
   const CH=t.t==='H';

@@ -1625,6 +1625,52 @@
      "text": "<b>Tests:</b> deriving a recurrence by focusing on one special element, the same idea as the recurrence for the number of all set partitions, pₙ = Σ C(n − 1, k)pₖ. <b>Common mistake:</b> multiplying by C(n, 2) instead of n − 1, which counts each pair choice for every element."
     }
    ]
+  },
+  {
+   "title": "True or false: binomial coefficients",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Decide whether each statement is true or false."
+    }
+   ],
+   "answer": "(a) false; (b) true; (c) true; (d) false; (e) false",
+   "solution": [
+    {
+     "type": "list",
+     "items": [
+      "(a) False. The term is C(7, 5)(3x)²(−y)⁵ = 21·9·(−1)x²y⁵, so the coefficient is −189: the sign of −y is raised to the 5th power.",
+      "(b) True. Binomial theorem with x = 1 and y = 2: Σₖ C(n, k)·1ⁿ⁻ᵏ·2ᵏ = (1 + 2)ⁿ = 3ⁿ. It also holds for n = 0: 1 = 1.",
+      "(c) True. This is Pascal’s identity: a k-subset of {1, …, n + 1} contains n + 1 (C(n, k − 1) ways) or does not (C(n, k) ways).",
+      "(d) False. For n = 0 the sum is C(0, 0) = 1. It is 0 only for n ≥ 1, where it equals (1 − 1)ⁿ.",
+      "(e) False. The sum is n·2ⁿ⁻¹ (teams of any size with a captain: captain first, n ways, then any subset of the other n − 1). For n = 1: 1 ≠ 2."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "True or false: stars and bars, repeated letters, lattice paths",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Decide whether each statement is true or false."
+    }
+   ],
+   "answer": "(a) false; (b) true; (c) false; (d) false; (e) true",
+   "solution": [
+    {
+     "type": "list",
+     "items": [
+      "(a) False. B 1, A 1, L 2, O 2, N 1: divide by 2! for the L’s and 2! for the O’s, 7!/(2!·2!) = 1260, not 7!/2! = 2520.",
+      "(b) True. 20 stars and 2 bars: C(22, 2) = 231.",
+      "(c) False. Positive integers: give each variable 1 first, leaving 8 for 4 variables: C(11, 3) = 165. C(15, 3) counts the nonnegative solutions.",
+      "(d) False. Identical balls: stars and bars, C(6 + 4 − 1, 3) = C(9, 3) = 84. 4⁶ counts 6 different balls.",
+      "(e) True. A path is a string of 5 R’s and 3 U’s: choose the places of the 3 U’s, C(8, 3) = 56."
+     ]
+    }
+   ]
   }
  ],
  "keyFacts": [
@@ -1702,6 +1748,60 @@
     "First way: each of the n elements is in or out, so S has 2n subsets.",
     "There are C(n, k) subsets of each size k, so by the product rule S has C(n, 0)·C(n, 1)⋯C(n, n) subsets."
    ]
+  },
+  {
+   "title": "Committees with a male chair",
+   "goal": "Prove that Σₖ₌₀ⁿ k·C(n, k)² = n·C(2n − 1, n − 1) for every positive integer n, by counting one set in two ways. Put the lines of the proof in order.",
+   "lines": [
+    "Count the committees of n people chosen from a group of n men and n women, with a chair who is one of the men on the committee.",
+    "First way: choose the chair from the n men, then the other n − 1 members from the remaining 2n − 1 people: n·C(2n − 1, n − 1) committees.",
+    "Second way: split the committees by k, the number of men on them (k = 0, 1, …, n). These cases do not overlap and cover every committee.",
+    "With exactly k men: choose the men in C(n, k) ways, the n − k women in C(n, n − k) = C(n, k) ways, and the chair among the k men in k ways: k·C(n, k)² committees.",
+    "Adding over k, the second way gives Σₖ₌₀ⁿ k·C(n, k)² committees.",
+    "Both ways count the same committees, so Σₖ₌₀ⁿ k·C(n, k)² = n·C(2n − 1, n − 1). ∎"
+   ],
+   "distractors": [
+    "First way: choose the chair from all 2n people, then the other n − 1 members: 2n·C(2n − 1, n − 1) committees.",
+    "With exactly k men: choose the men and the women in C(n, k)² ways, and the chair among all n members in n ways: n·C(n, k)² committees.",
+    "Write both sides with factorials and simplify until they agree."
+   ],
+   "why": "One set, two counts: committees of n from n men and n women with a male chair. Chair first gives n·C(2n − 1, n − 1). Splitting by the number k of men gives C(n, k) men, C(n, n − k) = C(n, k) women and k choices of chair. The chair must be a man, and expanding factorials is not a counting proof."
+  },
+  {
+   "title": "Pairs of nested subsets",
+   "goal": "Let n ≥ 1 be an integer. Use a bijection to prove that the number of pairs (A, B) of sets with A ⊆ B ⊆ {1, 2, …, n} (A is a subset of B, and B is a subset of {1, …, n}) is 3ⁿ. Put the lines of the proof in order.",
+   "lines": [
+    "Let P be the set of pairs (A, B) with A ⊆ B ⊆ {1, …, n}, and let S be the set of strings of length n over {0, 1, 2}. By the product rule, S has 3ⁿ elements.",
+    "For (A, B) in P, let f(A, B) be the string whose i-th symbol is 2 if i is in A, 1 if i is in B but not in A, and 0 if i is not in B.",
+    "Since A ⊆ B, each i falls in exactly one of these three cases, so f(A, B) is a string in S.",
+    "To undo f: for a string s in S, let g(s) = (A, B) with A = the positions of the 2s and B = the positions of the 1s and 2s; then A ⊆ B, so g(s) is in P.",
+    "g(f(A, B)) = (A, B) and f(g(s)) = s, so g is the inverse of f and f is a bijection.",
+    "A bijection between finite sets shows they have the same size, so |P| = |S| = 3ⁿ. ∎"
+   ],
+   "distractors": [
+    "For (A, B) in P, let f(A, B) be the string whose i-th symbol is 1 if i is in A and 0 otherwise.",
+    "A and B can each be any of the 2ⁿ subsets, so there are 2ⁿ·2ⁿ = 4ⁿ pairs.",
+    "To undo f: for a string s in S, let g(s) = (A, B) with A = the positions of the 1s and B = the positions of the 2s."
+   ],
+   "why": "Code each pair by recording, for every i, whether i is in A (2), only in B (1) or in neither (0). Reading the 2s, and the 1s and 2s, back gives A and B, so this inverse makes the coding a bijection onto the 3ⁿ strings. The 4ⁿ count ignores A ⊆ B, coding only A loses B, and reading A from the 1s alone breaks A ⊆ B."
+  },
+  {
+   "title": "Alternating partial sums by induction",
+   "goal": "Prove that for every integer n ≥ 1 and every integer m with 0 ≤ m ≤ n − 1, Σₖ₌₀ᵐ (−1)ᵏ C(n, k) = (−1)ᵐ C(n − 1, m). Use induction on m. Put the lines of the proof in order.",
+   "lines": [
+    "Fix n ≥ 1 and use induction on m.",
+    "Base case m = 0: the left side is C(n, 0) = 1 and the right side is C(n − 1, 0) = 1.",
+    "Inductive hypothesis: for some m with 0 ≤ m ≤ n − 2, Σₖ₌₀ᵐ (−1)ᵏ C(n, k) = (−1)ᵐ C(n − 1, m).",
+    "Adding the next term: Σₖ₌₀ᵐ⁺¹ (−1)ᵏ C(n, k) = (−1)ᵐ C(n − 1, m) + (−1)ᵐ⁺¹ C(n, m + 1), by the inductive hypothesis.",
+    "Split the new term with Pascal’s identity: C(n, m + 1) = C(n − 1, m) + C(n − 1, m + 1).",
+    "So the sum is (−1)ᵐ C(n − 1, m) − (−1)ᵐ C(n − 1, m) − (−1)ᵐ C(n − 1, m + 1) = (−1)ᵐ⁺¹ C(n − 1, m + 1), the claim for m + 1. ∎"
+   ],
+   "distractors": [
+    "Base case m = 0: the left side is C(n, 0) = 1 and the right side is C(n − 1, 1) = n − 1.",
+    "Split the new term with Pascal’s identity: C(n, m + 1) = C(n − 1, m + 1) + C(n − 1, m + 2).",
+    "Inductive hypothesis: the identity holds for every m with 0 ≤ m ≤ n − 1."
+   ],
+   "why": "Base: both sides are 1. Step: add the new term (−1)ᵐ⁺¹C(n, m + 1) to the inductive hypothesis and split C(n, m + 1) with Pascal’s identity; the two C(n − 1, m) terms cancel and (−1)ᵐ⁺¹C(n − 1, m + 1) is left. Assuming the identity for every m assumes what you want to prove."
   }
  ]
 }

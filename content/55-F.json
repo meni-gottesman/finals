@@ -1178,6 +1178,574 @@
      "text": "<b>Tests:</b> splitting into prime moduli to get around the coprimality hypothesis. <b>Common mistake:</b> using a Fermat/Euler-type result modulo n directly. That needs gcd(M, n) = 1, which the problem explicitly doesn’t assume."
     }
    ]
+  },
+  {
+   "title": "Inverses modulo 45",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Work modulo 45."
+    }
+   ],
+   "answer": "(a) 8; (b) false; (c) 40",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) Euclid: 45 = 2·17 + 11, 17 = 1·11 + 6, 11 = 1·6 + 5, 6 = 1·5 + 1. Back-substitute: 1 = 6 − 5 = 2·6 − 11 = 2·17 − 3·11 = 8·17 − 3·45. In table form (each row: r = (times 45)·45 + (times 17)·17):"
+    },
+    {
+     "type": "table",
+     "head": [
+      "q",
+      "r",
+      "times 45",
+      "times 17"
+     ],
+     "rows": [
+      [
+       "",
+       "45",
+       "1",
+       "0"
+      ],
+      [
+       "2",
+       "17",
+       "0",
+       "1"
+      ],
+      [
+       "1",
+       "11",
+       "1",
+       "−2"
+      ],
+      [
+       "1",
+       "6",
+       "−1",
+       "3"
+      ],
+      [
+       "1",
+       "5",
+       "2",
+       "−5"
+      ],
+      [
+       "5",
+       "1",
+       "−3",
+       "8"
+      ],
+      [
+       "",
+       "0",
+       "",
+       ""
+      ]
+     ]
+    },
+    {
+     "type": "p",
+     "text": "So 8·17 ≡ 1 (mod 45): check 8·17 = 136 = 3·45 + 1 ✓. (b) gcd(21, 45) = 3 > 1, so there is no inverse: 21x and every multiple of 45 are multiples of 3, so 21x − 1 is never a multiple of 45. (c) Multiply both sides by 17⁻¹ ≡ 8: x ≡ 8·5 = 40. Check: 17·40 = 680 = 15·45 + 5 ✓."
+    }
+   ]
+  },
+  {
+   "title": "Solve 28x ≡ 20 (mod 72)",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Consider the congruence 28x ≡ 20 (mod 72)."
+    }
+   ],
+   "answer": "(a) 4; (b) 4; (c) 11; (d) 65; (e) false",
+   "solution": [
+    {
+     "type": "p",
+     "text": "Euclid: 72 = 2·28 + 16, 28 = 1·16 + 12, 16 = 1·12 + 4, 12 = 3·4 + 0, so d = 4. Since 4 | 20, there are exactly 4 solutions mod 72, spaced 72/4 = 18 apart."
+    },
+    {
+     "type": "p",
+     "text": "Divide all three numbers by 4, the modulus too: 7x ≡ 5 (mod 18). 7·13 = 91 = 5·18 + 1, so 7⁻¹ ≡ 13 and x ≡ 13·5 = 65 ≡ 11 (mod 18)."
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "array",
+      "idx": false,
+      "rows": [
+       {
+        "name": "x",
+        "cells": [
+         "11",
+         "29",
+         "47",
+         "65"
+        ]
+       },
+       {
+        "name": "28x",
+        "cells": [
+         "308",
+         "812",
+         "1316",
+         "1820"
+        ]
+       },
+       {
+        "name": "28x mod 72",
+        "cells": [
+         "20",
+         "20",
+         "20",
+         "20"
+        ]
+       }
+      ],
+      "caption": "The four solutions are 18 = 72/4 apart, and each gives 28x ≡ 20 (mod 72)."
+     }
+    },
+    {
+     "type": "p",
+     "text": "(e) 4 ∤ 30, so there is no solution: 28x − 72k is always a multiple of 4, never 30."
+    }
+   ]
+  },
+  {
+   "title": "Exact definitions: inverse, Bézout, gcd, lcm, prime, composite",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Pick the exact definition or statement. Each wrong choice changes one condition."
+    }
+   ],
+   "answer": "(a) ax ≡ 1 (mod m); (b) some integers s, t; (c) largest common divisor; (d) smallest positive common multiple; (e) p > 1, only divisors 1 and p; (f) n > 1, not prime",
+   "solution": [
+    {
+     "type": "list",
+     "items": [
+      "(a) ax ≡ 0 is solved by x = 0 for every a; a + x ≡ 0 describes −a; ax = 1 (without mod) works only for a = ±1.",
+      "(b) Positive s, t fail for 2 and 3: 2s + 3t ≥ 5 > 1 = gcd(2, 3). “For all s, t” fails at s = t = 0. sa + tb = 1 fails for 2 and 4: 2s + 4t is always even.",
+      "(c) The smallest positive common divisor is always 1. Numbers d with a | d and b | d are common multiples, and there is no largest. With “or”, 6 would count for 4 and 6, but gcd(4, 6) = 2.",
+      "(d) Without “positive” there is no smallest (−ab, −2ab, …). The largest common divisor is the gcd, and the smallest positive common divisor is 1.",
+      "(e) p ≥ 1 would make 1 prime. 9 is odd but not prime. An integer p > 1 always has the two divisors 1 and p.",
+      "(f) n ≥ 1 would make 1 composite. 9 is composite and odd, and 2 is prime and even. Exactly two positive divisors describes the primes."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "CRT construction with moduli 3, 5, 8",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Solve the system x ≡ a₁ (mod 3), x ≡ a₂ (mod 5), x ≡ a₃ (mod 8) by the CRT construction: M = 3·5·8, Mᵢ = M/mᵢ, and yᵢ is an inverse of Mᵢ modulo mᵢ (the i-th modulus)."
+    }
+   ],
+   "answer": "(a) 120; (b) 4; (c) 7; (d) x ≡ 40a₁ + 96a₂ + 105a₃ (mod 120); (e) 101",
+   "solution": [
+    {
+     "type": "table",
+     "head": [
+      "i",
+      "mᵢ",
+      "Mᵢ = 120/mᵢ",
+      "Mᵢ mod mᵢ",
+      "yᵢ",
+      "Mᵢyᵢ"
+     ],
+     "rows": [
+      [
+       "1",
+       "3",
+       "40",
+       "1",
+       "1",
+       "40"
+      ],
+      [
+       "2",
+       "5",
+       "24",
+       "4",
+       "4",
+       "96"
+      ],
+      [
+       "3",
+       "8",
+       "15",
+       "7",
+       "7",
+       "105"
+      ]
+     ]
+    },
+    {
+     "type": "p",
+     "text": "Each Mᵢyᵢ is ≡ 1 mod its own modulus and ≡ 0 mod the other two: 40 ≡ 1 (mod 3), 96 = 19·5 + 1 ≡ 1 (mod 5), 105 = 13·8 + 1 ≡ 1 (mod 8). So x ≡ 40a₁ + 96a₂ + 105a₃ (mod 120)."
+    },
+    {
+     "type": "p",
+     "text": "(e) 2·40 + 1·96 + 5·105 = 80 + 96 + 525 = 701 = 5·120 + 101, so x = 101. Check: 101 = 33·3 + 2 = 20·5 + 1 = 12·8 + 5 ✓."
+    },
+    {
+     "type": "p",
+     "text": "Wrong formulas: 40a₁ + 24a₂ + 15a₃ leaves out the yᵢ (24 ≡ 4, not 1, mod 5); a₁ + 4a₂ + 7a₃ leaves out the Mᵢ; 80a₁ uses y₁ = 2, but 80 ≡ 2 (mod 3)."
+    }
+   ]
+  },
+  {
+   "title": "An inverse mod 19 with Fermat",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Let p = 19, a prime."
+    }
+   ],
+   "answer": "(a) 3·3¹⁷ = 3¹⁸ ≡ 1 by Fermat; (b) 13; (c) 15",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) An inverse of 3 is a number y with 3y ≡ 1. Fermat (19 prime, 19 ∤ 3) gives 3¹⁸ ≡ 1, so y = 3¹⁷ works. 3¹⁷ itself is not ≡ 1 (it is 13), and 3¹⁹ ≡ 3, not 1."
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "array",
+      "idx": false,
+      "rows": [
+       {
+        "name": "k",
+        "cells": [
+         "1",
+         "2",
+         "4",
+         "8",
+         "16"
+        ],
+        "hl": [
+         0,
+         4
+        ]
+       },
+       {
+        "name": "3ᵏ mod 19",
+        "cells": [
+         "3",
+         "9",
+         "5",
+         "6",
+         "17"
+        ],
+        "hl": [
+         0,
+         4
+        ]
+       }
+      ],
+      "caption": "Square and reduce mod 19; 17 = 16 + 1 uses the highlighted entries."
+     }
+    },
+    {
+     "type": "p",
+     "text": "(b) 3² = 9, 3⁴ = 81 ≡ 5, 3⁸ ≡ 25 ≡ 6, 3¹⁶ ≡ 36 ≡ 17. Then 3¹⁷ = 3¹⁶·3 ≡ 17·3 = 51 ≡ 13. Check: 3·13 = 39 = 2·19 + 1 ✓."
+    },
+    {
+     "type": "p",
+     "text": "(c) Multiply 3x ≡ 7 by 13: x ≡ 13·7 = 91 = 4·19 + 15 ≡ 15. Check: 3·15 = 45 = 2·19 + 7 ✓."
+    }
+   ]
+  },
+  {
+   "title": "Exact statements: CRT and Fermat",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Pick the exact statement. Each wrong choice changes one condition."
+    }
+   ],
+   "answer": "(a) pairwise relatively prime moduli > 1: a solution, unique mod m₁⋯mₙ; (b) p prime, p ∤ a ⇒ aᵖ⁻¹ ≡ 1 (mod p)",
+   "solution": [
+    {
+     "type": "list",
+     "items": [
+      "(a) “gcd of all of them is 1” is too weak: gcd(2, 4, 3) = 1, but x ≡ 0 (mod 2), x ≡ 1 (mod 4) has no solution. “Distinct” is too weak: x ≡ 2 (mod 6), x ≡ 3 (mod 10) has none (x would be even and odd). The solution is unique only mod m₁⋯mₙ, not as an integer: x ≡ 1 (mod 2), x ≡ 2 (mod 3) is solved by 5, 11, 17, ….",
+      "(b) aᵖ⁻¹ ≡ a fails for p = 3, a = 2 (2² = 4 ≡ 1, not 2). aᵖ⁺¹ ≡ 1 fails for p = 5, a = 2 (2⁶ = 64 ≡ 4). A composite modulus is not allowed: n = 4, a = 3 gives 3³ = 27 ≡ 3 (mod 4)."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Fermat test on 1387 = 19·73",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Let n = 1387 = 19·73, where 19 and 73 are primes. Work mod 19 and mod 73 separately."
+    }
+   ],
+   "answer": "(a) 1; (b) 9; (c) 1; (d) true; (e) pseudoprime to the base 2; (f) true",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) 19 is prime and 19 ∤ 2, so 2¹⁸ ≡ 1 (mod 19) by Fermat. 1386 = 77·18, so 2¹³⁸⁶ = (2¹⁸)⁷⁷ ≡ 1."
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "array",
+      "idx": false,
+      "rows": [
+       {
+        "name": "k",
+        "cells": [
+         "1",
+         "2",
+         "3",
+         "4",
+         "5",
+         "6",
+         "7",
+         "8",
+         "9"
+        ],
+        "hl": [
+         8
+        ]
+       },
+       {
+        "name": "2ᵏ mod 73",
+        "cells": [
+         "2",
+         "4",
+         "8",
+         "16",
+         "32",
+         "64",
+         "55",
+         "37",
+         "1"
+        ],
+        "hl": [
+         8
+        ]
+       }
+      ],
+      "caption": "Double and reduce mod 73: 2⁷ = 128 ≡ 55, 2⁸ ≡ 110 ≡ 37, 2⁹ ≡ 74 ≡ 1."
+     }
+    },
+    {
+     "type": "p",
+     "text": "(b), (c) The first power of 2 that is ≡ 1 (mod 73) is 2⁹ = 512 = 7·73 + 1. 1386 = 154·9, so 2¹³⁸⁶ = (2⁹)¹⁵⁴ ≡ 1 (mod 73)."
+    },
+    {
+     "type": "p",
+     "text": "(d) 2¹³⁸⁶ − 1 is divisible by 19 and by 73, two different primes, so it is divisible by 19·73 = 1387."
+    },
+    {
+     "type": "p",
+     "text": "(e) 1387 passes the test for b = 2 although it is composite: a pseudoprime to the base 2 (2 is a liar, not a witness). Passing proves nothing about primality. It is not a Carmichael number: the base 3 already fails (3¹³⁸⁶ ≢ 1 (mod 1387)), and (d) says nothing about other bases."
+    },
+    {
+     "type": "p",
+     "text": "(f) True. If n > 3 were prime, then n ∤ 3, and Fermat would give 3ⁿ⁻¹ ≡ 1 (mod n). So 3ⁿ⁻¹ mod n ≠ 1 shows n is composite: 3 is a witness."
+    }
+   ]
+  },
+  {
+   "title": "Square roots of 9 mod a prime and mod 35",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Consider the congruence x² ≡ 9 (mod m)."
+    }
+   ],
+   "answer": "(a) T; (b) 4; (c) 17; (d) 35 is not prime, so Euclid’s lemma fails",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) p | x² − 9 = (x − 3)(x + 3), and Euclid’s lemma gives x ≡ 3 or x ≡ −3 (mod p); these differ because p ∤ 6 (p > 3)."
+    },
+    {
+     "type": "p",
+     "text": "(b), (c) 35 = 5·7 with gcd(5, 7) = 1, so 35 | x² − 9 exactly when 5 | x² − 9 and 7 | x² − 9, that is, x ≡ ±3 (mod 5) and x ≡ ±3 (mod 7). That gives 2·2 = 4 combinations, each one solution mod 35 by the CRT:"
+    },
+    {
+     "type": "table",
+     "head": [
+      "x",
+      "x mod 5",
+      "x mod 7"
+     ],
+     "rows": [
+      [
+       "3",
+       "3",
+       "3"
+      ],
+      [
+       "17",
+       "2",
+       "3"
+      ],
+      [
+       "18",
+       "3",
+       "4"
+      ],
+      [
+       "32",
+       "2",
+       "4"
+      ]
+     ]
+    },
+    {
+     "type": "p",
+     "text": "(d) For x = 17: 35 | 14·20 = 280 = (17 − 3)(17 + 3), but 35 ∤ 14 and 35 ∤ 20. Euclid’s lemma needs a prime."
+    }
+   ]
+  },
+  {
+   "title": "True/false: inverses, CRT, Fermat",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "True or false? All letters are integers, m > 1, and p is a prime. (x ↦ xᵉ mod p is the function sending x to xᵉ mod p.)"
+    }
+   ],
+   "answer": "(a) T (b) F (c) T (d) F (e) T",
+   "solution": [
+    {
+     "type": "table",
+     "head": [
+      "Statement",
+      "T/F",
+      "Reason"
+     ],
+     "rows": [
+      [
+       "(a) If p is prime, then aᵖ⁺¹ ≡ a² (mod p) for every integer a.",
+       "T",
+       "Fermat gives aᵖ ≡ a for every a, so aᵖ⁺¹ = aᵖ·a ≡ a·a = a²."
+      ],
+      [
+       "(b) If a has no inverse modulo m, then ax ≡ b (mod m) has no solution.",
+       "F",
+       "6 has no inverse mod 8 (gcd 2), but 6·2 = 12 ≡ 4 (mod 8). A solution exists whenever gcd(a, m) | b."
+      ],
+      [
+       "(c) If m₁, m₂ > 1 and gcd(m₁, m₂) = 1, then for all a₁, a₂ exactly one x with 0 ≤ x &lt; m₁m₂ has x ≡ a₁ (mod m₁) and x ≡ a₂ (mod m₂).",
+       "T",
+       "This is the CRT for two moduli."
+      ],
+      [
+       "(d) The system x ≡ 3 (mod 6), x ≡ 8 (mod 10) has a solution.",
+       "F",
+       "x ≡ 3 (mod 6) makes x odd, and x ≡ 8 (mod 10) makes x even. The moduli share the factor 2, and 3 ≢ 8 (mod 2)."
+      ],
+      [
+       "(e) If e is a positive integer and gcd(e, p − 1) = 1, then x ↦ xᵉ mod p is one-to-one on {0, 1, …, p − 1}.",
+       "T",
+       "Raising to the power d with de ≡ 1 (mod p − 1) undoes raising to the power e."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Set up an RSA key",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Set up an RSA key with the secret primes p = 11, q = 17 and the public exponent e = 7. (φ, said “phi”, is (p − 1)(q − 1).)"
+    }
+   ],
+   "answer": "(a) 187; (b) 160; (c) 23; (d) n and e; (e) false",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a), (b) n = 11·17 = 187 and φ = 10·16 = 160."
+    },
+    {
+     "type": "p",
+     "text": "(c) Euclid on 160 and 7: 160 = 22·7 + 6, 7 = 1·6 + 1. Back-substitute: 1 = 7 − 6 = 7 − (160 − 22·7) = 23·7 − 160. So d = 23; check 7·23 = 161 = 160 + 1 ✓."
+    },
+    {
+     "type": "p",
+     "text": "(d) The public key is (n, e) = (187, 7). p, q, φ and d stay secret: anyone who knows d can decrypt, and p, q or φ give d."
+    },
+    {
+     "type": "p",
+     "text": "(e) gcd(5, 160) = 5 ≠ 1, so 5 has no inverse mod 160 and no d exists."
+    }
+   ]
+  },
+  {
+   "title": "Encrypt and decrypt with n = 85",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "An RSA key has n = 85 = 5·17 and public exponent e = 3, so φ = 4·16 = 64."
+    }
+   ],
+   "answer": "(a) 43; (b) 49; (c) 72; (d) 43 = 4·10 + 3 and 3⁴ ≡ 1 (mod 5)",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) 64 = 21·3 + 1, so 1 = 64 − 21·3 and d ≡ −21 ≡ 43 (mod 64); check 3·43 = 129 = 2·64 + 1 ✓. (b) 9³ = 729 = 8·85 + 49, so c = 49."
+    },
+    {
+     "type": "p",
+     "text": "(c) Decrypt mod 5 and mod 17 separately, cutting the exponent mod p − 1 (Fermat):"
+    },
+    {
+     "type": "table",
+     "head": [
+      "",
+      "mod 5",
+      "mod 17"
+     ],
+     "rows": [
+      [
+       "13 ≡",
+       "3",
+       "−4"
+      ],
+      [
+       "43 reduced mod p − 1",
+       "43 = 4·10 + 3 → 3",
+       "43 = 16·2 + 11 → 11"
+      ],
+      [
+       "13⁴³ ≡",
+       "3³ = 27 ≡ 2",
+       "(−4)¹¹ ≡ 4"
+      ]
+     ]
+    },
+    {
+     "type": "p",
+     "text": "Mod 17: 4² = 16 ≡ −1, so 4¹¹ = (4²)⁵·4 ≡ −4 and (−4)¹¹ = −4¹¹ ≡ 4. Combine with the CRT: the numbers below 85 that are ≡ 4 (mod 17) are 4, 21, 38, 55, 72, and only 72 ≡ 2 (mod 5). So m = 72. Check: 72 ≡ −13 (mod 85), so 72³ ≡ −13³ = −2197 = −26·85 + 13 ≡ 13 ✓."
+    },
+    {
+     "type": "p",
+     "text": "(d) Fermat gives 3⁴ ≡ 1 (mod 5), so exponents count mod 4: 3⁴³ = (3⁴)¹⁰·3³ ≡ 3³. Exponents are never reduced mod the modulus itself, Fermat gives 3⁵ ≡ 3 (not 3⁴³ ≡ 3; in fact 3⁴³ ≡ 2), and 3·43 = 129 ≡ 4 (mod 5), so 43 is not an inverse of 3 mod 5."
+    }
+   ]
   }
  ],
  "keyFacts": [
@@ -1238,6 +1806,57 @@
     "So a<sup>p−1</sup> itself is the inverse of a modulo p.",
     "For p = 11 and a = 3: 3¹⁰ ≡ 1, so 3⁻¹ ≡ 1 (mod 11)."
    ]
+  },
+  {
+   "title": "The multiples of a are different mod m",
+   "goal": "Let m > 1 and let a be an integer with gcd(a, m) = 1. Prove that the m numbers a·0, a·1, …, a·(m − 1) are pairwise incongruent modulo m (no two of them are congruent). Put the lines of the proof in order.",
+   "lines": [
+    "Let i and j be in {0, 1, …, m − 1} with ai ≡ aj (mod m).",
+    "Since gcd(a, m) = 1, a has an inverse ā modulo m; multiply both sides of ai ≡ aj by ā: (āa)i ≡ (āa)j (mod m).",
+    "Since āa ≡ 1 (mod m), this gives i ≡ j (mod m), so m | i − j.",
+    "But −m &lt; i − j &lt; m, and the only multiple of m strictly between −m and m is 0, so i = j.",
+    "So different i give incongruent numbers ai: a·0, a·1, …, a·(m − 1) are pairwise incongruent modulo m."
+   ],
+   "distractors": [
+    "Divide both sides of ai ≡ aj (mod m) by a to get i = j.",
+    "Since gcd(a, m) = 1, a ≡ 1 (mod m), so ai ≡ i and aj ≡ j.",
+    "From a(i − j) ≡ 0 (mod m) we get a ≡ 0 or i − j ≡ 0 (mod m)."
+   ],
+   "why": "Cancel a by multiplying with its inverse ā, which exists because gcd(a, m) = 1. That gives m | i − j, and since 0 ≤ i, j &lt; m the difference lies strictly between −m and m, so it is 0. A congruence cannot simply be divided by a; gcd(a, m) = 1 does not make a ≡ 1; and when m is not prime, a(i − j) ≡ 0 does not force a factor to be ≡ 0."
+  },
+  {
+   "title": "Uniqueness mod 1260",
+   "goal": "Prove that if x and y both satisfy x ≡ 1 (mod 4), x ≡ 7 (mod 9) and x ≡ 12 (mod 35), then x ≡ y (mod 1260). Put the lines of the proof in order.",
+   "lines": [
+    "Subtract the congruences for x and y: x − y ≡ 0 modulo 4, modulo 9 and modulo 35.",
+    "4 | x − y, so x − y = 4k for an integer k.",
+    "9 | 4k and gcd(9, 4) = 1, so 9 | k; write k = 9j, so x − y = 36j.",
+    "35 | 36j and gcd(35, 36) = 1, so 35 | j; write j = 35i.",
+    "Then x − y = 36·35·i = 1260i, so x ≡ y (mod 1260)."
+   ],
+   "distractors": [
+    "4 + 9 + 35 = 48, so 48 | x − y.",
+    "9 | 4k, so 9 | 4 or 9 | k by Euclid’s lemma.",
+    "x − y = 4k and x − y = 9k for the same integer k."
+   ],
+   "why": "Each modulus divides x − y; the coprime lemma combines them: 9 | 4k with gcd(9, 4) = 1 forces 9 | k, and 35 | 36j with gcd(35, 36) = 1 forces 35 | j. Euclid’s lemma needs a prime divisor (9 is not prime), adding the moduli means nothing, and two divisibilities need two different letters."
+  },
+  {
+   "title": "Why decryption works for n = 35",
+   "goal": "An RSA key has n = 35 = 5·7, e = 5 and d = 29. Prove that (m⁵)²⁹ ≡ m (mod 35) for every integer m. Put the lines of the proof in order.",
+   "lines": [
+    "ed = 5·29 = 145, and 145 − 1 = 144 is a multiple of both 5 − 1 = 4 and 7 − 1 = 6 (144 = 4·36 = 6·24).",
+    "Mod 5: if 5 ∤ m, then m⁴ ≡ 1 by Fermat, so m¹⁴⁵ = m·(m⁴)³⁶ ≡ m; if 5 | m, both sides are ≡ 0 (mod 5).",
+    "The same argument mod 7, with m⁶ ≡ 1 when 7 ∤ m and 144 = 6·24, gives m¹⁴⁵ ≡ m (mod 7).",
+    "So both 5 and 7 divide m¹⁴⁵ − m.",
+    "Since gcd(5, 7) = 1, 35 divides m¹⁴⁵ − m, so (m⁵)²⁹ = m¹⁴⁵ ≡ m (mod 35)."
+   ],
+   "distractors": [
+    "By Fermat’s little theorem mod 35, m³⁴ ≡ 1 (mod 35), so m¹⁴⁵ ≡ m.",
+    "If 5 | m, then m ≡ 0 (mod 35), so both sides are ≡ 0.",
+    "Mod 5, m⁴ ≡ 1 for every integer m, including the multiples of 5."
+   ],
+   "why": "145 − 1 = 144 is a multiple of 4 and of 6, so Fermat mod 5 and mod 7 (with the case p | m done separately) gives m¹⁴⁵ ≡ m mod each prime, and the two coprime divisors give 35. Fermat does not hold mod 35 (2³⁴ ≢ 1 (mod 35)), m = 5 is not ≡ 0 (mod 35), and m⁴ ≡ 0, not 1, when 5 | m."
   }
  ]
 }

@@ -1589,6 +1589,449 @@
      "text": "<b>Tests:</b> using the recurrence to expand the larger indices so the hypothesis appears. <b>Common mistake:</b> using Rosen’s indexing (f₀ = 0) — with f₀ = f₁ = 1 the sign is (−1)<sup>n+1</sup>, not (−1)ⁿ."
     }
    ]
+  },
+  {
+   "title": "An exponential against a quadratic",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Prove that 2ⁿ > n² + n for every integer n ≥ 5. Let P(n) be the inequality 2ⁿ > n² + n, and answer these questions about the induction proof."
+    }
+   ],
+   "answer": "(a) False (b) the chain that uses (k − 2)(k + 1) ≥ 0 (c) 2 (d) False",
+   "solution": [
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "array",
+      "idx": false,
+      "rows": [
+       {
+        "name": "n",
+        "cells": [
+         "1",
+         "2",
+         "3",
+         "4",
+         "5",
+         "6",
+         "7"
+        ]
+       },
+       {
+        "name": "2ⁿ",
+        "cells": [
+         "2",
+         "4",
+         "8",
+         "16",
+         "32",
+         "64",
+         "128"
+        ],
+        "hl": [
+         0,
+         1,
+         2,
+         3
+        ]
+       },
+       {
+        "name": "n² + n",
+        "cells": [
+         "2",
+         "6",
+         "12",
+         "20",
+         "30",
+         "42",
+         "56"
+        ],
+        "hl": [
+         0,
+         1,
+         2,
+         3
+        ]
+       }
+      ],
+      "caption": "2ⁿ > n² + n fails for n = 1 to 4 (highlighted) and holds from n = 5 on, so the base case is n = 5."
+     }
+    },
+    {
+     "type": "p",
+     "text": "(a) False. P(4) says 16 > 20, which is false. The table shows that P(n) fails for n = 1, 2, 3, 4 and first holds at n = 5 (32 > 30), so the base case is n = 5."
+    },
+    {
+     "type": "p",
+     "text": "(b) Make 2ᵏ appear: 2ᵏ⁺¹ = 2·2ᵏ > 2(k² + k) by the induction hypothesis. Then show 2k² + 2k ≥ (k + 1)² + (k + 1) = k² + 3k + 2: the difference is k² − k − 2 = (k − 2)(k + 1), which is ≥ 0 because k ≥ 5. The other chains use 2ᵏ⁺¹ = 2ᵏ + 1 (false), a false equality, or assume P(k + 1)."
+    },
+    {
+     "type": "p",
+     "text": "(c) (k − 2)(k + 1) ≥ 0 for every k ≥ 2, but at k = 1 it is −2 (4 ≥ 6 is false). So m = 2."
+    },
+    {
+     "type": "p",
+     "text": "(d) False. A working step is not enough: the chain must start at a true base case, and P(2), P(3), P(4) are false. So the proof starts at n = 5."
+    }
+   ]
+  },
+  {
+   "title": "True or false: induction and sums",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Decide whether each statement is true or false. P(n) is a statement about the integer n."
+    }
+   ],
+   "answer": "(a) False (b) True (c) True (d) False",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) False. Getting from P(1) to P(2) needs the step at k = 1, which is not given. For example, P(n): “n = 1” makes both hypotheses true (for k ≥ 2, P(k) is false, so “P(k) implies P(k + 1)” holds), but P(2) is false."
+    },
+    {
+     "type": "p",
+     "text": "(b) True. This is the principle of induction with base case 3."
+    },
+    {
+     "type": "p",
+     "text": "(c) True. It is a geometric sum with first term 2, ratio 2 and n terms: 2(2ⁿ − 1)/(2 − 1) = 2ⁿ⁺¹ − 2. Check n = 2: 2 + 4 = 6 = 8 − 2."
+    },
+    {
+     "type": "p",
+     "text": "(d) False. At n = 3 both sides are 27, and 27 > 27 is false. (It is true for n = 1, 2 and for every n ≥ 4.)"
+    }
+   ]
+  },
+  {
+   "title": "3¢ and 8¢ stamps",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Prove that every integer n ≥ 14 can be written as n = 3a + 8b with integers a, b ≥ 0 (so n cents can be paid with 3¢ and 8¢ stamps). Use strong induction; the induction step writes k + 1 = (k − 2) + 3 and uses the case k − 2."
+    }
+   ],
+   "answer": "(a) 3 (b) every k ≥ 16 (c) the step that uses the case k − 2 (d) False",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) The step reaches back 3 (it gets k + 1 from k − 2), so check three amounts in a row: 14 = 3·2 + 8·1, 15 = 3·5 + 8·0, 16 = 3·0 + 8·2."
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "graph",
+      "directed": true,
+      "nodes": [
+       {
+        "id": "14",
+        "x": 0,
+        "y": 0,
+        "hl": true
+       },
+       {
+        "id": "15",
+        "x": 0,
+        "y": 1,
+        "hl": true
+       },
+       {
+        "id": "16",
+        "x": 0,
+        "y": 2,
+        "hl": true
+       },
+       {
+        "id": "17",
+        "x": 1,
+        "y": 0
+       },
+       {
+        "id": "18",
+        "x": 1,
+        "y": 1
+       },
+       {
+        "id": "19",
+        "x": 1,
+        "y": 2
+       },
+       {
+        "id": "20",
+        "x": 2,
+        "y": 0
+       },
+       {
+        "id": "21",
+        "x": 2,
+        "y": 1
+       },
+       {
+        "id": "22",
+        "x": 2,
+        "y": 2
+       }
+      ],
+      "edges": [
+       {
+        "from": "14",
+        "to": "17"
+       },
+       {
+        "from": "17",
+        "to": "20"
+       },
+       {
+        "from": "15",
+        "to": "18"
+       },
+       {
+        "from": "18",
+        "to": "21"
+       },
+       {
+        "from": "16",
+        "to": "19"
+       },
+       {
+        "from": "19",
+        "to": "22"
+       }
+      ],
+      "caption": "Each step adds one 3¢ stamp (+3), so the base cases 14, 15, 16 (highlighted) start three chains that reach every amount from 14 on."
+     }
+    },
+    {
+     "type": "p",
+     "text": "(b), (c) Strong induction hypothesis: fix k ≥ 16 and assume every j with 14 ≤ j ≤ k is 3a + 8b with a, b ≥ 0. Then 14 ≤ k − 2 ≤ k (this is where k ≥ 16 is needed), so k − 2 = 3a + 8b, and one more 3¢ stamp gives k + 1 = 3(a + 1) + 8b. By strong induction every n ≥ 14 works."
+    },
+    {
+     "type": "p",
+     "text": "The wrong steps: adding 1 to 3a + 8b does not show that k + 1 has the form 3a′ + 8b′ with a′, b′ ≥ 0; 3(a − 5) needs a ≥ 5; and starting from k + 1 assumes what must be proved. (d) With only the base case 14, the step at k = 14 would need the case 12, which is not covered (and 13 cannot be paid at all)."
+    }
+   ]
+  },
+  {
+   "title": "A power of 2 times an odd number",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Prove that every integer n ≥ 1 can be written as n = 2ᵃ·m, where a ≥ 0 is an integer and m is an odd positive integer, and that a and m are unique (no other pair works). Use strong induction."
+    }
+   ],
+   "answer": "(a) (k + 1)/2 (b) 1 ≤ (k + 1)/2 ≤ k (c) True (d) False (e) 4",
+   "solution": [
+    {
+     "type": "p",
+     "text": "Base case n = 1 = 2⁰·1, and no other pair works, since 2ᵃ·m ≥ 2 when a ≥ 1. Strong induction hypothesis: fix k ≥ 1 and assume every j with 1 ≤ j ≤ k has exactly one such form."
+    },
+    {
+     "type": "p",
+     "text": "Existence. If k + 1 is odd, take a = 0 and m = k + 1. If k + 1 is even, then (k + 1)/2 is an integer with 1 ≤ (k + 1)/2 ≤ k (as k ≥ 1), so by the hypothesis (k + 1)/2 = 2ᶜ·m with m odd, and k + 1 = 2ᶜ⁺¹·m."
+    },
+    {
+     "type": "p",
+     "text": "Uniqueness. If k + 1 is odd, then a = 0 (a ≥ 1 would make 2ᵃ·m even), so m = k + 1. If k + 1 is even and k + 1 = 2ᵃ·m = 2ᵇ·m′, then a ≥ 1 and b ≥ 1 (a = 0 would make k + 1 = m odd). Divide by 2: (k + 1)/2 = 2ᵃ⁻¹·m = 2ᵇ⁻¹·m′, and the hypothesis for (k + 1)/2 gives a − 1 = b − 1 and m = m′."
+    },
+    {
+     "type": "p",
+     "text": "(d) Ordinary induction is not enough: the step uses the case (k + 1)/2, not the case k. (b) The hypothesis covers only 1 to k, never k + 1, and (k + 1)/2 need not be odd."
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "tree",
+      "root": {
+       "k": "176",
+       "c": [
+        {
+         "k": "88",
+         "c": [
+          {
+           "k": "44",
+           "c": [
+            {
+             "k": "22",
+             "c": [
+              {
+               "k": "11",
+               "hl": true,
+               "note": "odd"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      "caption": "Halve while the number is even: 176, 88, 44, 22, 11. Four halvings reach the odd number 11, so 176 = 2⁴·11 and a = 4."
+     }
+    }
+   ]
+  },
+  {
+   "title": "A bogus proof that every number is even",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Claim: for every integer n ≥ 0, every integer x with 0 ≤ x ≤ n is even."
+    },
+    {
+     "type": "p",
+     "text": "“Proof” by induction on n. Base case: if n = 0, then x = 0, which is even. Induction step: assume the claim for n = k, and let 0 ≤ x ≤ k + 1. Then x − 2 ≤ k − 1 ≤ k, so by the induction hypothesis x − 2 is even. Hence x = (x − 2) + 2 is even."
+    },
+    {
+     "type": "p",
+     "text": "The claim is false. Find a counterexample and the wrong step."
+    }
+   ],
+   "answer": "(a) 1 (b) x = 1 (c) the hypothesis is used for x − 2, which can be negative",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a), (b) For n = 0 the claim is true (x = 0 is even). For n = 1, x = 1 is allowed and odd, so n = 1 with x = 1 is the first counterexample."
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "array",
+      "idx": false,
+      "rows": [
+       {
+        "name": "x",
+        "cells": [
+         "0",
+         "1",
+         "2",
+         "3"
+        ]
+       },
+       {
+        "name": "x − 2",
+        "cells": [
+         "−2",
+         "−1",
+         "0",
+         "1"
+        ],
+        "hl": [
+         0,
+         1
+        ]
+       }
+      ],
+      "caption": "For x = 0 and x = 1 the number x − 2 is negative, outside the range 0 to k that the induction hypothesis covers."
+     }
+    },
+    {
+     "type": "p",
+     "text": "(c) The hypothesis for n = k covers only the integers from 0 to k. In the step from k = 0 to k + 1 = 1, x can be 1, and then x − 2 = −1 is outside that range, so the hypothesis cannot be used. The base case, the inequality x − 2 ≤ k − 1 and the last line (an even number plus 2 is even) are all correct."
+    }
+   ]
+  },
+  {
+   "title": "Sums of distinct terms",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Let a₁ = 1, a₂ = 2, a₃ = 3, and aₙ = aₙ₋₁ + aₙ₋₃ for n ≥ 4, so the sequence is 1, 2, 3, 4, 6, 9, 13, 19, 28, …. Prove that every positive integer is a sum of distinct terms of this sequence (each term used at most once)."
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "array",
+      "cells": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "6",
+       "9",
+       "13",
+       "19",
+       "28"
+      ],
+      "start": 1,
+      "caption": "The terms a₁ to a₉ (index above each cell). From a₄ on, each term is the one before it plus the one three places back."
+     }
+    }
+   ],
+   "answer": "(a) strong induction over 1, …, k (b) 6 (c) r &lt; aᵢ₊₁ − aᵢ ≤ aᵢ (d) True",
+   "solution": [
+    {
+     "type": "p",
+     "text": "Base case: 1 = a₁. Strong induction hypothesis: fix k ≥ 1 and assume every j with 1 ≤ j ≤ k is a sum of distinct terms. If k + 1 is a term, we are done."
+    },
+    {
+     "type": "p",
+     "text": "Otherwise let aᵢ be the largest term with aᵢ ≤ k + 1, so aᵢ &lt; k + 1 &lt; aᵢ₊₁, and let r = k + 1 − aᵢ. Then 1 ≤ r ≤ k, so by the hypothesis r is a sum of distinct terms. (Ordinary induction would give only the case k, and k + 1 = k + a₁ could use a₁ twice.)"
+    },
+    {
+     "type": "p",
+     "text": "Distinct: r &lt; aᵢ₊₁ − aᵢ, and this gap is at most aᵢ (it equals aᵢ₋₂ when i ≥ 3, and 1 when i = 1 or 2). So every term in the sum for r is at most r &lt; aᵢ, and adding aᵢ gives a sum of distinct terms. One base case is enough, because r always lies between 1 and k."
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "array",
+      "cells": [
+       "1",
+       "2",
+       "3",
+       "4",
+       "6",
+       "9",
+       "13",
+       "19",
+       "28"
+      ],
+      "start": 1,
+      "hl": [
+       4,
+       7
+      ],
+      "caption": "For 25: the largest term that is at most 25 is a₈ = 19, and the rest 6 = a₅ is itself a term, so 25 = 19 + 6."
+     }
+    }
+   ]
+  },
+  {
+   "title": "True or false: strong induction and well-ordering",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Decide whether each statement is true or false. P(n) is a statement about the integer n."
+    }
+   ],
+   "answer": "(a) True (b) False (c) True (d) False",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) True. P(1) gives P(4), P(7), …; P(2) gives P(5), P(8), …; P(3) gives P(6), P(9), …. The three chains cover every n ≥ 1."
+    },
+    {
+     "type": "p",
+     "text": "(b) False. The step goes down: P(5) gives P(4), P(3), P(2), P(1), but nothing above 5. P(n) = “n ≤ 5” makes both hypotheses true, and P(6) is false."
+    },
+    {
+     "type": "p",
+     "text": "(c) True. n² − 6n = n(n − 6) &lt; 0 exactly when 0 &lt; n &lt; 6, so the set is {1, 2, 3, 4, 5}, a nonempty set of integers with lower bound 1. Its least element is 1."
+    },
+    {
+     "type": "p",
+     "text": "(d) False. For any rational x > 2, the number (x + 2)/2 is rational, greater than 2 and smaller than x. So no element is the least."
+    }
+   ]
   }
  ],
  "keyFacts": [
@@ -1704,6 +2147,63 @@
     "Since a &lt; m, a is prime, so a itself is a prime divisor of m.",
     "So m = 1 · m, and 1 has no prime divisor, so 1 ∈ S, contradicting minimality."
    ]
+  },
+  {
+   "title": "Sum of the odd squares",
+   "goal": "Prove that 1² + 3² + 5² + ⋯ + (2n − 1)² = n(2n − 1)(2n + 1)/3 for every integer n ≥ 1. Put the lines of the proof in order.",
+   "lines": [
+    "Let P(n) be the statement 1² + 3² + ⋯ + (2n − 1)² = n(2n − 1)(2n + 1)/3.",
+    "Base case: for n = 1 the left side is 1² = 1 and the right side is 1·1·3/3 = 1, so P(1) is true.",
+    "Induction step: let k ≥ 1 and assume P(k), that is, 1² + 3² + ⋯ + (2k − 1)² = k(2k − 1)(2k + 1)/3.",
+    "The sum for n = k + 1 has one more term, (2k + 1)², so by the induction hypothesis it equals k(2k − 1)(2k + 1)/3 + (2k + 1)².",
+    "Taking out the common factor (2k + 1)/3 gives (2k + 1)(2k² − k + 6k + 3)/3 = (2k + 1)(2k² + 5k + 3)/3.",
+    "Since 2k² + 5k + 3 = (k + 1)(2k + 3), the sum equals (k + 1)(2k + 1)(2k + 3)/3, which is the right side of P(k + 1).",
+    "By induction, P(n) is true for every integer n ≥ 1."
+   ],
+   "distractors": [
+    "Induction step: assume P(n) is true for every integer n ≥ 1.",
+    "The sum for n = k + 1 has one more term, (2k − 1)², so by the induction hypothesis it equals k(2k − 1)(2k + 1)/3 + (2k − 1)².",
+    "Assume P(k + 1) and subtract (2k + 1)² from both sides: this gives P(k), which is true, so P(k + 1) is true."
+   ],
+   "why": "Base case n = 1. In the step, the sum for k + 1 is the sum for k plus the next odd square, (2k + 1)² (since 2(k + 1) − 1 = 2k + 1). Replace the sum for k by the induction hypothesis, take out (2k + 1)/3, and factor 2k² + 5k + 3 = (k + 1)(2k + 3) to reach (k + 1)(2(k + 1) − 1)(2(k + 1) + 1)/3. The wrong lines assume the whole claim, add the wrong term, or start from P(k + 1)."
+  },
+  {
+   "title": "Multiplying n congruences",
+   "goal": "Let m ≥ 2 be an integer. Prove that for every integer n ≥ 1: whenever a₁, …, aₙ and b₁, …, bₙ are integers with aᵢ ≡ bᵢ (mod m) for i = 1, …, n, we have a₁a₂⋯aₙ ≡ b₁b₂⋯bₙ (mod m). You may use that two congruences with the same modulus can be multiplied. Put the lines of the proof in order.",
+   "lines": [
+    "Let P(n) be the statement: whenever aᵢ ≡ bᵢ (mod m) for i = 1, …, n, we have a₁⋯aₙ ≡ b₁⋯bₙ (mod m). We use induction on n.",
+    "Base case: for n = 1 the statement says that if a₁ ≡ b₁ (mod m), then a₁ ≡ b₁ (mod m), which is true.",
+    "Induction step: let k ≥ 1, assume P(k), and suppose aᵢ ≡ bᵢ (mod m) for i = 1, …, k + 1.",
+    "By P(k), applied to the first k pairs, a₁⋯aₖ ≡ b₁⋯bₖ (mod m).",
+    "Multiplying this congruence by aₖ₊₁ ≡ bₖ₊₁ (mod m) gives (a₁⋯aₖ)·aₖ₊₁ ≡ (b₁⋯bₖ)·bₖ₊₁ (mod m).",
+    "This says a₁⋯aₖ₊₁ ≡ b₁⋯bₖ₊₁ (mod m), which is P(k + 1).",
+    "By induction, P(n) is true for every integer n ≥ 1."
+   ],
+   "distractors": [
+    "By P(k), applied to the last pair, aₖ₊₁ ≡ bₖ₊₁ (mod m).",
+    "Base case: for n = 2 this is the rule for multiplying two congruences, and that rule already covers every n.",
+    "Assume P(k + 1) and divide both sides by aₖ₊₁ to get back to P(k)."
+   ],
+   "why": "Induction on the number of pairs n. The base case n = 1 is immediate. In the step, the induction hypothesis handles the first k pairs, and the rule for multiplying two congruences joins that result with the last pair. The wrong lines use the hypothesis on the wrong pair, skip the step, or divide, which congruences do not allow in general."
+  },
+  {
+   "title": "Lowest terms by well-ordering",
+   "goal": "Prove that every positive rational number q can be written as q = a/b, where a and b are positive integers with gcd(a, b) = 1. Use the well-ordering principle. Put the lines of the proof in order.",
+   "lines": [
+    "Let q be a positive rational number, and let C be the set of positive integers b such that q = a/b for some positive integer a.",
+    "Since q is a positive rational number, C is a nonempty set of positive integers.",
+    "By the well-ordering principle, C has a least element b; write q = a/b with a a positive integer.",
+    "Suppose, for a contradiction, that d = gcd(a, b) > 1.",
+    "Then a/d and b/d are positive integers and q = (a/d)/(b/d), so b/d is in C.",
+    "But b/d &lt; b, which contradicts the choice of b as the least element of C.",
+    "So gcd(a, b) = 1, and q = a/b has the required form."
+   ],
+   "distractors": [
+    "By the well-ordering principle, the set of all positive rational numbers has a least element.",
+    "But b/d > b, which contradicts the choice of b as the least element of C.",
+    "Suppose, for a contradiction, that gcd(a, b) = 1."
+   ],
+   "why": "Well-ordering is applied to C, a nonempty set of positive integers (the possible denominators), never to a set of rational numbers, which need not have a least element. If the least denominator b shared a factor d > 1 with a, then b/d would be a smaller denominator, a contradiction."
   }
  ]
 }

@@ -1175,6 +1175,259 @@
      "text": "<b>Tests:</b> nested reduction: the modulus 100 sets the period 4, and the period is the modulus for the exponent. <b>Common mistake:</b> computing 7⁷ = 823543 and then reducing the exponent mod 100 (giving 7<sup>43</sup>), which is wrong."
     }
    ]
+  },
+  {
+   "title": "Quotients and remainders",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Divide with the division algorithm: a = dq + r with 0 ≤ r &lt; d, where q = a div d (the quotient) and r = a mod d (the remainder). Do this for (1) a = 6, d = 11; (2) a = −52, d = 9; (3) a = −45, d = 9."
+    }
+   ],
+   "answer": "(1) q = 0, r = 6; (2) q = −6, r = 2; (3) q = −5, r = 0",
+   "solution": [
+    {
+     "type": "table",
+     "head": [
+      "a",
+      "d",
+      "a/d",
+      "q (a/d rounded down)",
+      "r = a − dq"
+     ],
+     "rows": [
+      [
+       "6",
+       "11",
+       "0.54…",
+       "0",
+       "6"
+      ],
+      [
+       "−52",
+       "9",
+       "−5.78…",
+       "−6",
+       "2"
+      ],
+      [
+       "−45",
+       "9",
+       "−5 exactly",
+       "−5",
+       "0"
+      ]
+     ]
+    },
+    {
+     "type": "p",
+     "text": "Round a/d down, toward −∞ (for a negative number that is away from 0), then r = a − dq. For a = −52, rounding toward 0 would give q = −5 and r = −52 + 45 = −7, which is negative and so not allowed. For a = 6 &lt; d = 11 the quotient is 0 and the remainder is a itself. For −45 = 9·(−5) the remainder is 0."
+    }
+   ]
+  },
+  {
+   "title": "Exact definitions: divides, mod, congruent",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "For each term pick the exactly correct definition. Each wrong choice changes one condition."
+    }
+   ],
+   "answer": "(a) a ≠ 0 and b = ac, c an integer; (b) a = qm + r with 0 ≤ r &lt; m; (c) m | (a − b)",
+   "solution": [
+    {
+     "type": "list",
+     "items": [
+      "(a) “a = bc” turns the roles around: it would make 3 | 12 false. Allowing a = 0 would make 0 | 0 true. A real c would make 5 | 7 true (7 = 5·1.4).",
+      "(b) 0 ≤ r ≤ m allows r = m, so 7 mod 7 could be 7 or 0. −m &lt; r &lt; m allows −2 mod 5 = −2 instead of 3. The integer q is a div m, not a mod m.",
+      "(c) “m | a and m | b” would make 6 ≡ 1 (mod 5) false. “a − b = m” allows only one multiple, so 11 ≡ 1 (mod 5) would be false. “a > b” would make 1 ≡ 6 (mod 5) false."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Valid congruence steps",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "True or false? All letters are integers and m > 1. (≢ means “is not congruent to”.)"
+    }
+   ],
+   "answer": "(a) T (b) F (c) F (d) T (e) F",
+   "solution": [
+    {
+     "type": "table",
+     "head": [
+      "Statement",
+      "T/F",
+      "Reason"
+     ],
+     "rows": [
+      [
+       "(a) If a ≡ b and c ≡ d (mod m), then ac ≡ bd (mod m).",
+       "T",
+       "Congruences with the same modulus may be multiplied."
+      ],
+      [
+       "(b) If ac ≡ bc (mod m) and c ≢ 0 (mod m), then a ≡ b (mod m).",
+       "F",
+       "m = 10, c = 5, a = 1, b = 3: 5 ≡ 15 (mod 10), but 1 ≢ 3. Cancelling needs gcd(c, m) = 1."
+      ],
+      [
+       "(c) If a, b > 0 and a ≡ b (mod 5), then 2ᵃ ≡ 2ᵇ (mod 5).",
+       "F",
+       "1 ≡ 6 (mod 5), but 2¹ = 2 and 2⁶ = 64 ≡ 4 (mod 5). An exponent may not be replaced by a congruent one."
+      ],
+      [
+       "(d) If a ≡ b (mod m), then a² ≡ b² (mod m).",
+       "T",
+       "Multiply a ≡ b by itself."
+      ],
+      [
+       "(e) If a ≡ b (mod m), then a² ≡ b² (mod m²).",
+       "F",
+       "1 ≡ 4 (mod 3), but 4² − 1² = 15 is not a multiple of 9."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Digit tests for 9 and 11",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Let N = 2 918 394. Write N = d₆·10⁶ + d₅·10⁵ + ⋯ + d₁·10 + d₀ with decimal digits d₆ = 2, d₅ = 9, …, d₀ = 4."
+    }
+   ],
+   "answer": "(a) 10 ≡ 1 (mod 9); (b) 0; (c) 10 ≡ −1 (mod 11); (d) 6; (e) false",
+   "solution": [
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "array",
+      "idx": false,
+      "rows": [
+       {
+        "name": "digit",
+        "cells": [
+         "2",
+         "9",
+         "1",
+         "8",
+         "3",
+         "9",
+         "4"
+        ]
+       },
+       {
+        "name": "sign mod 11",
+        "cells": [
+         "+",
+         "−",
+         "+",
+         "−",
+         "+",
+         "−",
+         "+"
+        ]
+       }
+      ],
+      "caption": "Mod 9 every digit counts with +; mod 11 the signs alternate, starting with + at the units digit."
+     }
+    },
+    {
+     "type": "p",
+     "text": "(a), (b): 10 ≡ 1 (mod 9) makes every 10ᵏ ≡ 1, so N ≡ 2 + 9 + 1 + 8 + 3 + 9 + 4 = 36 ≡ 0 (mod 9). 9 is not prime, and 10ᵏ ≡ k fails for k = 2 (100 ≡ 1, not 2)."
+    },
+    {
+     "type": "p",
+     "text": "(c), (d): 10 ≡ −1 (mod 11) makes 10ᵏ ≡ (−1)ᵏ, so N ≡ 4 − 9 + 3 − 8 + 1 − 9 + 2 = −16 ≡ −16 + 22 = 6 (mod 11). The choice 11 | 10ᵏ + 1 fails for k = 2: 101 = 9·11 + 2."
+    },
+    {
+     "type": "p",
+     "text": "(e): 99 = 9·11. Since N mod 11 = 6 ≠ 0, 11 ∤ N, so 99 ∤ N."
+    }
+   ]
+  },
+  {
+   "title": "Repeated squaring: 5¹⁸⁶ mod 19",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Compute 5¹⁸⁶ mod 19 by repeated squaring, using the binary expansion of 186."
+    }
+   ],
+   "answer": "(a) 10111010; (b) 6; (c) 5¹²⁸·5³²·5¹⁶·5⁸·5²; (d) 7",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) Divide by 2 again and again: 186, 93, 46, 23, 11, 5, 2, 1 leave remainders 0, 1, 0, 1, 1, 1, 0, 1. Read bottom-up: (10111010)₂, that is 186 = 128 + 32 + 16 + 8 + 2."
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "array",
+      "idx": false,
+      "rows": [
+       {
+        "name": "k",
+        "cells": [
+         "1",
+         "2",
+         "4",
+         "8",
+         "16",
+         "32",
+         "64",
+         "128"
+        ],
+        "hl": [
+         1,
+         3,
+         4,
+         5,
+         7
+        ]
+       },
+       {
+        "name": "5ᵏ mod 19",
+        "cells": [
+         "5",
+         "6",
+         "17",
+         "4",
+         "16",
+         "9",
+         "5",
+         "6"
+        ],
+        "hl": [
+         1,
+         3,
+         4,
+         5,
+         7
+        ]
+       }
+      ],
+      "caption": "Each entry is the square of the one before, mod 19; the highlighted columns are the 1-bits of 186."
+     }
+    },
+    {
+     "type": "p",
+     "text": "(b) Square and reduce: 5² = 25 ≡ 6, 6² = 36 ≡ 17, 17² = 289 ≡ 4, 4² = 16, 16² = 256 ≡ 9, 9² = 81 ≡ 5, 5² ≡ 6. So 5¹²⁸ ≡ 6."
+    },
+    {
+     "type": "p",
+     "text": "(c), (d) 5¹⁸⁶ ≡ 6·9·16·4·6. Multiply step by step mod 19: 6·9 = 54 ≡ 16; 16·16 = 256 ≡ 9; 9·4 = 36 ≡ 17; 17·6 = 102 ≡ 7. Check with Fermat (4.4): 5¹⁸ ≡ 1 (mod 19) and 186 = 10·18 + 6, so 5¹⁸⁶ ≡ 5⁶ = 5⁴·5² ≡ 17·6 ≡ 7 ✓."
+    }
+   ]
   }
  ],
  "keyFacts": [
@@ -1220,6 +1473,40 @@
     "Since a ≡ b (mod m), a = b·m for some integer.",
     "Since a ≡ b and c ≡ d, dividing gives a/c ≡ b/d (mod m)."
    ]
+  },
+  {
+   "title": "Cancel a common factor in a divisibility",
+   "goal": "Prove that if a, b, c are integers with a ≠ 0, c ≠ 0 and ac | bc (ac divides bc), then a | b. Put the lines of the proof in order.",
+   "lines": [
+    "Suppose ac | bc, where a ≠ 0 and c ≠ 0.",
+    "By the definition of divides, bc = (ac)k for some integer k.",
+    "Move everything to one side and factor out c: c(b − ak) = 0.",
+    "A product of integers is 0 only if one factor is 0, and c ≠ 0, so b − ak = 0.",
+    "So b = ak with k an integer, which means a | b."
+   ],
+   "distractors": [
+    "By the definition of divides, bc = (ac)k for every integer k.",
+    "Since c ≠ 0, the other factor k must be 0.",
+    "So a | b, because ac | bc always splits into a | b and c | c."
+   ],
+   "why": "Unpack ac | bc as bc = ack for one integer k, factor out c, and cancel c, which is allowed because c ≠ 0 (a product of integers is 0 only when a factor is 0). The definition says “some integer k”, not “every”; the factor that must be 0 is b − ak, not k; and “splitting” a divisibility is not a rule."
+  },
+  {
+   "title": "Sums of three squares mod 8",
+   "goal": "Prove that there are no integers x, y, z, w with x² + y² + z² = 8w + 7. Put the lines of the proof in order.",
+   "lines": [
+    "Suppose, for contradiction, that x² + y² + z² = 8w + 7 for some integers x, y, z, w.",
+    "Each of x², y², z² is ≡ 0, 1 or 4 (mod 8), because the squares of 0, 1, …, 7 are ≡ 0, 1, 4, 1, 0, 1, 4, 1 (mod 8).",
+    "So x² + y² + z² is congruent mod 8 to a sum of three numbers from {0, 1, 4}.",
+    "Such sums are 0, 1, 2, 3, 4, 5, 6, 8, 9 or 12, which are ≡ 0, 1, 2, 3, 4, 5, 6, 0, 1 or 4 (mod 8): never 7.",
+    "That contradicts x² + y² + z² = 8w + 7 ≡ 7 (mod 8), so no such integers exist."
+   ],
+   "distractors": [
+    "Each of x², y², z² is ≡ 0 or 1 (mod 8).",
+    "Trying x, y, z = 0, 1, 2 gives no solution, so there is none.",
+    "Since 7 is prime, x² + y² + z² can never equal 8w + 7."
+   ],
+   "why": "Work mod 8: every square is ≡ 0, 1 or 4, so a sum of three squares is never ≡ 7, while 8w + 7 is. “0 or 1 (mod 8)” is false (2² = 4), a few trials prove nothing, and 7 being prime plays no role."
   }
  ]
 }

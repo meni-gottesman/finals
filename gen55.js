@@ -566,9 +566,9 @@ G['55-C']=[
    if(t===1){const k=r.int(5,400);let d=0;while((d+1)*(d+2)/2<=k)d++;const b=k-d*(d+1)/2,a=d-b;
      return Q(`<p>The Cantor pairing π(a, b) = (a + b)(a + b + 1)/2 + b is a bijection ℕ × ℕ → ℕ. Find (a, b) with π(a, b) = ${k}. Enter a, b.</p>`,'list',[a,b],{hint:'Find the diagonal d = a + b: the largest d with d(d+1)/2 ≤ k; then b = k − d(d+1)/2.',
        solution:`<p>d(d+1)/2 ≤ ${k} < (d+1)(d+2)/2 gives d = ${d}; b = ${k} − ${d*(d+1)/2} = ${b}, a = d − b = ${a}. Answer <b>${a}, ${b}</b>.</p>`,meta:{t,k}});}
-   const k=r.int(0,500);const z=k%2===0?k/2:-(k+1)/2;
-   return Q(`<p>g : ℤ → ℕ, g(z) = 2z for z ≥ 0 and g(z) = −2z − 1 for z < 0, is a bijection (showing ℤ is countable). Find g<sup>−1</sup>(${k}).</p>`,'num',z,{hint:'Even outputs come from nonnegative z, odd outputs from negative z.',
-     solution:`<p>${k} is ${k%2?'odd':'even'}: ${k%2?`−2z − 1 = ${k} ⇒ z = ${z}`:`2z = ${k} ⇒ z = ${z}`}. Answer <b>${z}</b>.</p>`,meta:{t,k}});}),
+   const k=r.int(1,500);const z=k%2===0?k/2:-(k-1)/2;
+   return Q(`<p>g : ℤ → ℤ<sup>+</sup> (the positive integers), g(z) = 2z for z > 0 and g(z) = −2z + 1 for z ≤ 0, is a bijection (so ℤ is countable). Find g<sup>−1</sup>(${k}).</p>`,'num',z,{hint:'Even outputs come from positive z, odd outputs from z ≤ 0.',
+     solution:`<p>${k} is ${k%2?'odd':'even'}: ${k%2?`−2z + 1 = ${k} ⇒ z = ${z}`:`2z = ${k} ⇒ z = ${z}`}. Answer <b>${z}</b>.</p>`,meta:{t,k}});}),
 ];
 
 // =========================================================

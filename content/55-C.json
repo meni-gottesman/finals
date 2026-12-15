@@ -2344,6 +2344,436 @@
      "text": "<b>Tests:</b> element-chasing with images, where “y ∈ f(S)” only gives you <i>some</i> preimage. <b>Common mistake:</b> assuming the preimage you picked is the only one; that is exactly what injectivity provides."
     }
    ]
+  },
+  {
+   "title": "Elements and subsets",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Let C = {2, {3}, {2, 3}, {∅}}. Decide whether each statement is true or false. (∈ means “is an element of”, ⊆ means “is a subset of”, and ∅ is the empty set.)"
+    }
+   ],
+   "answer": "F, T, F, T, F",
+   "solution": [
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "tree",
+      "root": {
+       "k": "C",
+       "c": [
+        {
+         "k": "2",
+         "hl": true
+        },
+        {
+         "k": "{3}",
+         "hl": true,
+         "c": [
+          {
+           "k": "3"
+          }
+         ]
+        },
+        {
+         "k": "{2, 3}",
+         "hl": true,
+         "c": [
+          {
+           "k": "2"
+          },
+          {
+           "k": "3"
+          }
+         ]
+        },
+        {
+         "k": "{∅}",
+         "hl": true,
+         "c": [
+          {
+           "k": "∅"
+          }
+         ]
+        }
+       ]
+      },
+      "caption": "The 4 elements of C are the highlighted boxes directly under C; 3 and ∅ sit one level lower, inside elements."
+     }
+    },
+    {
+     "type": "p",
+     "text": "(a) False: 3 is only inside the elements {3} and {2, 3}. (b) True: {3} is the second element. (c) False: {2, 3} ⊆ C needs 3 ∈ C. ({2, 3} is an element of C, not a subset.) (d) True: 2 ∈ C and {3} ∈ C. (e) False: ∅ is only inside the element {∅}. (∅ ⊆ C is true, as for every set.)"
+    }
+   ]
+  },
+  {
+   "title": "Power set",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Let B = {1, {1}}, and let 𝒫(B) be its power set, the set of all subsets of B."
+    }
+   ],
+   "answer": "(a) 4 (b) T (c) F (d) T (e) F",
+   "solution": [
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "array",
+      "idx": false,
+      "rows": [
+       {
+        "name": "size 0",
+        "cells": [
+         "∅"
+        ]
+       },
+       {
+        "name": "size 1",
+        "cells": [
+         "{1}",
+         "{{1}}"
+        ]
+       },
+       {
+        "name": "size 2",
+        "cells": [
+         "{1, {1}}"
+        ]
+       }
+      ],
+      "caption": "𝒫(B) listed by size: 1 + 2 + 1 = 4 = 2² subsets of B = {1, {1}}."
+     }
+    },
+    {
+     "type": "p",
+     "text": "(a) B has 2 elements, 1 and {1}, so 𝒫(B) has 2² = 4. (b) True: every set is a subset of itself, so B ∈ 𝒫(B). (c) False: the element 1 of B is a number, not a subset of B, so 1 ∉ 𝒫(B). (d) True: the only element of {{1}} is {1}, and {1} ∈ 𝒫(B) because {1} ⊆ B. (e) False: 𝒫(∅) = {∅} has one element, while ∅ has none."
+    }
+   ]
+  },
+  {
+   "title": "True/false: sets",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Decide whether each statement is true for all sets A, B and C."
+    }
+   ],
+   "answer": "T, F, T, F, F",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) True: A ∈ 𝒫(A) ⊆ 𝒫(B), so A ∈ 𝒫(B), that is, A ⊆ B."
+    },
+    {
+     "type": "p",
+     "text": "(b) False: A = B = {1} gives ∅ on the left and {1} on the right. The left side holds the elements in exactly one of A and B: it is (A ∪ B) − (A ∩ B)."
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "venn",
+      "sets": [
+       "A",
+       "B"
+      ],
+      "shade": [
+       "A",
+       "B"
+      ],
+      "caption": "(A − B) ∪ (B − A) is the shaded part; the overlap A ∩ B is left out, so it is smaller than A ∪ B whenever A and B share an element."
+     }
+    },
+    {
+     "type": "p",
+     "text": "(c) True: if a ∈ A and b ∈ B, then (a, b) ∈ A × B; so A × B = ∅ forces A or B to have no elements. (d) False: A = {1}, B = {2}: (1, 1) is in (A ∪ B) × (A ∪ B), but in neither A × B nor B × A. (e) False: A = B = ∅ and C = {1} give {1} on the left and ∅ on the right."
+    }
+   ]
+  },
+  {
+   "title": "What a composition inherits",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Let f : A → B and g : B → C be functions, and let g ∘ f : A → C be their composition, (g ∘ f)(a) = g(f(a))."
+    }
+   ],
+   "answer": "(a) true (b) false (c) the first choice (d) 12",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) True. Injective: if f(a₁) = f(a₂), then g(f(a₁)) = g(f(a₂)), so a₁ = a₂ because g ∘ f is injective. Onto: each c ∈ C equals g(f(a)) for some a ∈ A, so c = g(b) with b = f(a)."
+    },
+    {
+     "type": "p",
+     "text": "(b), (c) False. In the first choice f is injective (it has one input) and g is onto (it hits 1 and 2), but g ∘ f hits only g(f(1)) = 1, so it is not onto. In the second choice g ∘ f is a bijection; in the third, f is not injective; in the fourth, g is not onto."
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "graph",
+      "directed": true,
+      "nodes": [
+       {
+        "id": "a1",
+        "x": 0,
+        "y": 0,
+        "label": "1"
+       },
+       {
+        "id": "b1",
+        "x": 2,
+        "y": 0,
+        "label": "1"
+       },
+       {
+        "id": "b2",
+        "x": 2,
+        "y": 1,
+        "label": "2"
+       },
+       {
+        "id": "c1",
+        "x": 4,
+        "y": 0,
+        "label": "1"
+       },
+       {
+        "id": "c2",
+        "x": 4,
+        "y": 1,
+        "label": "2"
+       }
+      ],
+      "edges": [
+       {
+        "from": "a1",
+        "to": "b1"
+       },
+       {
+        "from": "b1",
+        "to": "c1",
+        "color": "blue"
+       },
+       {
+        "from": "b2",
+        "to": "c2",
+        "color": "blue"
+       }
+      ],
+      "caption": "A, B, C from left to right, first choice: f (black) is injective and g (blue) is onto, but g ∘ f reaches only 1 in C."
+     }
+    },
+    {
+     "type": "p",
+     "text": "(d) (g ∘ f)(a) = g(a), so g ∘ f is onto exactly when g(1), g(2), g(3) are not all equal: 2³ − 2 = 6 ways. g(4) can be 1 or 2. Total 6 · 2 = 12."
+    }
+   ]
+  },
+  {
+   "title": "Injective, onto, both or neither",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "For each function, decide whether it is injective (one-to-one), onto (surjective), both, or neither. [0, ∞) is the set of real numbers ≥ 0."
+    }
+   ],
+   "answer": "(a) injective, not onto (b) onto, not injective (c) both (d) neither (e) 1 (f) A = ℕ, f(0) = 0 and f(n) = n − 1 for n ≥ 1",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) 2a + 3 = 2b + 3 gives a = b: injective. 2n + 3 is always odd, so 0 is missed: not onto."
+    },
+    {
+     "type": "p",
+     "text": "(b) Each y ≥ 0 is hit by x = 3 + y: onto. g(2) = g(4) = 1: not injective."
+    },
+    {
+     "type": "p",
+     "text": "(c) For 0 ≤ a &lt; b, h(b) − h(a) = (b − a)(a + b + 2) > 0, so h is strictly increasing, hence injective. y = x² + 2x gives x = −1 + √(y + 1), which is ≥ 0 when y ≥ 0: onto. Both."
+    },
+    {
+     "type": "p",
+     "text": "(d), (e) k(x) = (x − 3)² + 1, so the range is [1, ∞) and m = 1. 0 is missed, so k is not onto; k(2) = k(4) = 2, so k is not injective. Neither."
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "fplot",
+      "x": [
+       -0.5,
+       6.5
+      ],
+      "y": [
+       -1,
+       10
+      ],
+      "fns": [
+       {
+        "f": "x^2-6*x+10",
+        "color": "blue"
+       },
+       {
+        "f": "2",
+        "color": "gray",
+        "dash": true
+       }
+      ],
+      "pts": [
+       {
+        "at": [
+         2,
+         2
+        ]
+       },
+       {
+        "at": [
+         4,
+         2
+        ]
+       },
+       {
+        "at": [
+         3,
+         1
+        ]
+       }
+      ],
+      "caption": "The dashed line y = 2 meets the graph at x = 2 and x = 4 (not injective), and the lowest point is (3, 1), so nothing below 1 is hit."
+     }
+    },
+    {
+     "type": "p",
+     "text": "(f) On ℕ = {0, 1, 2, …}, the first function hits every m (m = f(m + 1)) and sends both 0 and 1 to 0: onto, not injective. n − 1 on ℤ and 4 − n on {1, 2, 3} are bijections. n² on ℤ is neither: (−1)² = 1², and no integer squares to 2. On a finite set, injective and onto go together, so an example must use an infinite set."
+    }
+   ]
+  },
+  {
+   "title": "True/false: functions",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Decide whether each statement is true or false. In (b) and (c), f : A → B and g : B → C are functions and g ∘ f is their composition, (g ∘ f)(a) = g(f(a))."
+    }
+   ],
+   "answer": "T, T, F, F, F",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) True: if a &lt; b, then f(a) &lt; f(b), so g(f(a)) &lt; g(f(b))."
+    },
+    {
+     "type": "p",
+     "text": "(b) True: let g(b₁) = g(b₂). f is onto, so b₁ = f(a₁) and b₂ = f(a₂) for some a₁, a₂ ∈ A. Then (g ∘ f)(a₁) = (g ∘ f)(a₂), so a₁ = a₂ because g ∘ f is injective, and b₁ = f(a₁) = f(a₂) = b₂."
+    },
+    {
+     "type": "p",
+     "text": "(c) False: A = {1, 2}, B = C = {1}, f(1) = f(2) = 1 and g(1) = 1. f is onto and g is injective, but (g ∘ f)(1) = (g ∘ f)(2)."
+    },
+    {
+     "type": "p",
+     "text": "(d) False: f(0) = 0 and f(−1) = 1 − 1 = 0. (e) False: 3 inputs give at most 3 outputs, so one of the 4 elements is missed."
+    }
+   ]
+  },
+  {
+   "title": "Exact definitions: functions and cardinality",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Let f : A → B and g : B → C be functions. For each term, choose its exact definition."
+    }
+   ],
+   "answer": "(a) if f(a₁) = f(a₂), then a₁ = a₂ (b) every b ∈ B has some a with f(a) = b (c) injective and surjective (d) f⁻¹(b) = a exactly when f(a) = b (e) (g ∘ f)(a) = g(f(a)) (f) there is a bijection",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) Equal outputs force equal inputs. The second choice holds for every function, the third is onto, and the fourth is the contrapositive of the second, so it holds for every function too."
+    },
+    {
+     "type": "p",
+     "text": "(b) Every b is hit. The first choice holds for every function, the third says f is constant, and the fourth (“exactly one”) is bijective."
+    },
+    {
+     "type": "p",
+     "text": "(c) Both properties at once. (d) f⁻¹ sends each b back to the unique a with f(a) = b; it is not 1/f. (e) Apply f first, then g. (f) A bijection pairs the elements perfectly; one injection gives only |A| ≤ |B|, and “A ⊆ B and B ⊆ A” means A = B."
+    }
+   ]
+  },
+  {
+   "title": "Two copies of ℤ",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Let f : ℤ × {0, 1} → ℤ be f(n, i) = 2n + i. Here ℤ × {0, 1} is the set of pairs (n, i) with n an integer and i equal to 0 or 1. Show that f is a bijection, so ℤ × {0, 1} and ℤ have the same cardinality."
+    }
+   ],
+   "answer": "(a) −5 (b) (−4, 1) (c) remainders on division by 2 (d) false",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) f(−3, 1) = −6 + 1 = −5. (b) −7 is odd, so i = 1, and 2n = −8 gives n = −4. (−3, −1) is not in ℤ × {0, 1} at all, since i must be 0 or 1."
+    },
+    {
+     "type": "p",
+     "text": "(c) Injective: 2n + i leaves remainder i on division by 2 (i is 0 or 1), so 2n + i = 2n′ + i′ forces i = i′, and then 2n = 2n′ gives n = n′. “Subtract 2n” would need n = n′, which is not known yet, and “equal outputs, so equal inputs” assumes that f is injective. Onto: an even m is f(m/2, 0), and an odd m is f((m − 1)/2, 1). So f is a bijection."
+    },
+    {
+     "type": "p",
+     "text": "(d) False: g(1, 0) = g(0, 1) = 1, so g is not injective."
+    }
+   ]
+  },
+  {
+   "title": "True/false: cardinality",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Decide whether each statement is true or false."
+    }
+   ],
+   "answer": "T, F, T, F, T",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) True: group the triples (a, b, c) by |a| + b + |c| = 0, 1, 2, …; each group is finite, so the list gives every triple a finite position. (b) False: every interval of reals with more than one point is uncountable; x ↦ 100x is a bijection onto (0, 1). (c) True: list the strings by length: the empty string, then a, b, then aa, ab, ba, bb, and so on. There are 2ⁿ strings of length n, finitely many, so every string gets a finite position. (d) False: n ↦ n injects ℕ into ℝ, but |ℕ| &lt; |ℝ|; one injection gives only |A| ≤ |B|. (e) True: if B were countable, its subset A would be countable too."
+    }
+   ]
+  },
+  {
+   "title": "Cantor’s set for functions on ℕ",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "ℕ = {0, 1, 2, …}. For a function F : ℕ → 𝒫(ℕ), Cantor’s set is D = {n ∈ ℕ | n ∉ F(n)}, the numbers that are not in their own set."
+    }
+   ],
+   "answer": "(a) ∅ (b) {1, 2, 3, …} (c) 2 (d) D and F(m) differ at m",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) n ≥ n, so n ∈ F(n) for every n, and D = ∅. (b) n ∈ {2n} only when n = 2n, that is, n = 0. So 0 ∉ D, and every n ≥ 1 is in D: D = {1, 2, 3, …}."
+    },
+    {
+     "type": "p",
+     "text": "(c) n ∈ F(n) exactly when n² ≤ n, that is, n = 0 or n = 1. So D = {2, 3, 4, …}, and the 2 numbers 0 and 1 are not in D."
+    },
+    {
+     "type": "p",
+     "text": "(d) By the definition of D, m ∈ D exactly when m ∉ F(m). So one of D and F(m) contains m and the other does not, and D ≠ F(m). In (a), D = ∅ is finite while every F(m) is infinite, so the second reason fails; and D is not always empty, as (b) shows."
+    }
+   ]
   }
  ],
  "keyFacts": [
@@ -2445,6 +2875,78 @@
     "D is a new set, so add it to the front of the list; the new list still misses nothing.",
     "Suppose, for contradiction, that 𝒫(ℕ) is finite."
    ]
+  },
+  {
+   "title": "A product identity by double inclusion",
+   "goal": "Prove that (A − B) × C = (A × C) − (B × C) for all sets A, B and C. Put the lines of the proof in order.",
+   "lines": [
+    "First, (A − B) × C ⊆ (A × C) − (B × C). Let (x, y) ∈ (A − B) × C.",
+    "Then x ∈ A, x ∉ B and y ∈ C.",
+    "So (x, y) ∈ A × C, and (x, y) ∉ B × C because x ∉ B. Hence (x, y) ∈ (A × C) − (B × C).",
+    "Next, (A × C) − (B × C) ⊆ (A − B) × C. Let (x, y) ∈ (A × C) − (B × C).",
+    "Then x ∈ A and y ∈ C, and (x, y) ∉ B × C.",
+    "Since y ∈ C, the pair can fail to be in B × C only because x ∉ B. So x ∈ A − B, and (x, y) ∈ (A − B) × C.",
+    "Both inclusions hold, so the two sets are equal. □"
+   ],
+   "distractors": [
+    "Then x ∉ B and y ∉ C.",
+    "Take A = {1}, B = ∅ and C = {2}: both sides equal {(1, 2)}, so the identity holds.",
+    "Let x ∈ (A − B) × C. Then x ∈ A − B and x ∈ C."
+   ],
+   "why": "Elements of a product are pairs (x, y), so chase a pair through each side, in both directions (double inclusion). (x, y) ∉ B × C means x ∉ B or y ∉ C, not “and”; since y ∈ C, it must be x ∉ B. One example proves nothing."
+  },
+  {
+   "title": "A bijection from ℝ − {2} to ℝ − {3}",
+   "goal": "Let f : ℝ − {2} → ℝ − {3} be f(x) = (3x + 1)/(x − 2), where ℝ − {2} is the set of all real numbers except 2. Prove that f is a bijection. Put the lines of the proof in order.",
+   "lines": [
+    "First, f never takes the value 3: (3x + 1)/(x − 2) = 3 would need 3x + 1 = 3x − 6, which is impossible. So f does map into ℝ − {3}.",
+    "Injective: suppose f(a) = f(b) with a, b ≠ 2. Cross-multiplying gives (3a + 1)(b − 2) = (3b + 1)(a − 2).",
+    "Expanding gives 3ab − 6a + b − 2 = 3ab − 6b + a − 2, so 7b = 7a and a = b.",
+    "Next, onto: let y ≠ 3 and solve y = (3x + 1)/(x − 2) for x: yx − 2y = 3x + 1, so x = (2y + 1)/(y − 3), which is defined because y ≠ 3.",
+    "This x is not 2, since (2y + 1)/(y − 3) = 2 would need 2y + 1 = 2y − 6. So x is in the domain, and f(x) = y.",
+    "f is injective and onto, so f is a bijection, with f⁻¹(y) = (2y + 1)/(y − 3). □"
+   ],
+   "distractors": [
+    "Injective: suppose a = b. Then f(a) = f(b), since f is a function.",
+    "Onto: f(0) = −1/2 and f(3) = 10, so f takes many different values.",
+    "Onto: every x ≠ 2 has an output f(x), so f is onto."
+   ],
+   "why": "Injective goes from f(a) = f(b) to a = b; the reverse holds for every function. Onto needs, for each y in the codomain, an input that maps to y, found by solving for x and checking that it is allowed. Sample values, or every input having an output, prove nothing about onto."
+  },
+  {
+   "title": "The product of two countable sets",
+   "goal": "Let A and B be infinite countable sets. Prove that A × B is countable. Put the lines of the proof in order.",
+   "lines": [
+    "List A as a₀, a₁, a₂, … and B as b₀, b₁, b₂, …, so every element has a finite position.",
+    "Put the pair (a<sub>i</sub>, b<sub>j</sub>) in group i + j.",
+    "Group s holds the s + 1 pairs (a₀, b<sub>s</sub>), (a₁, b<sub>s−1</sub>), …, (a<sub>s</sub>, b₀), so every group is finite.",
+    "List group 0, then group 1, then group 2, and so on.",
+    "The pair (a<sub>i</sub>, b<sub>j</sub>) appears in group i + j, after the finitely many pairs of the earlier groups, so it has a finite position.",
+    "Every element of A × B appears in this list, so A × B is countable. □"
+   ],
+   "distractors": [
+    "List all pairs with first entry a₀, then all pairs with first entry a₁, and so on.",
+    "Group s holds infinitely many pairs, but each of them is still listed.",
+    "Since every group is finite, A × B is finite."
+   ],
+   "why": "A listing works only if every element gets a finite position, so sort the pairs into finite groups, here by i + j (the diagonals). Listing all pairs with first entry a₀ never ends, so (a₁, b₀) would never be reached."
+  },
+  {
+   "title": "Infinite subsets of ℕ",
+   "goal": "Prove that the set I of all infinite subsets of ℕ is uncountable. Put the lines of the proof in order.",
+   "lines": [
+    "Suppose, for a contradiction, that I is countable.",
+    "Let F be the set of finite subsets of ℕ. F is countable: list ∅ first, then the finite subsets by their largest element; only finitely many subsets have a given largest element.",
+    "Every subset of ℕ is finite or infinite, so 𝒫(ℕ) = I ∪ F.",
+    "A union of two countable sets is countable, so 𝒫(ℕ) would be countable.",
+    "But 𝒫(ℕ) is uncountable by Cantor's theorem. This contradiction shows that I is uncountable. □"
+   ],
+   "distractors": [
+    "Every subset of ℕ is finite or infinite, so 𝒫(ℕ) = I ∩ F.",
+    "I ⊆ 𝒫(ℕ) and 𝒫(ℕ) is uncountable, so I is uncountable.",
+    "F is infinite, so F is uncountable."
+   ],
+   "why": "Split the known uncountable set 𝒫(ℕ) into I and the countable set F of finite subsets. If I were countable too, their union 𝒫(ℕ) would be countable. Being a subset of an uncountable set proves nothing (ℕ ⊆ ℝ), and infinite does not mean uncountable."
   }
  ]
 }

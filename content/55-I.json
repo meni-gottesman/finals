@@ -1706,6 +1706,141 @@
      "text": "<b>Tests:</b> applying pigeonhole to partial sums rather than to the entries. <b>Common mistake:</b> forgetting S<sub>0</sub> = 0. Without it there are only n prefix sums, which may all differ."
     }
    ]
+  },
+  {
+   "title": "True or false: counting rules and functions",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Decide whether each statement is true or false."
+    }
+   ],
+   "answer": "(a) false; (b) true; (c) true; (d) false; (e) false",
+   "solution": [
+    {
+     "type": "list",
+     "items": [
+      "(a) False. Each of the 6 inputs picks one of the 4 outputs: 4⁶ = 4096. 6⁴ = 1296 counts the functions from the 4-element set to the 6-element set.",
+      "(b) True. A one-to-one function needs m different outputs, but there are only n, fewer than m. (The product n(n − 1)⋯(n − m + 1) contains the factor 0.)",
+      "(c) True. There are 2ⁿ functions to {0, 1}. The only ones that are not onto are the 2 constant functions, all 0 and all 1.",
+      "(d) False. Multiples of 4: 25; of 6: 16; of both = multiples of lcm(4, 6) = 12: ⌊100/12⌋ = 8, not 4 (⌊100/24⌋ = 4 uses 4·6 = 24 instead of the lcm). So 25 + 16 − 8 = 33.",
+      "(e) False. The division rule needs <i>exactly</i> d ways for every outcome. With “at least d”, n/d is only an upper bound."
+     ]
+    }
+   ]
+  },
+  {
+   "title": "True or false: the pigeonhole principle",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Decide whether each statement is true or false."
+    }
+   ],
+   "answer": "(a) false; (b) true; (c) false; (d) false; (e) true",
+   "solution": [
+    {
+     "type": "list",
+     "items": [
+      "(a) False. One object per box is possible. The pigeonhole principle needs k + 1 or more objects.",
+      "(b) True. ⌈25/4⌉ = 7: if every box had at most 6, the 4 boxes would hold at most 24.",
+      "(c) False. The principle says some box, not every box: all 25 objects could be in one box.",
+      "(d) False. Numbers that differ by 5 sit next to each other in one of the chains 1–6–11, 2–7–12, 3–8–13, 4–9–14, 5–10–15. The 6 numbers 1, 11, 2, 3, 4, 5 have no two differing by 5 (1 and 11 differ by 10). Even 10 numbers can avoid it: 1, …, 5 and 11, …, 15.",
+      "(e) True. 10 inputs and only 9 possible outputs: by the pigeonhole principle two inputs have the same output."
+     ]
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "array",
+      "idx": false,
+      "rows": [
+       {
+        "name": "chain 1",
+        "cells": [
+         "1",
+         "6",
+         "11"
+        ],
+        "hl": [
+         0,
+         2
+        ]
+       },
+       {
+        "name": "chain 2",
+        "cells": [
+         "2",
+         "7",
+         "12"
+        ],
+        "hl": [
+         0
+        ]
+       },
+       {
+        "name": "chain 3",
+        "cells": [
+         "3",
+         "8",
+         "13"
+        ],
+        "hl": [
+         0
+        ]
+       },
+       {
+        "name": "chain 4",
+        "cells": [
+         "4",
+         "9",
+         "14"
+        ],
+        "hl": [
+         0
+        ]
+       },
+       {
+        "name": "chain 5",
+        "cells": [
+         "5",
+         "10",
+         "15"
+        ],
+        "hl": [
+         0
+        ]
+       }
+      ],
+      "caption": "The 5 chains of numbers 5 apart: the 6 highlighted numbers include no two neighbours in a chain."
+     }
+    }
+   ]
+  },
+  {
+   "title": "True or false: permutations and combinations",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Decide whether each statement is true or false."
+    }
+   ],
+   "answer": "(a) true; (b) false; (c) false; (d) true; (e) false",
+   "solution": [
+    {
+     "type": "list",
+     "items": [
+      "(a) True. P(n, n) = n!/0! = n! and P(n, n − 1) = n!/1! = n!: once n − 1 places are filled, the last element is forced.",
+      "(b) False. C(12, 3) = 12·11·10/3! = 220. 1320 = 12·11·10 is P(12, 3).",
+      "(c) False. An r-combination is an <i>unordered</i> selection of r elements (a subset); the ordered one is an r-permutation.",
+      "(d) True. 1 is in; choose the other 3 elements from the 9 numbers 2, …, 10: C(9, 3) = 84.",
+      "(e) False. “Pick an ace, then any 5 others” builds a hand with two aces twice. Right count: all minus no ace, C(52, 6) − C(48, 6) = 8,087,008, while 4·C(51, 5) = 9,396,240."
+     ]
+    }
+   ]
   }
  ],
  "keyFacts": [
@@ -1766,6 +1901,24 @@
     "Since ⌈N/k⌉ ≤ N/k, this gives k(⌈N/k⌉ − 1) ≤ N − k.",
     "So exactly N/k objects are in each box."
    ]
+  },
+  {
+   "title": "Sum or difference divisible by 10",
+   "goal": "Prove that among any 7 integers there are two whose sum or whose difference is divisible by 10. Put the lines of the proof in order.",
+   "lines": [
+    "Sort the integers into 6 boxes by their remainder when divided by 10: {0}, {5}, {1, 9}, {2, 8}, {3, 7}, {4, 6}.",
+    "There are 7 integers and only 6 boxes, so by the pigeonhole principle two of them, a and b, are in the same box.",
+    "If a and b have the same remainder, then 10 divides a − b.",
+    "Otherwise their remainders are r and 10 − r for some r in {1, 2, 3, 4}, so a + b has the same remainder as r + (10 − r) = 10, which is 0.",
+    "So 10 divides a + b.",
+    "In both cases two of the integers have a sum or a difference divisible by 10. □"
+   ],
+   "distractors": [
+    "Sort the integers into 10 boxes, one for each remainder 0, 1, …, 9.",
+    "There are 7 integers and 6 boxes, so every box contains at least one of them.",
+    "If a and b are in the same box, then 10 divides a + b."
+   ],
+   "why": "Pair each remainder r with 10 − r: the 6 boxes {0}, {5}, {1, 9}, {2, 8}, {3, 7}, {4, 6}. Seven integers in 6 boxes put two in one box: equal remainders give a difference divisible by 10, remainders r and 10 − r give a sum divisible by 10. Ten boxes would be too many for 7 integers, the principle never says every box is used, and two numbers with the same remainder 3 have a sum with remainder 6."
   }
  ]
 }

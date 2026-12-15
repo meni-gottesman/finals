@@ -2659,6 +2659,120 @@
      "text": "Tests: handshaking as a divisibility constraint, then a construction to show the condition is achievable."
     }
    ]
+  },
+  {
+   "title": "True/false: graphs and matchings",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "G is a finite simple graph. When G is bipartite, (V₁, V₂) is a bipartition: every edge joins a vertex of V₁ to a vertex of V₂. N(A) is the set of vertices adjacent to at least one vertex of A, and |A| is the number of elements of A. Decide each statement."
+    }
+   ],
+   "answer": "(a) F, (b) T, (c) T, (d) T, (e) F",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) False: take V₁ = {a, b, c}, V₂ = {1, 2} and all six edges. Every vertex of V₁ has degree 2, but A = V₁ has N(A) = {1, 2}, so |N(A)| = 2 &lt; 3 = |A|, and Hall’s condition fails. (Kőnig’s theorem needs every vertex, on both sides, to have the same degree; here 1 and 2 have degree 3.)"
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "graph",
+      "directed": false,
+      "nodes": [
+       {
+        "id": "a",
+        "x": 1,
+        "y": 0,
+        "hl": true
+       },
+       {
+        "id": "b",
+        "x": 1,
+        "y": 1,
+        "hl": true
+       },
+       {
+        "id": "c",
+        "x": 1,
+        "y": 2,
+        "hl": true
+       },
+       {
+        "id": "1",
+        "x": 0,
+        "y": 1
+       },
+       {
+        "id": "2",
+        "x": 2,
+        "y": 1
+       }
+      ],
+      "edges": [
+       {
+        "from": "a",
+        "to": "1"
+       },
+       {
+        "from": "a",
+        "to": "2"
+       },
+       {
+        "from": "b",
+        "to": "1"
+       },
+       {
+        "from": "b",
+        "to": "2"
+       },
+       {
+        "from": "c",
+        "to": "1"
+       },
+       {
+        "from": "c",
+        "to": "2"
+       }
+      ],
+      "caption": "V₁ = {a, b, c} (highlighted) in the middle and V₂ = {1, 2} on the two sides, all six edges: every vertex of V₁ has degree 2, yet three vertices share only two possible partners."
+     }
+    },
+    {
+     "type": "p",
+     "text": "(b) True: a triangle is a cycle of odd length 3, and a bipartite graph has no odd cycle (two of the three vertices would have to lie on the same side)."
+    },
+    {
+     "type": "p",
+     "text": "(c) True: every graph has an even number of vertices of odd degree. If all n vertices had odd degree, n would be even; n is odd, so some degree is even."
+    },
+    {
+     "type": "p",
+     "text": "(d) True: a complete matching gives each vertex of V₁ its own partner in V₂, a one-to-one map from V₁ into V₂."
+    },
+    {
+     "type": "p",
+     "text": "(e) False: the graph from (a). Every A with 1 or 2 elements has N(A) = {1, 2}, so |N(A)| = 2 ≥ |A|, but A = V₁ fails. Hall’s condition must hold for every A ⊆ V₁."
+    }
+   ]
+  },
+  {
+   "title": "Definitions: neighbourhoods and Hall’s theorem",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "G = (V, E) is a simple graph. In (c), G is bipartite with bipartition (V₁, V₂). Which of these is the exact statement? Pick one choice in each part."
+    }
+   ],
+   "answer": "(a) N(v) = {u ∈ V : {u, v} ∈ E}; (b) all vertices adjacent to at least one vertex of A; (c) |N(A)| ≥ |A| for every A ⊆ V₁.",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) N(v) is the set of neighbours of v: vertices (not edges) joined to v by an edge. (b) N(A) is the union of the sets N(u) for u ∈ A; it may contain vertices of A itself. (c) Hall’s condition is for every subset A of V₁, the side being matched, with ≥. “For some A” is too weak; “>” is too strong (one vertex with one neighbour has a matching); |V₁| ≤ |V₂| is necessary but not enough."
+    }
+   ]
   }
  ],
  "keyFacts": [
@@ -2806,6 +2920,23 @@
     "Since every vertex has degree k ≥ 1, every vertex has a neighbour, so a complete matching exists.",
     "Dividing by k gives |A| ≤ |N(A)|, which works even when k = 0."
    ]
+  },
+  {
+   "title": "A degree condition mod 4",
+   "goal": "Let G be a simple graph with n vertices in which every vertex has degree (n + 1)/2. Prove that n ≡ 3 (mod 4). Put the lines of the proof in order.",
+   "lines": [
+    "Every vertex has degree d = (n + 1)/2, and d is an integer, so n + 1 is even and n is odd.",
+    "By the handshaking theorem, the n degrees add up to 2|E|: n·(n + 1)/2 = 2|E|.",
+    "Multiplying by 2 gives n(n + 1) = 4|E|, so 4 divides n(n + 1).",
+    "Since n is odd, gcd(n, 4) = 1, so 4 divides n + 1.",
+    "Hence n + 1 ≡ 0 (mod 4), that is, n ≡ 3 (mod 4)."
+   ],
+   "distractors": [
+    "By the handshaking theorem, n·(n + 1)/2 = |E|.",
+    "Since n is odd, n + 1 is odd as well.",
+    "Each degree is at most n − 1, so (n + 1)/2 ≤ n − 1 gives n ≥ 3, and therefore n ≡ 3 (mod 4)."
+   ],
+   "why": "Handshaking turns the degree condition into n(n + 1) = 4|E|. Then use that n is odd: gcd(n, 4) = 1, and if a | bc with gcd(a, b) = 1, then a | c. The bound n ≥ 3 is true but says nothing about n mod 4. (Such graphs exist, e.g. the triangle for n = 3.)"
   }
  ]
 }

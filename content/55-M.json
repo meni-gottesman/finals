@@ -1742,6 +1742,319 @@
      "text": "In (b), claiming the strings ending in 1 number 2s<sub>n−2</sub> or s<sub>n−1</sub>. Always test the recurrence on a case you can count by hand (s<sub>2</sub> = 8). If you start from s<sub>1</sub>, s<sub>2</sub> instead of s<sub>0</sub>, that’s fine too."
     }
    ]
+  },
+  {
+   "title": "The Fibonacci numbers",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Answer each part about the Fibonacci numbers f₀, f₁, f₂, … (fₙ, “f sub n”, is the n-th Fibonacci number)."
+    }
+   ],
+   "answer": "(a) f₀ = f₁ = 1 and fₙ = fₙ₋₁ + fₙ₋₂ for n ≥ 2; (b) true; (c) false; (d) false",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) Two starting values, f₀ = f₁ = 1, and the rule from n = 2 on. Starting with f₀ = 0 is the textbook’s version (every index shifts by one). The rule cannot start at n = 1: it would need f₋₁, which does not exist."
+    },
+    {
+     "type": "p",
+     "text": "(b) Add the last two each time: 1, 1, 2, 3, 5, 8, 13, 21, 34. So f₈ = 34: true."
+    },
+    {
+     "type": "p",
+     "text": "(c) n = 0: the left side is f₀ = 1, but f₁ − 1 = 0. False. The true identity is f₀ + ⋯ + fₙ = fₙ₊₂ − 1."
+    },
+    {
+     "type": "p",
+     "text": "(d) f₃ = 3 is odd and f₂ = 2 is even. False: with f₀ = f₁ = 1 the even ones are f₂, f₅, f₈, …, where n leaves remainder 2 when divided by 3."
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "array",
+      "cells": [
+       "1",
+       "1",
+       "2",
+       "3",
+       "5",
+       "8",
+       "13",
+       "21",
+       "34",
+       "55",
+       "89"
+      ],
+      "start": 0,
+      "hl": [
+       2,
+       5,
+       8
+      ],
+      "caption": "f₀ to f₁₀ with their indices; shaded = the even ones, f₂, f₅, f₈: every third one, starting at n = 2."
+     }
+    }
+   ]
+  },
+  {
+   "title": "Bit strings with no four 1s in a row",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Let bₙ (“b sub n”) be the number of bit strings of length n (strings of 0s and 1s) that do not contain four consecutive 1s. The empty string counts, so b₀ = 1. In (d) you may leave your answer as an expression."
+    }
+   ],
+   "answer": "(a) bₙ = bₙ₋₁ + bₙ₋₂ + bₙ₋₃ + bₙ₋₄; (b) 1, 2, 4, 8; (c) 401; (d) 401/512",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) Split by the last 0. A good string of length n ≥ 4 ends in 0, 01, 011 or 0111 (it cannot end in 1111). In front of that ending is any good string of length n − 1, n − 2, n − 3 or n − 4. The cases do not overlap and cover every good string, so bₙ = bₙ₋₁ + bₙ₋₂ + bₙ₋₃ + bₙ₋₄."
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "array",
+      "idx": false,
+      "rows": [
+       {
+        "name": "ends in 0",
+        "cells": [
+         "bₙ₋₁",
+         "0"
+        ],
+        "hl": [
+         1
+        ]
+       },
+       {
+        "name": "ends in 01",
+        "cells": [
+         "bₙ₋₂",
+         "0",
+         "1"
+        ],
+        "hl": [
+         1,
+         2
+        ]
+       },
+       {
+        "name": "ends in 011",
+        "cells": [
+         "bₙ₋₃",
+         "0",
+         "1",
+         "1"
+        ],
+        "hl": [
+         1,
+         2,
+         3
+        ]
+       },
+       {
+        "name": "ends in 0111",
+        "cells": [
+         "bₙ₋₄",
+         "0",
+         "1",
+         "1",
+         "1"
+        ],
+        "hl": [
+         1,
+         2,
+         3,
+         4
+        ]
+       }
+      ],
+      "caption": "Shaded = the last 0 and the 1s after it; the unshaded box is any good shorter string, counted by bₙ₋₁, bₙ₋₂, bₙ₋₃ or bₙ₋₄."
+     }
+    },
+    {
+     "type": "p",
+     "text": "(b) A string shorter than 4 cannot contain four 1s, so all 2ⁿ of them are good: b₀ = 1, b₁ = 2, b₂ = 4, b₃ = 8. A rule that reaches 4 terms back needs 4 initial conditions."
+    },
+    {
+     "type": "p",
+     "text": "(c) Add the four previous values each time: b₄ = 8 + 4 + 2 + 1 = 15, b₅ = 29, b₆ = 56, b₇ = 108, b₈ = 208, b₉ = 208 + 108 + 56 + 29 = 401."
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "array",
+      "cells": [
+       "1",
+       "2",
+       "4",
+       "8",
+       "15",
+       "29",
+       "56",
+       "108",
+       "208",
+       "401"
+      ],
+      "start": 0,
+      "hl": [
+       5,
+       6,
+       7,
+       8
+      ],
+      "caption": "b₀ to b₉ with their indices: b₉ is the sum of the four shaded values before it, 29 + 56 + 108 + 208 = 401."
+     }
+    },
+    {
+     "type": "p",
+     "text": "(d) All 2⁹ = 512 strings are equally likely, so the probability is b₉/2⁹ = 401/512 ≈ 0.78."
+    }
+   ]
+  },
+  {
+   "title": "Two different roots",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Let a₀ = 1, a₁ = 13, and aₙ = 2aₙ₋₁ + 15aₙ₋₂ for n ≥ 2. Solve this recurrence: write aₙ = α·r₁ⁿ + β·r₂ⁿ, where r₁ &gt; r₂ are the roots of the characteristic equation and α (“alpha”) and β (“beta”) are constants."
+    }
+   ],
+   "answer": "aₙ = 2·5ⁿ − (−3)ⁿ: r₁ = 5, r₂ = −3, α = 2, β = −1",
+   "solution": [
+    {
+     "type": "p",
+     "text": "Characteristic equation: r² = 2r + 15, so r² − 2r − 15 = (r − 5)(r + 3) = 0. Two different roots, r₁ = 5 and r₂ = −3, so aₙ = α·5ⁿ + β·(−3)ⁿ."
+    },
+    {
+     "type": "p",
+     "text": "n = 0: α + β = 1. n = 1: 5α − 3β = 13. Add 3 times the first equation to the second: 8α = 16, so α = 2 and β = 1 − 2 = −1."
+    },
+    {
+     "type": "p",
+     "text": "So aₙ = 2·5ⁿ − (−3)ⁿ. Check a₂: the rule gives 2·13 + 15·1 = 41, the formula gives 2·25 − 9 = 41 ✓."
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "array",
+      "rows": [
+       {
+        "name": "from the rule",
+        "cells": [
+         "1",
+         "13",
+         "41",
+         "277",
+         "1169"
+        ]
+       },
+       {
+        "name": "2·5ⁿ − (−3)ⁿ",
+        "cells": [
+         "1",
+         "13",
+         "41",
+         "277",
+         "1169"
+        ]
+       }
+      ],
+      "caption": "For n = 0 to 4 the rule and the formula give the same numbers."
+     }
+    }
+   ]
+  },
+  {
+   "title": "A double root",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Let a₀ = 3, a₁ = 5, and aₙ = 10aₙ₋₁ − 25aₙ₋₂ for n ≥ 2. Solve this recurrence: write aₙ = (α + βn)·r₀ⁿ, where r₀ (“r zero”) is the double root of the characteristic equation and α, β are constants."
+    }
+   ],
+   "answer": "aₙ = (3 − 2n)·5ⁿ: r₀ = 5, α = 3, β = −2",
+   "solution": [
+    {
+     "type": "p",
+     "text": "Characteristic equation: r² = 10r − 25, so r² − 10r + 25 = (r − 5)² = 0. Double root r₀ = 5, so aₙ = (α + βn)·5ⁿ."
+    },
+    {
+     "type": "p",
+     "text": "n = 0: α = 3. n = 1: (3 + β)·5 = 5, so 3 + β = 1 and β = −2."
+    },
+    {
+     "type": "p",
+     "text": "So aₙ = (3 − 2n)·5ⁿ. Check a₂: the rule gives 10·5 − 25·3 = −25, the formula gives (3 − 4)·25 = −25 ✓."
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "array",
+      "rows": [
+       {
+        "name": "from the rule",
+        "cells": [
+         "3",
+         "5",
+         "−25",
+         "−375",
+         "−3125"
+        ]
+       },
+       {
+        "name": "(3 − 2n)·5ⁿ",
+        "cells": [
+         "3",
+         "5",
+         "−25",
+         "−375",
+         "−3125"
+        ]
+       }
+      ],
+      "caption": "For n = 0 to 4 the rule and the formula give the same numbers."
+     }
+    }
+   ]
+  },
+  {
+   "title": "True or false: linear recurrences",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Decide whether each statement is true or false. All sequences a₀, a₁, a₂, … are sequences of real numbers."
+    }
+   ],
+   "answer": "(a) T (b) F (c) F (d) F (e) T",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) True: r² − 2r − 3 = (r − 3)(r + 1) = 0 has two different roots, 3 and −1."
+    },
+    {
+     "type": "p",
+     "text": "(b) False: r² − 2r + 1 = (r − 1)² = 0 has the double root 1, so the solutions are (α + βn)·1ⁿ = α + βn. For example aₙ = n (0, 1, 2, …) satisfies the rule and is not constant."
+    },
+    {
+     "type": "p",
+     "text": "(c) False: 3 is a simple root of r² − 4r + 3 = (r − 1)(r − 3). Test n = 2: 2·3² = 18, but 4·3 − 3·0 = 12."
+    },
+    {
+     "type": "p",
+     "text": "(d) False: the added n contains no term of the sequence, so the recurrence is not homogeneous."
+    },
+    {
+     "type": "p",
+     "text": "(e) True: r² − r − 12 = (r − 4)(r + 3) = 0, so −3 is a root, and C·(−3)ⁿ is the solution α·4ⁿ + β·(−3)ⁿ with α = 0, β = C."
+    }
+   ]
   }
  ],
  "keyFacts": [
@@ -1802,6 +2115,22 @@
     "The cases overlap in strings ending in 10, so aₙ = aₙ₋₁ + aₙ₋₂ − aₙ₋₃.",
     "Initial conditions by listing: a₁ = 2 and a₂ = 4."
    ]
+  },
+  {
+   "title": "n·4ⁿ solves a recurrence with a double root",
+   "goal": "Prove that aₙ = n·4ⁿ satisfies aₙ = 8aₙ₋₁ − 16aₙ₋₂ for every n ≥ 2. Put the lines of the proof in order.",
+   "lines": [
+    "Let n ≥ 2. Put the formula into the right side: 8aₙ₋₁ − 16aₙ₋₂ = 8(n − 1)4ⁿ⁻¹ − 16(n − 2)4ⁿ⁻².",
+    "Since 8 = 2·4 and 16 = 4², we have 8·4ⁿ⁻¹ = 2·4ⁿ and 16·4ⁿ⁻² = 4ⁿ, so this equals 2(n − 1)4ⁿ − (n − 2)4ⁿ.",
+    "Take out 4ⁿ: (2n − 2 − n + 2)4ⁿ = n·4ⁿ.",
+    "This is the formula for aₙ, so n·4ⁿ satisfies the recurrence for every n ≥ 2. □"
+   ],
+   "distractors": [
+    "Since 8 = 2·4 and 16 = 4², we have 8·4ⁿ⁻¹ = 2·4ⁿ and 16·4ⁿ⁻² = 4ⁿ⁺², so this equals 2(n − 1)4ⁿ − (n − 2)4ⁿ⁺².",
+    "Take out 4ⁿ: (2n − 2 − n − 2)4ⁿ = (n − 4)4ⁿ.",
+    "Let n ≥ 2. Put the formula into the right side: 8aₙ₋₁ − 16aₙ₋₂ = 8(n − 1)4ⁿ − 16(n − 2)4ⁿ."
+   ],
+   "why": "Here r² − 8r + 16 = (r − 4)², so 4 is a double root (8 = 2·4, 16 = 4²). Put n·4ⁿ into the right side, replacing n by n − 1 and n − 2 everywhere (in the factor and in the exponent), turn every power into a multiple of 4ⁿ, and simplify to n·4ⁿ. Watch the sign: −(n − 2) = −n + 2. No initial conditions are involved: the claim is only that the rule holds."
   }
  ]
 }

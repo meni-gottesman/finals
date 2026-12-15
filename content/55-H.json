@@ -1345,6 +1345,462 @@
      "text": "<b>Tests:</b> strong induction in a non-standard direction (downward, with jumps of 11). <b>Common mistake:</b> trying ordinary upward induction on n. M(n) depends on <i>larger</i> arguments, so you have to induct downward."
     }
    ]
+  },
+  {
+   "title": "Guess and prove a closed formula",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Let b₀ = 2 and bₙ = 4bₙ₋₁ − 3 for n ≥ 1. Compute some terms, guess a closed formula for bₙ, and prove it by induction."
+    }
+   ],
+   "answer": "(a) 65 (b) bₙ = 4ⁿ + 1 (c) 4(4ᵏ + 1) − 3 = 4ᵏ⁺¹ + 1 (d) True",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) b₁ = 4·2 − 3 = 5, b₂ = 4·5 − 3 = 17, b₃ = 4·17 − 3 = 65."
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "array",
+      "idx": false,
+      "rows": [
+       {
+        "name": "n",
+        "cells": [
+         "0",
+         "1",
+         "2",
+         "3"
+        ]
+       },
+       {
+        "name": "bₙ",
+        "cells": [
+         "2",
+         "5",
+         "17",
+         "65"
+        ]
+       },
+       {
+        "name": "bₙ − 1",
+        "cells": [
+         "1",
+         "4",
+         "16",
+         "64"
+        ],
+        "hl": [
+         0,
+         1,
+         2,
+         3
+        ]
+       }
+      ],
+      "caption": "Subtracting 1 from each term gives 1, 4, 16, 64, the powers of 4, so bₙ = 4ⁿ + 1."
+     }
+    },
+    {
+     "type": "p",
+     "text": "(b) Each term is about 4 times the one before, so try c·4ⁿ + d. The table shows bₙ − 1 = 4ⁿ. The other formulas agree with b₀ = 2 and b₁ = 5, but at n = 2 they give 8, 14 and 10 instead of 17."
+    },
+    {
+     "type": "p",
+     "text": "(c), (d) Base case: b₀ = 2 = 4⁰ + 1. Step: let k ≥ 0 and assume bₖ = 4ᵏ + 1. Then bₖ₊₁ = 4bₖ − 3 = 4(4ᵏ + 1) − 3 = 4ᵏ⁺¹ + 1. The rule uses only the term just before, so one base case is enough. The third computation forgets to multiply the 1 by 4, the second assumes what must be proved, and the last only checks a pattern."
+    }
+   ]
+  },
+  {
+   "title": "A two-index Fibonacci identity",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "The Fibonacci numbers are given by f₀ = f₁ = 1 and fₙ = fₙ₋₁ + fₙ₋₂ for n ≥ 2. Prove that fₘ₊ₙ₊₁ = fₘ₊₁fₙ₊₁ − fₘ₋₁fₙ₋₁ for all integers m ≥ 1 and n ≥ 1. Fix m ≥ 1 and use induction on n."
+    }
+   ],
+   "answer": "(a) 2 (b) fₘ = fₘ₊₁ − fₘ₋₁ (c) n = k and n = k − 1 (d) regroup to fₘ₊₁fₖ₊₂ − fₘ₋₁fₖ (e) 34",
+   "solution": [
+    {
+     "type": "p",
+     "text": "Fix m ≥ 1 and let P(n) be the identity for this m. The step uses the two cases just below it, so check n = 1 and n = 2."
+    },
+    {
+     "type": "p",
+     "text": "n = 1: f₂ = 2 and f₀ = 1, so the identity says fₘ₊₂ = 2fₘ₊₁ − fₘ₋₁. This holds because fₘ₊₂ = fₘ₊₁ + fₘ and fₘ = fₘ₊₁ − fₘ₋₁. n = 2: f₃ = 3 and f₁ = 1, so it says fₘ₊₃ = 3fₘ₊₁ − fₘ₋₁, and indeed fₘ₊₃ = fₘ₊₂ + fₘ₊₁ = (2fₘ₊₁ − fₘ₋₁) + fₘ₊₁."
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "graph",
+      "directed": true,
+      "nodes": [
+       {
+        "id": "1",
+        "x": 0,
+        "y": 0,
+        "label": "P(1)",
+        "hl": true
+       },
+       {
+        "id": "2",
+        "x": 1,
+        "y": 1,
+        "label": "P(2)",
+        "hl": true
+       },
+       {
+        "id": "3",
+        "x": 2,
+        "y": 0,
+        "label": "P(3)"
+       },
+       {
+        "id": "4",
+        "x": 3,
+        "y": 1,
+        "label": "P(4)"
+       },
+       {
+        "id": "5",
+        "x": 4,
+        "y": 0,
+        "label": "P(5)"
+       }
+      ],
+      "edges": [
+       {
+        "from": "1",
+        "to": "3"
+       },
+       {
+        "from": "2",
+        "to": "3"
+       },
+       {
+        "from": "2",
+        "to": "4"
+       },
+       {
+        "from": "3",
+        "to": "4"
+       },
+       {
+        "from": "3",
+        "to": "5"
+       },
+       {
+        "from": "4",
+        "to": "5"
+       }
+      ],
+      "caption": "Each case P(k + 1) uses the two cases just before it, so the two base cases P(1) and P(2) (highlighted) start the chain."
+     }
+    },
+    {
+     "type": "p",
+     "text": "Step: let k ≥ 2 and assume P(k) and P(k − 1). Then fₘ₊ₖ₊₂ = fₘ₊ₖ₊₁ + fₘ₊ₖ = (fₘ₊₁fₖ₊₁ − fₘ₋₁fₖ₋₁) + (fₘ₊₁fₖ − fₘ₋₁fₖ₋₂) = fₘ₊₁(fₖ₊₁ + fₖ) − fₘ₋₁(fₖ₋₁ + fₖ₋₂) = fₘ₊₁fₖ₊₂ − fₘ₋₁fₖ, which is P(k + 1). Since m was any integer ≥ 1, the identity holds for all m, n ≥ 1."
+    },
+    {
+     "type": "p",
+     "text": "(e) f₄ = 5, f₅ = 8, f₂ = 2 and f₃ = 3, so f₈ = 40 − 6 = 34, which matches the list 1, 1, 2, 3, 5, 8, 13, 21, 34."
+    }
+   ]
+  },
+  {
+   "title": "True or false: Fibonacci numbers and recursive sequences",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Decide whether each statement is true or false. Here f₀ = f₁ = 1 and fₙ = fₙ₋₁ + fₙ₋₂ for n ≥ 2."
+    }
+   ],
+   "answer": "(a) False (b) True (c) True (d) False",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) False. Counting from f₀: 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, so f₁₀ = 89. Here 55 is f₉; it is f₁₀ only in books that start at f₀ = 0."
+    },
+    {
+     "type": "p",
+     "text": "(b) True. By the Fibonacci sum theorem, f₀ + ⋯ + f₇ = f₉ − 1 = 55 − 1 = 54. Directly: 1 + 1 + 2 + 3 + 5 + 8 + 13 + 21 = 54."
+    },
+    {
+     "type": "p",
+     "text": "(c) True. Check n = 0, 1, 2: 1 ≥ 0, 1 ≥ 1, 2 ≥ 2. For n ≥ 3, strong induction gives fₙ = fₙ₋₁ + fₙ₋₂ ≥ (n − 1) + (n − 2) = 2n − 3 ≥ n."
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "array",
+      "idx": false,
+      "rows": [
+       {
+        "name": "n",
+        "cells": [
+         "1",
+         "2",
+         "3"
+        ]
+       },
+       {
+        "name": "cₙ",
+        "cells": [
+         "1",
+         "5",
+         "12"
+        ]
+       },
+       {
+        "name": "2n² − n",
+        "cells": [
+         "1",
+         "6",
+         "15"
+        ],
+        "hl": [
+         1,
+         2
+        ]
+       }
+      ],
+      "caption": "The formula 2n² − n matches c₁ = 1 but not c₂ = 5 or c₃ = 12."
+     }
+    },
+    {
+     "type": "p",
+     "text": "(d) False. c₂ = 1 + 4 = 5, but 2·2² − 2 = 6. (The correct formula is cₙ = n(3n − 1)/2.)"
+    }
+   ]
+  },
+  {
+   "title": "Tower of Hanoi with neighboring pegs",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Pegs A, B, C stand in a row, with B in the middle. n disks of different sizes start on A, largest at the bottom. A move takes the top disk of a peg to a <i>neighboring</i> peg (A and C are not neighbors), never onto a smaller disk."
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "graph",
+      "nodes": [
+       {
+        "id": "A",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "id": "B",
+        "x": 1,
+        "y": 0
+       },
+       {
+        "id": "C",
+        "x": 2,
+        "y": 0
+       }
+      ],
+      "edges": [
+       {
+        "from": "A",
+        "to": "B"
+       },
+       {
+        "from": "B",
+        "to": "C"
+       }
+      ],
+      "caption": "A disk may move only along a line: between A and B, or between B and C."
+     }
+    },
+    {
+     "type": "p",
+     "text": "The recursive method moves n disks from A to C like this: move the top n − 1 disks from A to C; move the largest disk from A to B; move the n − 1 disks from C back to A; move the largest disk from B to C; move the n − 1 disks from A to C. For one disk it moves A to B, then B to C. Let Kₙ be the number of moves it makes."
+    }
+   ],
+   "answer": "(a) 8 (b) Kₙ = 3Kₙ₋₁ + 2 (c) Kₙ = 3ⁿ − 1 (d) 3(3ᵏ − 1) + 2 = 3ᵏ⁺¹ − 1 (e) 80",
+   "solution": [
+    {
+     "type": "p",
+     "text": "Count the moves of each stage of the method:"
+    },
+    {
+     "type": "table",
+     "head": [
+      "Stage",
+      "What moves",
+      "Moves"
+     ],
+     "rows": [
+      [
+       "1",
+       "the top n − 1 disks, from A to C",
+       "Kₙ₋₁"
+      ],
+      [
+       "2",
+       "the largest disk, from A to B",
+       "1"
+      ],
+      [
+       "3",
+       "the n − 1 disks, from C back to A",
+       "Kₙ₋₁"
+      ],
+      [
+       "4",
+       "the largest disk, from B to C",
+       "1"
+      ],
+      [
+       "5",
+       "the n − 1 disks, from A to C",
+       "Kₙ₋₁"
+      ]
+     ]
+    },
+    {
+     "type": "p",
+     "text": "(a), (b) Adding up, Kₙ = 3Kₙ₋₁ + 2. With K₁ = 2 this gives K₂ = 8, K₃ = 26, K₄ = 80."
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "array",
+      "idx": false,
+      "rows": [
+       {
+        "name": "n",
+        "cells": [
+         "1",
+         "2",
+         "3",
+         "4"
+        ]
+       },
+       {
+        "name": "Kₙ",
+        "cells": [
+         "2",
+         "8",
+         "26",
+         "80"
+        ]
+       },
+       {
+        "name": "3ⁿ",
+        "cells": [
+         "3",
+         "9",
+         "27",
+         "81"
+        ]
+       }
+      ],
+      "caption": "Each Kₙ is one less than 3ⁿ."
+     }
+    },
+    {
+     "type": "p",
+     "text": "(c), (d) Base case: K₁ = 2 = 3¹ − 1. Step: if Kₖ = 3ᵏ − 1, then Kₖ₊₁ = 3Kₖ + 2 = 3(3ᵏ − 1) + 2 = 3ᵏ⁺¹ − 1. The third line drops the bracket (3·3ᵏ − 1 + 2 is 3ᵏ⁺¹ + 1), the second assumes the goal, and the last only checks a pattern. The other formulas in (c) give 6, 6 and 7 at n = 2 instead of 8. (e) K₄ = 3⁴ − 1 = 80."
+    }
+   ]
+  },
+  {
+   "title": "No faster way with neighboring pegs",
+   "level": "exam",
+   "prompt": [
+    {
+     "type": "p",
+     "text": "Pegs A, B, C stand in a row, and n disks of different sizes are stacked on A, largest at the bottom. A move takes the top disk of a peg to a neighboring peg (A and B, or B and C), never onto a smaller disk. Let Mₙ be the least number of moves of any solution that moves all n disks from A to C. Find a lower bound for Mₙ by looking at the largest disk."
+    },
+    {
+     "type": "fig",
+     "fig": {
+      "kind": "graph",
+      "nodes": [
+       {
+        "id": "A",
+        "x": 0,
+        "y": 0
+       },
+       {
+        "id": "B",
+        "x": 1,
+        "y": 0
+       },
+       {
+        "id": "C",
+        "x": 2,
+        "y": 0
+       }
+      ],
+      "edges": [
+       {
+        "from": "A",
+        "to": "B"
+       },
+       {
+        "from": "B",
+        "to": "C"
+       }
+      ],
+      "caption": "A disk may move only along a line: between A and B, or between B and C."
+     }
+    }
+   ],
+   "answer": "(a) 2 (b) all on C (c) all on A (d) Mₙ ≥ 3Mₙ₋₁ + 2 (e) 26",
+   "solution": [
+    {
+     "type": "p",
+     "text": "(a) One disk must go from A to B and then from B to C, since A and C are not neighbors: M₁ = 2."
+    },
+    {
+     "type": "p",
+     "text": "(b), (c) When the largest disk moves from X to Y, no disk is on top of it and no smaller disk is on Y, so all the others are on the third peg: on C at its first move from A to B, and on A at its first move from B to C."
+    },
+    {
+     "type": "table",
+     "head": [
+      "Stretch of the solution",
+      "Smaller disks move",
+      "Moves at least"
+     ],
+     "rows": [
+      [
+       "before the largest disk first moves (A to B)",
+       "from A to C",
+       "Mₙ₋₁"
+      ],
+      [
+       "from then until its first move from B to C",
+       "from C to A",
+       "Mₙ₋₁"
+      ],
+      [
+       "after its last move (B to C)",
+       "from A to C",
+       "Mₙ₋₁"
+      ],
+      [
+       "the largest disk itself",
+       "A to B, then B to C",
+       "2"
+      ]
+     ]
+    },
+    {
+     "type": "p",
+     "text": "(d), (e) The stretches do not overlap, so Mₙ ≥ 3Mₙ₋₁ + 2. Then M₂ ≥ 3·2 + 2 = 8 and M₃ ≥ 3·8 + 2 = 26. The recursive method uses 3ⁿ − 1 moves, which meets this bound, so Mₙ = 3ⁿ − 1."
+    }
+   ]
   }
  ],
  "keyFacts": [
@@ -1439,6 +1895,25 @@
     "Basis: 0 ∈ S and 3 | 0.",
     "Then x + y = 3s + 3t + 3, so 3 | x + y."
    ]
+  },
+  {
+   "title": "A Fibonacci identity with alternating signs",
+   "goal": "Prove that fₙ₊₁² − fₙfₙ₊₂ = (−1)ⁿ⁺¹ for every integer n ≥ 0, where f₀ = f₁ = 1 and fₙ = fₙ₋₁ + fₙ₋₂ for n ≥ 2. Put the lines of the proof in order.",
+   "lines": [
+    "Let P(n) be the statement fₙ₊₁² − fₙfₙ₊₂ = (−1)ⁿ⁺¹.",
+    "Base case: f₁² − f₀f₂ = 1 − 1·2 = −1 = (−1)¹, so P(0) is true.",
+    "Induction step: let k ≥ 0 and assume P(k), that is, fₖ₊₁² − fₖfₖ₊₂ = (−1)ᵏ⁺¹.",
+    "Since fₖ₊₃ = fₖ₊₂ + fₖ₊₁, we get fₖ₊₂² − fₖ₊₁fₖ₊₃ = fₖ₊₂² − fₖ₊₁fₖ₊₂ − fₖ₊₁² = fₖ₊₂(fₖ₊₂ − fₖ₊₁) − fₖ₊₁².",
+    "Since fₖ₊₂ − fₖ₊₁ = fₖ, this equals fₖfₖ₊₂ − fₖ₊₁² = −(fₖ₊₁² − fₖfₖ₊₂).",
+    "By the induction hypothesis this is −(−1)ᵏ⁺¹ = (−1)ᵏ⁺², which is P(k + 1).",
+    "By induction, P(n) is true for every integer n ≥ 0."
+   ],
+   "distractors": [
+    "Base case: f₁² − f₀f₂ = 1 − 0·1 = 1, so P(0) is true.",
+    "Since fₖ₊₂ − fₖ₊₁ = fₖ₋₁, this equals fₖ₋₁fₖ₊₂ − fₖ₊₁².",
+    "Induction step: assume P(k + 1) and show that P(k) follows from it."
+   ],
+   "why": "Base case n = 0 with f₀ = f₁ = 1 and f₂ = 2. In the step, rewrite fₖ₊₃ by the rule, take out fₖ₊₂, and use fₖ₊₂ − fₖ₊₁ = fₖ: the new expression is minus the old one, so the sign flips each time. The wrong lines use f₀ = 0 (not this course's definition), a wrong index, or go in the wrong direction."
   }
  ]
 }
