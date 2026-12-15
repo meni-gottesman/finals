@@ -206,7 +206,7 @@
     "why": "Flip ∀→∃, ∃→∀; ¬(A → B) ≡ A ∧ ¬B."
    },
    {
-    "q": "Most common error when negating ∀x ∃y (A → B)?",
+    "q": "Which is the correct negation of ∀x ∃y (A → B)?",
     "choices": [
      "Flipping quantifiers",
      "Writing ¬A → ¬B for the inside",
@@ -1019,7 +1019,7 @@
    "|A| = |B| iff there is a bijection A → B; |A| ≤ |B| iff an injection A → B exists.",
    "Eliminate choices with the wrong order or ‘surjection’ for equal cardinality."
   ],
-  "shortcut": "Two traps only: composition order and the type of map defining cardinality comparisons.",
+  "shortcut": "Check two things: the order of composition, and which kind of map (one-to-one or onto) defines the cardinality comparison.",
   "check": "Re-read with a concrete pair f(x) = x + 1, g(x) = 2x.",
   "methods": [
    {
@@ -1028,7 +1028,7 @@
     "when": "Fastest if known."
    },
    {
-    "name": "Elimination by traps",
+    "name": "Check the two key conditions",
     "how": "Reject wrong order / wrong map type.",
     "when": "Robust."
    },
@@ -1039,7 +1039,7 @@
    }
   ],
   "best": 1,
-  "why": "Checking the two known traps is quicker and more reliable than testing examples.",
+  "why": "Checking the two key conditions is quicker and more reliable than testing examples.",
   "quiz": [
    {
     "q": "(f ∘ g)(x) equals:",
@@ -1082,7 +1082,7 @@
    {
     "name": "Truncating division",
     "how": "Use calculator-style −N/d rounded toward 0.",
-    "when": "WRONG for negatives: gives r &lt; 0. Common error."
+    "when": "Only for a ≥ 0. For negative a it gives r < 0, and the remainder must satisfy 0 ≤ r < d."
    },
    {
     "name": "Add multiples of d",
@@ -1673,13 +1673,13 @@
     "when": "Fastest."
    },
    {
-    "name": "Trap elimination",
+    "name": "Check the key conditions",
     "how": "Reject ‘unique’, ‘positive’, ‘a·b = 1’.",
     "when": "Robust."
    }
   ],
   "best": 1,
-  "why": "Knowing the three traps removes wrong options even under imperfect recall.",
+  "why": "Checking the three key conditions rules out wrong options even under imperfect recall.",
   "quiz": [
    {
     "q": "Bézout coefficients are…",
@@ -1832,7 +1832,7 @@
   "check": "e·d mod φ = 1; decrypt(encrypt(M)) = M on a small test.",
   "methods": [
    {
-    "name": "k-trick for d",
+    "name": "Try k for d: d = (1 + kφ)/e",
     "how": "d = (kφ + 1)/e, k &lt; e.",
     "when": "Best when e is small."
    },
@@ -1853,7 +1853,7 @@
    }
   ],
   "best": 0,
-  "why": "For e ≤ 20, the k-trick needs at most e trial values (or one inverse mod e) and one division; Euclid on φ needs ~log φ lines with back-substitution.",
+  "why": "For e ≤ 20, trying k = 1, 2, … needs at most e trial values (or one inverse mod e) and one division; Euclid on φ needs about log φ lines with back-substitution.",
   "quiz": [
    {
     "q": "p = 5, q = 11, e = 3. d?",
@@ -1937,7 +1937,7 @@
    "Fermat: p prime, p ∤ a ⇒ a<sup>p−1</sup> ≡ 1 (mod p); and aᵖ ≡ a for all a.",
    "Reject ‘moduli prime’, ‘moduli distinct’, or ‘gcd of all is 1’ (needs PAIRWISE)."
   ],
-  "shortcut": "The trap is ‘gcd(m₁, …, mₙ) = 1’ instead of pairwise coprime.",
+  "shortcut": "The moduli must be pairwise coprime (every pair has gcd 1), not just gcd(m₁, …, mₙ) = 1.",
   "check": "Test with 2, 4, 3: gcd of all = 1, but CRT fails (2 and 4 share 2).",
   "methods": [
    {
@@ -2319,7 +2319,7 @@
    {
     "name": "Generate all",
     "how": "Apply rules exhaustively.",
-    "when": "Small lengths only; duplicates are a trap."
+    "when": "Small lengths only; count each string once."
    }
   ],
   "best": 0,
@@ -2680,7 +2680,7 @@
    "Pigeonhole: k + 1 or more objects into k boxes ⇒ some box has ≥ 2.",
    "Generalized: N objects into k boxes ⇒ some box has ≥ ⌈N/k⌉."
   ],
-  "shortcut": "Traps: ‘exactly 2’ instead of ‘at least 2’, floor instead of ceiling, P vs C.",
+  "shortcut": "Check the key words: ‘at least 2’ (not ‘exactly 2’), ceiling (not floor), and P (order matters) vs C (order doesn’t).",
   "check": "Test with N = 5, k = 2: some box has ≥ 3 = ⌈5/2⌉.",
   "methods": [
    {
@@ -2695,7 +2695,7 @@
    }
   ],
   "best": 1,
-  "why": "A tiny test immediately rejects the floor and ‘exactly’ traps.",
+  "why": "A tiny test case immediately confirms ‘at least’ and the ceiling.",
   "quiz": [
    {
     "q": "Generalized pigeonhole: N objects in k boxes guarantee a box with at least…",
@@ -3010,11 +3010,11 @@
    {
     "name": "Edge-case test",
     "how": "n = 0, 1.",
-    "when": "Catches limit traps."
+    "when": "Confirms the summation limits."
    }
   ],
   "best": 1,
-  "why": "Edge cases reveal the typical traps instantly.",
+  "why": "Edge cases confirm the exact statement instantly.",
   "quiz": [
    {
     "q": "∑(−1)ᵏC(n,k) = 0 holds for:",
@@ -3362,7 +3362,7 @@
    "Independence: P(E ∩ F) = P(E)P(F).",
    "Bayes: P(F | E) = P(E | F)P(F) / (P(E | F)P(F) + P(E | F̄)P(F̄))."
   ],
-  "shortcut": "Traps: ‘=’ in the union bound, swapping conditionals in Bayes.",
+  "shortcut": "Check: the union bound uses ≤ (not =), and Bayes gives p(F | E) from p(E | F).",
   "check": "Test with E = F.",
   "methods": [
    {
@@ -3373,7 +3373,7 @@
    {
     "name": "Edge-case test",
     "how": "E = F or disjoint events.",
-    "when": "Catches traps."
+    "when": "Confirms the exact conditions."
    }
   ],
   "best": 0,
@@ -3409,7 +3409,7 @@
    "Use symmetry/complements (P(min = 1) = 1 − (5/6)²).",
    "Without replacement: hypergeometric C(R, k)C(B, n − k)/C(R + B, n)."
   ],
-  "shortcut": "Cumulative trick: P(min ≥ m) = ((7 − m)/6)², then P(min = m) = difference.",
+  "shortcut": "Cumulative method: P(min ≥ m) = ((7 − m)/6)², then P(min = m) = difference.",
   "check": "Probabilities sum to 1.",
   "methods": [
    {
@@ -3728,7 +3728,7 @@
    "Bienaymé: V(X + Y) = V(X) + V(Y) for independent (pairwise suffices).",
    "Random variable: a function from the sample space to ℝ."
   ],
-  "shortcut": "Traps: linearity requiring independence; Bienaymé without independence.",
+  "shortcut": "Check: linearity of expectation needs no independence; Bienaymé needs pairwise independence.",
   "check": "Counterexample X = Y: V(2X) = 4V(X) ≠ 2V(X).",
   "methods": [
    {
@@ -3739,7 +3739,7 @@
    {
     "name": "X = Y test",
     "how": "Check variance additivity.",
-    "when": "Exposes traps."
+    "when": "Confirms the exact conditions."
    }
   ],
   "best": 0,
@@ -3985,7 +3985,7 @@
    "Course convention f₀ = f₁ = 1, so f₂ = 2, f₃ = 3, f₄ = 5.",
    "Test each identity at n = 0, 1, 2."
   ],
-  "shortcut": "Index-shift traps: with f₀ = f₁ = 1, ∑<sub>k=0</sub><sup>n</sup> f<sub>k</sub> = f<sub>n+2</sub> − 1.",
+  "shortcut": "Mind the index: with f₀ = f₁ = 1, ∑<sub>k=0</sub><sup>n</sup> f<sub>k</sub> = f<sub>n+2</sub> − 1.",
   "check": "Plug n = 0 and 1.",
   "methods": [
    {
@@ -4612,7 +4612,7 @@
    "Equivalence class [a] = {b : a R b}.",
    "Symmetric: a R b ⇒ b R a (not antisymmetric)."
   ],
-  "shortcut": "The trap is swapping symmetric with antisymmetric, or dropping reflexive.",
+  "shortcut": "Equivalence relation = reflexive + symmetric + transitive (symmetric, not antisymmetric).",
   "check": "Test with = and with ‘same parity’ (both are equivalence relations).",
   "methods": [
    {
@@ -5032,7 +5032,7 @@
    "N(v) = vertices adjacent to v (v itself not included); N(A) = ∪ N(v) over v ∈ A.",
    "Hall: complete matching from V₁ iff |N(A)| ≥ |A| for every A ⊆ V₁; Kőnig: max matching = min vertex cover (bipartite)."
   ],
-  "shortcut": "Traps: Hall's inequality direction and ‘for some A’ instead of ‘for all A’.",
+  "shortcut": "Hall: |N(A)| ≥ |A| for every subset A of V₁ (not just for some A).",
   "check": "Test Hall on A = V₁ and on singletons.",
   "methods": [
    {

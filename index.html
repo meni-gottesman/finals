@@ -216,6 +216,7 @@ details.fold>summary::before{content:"›";display:inline-block;width:14px;color
 .pxsteps li{padding:5px 11px;border-radius:99px;background:var(--bg);color:var(--muted)}.pxsteps li.on{background:var(--ink);color:var(--surface)}.pxsteps li.ok{background:var(--ok-bg);color:var(--ok)}
 .pxl{margin-top:6px}.pxl>p:first-child,.pxl>.bp:first-child{font-size:1.08rem}
 .pxexp{border:1px solid var(--rule);border-radius:14px;padding:12px 16px;margin:14px 0;background:var(--surface);font-size:.98rem;line-height:1.55}.pxexp ol{margin:6px 0 0;padding-left:1.3em}.pxexp li{margin:4px 0}
+.b-h{font-family:var(--sans);color:var(--ink);line-height:1.3;margin:0}.b-h.l1{font-size:1.16rem;font-weight:800;margin:38px 0 10px;padding-top:18px;border-top:2px solid var(--rule)}.b-h.l2{font-size:1.03rem;font-weight:700;color:var(--accent);margin:34px 0 8px}.b-h.l3{font-size:.76rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:26px 0 6px}.px55{line-height:1.8}.px55 p,.px55 .bp{margin:14px 0}.px55 .b-def,.px55 .b-thm,.px55 .b-formula,.px55 .b-steps,.px55 .b-example,.px55 .b-tip{margin:16px 0;padding:14px 16px}.px55 .b-example li,.px55 .b-steps li{margin:10px 0}.px55 ul.b-list li{margin:9px 0}.px55 .pxexp li{margin:7px 0}.px55 .lab{margin-bottom:8px}.px55 .ansline{display:block;margin-top:12px}.px55 .tw{margin:16px 0}.px55 table.tbl{font-size:.9rem;line-height:1.5}.px55 table.tbl th,.px55 table.tbl td{padding:7px 6px}.px55 table.tbl td.l{text-align:left}
 .pxdots{display:flex;gap:4px;flex-wrap:wrap;margin:14px 0 4px}.pxdots i{flex:0 0 22px;height:6px;border-radius:99px;background:var(--rule)}.pxdots i.ok{background:var(--ok)}.pxdots i.bad{background:var(--bad)}.pxdots i.on{background:var(--accent)}
 .pxqh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:8px 0 10px}.pxqh b{font-size:.95rem}
 .pxaux{margin-top:18px;display:grid;gap:8px}
@@ -586,9 +587,10 @@ function blocks(arr,L){ return (arr||[]).map(b=>{ switch(b.type){
   case 'list': return `<ul class="b-list">${b.items.map(s=>`<li>${itemT(s)}</li>`).join('')}</ul>${egOf(b)}`;
   case 'warn': return `<div class="b-warn"><span class="lab">Trap</span>${richT(b.text)}${egOf(b)}</div>`;
   case 'tip': return `<div class="b-tip"><span class="lab">${(L&&L.tip)||'Why it works'}</span>${richT(b.text)}${egOf(b)}</div>`;
+  case 'h': return `<h3 class="b-h l${b.lvl||3}">${richT(b.text)}</h3>`;
   case 'fig': return figBox(b.fig||b);
   case 'matrix': return `<div class="mw"><table class="mat" role="presentation">${b.rows.map(r=>`<tr>${r.map((x,j)=>`<td class="${b.aug!=null&&j===b.aug?'aug':''}">${x}</td>`).join('')}</tr>`).join('')}</table></div>`;
-  case 'table': return `<div class="tw"><table class="tbl"><tr>${b.head.map(x=>`<th>${richT(x)}</th>`).join('')}</tr>${b.rows.map(r=>`<tr>${r.map(x=>`<td>${richT(x)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+  case 'table': return `<div class="tw"><table class="tbl"><tr>${b.head.map(x=>`<th>${richT(x)}</th>`).join('')}</tr>${b.rows.map(r=>`<tr>${r.map(x=>`<td${plain(x).length>14?' class="l"':''}>${richT(x)}</td>`).join('')}</tr>`).join('')}</table></div>`;
   case 'code': return `<pre class="code">${esc(b.text)}</pre>`;
   default: return ''; } }).join(''); }
 
@@ -1042,8 +1044,8 @@ function pxType(c,u,k,id){ const s=pxSec(c,u,k), t=s&&(s.types||[]).find(t=>(t.t
 function pxNotesHTML(c,u,k){ const s=pxSec(c,u,k), D=CONTENT[u], full=D&&D.lesson[k];
   if(!s) return full?`<div class="lesson pxl">${blocks(full.blocks)}</div>`:'';
   const L=s.lesson||[], T=s.types||[], first=L[0]&&L[0].type==='p'?1:0;
-  const exp=T.length?`<div class="pxexp"><span class="lab">Questions to expect on the final</span><ol>${T.map(t=>`<li>${t.name}</li>`).join('')}</ol></div>`:'';
-  return `<div class="lesson pxl">${blocks(L.slice(0,first),{tip:'Tip'})}${exp}${blocks(L.slice(first),{tip:'Tip'})}</div>`; }
+  const exp=T.length?`<div class="pxexp"><span class="lab">Questions to expect on the final${T.some(t=>/★/.test(t.name))?' · ★ = practice-final type':''}</span><ol>${T.map(t=>`<li>${t.name}</li>`).join('')}</ol></div>`:'';
+  return `<div class="lesson pxl px${esc(String(c))}">${blocks(L.slice(0,first),{tip:'Tip'})}${exp}${blocks(L.slice(first),{tip:'Tip'})}</div>`; }
 function pxJumpHTML(c,x){ return `<select class="pxjump" id="pxjump" aria-label="Jump to a sub-chapter">${pxChaps(c).map(h=>`<optgroup label="${esc(h.name)}">${h.secs.map(y=>`<option value="${esc(pxK(y))}" ${x&&x.u===y.u&&x.k===y.k?'selected':''}>${pxDone(c,y.u,y.k)?'✓ ':''}${pxRev(c,y.u,y.k)?'⚑ ':''}${esc(pxN(c,y.u,y.k))} ${esc(pxT(c,y.u,y.k))}</option>`).join('')}</optgroup>`).join('')}</select>`; }
 function pxTop(c,x){ const left=pxLeft(c), p=pxPct(c); return `<div class="pxbar"><button class="ghostlink" id="pxall">← Chapters</button>${pxJumpHTML(c,x)}<div class="pxm"><span class="meter"><i style="width:${p}%"></i></span><small>${p}%${left>0?' · '+fmtLeft(left)+' left':''}</small></div></div>`; }
 function pxNavHTML(c,x){ const f=pxFlat(c), i=f.findIndex(y=>y.u===x.u&&y.k===x.k), pv=f[i-1], nx=f[i+1], lab=y=>`${esc(pxN(c,y.u,y.k))} ${esc(pxT(c,y.u,y.k))}`;
@@ -1163,7 +1165,7 @@ function pxQuestion(c,cur){ const x={u:cur.u,k:cur.k};
   focusMain(); }
 function pxCourse(c){ const td=today(), k=exams.find(y=>y.c===c), cnt=pxCount(c), nx=pxTarget(c), left=pxLeft(c), p=pxPct(c), us=unitsOf(c), subs=pxS(c).subs;
   $('main').innerHTML=`<div class="narrow c${c} px"><div class="card"><div class="kicker">${k?fmt(k.d)+' · '+esc(k.title.replace(/^.*FINAL · /,''))+' · '+(d=>d+(d===1?' day':' days')+' to go')(Math.max(0,daysBetween(td,k.d))):''}</div>
-      <div class="ringrow"><div class="ring" style="--p:${p}"><b>${p}%</b></div><div><h1 style="margin:0">${CN[c]}</h1><div class="stats"><b>${cnt.d}/${cnt.n}</b> sub-chapters done${left>0?` · about <b>${fmtLeft(left)}</b> left`:''}<br><span class="muted">${isCompact(c)?'Short version: only the most likely question types, with key notes, a solved example and one fresh question each. Sub-chapters you finish in the full version count here too.':'Each sub-chapter: short notes with fully solved examples, then one fresh question per type.'}</span>${cmSw(c)}</div></div></div>
+      <div class="ringrow"><div class="ring" style="--p:${p}"><b>${p}%</b></div><div><h1 style="margin:0">${CN[c]}</h1><div class="stats"><b>${cnt.d}/${cnt.n}</b> sub-chapters done${left>0?` · about <b>${fmtLeft(left)}</b> left`:''}<br><span class="muted">${isCompact(c)?(c==='55'?'Short version: all the notes and every question type’s method and solved example; fresh practice questions only for the most likely types. Sub-chapters you finish in the full version count here too.':'Short version: only the most likely question types, with key notes, a solved example and one fresh question each. Sub-chapters you finish in the full version count here too.'):'Each sub-chapter: short notes with fully solved examples, then one fresh question per type.'}</span>${cmSw(c)}</div></div></div>
       ${nx?`<button class="cta" id="pxc" style="margin-top:14px">${cnt.d||Object.keys(subs).length?'Continue':'Start'} →<small>${esc(pxLab(c,nx.u,nx.k))}</small></button>`:''}</div>
     ${(()=>{ const R=pxFlat(c).filter(y=>pxRev(c,y.u,y.k)); return R.length?`<div class="card"><div class="kicker">⚑ Marked for review · ${R.length}</div>${R.map(y=>`<button class="srow pxs" data-jump="${esc(pxK(y))}"><span class="num ${pxDone(c,y.u,y.k)?'done':''}">${pxDone(c,y.u,y.k)?'✓':esc(pxN(c,y.u,y.k))}</span><span class="name">${esc(pxN(c,y.u,y.k))} ${esc(pxT(c,y.u,y.k))}</span><span class="small muted">⚑</span></button>`).join('')}</div>`:''; })()}
     <div class="card"><div class="kicker">Chapters · tap any sub-chapter</div>
